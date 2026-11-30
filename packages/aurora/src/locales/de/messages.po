@@ -1959,9 +1959,6 @@ msgstr "Fehler beim Kopieren des Objekts: {errorMessage}"
 msgid "Failed to copy the pre-signed URL to the clipboard"
 msgstr "Fehler beim Kopieren der vorsignierten URL in die Zwischenablage"
 
-msgid "Failed to copy the temporary URL to the clipboard"
-msgstr "Fehler beim Kopieren der temporären URL in die Zwischenablage"
-
 msgid "Failed to Create Bucket"
 msgstr ""
 

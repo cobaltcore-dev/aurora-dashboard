@@ -507,12 +507,12 @@ describe("GenerateTempUrlModal", () => {
       const user = userEvent.setup()
       renderModal()
       await generateUrl(user)
-      expect(screen.getByTitle(/Copy URL/i)).toBeInTheDocument()
+      expect(screen.getByTestId("clipboard-copy-trigger")).toBeInTheDocument()
     })
 
     test("copy button is absent before URL is generated", () => {
       renderModal()
-      expect(screen.queryByTitle(/Copy URL/i)).not.toBeInTheDocument()
+      expect(screen.queryByTestId("clipboard-copy-trigger")).not.toBeInTheDocument()
     })
 
     test("clicking copy button writes the URL to clipboard", async () => {
@@ -524,7 +524,7 @@ describe("GenerateTempUrlModal", () => {
       })
       renderModal()
       await generateUrl(user)
-      await user.click(screen.getByTitle(/Copy URL/i))
+      await user.click(screen.getByTestId("clipboard-copy-trigger"))
       expect(writeText).toHaveBeenCalledWith(MOCK_URL)
     })
 
@@ -538,24 +538,9 @@ describe("GenerateTempUrlModal", () => {
       const onCopySuccess = vi.fn()
       renderModal({ onCopySuccess })
       await generateUrl(user)
-      await user.click(screen.getByTitle(/Copy URL/i))
+      await user.click(screen.getByTestId("clipboard-copy-trigger"))
       await waitFor(() => {
         expect(onCopySuccess).toHaveBeenCalledWith("report.pdf")
-      })
-    })
-
-    test("copy button title changes to Copied! after click", async () => {
-      const user = userEvent.setup()
-      const writeText = vi.fn().mockResolvedValue(undefined)
-      Object.defineProperty(navigator, "clipboard", {
-        value: { writeText },
-        configurable: true,
-      })
-      renderModal()
-      await generateUrl(user)
-      await user.click(screen.getByTitle(/Copy URL/i))
-      await waitFor(() => {
-        expect(screen.getByTitle(/Copied!/i)).toBeInTheDocument()
       })
     })
   })

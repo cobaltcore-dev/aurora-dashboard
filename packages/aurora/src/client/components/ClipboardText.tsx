@@ -9,6 +9,8 @@ export interface ClipboardTextProps extends React.HTMLAttributes<HTMLDivElement>
   /** Truncate the displayed text to this many characters (optional). The full text is always copied. */
   truncateAt?: number
   showTooltip?: boolean
+  /** Callback fired after a successful copy. */
+  onCopy?: () => void
   /** Render only the copy icon (no text), e.g. as a copy affordance beside a link. */
   iconOnly?: boolean
   /** Whether the copy icon is always visible or only revealed on hover. Defaults to "hover". */
@@ -33,6 +35,7 @@ const ClipboardText: React.FC<ClipboardTextProps> = ({
   iconVisible = "hover",
   revealOnGroupHover = false,
   selectable = false,
+  onCopy,
   ...props
 }) => {
   const { t } = useLingui()
@@ -58,6 +61,7 @@ const ClipboardText: React.FC<ClipboardTextProps> = ({
       await navigator.clipboard.writeText(text)
       setCopied(true)
       setIsHovering(false)
+      onCopy?.()
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
       console.error("Failed to copy text:", err)
