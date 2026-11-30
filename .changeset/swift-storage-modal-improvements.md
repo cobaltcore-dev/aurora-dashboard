@@ -12,3 +12,4 @@ Swift object storage — second go-live gate UX fixes (input validation, modal p
 - **Action menus**: Single divider before *Delete Object* in the object row menu; divider before *Delete Container* in container action menus.
 - **Error routing**: Route submit errors from Swift modals to the toast system; keep load errors inline.
 - **Spacing**: Consistent bottom spacing across all Swift modals.
+- **Network status**: Render network and port status values via the shared `StatusLabel` component.

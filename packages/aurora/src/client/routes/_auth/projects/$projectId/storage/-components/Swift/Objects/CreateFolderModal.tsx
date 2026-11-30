@@ -103,10 +103,6 @@ export const CreateFolderModal = ({
     createFolderMutation.mutate({ project_id: projectId, container: containerName, folderPath })
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !createFolderMutation.isPending) handleSubmit()
-  }
-
   // Display the path where the folder will be created, e.g. "/ " or "test/ "
   const parentPath = currentPrefix ? currentPrefix : "/"
 
@@ -153,7 +149,6 @@ export const CreateFolderModal = ({
               value={folderName}
               onChange={handleNameChange}
               onBlur={handleNameBlur}
-              onKeyDown={handleKeyDown}
               invalid={!!nameError}
               errortext={nameError || undefined}
               helptext={t`No slashes or leading/trailing spaces allowed.`}

@@ -112,12 +112,6 @@ export const CreateContainerModal = ({
     })
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleSubmit()
-    }
-  }
-
   if (!isOpen) return null
 
   const isPending = createContainerMutation.isPending
@@ -159,7 +153,6 @@ export const CreateContainerModal = ({
               value={containerName}
               onChange={handleNameChange}
               onBlur={handleNameBlur}
-              onKeyDown={handleKeyDown}
               invalid={!!nameError}
               errortext={nameError || undefined}
               helptext={t`Up to ${maxContainerNameLength} characters. Slashes are not allowed.`}
