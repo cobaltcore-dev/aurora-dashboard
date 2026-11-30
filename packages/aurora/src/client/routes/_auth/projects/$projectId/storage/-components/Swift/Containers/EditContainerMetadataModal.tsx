@@ -442,7 +442,7 @@ export const EditContainerMetadataModal = ({
               </div>
 
               {metadata.length === 0 && !isAddingNew ? (
-                <p className="jn:text-theme-light py-8 text-center">
+                <p className="text-theme-light py-8 text-center">
                   <Trans>No custom metadata. Click "Add Property" to create one.</Trans>
                 </p>
               ) : (
@@ -513,7 +513,7 @@ export const EditContainerMetadataModal = ({
                               invalid={!!metaErrors[`edit-${index}`]}
                             />
                           ) : (
-                            <span className="jn:text-theme-high block max-w-xs truncate" title={entry.key}>
+                            <span className="text-theme-high block max-w-xs truncate" title={entry.key}>
                               {entry.key}
                             </span>
                           )}
@@ -548,7 +548,7 @@ export const EditContainerMetadataModal = ({
                             </>
                           ) : (
                             <>
-                              <span className="jn:text-theme-default block max-w-md truncate" title={entry.value}>
+                              <span className="text-theme-default block max-w-md truncate" title={entry.value}>
                                 {entry.value}
                               </span>
                               <Stack direction="horizontal" gap="2">
