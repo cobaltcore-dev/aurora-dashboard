@@ -1605,6 +1605,9 @@ msgstr "Download Object"
 msgid "Download of \"{displayName}\" was cancelled."
 msgstr "Download of \"{displayName}\" was cancelled."
 
+msgid "Download progress"
+msgstr "Download progress"
+
 msgid "Downloading larger files may take a while. You can keep browsing buckets and folders — downloads continue in the background, and this message disappears once they finish."
 msgstr "Downloading larger files may take a while. You can keep browsing buckets and folders — downloads continue in the background, and this message disappears once they finish."
 

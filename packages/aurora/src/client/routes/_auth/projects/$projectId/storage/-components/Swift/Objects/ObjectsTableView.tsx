@@ -54,6 +54,7 @@ import {
 // transfer never disrupts the first's progress. Swift's watchDownloadProgress
 // scopes to the project via the token server-side, so only downloadId is passed.
 function RowTransferProgress({ downloadId, isPreviewing }: { downloadId: string; isPreviewing: boolean }) {
+  const { t } = useLingui()
   const { data: progress } = trpcReact.storage.swift.watchDownloadProgress.useSubscription(
     { downloadId },
     { enabled: !!downloadId }
@@ -72,7 +73,7 @@ function RowTransferProgress({ downloadId, isPreviewing }: { downloadId: string;
           <Trans>Downloading...</Trans>
         )}
       </span>
-      {percent != null && <ProgressBar value={percent} aria-label="Download progress" />}
+      {percent != null && <ProgressBar value={percent} aria-label={t`Download progress`} />}
     </span>
   )
 }

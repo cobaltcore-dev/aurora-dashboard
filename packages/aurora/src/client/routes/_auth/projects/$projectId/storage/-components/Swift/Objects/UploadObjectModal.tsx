@@ -276,7 +276,7 @@ export const UploadObjectModal = ({
               <Spinner size="small" />
               {progressPct !== null ? <Trans>Uploading... {progressPct}%</Trans> : <Trans>Uploading...</Trans>}
             </span>
-            {progressPct !== null && <ProgressBar value={progressPct} aria-label="Upload progress" />}
+            {progressPct !== null && <ProgressBar value={progressPct} aria-label={t`Upload progress`} />}
           </div>
         )}
       </Stack>
