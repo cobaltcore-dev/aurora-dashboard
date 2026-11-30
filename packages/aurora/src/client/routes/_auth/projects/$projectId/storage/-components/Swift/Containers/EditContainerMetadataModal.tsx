@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect } from "react"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import {
@@ -7,13 +7,13 @@ import {
   Stack,
   Status,
   Button,
-  Icon,
   DescriptionList,
   DescriptionTerm,
   DescriptionDefinition,
 } from "@cloudoperators/juno-ui-components"
 import { ContainerSummary } from "@/server/Storage/types/swift"
 import { useProjectId } from "@/client/hooks/useProjectId"
+import ClipboardText from "@/client/components/ClipboardText"
 
 // ── Reserved metadata keys that are exposed as dedicated fields ──────────────
 const RESERVED_META_KEYS = new Set([
@@ -94,8 +94,6 @@ export const EditContainerMetadataModal = ({
   const [newValue, setNewValue] = useState("")
   const [newKeyError, setNewKeyError] = useState<string | null>(null)
   const [newValueError, setNewValueError] = useState<string | null>(null)
-  const [copiedPublicUrl, setCopiedPublicUrl] = useState(false)
-  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // ── Populate form when data arrives ──────────────────────────────────────
   useEffect(() => {
@@ -303,21 +301,6 @@ export const EditContainerMetadataModal = ({
     })
   }
 
-  const handleCopyPublicUrl = () => {
-    if (!publicUrl) return
-    navigator.clipboard
-      .writeText(publicUrl)
-      .then(() => {
-        setCopiedPublicUrl(true)
-        if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
-        copyTimeoutRef.current = setTimeout(() => {
-          setCopiedPublicUrl(false)
-          copyTimeoutRef.current = null
-        }, 2000)
-      })
-      .catch(() => {})
-  }
-
   const handleClose = () => {
     resetForm()
     onClose()
@@ -401,16 +384,9 @@ export const EditContainerMetadataModal = ({
             {isPublicAccess && publicUrl && (
               <div className="relative">
                 <TextInput label={t`Public Access URL`} value={publicUrl} readOnly className="pr-10 text-xs" />
-                <button
-                  type="button"
-                  onClick={handleCopyPublicUrl}
-                  title={copiedPublicUrl ? t`Copied!` : t`Copy URL`}
-                  aria-label={copiedPublicUrl ? t`Copied!` : t`Copy URL`}
-                  className="text-theme-light hover:text-theme-default absolute top-1/2 right-2 inline-flex items-center transition-colors"
-                  style={{ transform: "translateY(-50%)" }}
-                >
-                  <Icon icon={copiedPublicUrl ? "checkCircle" : "contentCopy"} size="18" />
-                </button>
+                <div className="absolute top-1/2 right-2 -translate-y-1/2">
+                  <ClipboardText text={publicUrl} iconOnly iconVisible="always" />
+                </div>
               </div>
             )}
 

@@ -37,7 +37,7 @@ interface ContainerHeaderProps {
  *
  * Mirrors Ceph's BucketHeader position/shape: a ContentHeader with the
  * container name and an overflow actions menu. Unlike BucketHeader, there
- * are no badges (Swift has no versioning/policy analog here) and no tabs.
+ * are no badges and no tabs.
  */
 export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
   const { projectId, provider, storageType } = useParams({

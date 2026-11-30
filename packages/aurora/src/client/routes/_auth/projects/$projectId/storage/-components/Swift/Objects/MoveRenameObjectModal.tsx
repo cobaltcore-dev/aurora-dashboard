@@ -355,6 +355,7 @@ export const MoveRenameObjectModal = ({ isOpen, object, onClose, onSuccess, onEr
       size="xl"
       disableConfirmButton={isPending || isLoadingContainers || isUnchanged || !!newObjectNameError}
       disableCancelButton={isPending || isLoadingContainers}
+      disableCloseButton={isPending}
     >
       {isPending ? (
         <Status status="progress" title={t`Moving Object...`} className="mt-0" />

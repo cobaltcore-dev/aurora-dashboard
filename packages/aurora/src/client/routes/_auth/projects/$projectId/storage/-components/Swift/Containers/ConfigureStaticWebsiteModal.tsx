@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect } from "react"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import {
@@ -14,6 +14,7 @@ import {
 } from "@cloudoperators/juno-ui-components"
 import { ContainerSummary } from "@/server/Storage/types/swift"
 import { useProjectId } from "@/client/hooks/useProjectId"
+import ClipboardText from "@/client/components/ClipboardText"
 
 interface ConfigureStaticWebsiteModalProps {
   isOpen: boolean
@@ -54,9 +55,6 @@ export const ConfigureStaticWebsiteModal = ({
 
   const [webIndex, setWebIndex] = useState("")
   const [webListings, setWebListings] = useState(false)
-  const [copiedPublicUrl, setCopiedPublicUrl] = useState(false)
-  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
   useEffect(() => {
     if (!info) return
     setWebIndex(info.metadata?.["web-index"] ?? "")
@@ -70,11 +68,6 @@ export const ConfigureStaticWebsiteModal = ({
   const resetForm = () => {
     setWebIndex("")
     setWebListings(false)
-    setCopiedPublicUrl(false)
-    if (copyTimeoutRef.current) {
-      clearTimeout(copyTimeoutRef.current)
-      copyTimeoutRef.current = null
-    }
     updateMutation.reset()
   }
 
@@ -114,21 +107,6 @@ export const ConfigureStaticWebsiteModal = ({
     })
   }
 
-  const handleCopyPublicUrl = () => {
-    if (!publicUrl) return
-    navigator.clipboard
-      .writeText(publicUrl)
-      .then(() => {
-        setCopiedPublicUrl(true)
-        if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
-        copyTimeoutRef.current = setTimeout(() => {
-          setCopiedPublicUrl(false)
-          copyTimeoutRef.current = null
-        }, 2000)
-      })
-      .catch(() => {})
-  }
-
   const handleClose = () => {
     resetForm()
     onClose()
@@ -153,6 +131,8 @@ export const ConfigureStaticWebsiteModal = ({
       cancelButtonLabel={t`Cancel`}
       size="large"
       disableConfirmButton={isBusy || isUnchanged}
+      disableCancelButton={updateMutation.isPending}
+      disableCloseButton={updateMutation.isPending}
     >
       {isLoading ? (
         <Status status="progress" title={t`Loading Container Properties...`} className="mt-0" />
@@ -215,16 +195,9 @@ export const ConfigureStaticWebsiteModal = ({
               {publicUrl && (
                 <div className="relative">
                   <TextInput label={t`Public Access URL`} value={publicUrl} readOnly className="pr-10 text-xs" />
-                  <button
-                    type="button"
-                    onClick={handleCopyPublicUrl}
-                    title={copiedPublicUrl ? t`Copied!` : t`Copy URL`}
-                    aria-label={copiedPublicUrl ? t`Copied!` : t`Copy URL`}
-                    className="text-theme-light hover:text-theme-default absolute top-1/2 right-2 inline-flex items-center transition-colors"
-                    style={{ transform: "translateY(-50%)" }}
-                  >
-                    <Icon icon={copiedPublicUrl ? "checkCircle" : "contentCopy"} size="18" />
-                  </button>
+                  <div className="absolute top-1/2 right-2 -translate-y-1/2">
+                    <ClipboardText text={publicUrl} iconOnly iconVisible="always" />
+                  </div>
                 </div>
               )}
             </Stack>

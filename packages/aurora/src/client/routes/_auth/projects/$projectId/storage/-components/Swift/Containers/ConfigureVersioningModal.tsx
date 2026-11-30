@@ -141,6 +141,8 @@ export const ConfigureVersioningModal = ({
       cancelButtonLabel={t`Cancel`}
       size="large"
       disableConfirmButton={isBusy || isUnchanged || (versionsEnabled && !versionsLocation)}
+      disableCancelButton={updateMutation.isPending}
+      disableCloseButton={updateMutation.isPending}
     >
       {isLoading ? (
         <Status status="progress" title={t`Loading Container Properties...`} className="mt-0" />

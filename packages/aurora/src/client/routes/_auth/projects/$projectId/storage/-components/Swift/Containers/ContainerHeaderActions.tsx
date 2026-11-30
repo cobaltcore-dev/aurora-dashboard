@@ -27,7 +27,7 @@ interface ContainerHeaderActionsProps {
  * nothing is conditionally hidden: Swift has no `canUser`/policy wiring
  * anywhere in this area yet (see the TODO(perms) note in
  * `Swift/Containers/index.tsx`), so there is no source of truth to gate on.
- * All four items are always shown once the parent has real container data.
+ * All six items are always shown once the parent has real container data.
  */
 export const ContainerHeaderActions = ({ onOpenModal }: ContainerHeaderActionsProps) => {
   const { t } = useLingui()

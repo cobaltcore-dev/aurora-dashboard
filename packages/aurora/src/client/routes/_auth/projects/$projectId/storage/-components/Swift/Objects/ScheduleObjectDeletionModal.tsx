@@ -138,6 +138,8 @@ export const ScheduleObjectDeletionModal = ({
       cancelButtonLabel={t`Cancel`}
       size="large"
       disableConfirmButton={isBusy || !hasChanges}
+      disableCancelButton={isPending}
+      disableCloseButton={isPending}
     >
       {isLoading ? (
         <Status status="progress" title={t`Loading Object Properties...`} className="mt-0" />
