@@ -2625,6 +2625,9 @@ msgstr "Images deaktiviert"
 msgid "Images Deleted"
 msgstr "Images gelöscht"
 
+msgid "Index document"
+msgstr ""
+
 msgid "Ingress"
 msgstr "Ingress"
 
@@ -5263,6 +5266,9 @@ msgid "Versioning was successfully enabled for bucket \"{bucketName}\"."
 msgstr ""
 
 msgid "Versioning was successfully suspended for bucket \"{bucketName}\"."
+msgstr ""
+
+msgid "Versions container"
 msgstr ""
 
 msgid "Versions Deleted"

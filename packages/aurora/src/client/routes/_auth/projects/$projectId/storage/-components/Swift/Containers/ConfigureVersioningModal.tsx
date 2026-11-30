@@ -202,6 +202,7 @@ export const ConfigureVersioningModal = ({
               {versionsEnabled && (
                 <div className="pl-6">
                   <ComboBox
+                    label={t`Versions container`}
                     value={versionsLocation}
                     onChange={(value: string) => setVersionsLocation(value)}
                     onInputChange={handleContainerSearch}

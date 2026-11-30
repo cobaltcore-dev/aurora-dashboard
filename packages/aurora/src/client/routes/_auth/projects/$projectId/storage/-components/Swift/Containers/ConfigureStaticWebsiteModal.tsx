@@ -185,6 +185,7 @@ export const ConfigureStaticWebsiteModal = ({
                 />
                 <div className="pl-6">
                   <TextInput
+                    label={t`Index document`}
                     value={webIndex}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWebIndex(e.target.value)}
                     placeholder="index.html"
