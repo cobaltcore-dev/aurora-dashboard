@@ -185,16 +185,16 @@ Use only these spacing values. Do not invent arbitrary padding or margin classes
 
 Use only Juno theme tokens. Do not use raw Tailwind color classes (`text-gray-500`, `bg-red-100`, etc.).
 
-| Purpose                          | Token                                       |
-| -------------------------------- | ------------------------------------------- |
-| Standard body text               | `text-theme-default`                        |
-| Muted / secondary text           | `jn:text-theme-light` or `text-theme-light` |
-| High-emphasis keys               | `jn:text-theme-high`                        |
-| Error text inline                | `text-theme-error`                          |
-| Spinner accompanying text        | `text-juno-grey-light-1 text-sm`            |
-| Action toolbar header background | `jn:bg-theme-background-lvl-1`              |
-| Danger info box (background)     | `bg-theme-danger-10`                        |
-| Danger info box (text)           | `text-theme-danger`                         |
+| Purpose                          | Token                            |
+| -------------------------------- | -------------------------------- |
+| Standard body text               | `text-theme-default`             |
+| Muted / secondary text           | `text-theme-light`               |
+| High-emphasis keys               | `text-theme-high`                |
+| Error text inline                | `text-theme-error`               |
+| Spinner accompanying text        | `text-juno-grey-light-1 text-sm` |
+| Action toolbar header background | `bg-theme-background-lvl-1`      |
+| Danger info box (background)     | `bg-theme-danger-10`             |
+| Danger info box (text)           | `text-theme-danger`              |
 
 **`error` vs. `danger` variant distinction** — use `error` for system/operation failures (API error, mutation failed). Use `danger` for destructive or irreversible actions the user is about to take (delete confirmation). Never swap them for visual effect.
 
