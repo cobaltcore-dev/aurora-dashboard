@@ -112,6 +112,7 @@ export const ConfigureVersioningModal = ({
           ? versionsLocation
           : undefined,
       removeVersionsLocation: !versionsEnabled && wasVersioned ? true : undefined,
+      removeHistoryLocation: !versionsEnabled && wasVersioned && !!info?.historyLocation ? true : undefined,
     })
   }
 
