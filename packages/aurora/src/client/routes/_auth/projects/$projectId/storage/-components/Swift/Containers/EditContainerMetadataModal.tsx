@@ -43,9 +43,6 @@ interface EditContainerMetadataModalProps {
   container: ContainerSummary | null
   onClose: () => void
   onSuccess?: (containerName: string) => void
-  // Retained for API compatibility with callers, but intentionally NOT wired to
-  // a toast: container-update is recoverable, so failures are shown inline in the
-  // modal (see #1162). Kept optional so existing callers still type-check.
   onError?: (containerName: string, errorMessage: string) => void
 }
 
