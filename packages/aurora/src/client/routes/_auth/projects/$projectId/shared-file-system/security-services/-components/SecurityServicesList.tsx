@@ -33,10 +33,11 @@ export const SecurityServicesList = ({ projectId }: SecurityServicesListProps) =
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as SecurityServicesSearchParams
 
-  const { data, isLoading, error, dataUpdatedAt, refetch } = trpcReact.sharedFileSystem.listSecurityServices.useQuery(
-    { project_id: projectId },
-    { enabled: Boolean(projectId), retry: false }
-  )
+  const { data, isLoading, isFetching, error, dataUpdatedAt, refetch } =
+    trpcReact.sharedFileSystem.listSecurityServices.useQuery(
+      { project_id: projectId },
+      { enabled: Boolean(projectId), retry: false }
+    )
 
   const securityServices = data ?? []
 
@@ -50,6 +51,8 @@ export const SecurityServicesList = ({ projectId }: SecurityServicesListProps) =
     navigate({
       search: ((prev: SecurityServicesSearchParams) => ({ ...prev, ...update })) as unknown as true,
       replace: true,
+      // Only the query string changes: keep the scroll position (the router scrolls to top by default)
+      resetScroll: false,
     })
   }
 
@@ -129,7 +132,7 @@ export const SecurityServicesList = ({ projectId }: SecurityServicesListProps) =
 
   const matchingCount = visibleSecurityServices.length
   const totalCount = securityServices.length
-  const lastUpdatedText = dataUpdatedAt ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
+  const lastUpdatedText = dataUpdatedAt && !isFetching ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
@@ -152,66 +155,66 @@ export const SecurityServicesList = ({ projectId }: SecurityServicesListProps) =
           />
         </Stack>
 
-        {/* Zone 2 */}
+        {/* Zone 2+3 - filters, search and pills (Zone 2) plus item count and last-updated (Zone 3)
+            share one DataGridToolbar, per the Juno DataGrid header pattern (#1527). */}
         <DataGridToolbar>
-          <Stack distribution="between">
-            <FiltersInput filters={filterDefinitions} onChange={handleFilterSelect} />
-            <SearchInput
-              placeholder={t`Search by name or ID...`}
-              data-testid="searchbar"
-              value={localSearchTerm}
-              onInput={(e: React.FormEvent<HTMLInputElement>) => {
-                const v = e.currentTarget.value
-                setLocalSearchTerm(v)
-                clearTimeout(debounceTimer.current)
-                debounceTimer.current = window.setTimeout(() => {
-                  submittedSearchTerm.current = v
-                  handleSearchChange(v)
-                }, 500)
-              }}
-              onSearch={(v) => {
-                const term = typeof v === "string" ? v : ""
-                submittedSearchTerm.current = term
-                handleSearchChange(term)
-              }}
-              onClear={() => {
-                setLocalSearchTerm("")
-                submittedSearchTerm.current = ""
-                handleSearchChange("")
-              }}
-            />
-          </Stack>
-          {selectedFilters.length > 0 && (
-            <SelectedFilters
-              selectedFilters={selectedFilters}
-              filters={filterDefinitions}
-              onDelete={handleFilterRemove}
-              onClear={handleFiltersClear}
-            />
-          )}
-        </DataGridToolbar>
-
-        {/* Zone 3 - only once data has loaded (not loading, no error) */}
-        {!isLoading && !error && (
-          <DataGridToolbar>
-            <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-              <span>
-                {isFiltered ? (
-                  <Trans>
-                    {matchingCount} of {totalCount} security services
-                  </Trans>
-                ) : (
-                  <Trans>{totalCount} security services</Trans>
-                )}
-              </span>
-              {lastUpdatedText && (
-                <span>
-                  <Trans>Last updated: {lastUpdatedText}</Trans>
-                </span>
-              )}
+          <Stack direction="vertical" gap="2">
+            <Stack distribution="between">
+              <FiltersInput filters={filterDefinitions} onChange={handleFilterSelect} />
+              <SearchInput
+                placeholder={t`Search...`}
+                data-testid="searchbar"
+                value={localSearchTerm}
+                onInput={(e: React.FormEvent<HTMLInputElement>) => {
+                  const v = e.currentTarget.value
+                  setLocalSearchTerm(v)
+                  clearTimeout(debounceTimer.current)
+                  debounceTimer.current = window.setTimeout(() => {
+                    submittedSearchTerm.current = v
+                    handleSearchChange(v)
+                  }, 500)
+                }}
+                onSearch={(v) => {
+                  const term = typeof v === "string" ? v : ""
+                  submittedSearchTerm.current = term
+                  handleSearchChange(term)
+                }}
+                onClear={() => {
+                  setLocalSearchTerm("")
+                  submittedSearchTerm.current = ""
+                  handleSearchChange("")
+                }}
+              />
             </Stack>
-          </DataGridToolbar>
-        )}
+            {selectedFilters.length > 0 && (
+              <SelectedFilters
+                selectedFilters={selectedFilters}
+                filters={filterDefinitions}
+                onDelete={handleFilterRemove}
+                onClear={handleFiltersClear}
+              />
+            )}
+            {/* Zone 3 - item count + last-updated, only once data has loaded (not loading, no error) */}
+            {!isLoading && !error && (
+              <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+                <span>
+                  {isFiltered ? (
+                    <Trans>
+                      Showing {matchingCount} of {totalCount} security services
+                    </Trans>
+                  ) : (
+                    <Trans>Showing {matchingCount} security services</Trans>
+                  )}
+                </span>
+                {lastUpdatedText && (
+                  <span>
+                    <Trans>Last updated: {lastUpdatedText}</Trans>
+                  </span>
+                )}
+              </Stack>
+            )}
+          </Stack>
+        </DataGridToolbar>
       </Stack>
 
       <SecurityServiceListContainer

@@ -9,6 +9,7 @@ import {
 } from "@cloudoperators/juno-ui-components"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import { ShareNetworkTableRow } from "./ShareNetworkTableRow"
+import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 const COLUMN_COUNT = 4
 
@@ -60,11 +61,7 @@ export const ShareNetworkListContainer = ({
         <DataGridRow>
           <DataGridCell colSpan={COLUMN_COUNT}>
             {error.code === "UNAUTHORIZED" ? (
-              <Status
-                status="error"
-                title={t`Session Expired`}
-                body={t`Your session has expired. Sign in again to view share networks.`}
-              />
+              <SharedFileSystemUnauthorizedRedirect />
             ) : (
               <Status
                 status="error"

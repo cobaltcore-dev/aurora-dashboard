@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import {
   getSecurityServiceTypeLabel,
-  getSecurityServiceDisplayName,
   sortSecurityServices,
   matchesSecurityServiceSearch,
   filterSecurityServices,
@@ -33,28 +32,6 @@ describe("securityServiceUtils", () => {
       expect(getSecurityServiceTypeLabel("   ")).toBeUndefined()
       expect(getSecurityServiceTypeLabel(null)).toBeUndefined()
       expect(getSecurityServiceTypeLabel(undefined)).toBeUndefined()
-    })
-  })
-
-  describe("getSecurityServiceDisplayName", () => {
-    it("returns the name when present", () => {
-      const service: Pick<SecurityService, "id" | "name"> = { id: "sec-1", name: "My Service" }
-      expect(getSecurityServiceDisplayName(service)).toBe("My Service")
-    })
-
-    it("trims the name", () => {
-      const service: Pick<SecurityService, "id" | "name"> = { id: "sec-1", name: "  Spaced  " }
-      expect(getSecurityServiceDisplayName(service)).toBe("Spaced")
-    })
-
-    it("falls back to ID when name is missing", () => {
-      const service: Pick<SecurityService, "id" | "name"> = { id: "sec-1" }
-      expect(getSecurityServiceDisplayName(service)).toBe("sec-1")
-    })
-
-    it("falls back to ID when name is empty", () => {
-      const service: Pick<SecurityService, "id" | "name"> = { id: "sec-1", name: "" }
-      expect(getSecurityServiceDisplayName(service)).toBe("sec-1")
     })
   })
 

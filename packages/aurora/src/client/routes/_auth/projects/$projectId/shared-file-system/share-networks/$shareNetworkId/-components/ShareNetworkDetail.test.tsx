@@ -59,13 +59,7 @@ describe("ShareNetworkDetail", () => {
       <QueryClientProvider client={queryClient}>
         <I18nProvider i18n={i18n}>
           <PortalProvider>
-            <ShareNetworkDetail
-              projectId="proj-1"
-              shareNetworkId="net-123"
-              routeId="test-route"
-              activeTab="subnets"
-              onTabChange={vi.fn()}
-            />
+            <ShareNetworkDetail projectId="proj-1" shareNetworkId="net-123" activeTab="subnets" onTabChange={vi.fn()} />
           </PortalProvider>
         </I18nProvider>
       </QueryClientProvider>
@@ -84,7 +78,7 @@ describe("ShareNetworkDetail", () => {
     expect(screen.getByText("Loading Share Network Details...")).toBeInTheDocument()
   })
 
-  it("sets breadcrumb with ID while loading", async () => {
+  it("leaves the crumb to the layout while loading", async () => {
     const useSetBreadcrumbMock = await import("@/client/hooks/useSetBreadcrumb")
     const useSetBreadcrumb = vi.mocked(useSetBreadcrumbMock.useSetBreadcrumb)
     vi.mocked(trpcReact.sharedFileSystem.getShareNetworkById.useQuery).mockReturnValue({
@@ -96,10 +90,11 @@ describe("ShareNetworkDetail", () => {
 
     renderComponent()
 
-    expect(useSetBreadcrumb).toHaveBeenCalledWith("test-route", "net-123")
+    // The crumb belongs to the share network layout (ShareNetworkLayout), not to the detail page
+    expect(useSetBreadcrumb).not.toHaveBeenCalled()
   })
 
-  it("sets breadcrumb with name on success", async () => {
+  it("leaves the crumb to the layout on success", async () => {
     const useSetBreadcrumbMock = await import("@/client/hooks/useSetBreadcrumb")
     const useSetBreadcrumb = vi.mocked(useSetBreadcrumbMock.useSetBreadcrumb)
     vi.mocked(trpcReact.sharedFileSystem.getShareNetworkById.useQuery).mockReturnValue({
@@ -111,7 +106,8 @@ describe("ShareNetworkDetail", () => {
 
     renderComponent()
 
-    expect(useSetBreadcrumb).toHaveBeenCalledWith("test-route", "My Network")
+    // The crumb belongs to the share network layout (ShareNetworkLayout), not to the detail page
+    expect(useSetBreadcrumb).not.toHaveBeenCalled()
   })
 
   it("renders header with name when network has name", () => {

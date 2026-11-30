@@ -146,7 +146,7 @@ describe("ShareNetworksList", () => {
 
     expect(screen.getByTestId("share-network-row-net-1")).toBeInTheDocument()
     expect(screen.queryByTestId("share-network-row-net-2")).not.toBeInTheDocument()
-    expect(screen.getByText("1 of 3 share networks")).toBeInTheDocument()
+    expect(screen.getByText("Showing 1 of 3 share networks")).toBeInTheDocument()
   })
 
   it("filters by ID in URL", () => {
@@ -159,7 +159,7 @@ describe("ShareNetworksList", () => {
 
     expect(screen.getByTestId("share-network-row-net-3")).toBeInTheDocument()
     expect(screen.queryByTestId("share-network-row-net-1")).not.toBeInTheDocument()
-    expect(screen.getByText("1 of 3 share networks")).toBeInTheDocument()
+    expect(screen.getByText("Showing 1 of 3 share networks")).toBeInTheDocument()
   })
 
   it("sorts by subnet_count descending with missing values last", () => {

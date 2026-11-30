@@ -49,6 +49,8 @@ function ShareNetworkDetailRoute() {
         tab: newTab === DEFAULT_SHARE_NETWORK_DETAILS_TAB ? undefined : newTab,
       }),
       replace: true,
+      // Only the query string changes: keep the scroll position (the router scrolls to top by default)
+      resetScroll: false,
     })
   }
 
@@ -57,7 +59,6 @@ function ShareNetworkDetailRoute() {
       key={shareNetworkId}
       projectId={projectId}
       shareNetworkId={shareNetworkId}
-      routeId={Route.id}
       activeTab={tab}
       onTabChange={handleTabChange}
     />

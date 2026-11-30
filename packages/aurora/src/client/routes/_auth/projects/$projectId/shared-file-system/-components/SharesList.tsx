@@ -9,7 +9,7 @@ import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
 import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters"
 import { Filter, SelectedFilter } from "@/client/components/ListToolbar/types"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
-import type { SharesSearchParams } from "@/client/routes/_auth/projects/$projectId/shared-file-system/index"
+import type { SharesSearchParams } from "@/client/routes/_auth/projects/$projectId/shared-file-system/shares/index"
 import {
   SHARE_STATUS_FILTER_VALUES,
   SHARE_PROTOCOL_FILTER_VALUES,
@@ -43,7 +43,7 @@ export const SharesList = ({ projectId }: SharesListProps) => {
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as SharesSearchParams
 
-  const { data, isLoading, error, dataUpdatedAt, refetch } = trpcReact.sharedFileSystem.listShares.useQuery(
+  const { data, isLoading, isFetching, error, dataUpdatedAt, refetch } = trpcReact.sharedFileSystem.listShares.useQuery(
     { project_id: projectId },
     { enabled: Boolean(projectId), retry: false }
   )
@@ -66,6 +66,8 @@ export const SharesList = ({ projectId }: SharesListProps) => {
     navigate({
       search: ((prev: SharesSearchParams) => ({ ...prev, ...update })) as unknown as true,
       replace: true,
+      // Only the query string changes: keep the scroll position (the router scrolls to top by default)
+      resetScroll: false,
     })
   }
 
@@ -187,7 +189,7 @@ export const SharesList = ({ projectId }: SharesListProps) => {
 
   const matchingCount = visibleShares.length
   const totalCount = shares.length
-  const lastUpdatedText = dataUpdatedAt ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
+  const lastUpdatedText = dataUpdatedAt && !isFetching ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
@@ -208,7 +210,8 @@ export const SharesList = ({ projectId }: SharesListProps) => {
           />
         </Stack>
 
-        {/* Zone 2 */}
+        {/* Zone 2+3 - filters, search and pills (Zone 2) plus item count and last-updated (Zone 3)
+            share one DataGridToolbar, per the Juno DataGrid header pattern (#1527). */}
         <DataGridToolbar>
           <Stack direction="vertical" gap="2">
             <Stack distribution="between" alignment="center">
@@ -219,7 +222,7 @@ export const SharesList = ({ projectId }: SharesListProps) => {
                 onChange={handleFilterSelect}
               />
               <SearchInput
-                placeholder={t`Search by name or ID...`}
+                placeholder={t`Search...`}
                 data-testid="searchbar"
                 value={localSearchTerm}
                 onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -251,30 +254,27 @@ export const SharesList = ({ projectId }: SharesListProps) => {
                 onClear={handleFiltersClear}
               />
             )}
+            {/* Zone 3 - item count + last-updated, only once data has loaded (not loading, no error) */}
+            {!isLoading && !error && (
+              <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+                <span>
+                  {isFiltered ? (
+                    <Trans>
+                      Showing {matchingCount} of {totalCount} shares
+                    </Trans>
+                  ) : (
+                    <Trans>Showing {matchingCount} shares</Trans>
+                  )}
+                </span>
+                {lastUpdatedText && (
+                  <span>
+                    <Trans>Last updated: {lastUpdatedText}</Trans>
+                  </span>
+                )}
+              </Stack>
+            )}
           </Stack>
         </DataGridToolbar>
-
-        {/* Zone 3 - only once data has loaded (not loading, no error) */}
-        {!isLoading && !error && (
-          <DataGridToolbar>
-            <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-              <span>
-                {isFiltered ? (
-                  <Trans>
-                    {matchingCount} of {totalCount} shares
-                  </Trans>
-                ) : (
-                  <Trans>{totalCount} shares</Trans>
-                )}
-              </span>
-              {lastUpdatedText && (
-                <span>
-                  <Trans>Last updated: {lastUpdatedText}</Trans>
-                </span>
-              )}
-            </Stack>
-          </DataGridToolbar>
-        )}
       </Stack>
 
       <ShareListContainer

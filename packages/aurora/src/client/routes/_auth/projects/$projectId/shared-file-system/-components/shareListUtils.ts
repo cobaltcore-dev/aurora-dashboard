@@ -3,6 +3,7 @@ import {
   SHARE_STATUS_VALUES,
   SHARE_PROTOCOL_VALUES,
   SHARE_FILTER_OTHER,
+  SHARE_PROTOCOL_LABELS,
   type ShareStatusFilter,
   type ShareProtocolFilter,
   type ShareVisibilityFilter,
@@ -68,10 +69,21 @@ export function getShareTypeLabel(share: Share): string | undefined {
 }
 
 /**
- * Returns the display name for a share, falling back to its ID.
+ * Returns the display name of any Shared File System resource (share, snapshot, share network,
+ * security service), falling back to its ID when the name is missing or blank.
  */
-export function getShareDisplayName(share: Share): string {
-  return share.name?.trim() || share.id
+export function getSharedFileSystemDisplayName(item: { id: string; name?: string | null }): string {
+  return item.name?.trim() || item.id
+}
+
+/**
+ * Returns the protocol label (NFS, CIFS, CephFS, …) for a share or snapshot protocol,
+ * the trimmed raw value for an unknown protocol, or undefined when it is missing or blank.
+ */
+export function getShareProtocolLabel(proto: string | null | undefined): string | undefined {
+  const value = proto?.trim()
+  if (!value) return undefined
+  return SHARE_PROTOCOL_LABELS[value.toLowerCase() as keyof typeof SHARE_PROTOCOL_LABELS] ?? value
 }
 
 /**
@@ -155,7 +167,8 @@ export function filterShares(shares: Share[], searchTerm: string, filters: Share
 
     // Availability Zone filter
     if (filters.availabilityZone) {
-      if (share.availability_zone !== filters.availabilityZone) return false
+      // Options come from getDistinctValues, which trims, so compare trimmed values
+      if (share.availability_zone?.trim() !== filters.availabilityZone) return false
     }
 
     // Visibility filter
@@ -181,8 +194,8 @@ export function sortShares(shares: Share[], sortBy: ShareSortKey, sortDirection:
 
     switch (sortBy) {
       case "name": {
-        const nameA = getShareDisplayName(a)
-        const nameB = getShareDisplayName(b)
+        const nameA = getSharedFileSystemDisplayName(a)
+        const nameB = getSharedFileSystemDisplayName(b)
         comparison = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: "base" })
         break
       }
@@ -232,8 +245,8 @@ export function sortShares(shares: Share[], sortBy: ShareSortKey, sortDirection:
 
     // Tie-break: compare display names, then IDs
     if (comparison === 0) {
-      const nameA = getShareDisplayName(a)
-      const nameB = getShareDisplayName(b)
+      const nameA = getSharedFileSystemDisplayName(a)
+      const nameB = getSharedFileSystemDisplayName(b)
       comparison = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: "base" })
     }
     if (comparison === 0) {

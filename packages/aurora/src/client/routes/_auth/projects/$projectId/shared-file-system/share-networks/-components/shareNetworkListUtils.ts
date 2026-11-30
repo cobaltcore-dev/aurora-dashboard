@@ -1,15 +1,11 @@
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import {
+  getSharedFileSystemDisplayName,
+  parseManilaTimestamp,
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 
 export const SHARE_NETWORK_SORT_KEYS = ["name", "subnet_count", "created_at"] as const
 export type ShareNetworkSortKey = (typeof SHARE_NETWORK_SORT_KEYS)[number]
-
-/**
- * Returns the display name for a share network, falling back to its ID.
- */
-export function getShareNetworkDisplayName(shareNetwork: ShareNetwork): string {
-  return shareNetwork.name?.trim() || shareNetwork.id
-}
 
 /**
  * Returns the subnet count, or undefined if the array is missing or not an array.
@@ -55,8 +51,8 @@ export function sortShareNetworks(
 
     switch (sortBy) {
       case "name": {
-        const nameA = getShareNetworkDisplayName(a)
-        const nameB = getShareNetworkDisplayName(b)
+        const nameA = getSharedFileSystemDisplayName(a)
+        const nameB = getSharedFileSystemDisplayName(b)
         comparison = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: "base" })
         break
       }
@@ -96,8 +92,8 @@ export function sortShareNetworks(
 
     // Tie-break: compare display names, then IDs
     if (comparison === 0) {
-      const nameA = getShareNetworkDisplayName(a)
-      const nameB = getShareNetworkDisplayName(b)
+      const nameA = getSharedFileSystemDisplayName(a)
+      const nameB = getSharedFileSystemDisplayName(b)
       comparison = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: "base" })
     }
     if (comparison === 0) {

@@ -162,7 +162,7 @@ describe("ShareTableRow", () => {
 
   describe("Navigation", () => {
     const expectedNavigation = {
-      to: "/projects/$projectId/shared-file-system/$shareId",
+      to: "/projects/$projectId/shared-file-system/shares/$shareId",
       params: { projectId: "proj-1", shareId: "share-123" },
     }
 

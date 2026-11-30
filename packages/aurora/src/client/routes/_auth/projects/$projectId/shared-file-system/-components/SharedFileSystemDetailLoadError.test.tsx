@@ -7,6 +7,11 @@ import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import { SharedFileSystemDetailLoadError } from "./SharedFileSystemDetailLoadError"
 
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+)
+
 const { mockNavigate } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
 }))
@@ -175,8 +180,7 @@ describe("SharedFileSystemDetailLoadError", () => {
       })
     })
 
-    it("navigates to share-networks when backTarget is 'share-networks' (UNAUTHORIZED)", async () => {
-      const user = userEvent.setup()
+    it("redirects to Sign-in instead of showing Back to Share Networks on UNAUTHORIZED (share-networks)", () => {
       const error = { data: { code: "UNAUTHORIZED" } }
       const onRetry = vi.fn()
 
@@ -194,14 +198,8 @@ describe("SharedFileSystemDetailLoadError", () => {
         { wrapper: TestWrapper }
       )
 
-      expect(screen.getByText("Back to Share Networks")).toBeInTheDocument()
-      const backButton = screen.getByRole("button", { name: "Back to Share Networks" })
-      await user.click(backButton)
-
-      expect(mockNavigate).toHaveBeenCalledWith({
-        to: "/projects/$projectId/shared-file-system/share-networks",
-        params: { projectId: "proj-1" },
-      })
+      expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Back to Share Networks" })).not.toBeInTheDocument()
     })
 
     it("navigates to share-networks when backTarget is 'share-networks' (generic error)", async () => {
@@ -256,7 +254,7 @@ describe("SharedFileSystemDetailLoadError", () => {
       await user.click(backButton)
 
       expect(mockNavigate).toHaveBeenCalledWith({
-        to: "/projects/$projectId/shared-file-system",
+        to: "/projects/$projectId/shared-file-system/shares",
         params: { projectId: "proj-1" },
       })
     })
@@ -290,8 +288,7 @@ describe("SharedFileSystemDetailLoadError", () => {
       })
     })
 
-    it("navigates to security-services when backTarget is 'security-services' (UNAUTHORIZED)", async () => {
-      const user = userEvent.setup()
+    it("redirects to Sign-in instead of showing Back to Security Services on UNAUTHORIZED (security-services)", () => {
       const error = { data: { code: "UNAUTHORIZED" } }
       const onRetry = vi.fn()
 
@@ -309,14 +306,8 @@ describe("SharedFileSystemDetailLoadError", () => {
         { wrapper: TestWrapper }
       )
 
-      expect(screen.getByText("Back to Security Services")).toBeInTheDocument()
-      const backButton = screen.getByRole("button", { name: "Back to Security Services" })
-      await user.click(backButton)
-
-      expect(mockNavigate).toHaveBeenCalledWith({
-        to: "/projects/$projectId/shared-file-system/security-services",
-        params: { projectId: "proj-1" },
-      })
+      expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Back to Security Services" })).not.toBeInTheDocument()
     })
 
     it("navigates to security-services when backTarget is 'security-services' (generic error)", async () => {

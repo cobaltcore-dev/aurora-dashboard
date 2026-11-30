@@ -3,7 +3,7 @@ import { trpcReact } from "@/client/trpcClient"
 import { Status } from "@cloudoperators/juno-ui-components"
 import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
-import { getShareDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
 import { ShareDetailsView } from "./ShareDetailsView"
 import type { ShareDetailsTab } from "./shareDetailUtils"
@@ -50,7 +50,7 @@ export function ShareDetail({ projectId, shareId, routeId, activeTab, onTabChang
   } = trpcReact.sharedFileSystem.getShareById.useQuery({ project_id: projectId, shareId }, { retry: false })
 
   // Set breadcrumb before any early return: show the ID while loading/error, the name on success
-  useSetBreadcrumb(routeId, share ? getShareDisplayName(share) : shareId)
+  useSetBreadcrumb(routeId, share ? getSharedFileSystemDisplayName(share) : shareId)
 
   if (status === "pending") {
     return <Status status="progress" title={t`Loading Share Details...`} />
@@ -62,7 +62,7 @@ export function ShareDetail({ projectId, shareId, routeId, activeTab, onTabChang
 
   return (
     <>
-      <ContentHeader title={getShareDisplayName(share)} projectId={projectId} />
+      <ContentHeader title={getSharedFileSystemDisplayName(share)} projectId={projectId} />
       <ShareDetailsView share={share} projectId={projectId} activeTab={activeTab} onTabChange={onTabChange} />
     </>
   )

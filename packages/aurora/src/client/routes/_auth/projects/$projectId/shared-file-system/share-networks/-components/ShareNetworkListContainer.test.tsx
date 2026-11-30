@@ -7,6 +7,11 @@ import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import { ShareNetworkListContainer } from "./ShareNetworkListContainer"
 
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+)
+
 // Mock router and hooks
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -87,13 +92,12 @@ describe("ShareNetworkListContainer", () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
-  it("renders UNAUTHORIZED error without Try Again button", () => {
+  it("redirects to Sign-in on UNAUTHORIZED, without Try Again", () => {
     renderComponent({
       error: { code: "UNAUTHORIZED" },
     })
 
-    expect(screen.getByText("Session Expired")).toBeInTheDocument()
-    expect(screen.getByText("Your session has expired. Sign in again to view share networks.")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

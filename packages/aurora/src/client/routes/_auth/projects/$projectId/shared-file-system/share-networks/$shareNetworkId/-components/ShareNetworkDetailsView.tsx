@@ -15,6 +15,8 @@ import { isShareNetworkDetailsTab, type ShareNetworkDetailsTab } from "./shareNe
 interface ShareNetworkDetailsViewProps {
   shareNetwork: ShareNetwork
   projectId: string
+  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
+  viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
 }
@@ -22,6 +24,7 @@ interface ShareNetworkDetailsViewProps {
 export function ShareNetworkDetailsView({
   shareNetwork,
   projectId,
+  viaShareId,
   activeTab,
   onTabChange,
 }: ShareNetworkDetailsViewProps) {
@@ -95,6 +98,8 @@ export function ShareNetworkDetailsView({
 
         {activeTab === "security-services" && (
           <ShareNetworkSecurityServicesTable
+            shareNetworkId={shareNetwork.id}
+            viaShareId={viaShareId}
             securityServices={securityServices}
             isLoading={isLoadingSecurityServices}
             error={securityServicesError}

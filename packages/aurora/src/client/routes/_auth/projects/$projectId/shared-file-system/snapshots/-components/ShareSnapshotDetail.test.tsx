@@ -7,6 +7,11 @@ import { i18n } from "@lingui/core"
 import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
 import { ShareSnapshotDetail, ShareSnapshotLoadError } from "./ShareSnapshotDetail"
 
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+)
+
 const { mockGetSnapshotByIdQuery, mockSetBreadcrumb, mockNavigate } = vi.hoisted(() => ({
   mockGetSnapshotByIdQuery: vi.fn(),
   mockSetBreadcrumb: vi.fn(),
@@ -80,7 +85,7 @@ describe("ShareSnapshotLoadError", () => {
     await user.click(backButton)
 
     expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system",
+      to: "/projects/$projectId/shared-file-system/shares",
       params: { projectId: "proj-1" },
     })
 
@@ -108,14 +113,13 @@ describe("ShareSnapshotLoadError", () => {
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 
-  it("renders UNAUTHORIZED error without retry", () => {
+  it("redirects to Sign-in on UNAUTHORIZED, without retry", () => {
     const error = { data: { code: "UNAUTHORIZED" } }
     const onRetry = vi.fn()
 
     render(<ShareSnapshotLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
-    expect(screen.getByText("Session Expired")).toBeInTheDocument()
-    expect(screen.getByText("The session has expired. Sign in again to continue.")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

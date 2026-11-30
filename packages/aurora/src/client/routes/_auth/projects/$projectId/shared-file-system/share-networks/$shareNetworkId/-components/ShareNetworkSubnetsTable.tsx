@@ -69,7 +69,7 @@ export const ShareNetworkSubnetsTable = ({ subnets, projectId, networksAvailable
           subnets.map((subnet, index) => (
             <DataGridRow key={subnet.id ?? `subnet-${index}`}>
               <DataGridCell>
-                {subnet.id ? <ClipboardText text={subnet.id} truncateAt={13} /> : EMPTY_VALUE}
+                {subnet.id ? <ClipboardText text={subnet.id} className="wrap-anywhere" /> : EMPTY_VALUE}
               </DataGridCell>
               <DataGridCell>{subnet.availability_zone || EMPTY_VALUE}</DataGridCell>
               <DataGridCell>
@@ -96,7 +96,7 @@ export const ShareNetworkSubnetsTable = ({ subnets, projectId, networksAvailable
               </DataGridCell>
               <DataGridCell>
                 {subnet.neutron_subnet_id ? (
-                  <ClipboardText text={subnet.neutron_subnet_id} truncateAt={13} />
+                  <ClipboardText text={subnet.neutron_subnet_id} className="wrap-anywhere" />
                 ) : (
                   EMPTY_VALUE
                 )}

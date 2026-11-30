@@ -5,7 +5,7 @@ import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
 import { ShareSnapshotDetailsView } from "./ShareSnapshotDetailsView"
-import { getShareSnapshotDisplayName } from "./shareSnapshotDetailUtils"
+import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 
 interface ShareSnapshotLoadErrorProps {
   error: unknown
@@ -44,7 +44,7 @@ export function ShareSnapshotDetail({ projectId, snapshotId, routeId }: ShareSna
   } = trpcReact.sharedFileSystem.getSnapshotById.useQuery({ project_id: projectId, snapshotId }, { retry: false })
 
   // Set breadcrumb before any early return: the ID while loading/error, the name on success
-  useSetBreadcrumb(routeId, snapshot ? getShareSnapshotDisplayName(snapshot) : snapshotId)
+  useSetBreadcrumb(routeId, snapshot ? getSharedFileSystemDisplayName(snapshot) : snapshotId)
 
   if (status === "pending") {
     return <Status status="progress" title={t`Loading Share Snapshot Details...`} />
@@ -56,7 +56,7 @@ export function ShareSnapshotDetail({ projectId, snapshotId, routeId }: ShareSna
 
   return (
     <>
-      <ContentHeader title={getShareSnapshotDisplayName(snapshot)} projectId={projectId} />
+      <ContentHeader title={getSharedFileSystemDisplayName(snapshot)} projectId={projectId} />
       <ShareSnapshotDetailsView snapshot={snapshot} projectId={projectId} />
     </>
   )

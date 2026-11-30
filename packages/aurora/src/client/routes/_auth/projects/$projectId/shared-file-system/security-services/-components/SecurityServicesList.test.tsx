@@ -9,6 +9,11 @@ import type { SecurityService } from "@/server/SharedFileSystem/types/securitySe
 import { trpcReact } from "@/client/trpcClient"
 import { SecurityServicesList } from "./SecurityServicesList"
 
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+)
+
 // Mock useParams, useSearch, useNavigate
 let mockSearchParams: Record<string, unknown> = {}
 
@@ -174,7 +179,7 @@ describe("SecurityServicesList", () => {
 
     expect(screen.getByTestId("security-service-row-sec-1")).toBeInTheDocument()
     expect(screen.queryByTestId("security-service-row-sec-2")).not.toBeInTheDocument()
-    expect(screen.getByText("1 of 3 security services")).toBeInTheDocument()
+    expect(screen.getByText("Showing 1 of 3 security services")).toBeInTheDocument()
   })
 
   it("filters by search term matching ID", () => {
@@ -187,7 +192,7 @@ describe("SecurityServicesList", () => {
 
     expect(screen.getByTestId("security-service-row-sec-3")).toBeInTheDocument()
     expect(screen.queryByTestId("security-service-row-sec-1")).not.toBeInTheDocument()
-    expect(screen.getByText("1 of 3 security services")).toBeInTheDocument()
+    expect(screen.getByText("Showing 1 of 3 security services")).toBeInTheDocument()
   })
 
   it("sorts by type ascending with missing values last", () => {
@@ -295,7 +300,7 @@ describe("SecurityServicesList", () => {
 
     renderComponent()
 
-    expect(screen.getByText("3 security services")).toBeInTheDocument()
+    expect(screen.getByText("Showing 3 security services")).toBeInTheDocument()
     expect(screen.getByText(/last updated/i)).toBeInTheDocument()
   })
 
@@ -307,7 +312,7 @@ describe("SecurityServicesList", () => {
 
     renderComponent()
 
-    expect(screen.getByText("1 of 3 security services")).toBeInTheDocument()
+    expect(screen.getByText("Showing 1 of 3 security services")).toBeInTheDocument()
   })
 
   it("hides Zone 3 while loading", () => {
@@ -348,7 +353,7 @@ describe("SecurityServicesList", () => {
     expect(screen.queryByTestId("security-services-table")).not.toBeInTheDocument()
   })
 
-  it("renders 401 and generic error states in the grid (smoke)", () => {
+  it("renders the 401 redirect and generic error states in the grid (smoke)", () => {
     const error = new TRPCClientError("unauthorized")
     Object.defineProperty(error, "data", { value: { code: "UNAUTHORIZED" } })
     vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue(
@@ -358,6 +363,6 @@ describe("SecurityServicesList", () => {
     renderComponent()
 
     expect(screen.getByTestId("security-services-table")).toBeInTheDocument()
-    expect(screen.getByText("Session Expired")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
   })
 })

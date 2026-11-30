@@ -316,13 +316,13 @@ describe("SharesList", () => {
     )
 
     renderComponent()
-    expect(screen.getByText("6 shares")).toBeInTheDocument()
+    expect(screen.getByText("Showing 6 shares")).toBeInTheDocument()
 
     // With filter
     cleanup()
     mockSearchParams = { status: "available" }
     renderComponent()
-    expect(screen.getByText(/1 of 6 shares/)).toBeInTheDocument()
+    expect(screen.getByText("Showing 1 of 6 shares")).toBeInTheDocument()
   })
 
   it("shows last updated time", () => {

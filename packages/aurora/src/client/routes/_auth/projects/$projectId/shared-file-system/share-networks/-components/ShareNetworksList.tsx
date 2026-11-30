@@ -24,10 +24,11 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as ShareNetworksSearchParams
 
-  const { data, isLoading, error, dataUpdatedAt, refetch } = trpcReact.sharedFileSystem.listShareNetworks.useQuery(
-    { project_id: projectId },
-    { enabled: Boolean(projectId), retry: false }
-  )
+  const { data, isLoading, isFetching, error, dataUpdatedAt, refetch } =
+    trpcReact.sharedFileSystem.listShareNetworks.useQuery(
+      { project_id: projectId },
+      { enabled: Boolean(projectId), retry: false }
+    )
 
   const shareNetworks = data ?? []
 
@@ -40,6 +41,8 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
     navigate({
       search: ((prev: ShareNetworksSearchParams) => ({ ...prev, ...update })) as unknown as true,
       replace: true,
+      // Only the query string changes: keep the scroll position (the router scrolls to top by default)
+      resetScroll: false,
     })
   }
 
@@ -87,7 +90,7 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
 
   const matchingCount = visibleShareNetworks.length
   const totalCount = shareNetworks.length
-  const lastUpdatedText = dataUpdatedAt ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
+  const lastUpdatedText = dataUpdatedAt && !isFetching ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
@@ -110,57 +113,57 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
           />
         </Stack>
 
-        {/* Zone 2 */}
+        {/* Zone 2+3 - filters, search and pills (Zone 2) plus item count and last-updated (Zone 3)
+            share one DataGridToolbar, per the Juno DataGrid header pattern (#1527). */}
         <DataGridToolbar>
-          <Stack distribution="end">
-            <SearchInput
-              placeholder={t`Search by name or ID...`}
-              data-testid="searchbar"
-              value={localSearchTerm}
-              onInput={(e: React.FormEvent<HTMLInputElement>) => {
-                const v = e.currentTarget.value
-                setLocalSearchTerm(v)
-                clearTimeout(debounceTimer.current)
-                debounceTimer.current = window.setTimeout(() => {
-                  submittedSearchTerm.current = v
-                  handleSearchChange(v)
-                }, 500)
-              }}
-              onSearch={(v) => {
-                const term = typeof v === "string" ? v : ""
-                submittedSearchTerm.current = term
-                handleSearchChange(term)
-              }}
-              onClear={() => {
-                setLocalSearchTerm("")
-                submittedSearchTerm.current = ""
-                handleSearchChange("")
-              }}
-            />
+          <Stack direction="vertical" gap="2">
+            <Stack distribution="end">
+              <SearchInput
+                placeholder={t`Search...`}
+                data-testid="searchbar"
+                value={localSearchTerm}
+                onInput={(e: React.FormEvent<HTMLInputElement>) => {
+                  const v = e.currentTarget.value
+                  setLocalSearchTerm(v)
+                  clearTimeout(debounceTimer.current)
+                  debounceTimer.current = window.setTimeout(() => {
+                    submittedSearchTerm.current = v
+                    handleSearchChange(v)
+                  }, 500)
+                }}
+                onSearch={(v) => {
+                  const term = typeof v === "string" ? v : ""
+                  submittedSearchTerm.current = term
+                  handleSearchChange(term)
+                }}
+                onClear={() => {
+                  setLocalSearchTerm("")
+                  submittedSearchTerm.current = ""
+                  handleSearchChange("")
+                }}
+              />
+            </Stack>
+            {/* Zone 3 - item count + last-updated, only once data has loaded (not loading, no error) */}
+            {!isLoading && !error && (
+              <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+                <span>
+                  {isFiltered ? (
+                    <Trans>
+                      Showing {matchingCount} of {totalCount} share networks
+                    </Trans>
+                  ) : (
+                    <Trans>Showing {matchingCount} share networks</Trans>
+                  )}
+                </span>
+                {lastUpdatedText && (
+                  <span>
+                    <Trans>Last updated: {lastUpdatedText}</Trans>
+                  </span>
+                )}
+              </Stack>
+            )}
           </Stack>
         </DataGridToolbar>
-
-        {/* Zone 3 - only once data has loaded (not loading, no error) */}
-        {!isLoading && !error && (
-          <DataGridToolbar>
-            <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-              <span>
-                {isFiltered ? (
-                  <Trans>
-                    {matchingCount} of {totalCount} share networks
-                  </Trans>
-                ) : (
-                  <Trans>{totalCount} share networks</Trans>
-                )}
-              </span>
-              {lastUpdatedText && (
-                <span>
-                  <Trans>Last updated: {lastUpdatedText}</Trans>
-                </span>
-              )}
-            </Stack>
-          </DataGridToolbar>
-        )}
       </Stack>
 
       <ShareNetworkListContainer

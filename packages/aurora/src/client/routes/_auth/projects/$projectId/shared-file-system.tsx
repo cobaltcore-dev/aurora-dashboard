@@ -15,6 +15,7 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { RouteError } from "@/client/components/Errors/RouteError"
 import type { RouteInfo } from "@/client/routes/routeInfo"
+import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-system")({
   staticData: {
@@ -49,6 +50,7 @@ function SharedFileSystemScopeError({ error }: { error: unknown }) {
   const router = useRouter()
   const { t } = useLingui()
   const code = (error as { data?: { code?: string } } | undefined)?.data?.code
+  if (code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
   if (code === "FORBIDDEN")
     return (
       <Status
@@ -59,10 +61,7 @@ function SharedFileSystemScopeError({ error }: { error: unknown }) {
     )
   return (
     <Stack direction="vertical">
-      <RouteError
-        error={error}
-        title={code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Shared File System`}
-      />
+      <RouteError error={error} title={t`Failed to Load Shared File System`} />
       <Button size="xs" label={t`Try again`} onClick={() => void router.invalidate()} />
     </Stack>
   )
@@ -70,31 +69,53 @@ function SharedFileSystemScopeError({ error }: { error: unknown }) {
 
 type MatchRouteId = { routeId: string }
 
+/** What the current page shows, decided by the deepest matched route (nested SFS routes, #routing). */
+type SharedFileSystemPage =
+  "shares" | "share-networks" | "security-services" | "share" | "snapshot" | "share-network" | "security-service"
+
+function resolveSharedFileSystemPage(matches: MatchRouteId[]): SharedFileSystemPage {
+  const leaf = matches[matches.length - 1]?.routeId ?? ""
+  // Most specific first: a security service under a share network under a share includes every parent's ID
+  if (leaf.includes("$securityServiceId")) return "security-service"
+  if (leaf.includes("$shareNetworkId")) return "share-network"
+  if (leaf.includes("$snapshotId")) return "snapshot"
+  if (leaf.includes("$shareId")) return "share"
+  if (leaf.includes("/shared-file-system/share-networks")) return "share-networks"
+  if (leaf.includes("/shared-file-system/security-services")) return "security-services"
+  return "shares"
+}
+
+const DETAIL_PAGES: ReadonlySet<SharedFileSystemPage> = new Set([
+  "share",
+  "snapshot",
+  "share-network",
+  "security-service",
+])
+
 function resolveSharedFileSystemAccess(
-  matches: MatchRouteId[],
+  page: SharedFileSystemPage,
   permissions: ReturnType<typeof useSharedFileSystemPermissions>
 ): boolean {
-  const inShareNetworks = matches.some((m) => m.routeId.includes("/share-networks"))
-  const inSecurityServices = matches.some((m) => m.routeId.includes("/security-services"))
-  const isShareDetail = matches.some((m) => m.routeId.includes("$shareId"))
-  const isSnapshotDetail = matches.some((m) => m.routeId.includes("$snapshotId"))
-  const isShareNetworkDetail = matches.some((m) => m.routeId.includes("$shareNetworkId"))
-  const isSecurityServiceDetail = matches.some((m) => m.routeId.includes("$securityServiceId"))
-
-  if (inShareNetworks) {
-    return isShareNetworkDetail ? permissions.canReadShareNetworks : permissions.canListShareNetworks
+  switch (page) {
+    case "security-service":
+      return permissions.canReadSecurityServices
+    case "share-network":
+      return permissions.canReadShareNetworks
+    case "snapshot":
+      return permissions.canReadSnapshots
+    case "share":
+      return permissions.canReadShares
+    case "share-networks":
+      return permissions.canListShareNetworks
+    case "security-services":
+      return permissions.canListSecurityServices
+    case "shares":
+      return permissions.canListShares
   }
-  if (inSecurityServices) {
-    return isSecurityServiceDetail ? permissions.canReadSecurityServices : permissions.canListSecurityServices
-  }
-  // Shares section
-  if (isSnapshotDetail) return permissions.canReadSnapshots
-  if (isShareDetail) return permissions.canReadShares
-  return permissions.canListShares
 }
 
 const TAB_PATHS = {
-  shares: "/projects/$projectId/shared-file-system",
+  shares: "/projects/$projectId/shared-file-system/shares",
   "share-networks": "/projects/$projectId/shared-file-system/share-networks",
   "security-services": "/projects/$projectId/shared-file-system/security-services",
 } as const
@@ -104,18 +125,15 @@ function SharedFileSystemLayout() {
   const { t } = useLingui()
   const navigate = useNavigate()
   const matches = useMatches()
-  const isDetail = matches.some((m) =>
-    ["$shareId", "$snapshotId", "$shareNetworkId", "$securityServiceId"].some((p) => m.routeId.includes(p))
-  )
-  const tab = matches.some((m) => m.routeId.includes("/shared-file-system/share-networks"))
-    ? "share-networks"
-    : matches.some((m) => m.routeId.includes("/shared-file-system/security-services"))
-      ? "security-services"
-      : "shares"
+  const page = resolveSharedFileSystemPage(matches)
+  const isDetail = DETAIL_PAGES.has(page)
+  const tab =
+    page === "share-networks" ? "share-networks" : page === "security-services" ? "security-services" : "shares"
   const permissions = useSharedFileSystemPermissions(projectId)
-  const canAccess = resolveSharedFileSystemAccess(matches, permissions)
+  const canAccess = resolveSharedFileSystemAccess(page, permissions)
 
   if (permissions.isPending) return <Status status="progress" title={t`Loading Shared File System...`} />
+  if (permissions.error?.data?.code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
   if (permissions.error?.data?.code === "FORBIDDEN")
     return (
       <Status
@@ -127,12 +145,7 @@ function SharedFileSystemLayout() {
   if (permissions.error)
     return (
       <Stack direction="vertical">
-        <RouteError
-          error={permissions.error}
-          title={
-            permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Shared File System`
-          }
-        />
+        <RouteError error={permissions.error} title={t`Failed to Load Shared File System`} />
         <Button size="xs" label={t`Try again`} onClick={() => void permissions.refetch()} />
       </Stack>
     )
@@ -146,16 +159,18 @@ function SharedFileSystemLayout() {
     )
 
   const accessDeniedBody = (() => {
-    if (matches.some((m) => m.routeId.includes("/share-networks"))) {
-      return t`You don't have permission to view share networks in this project.`
+    switch (page) {
+      case "share-networks":
+      case "share-network":
+        return t`You don't have permission to view share networks in this project.`
+      case "security-services":
+      case "security-service":
+        return t`You don't have permission to view security services in this project.`
+      case "snapshot":
+        return t`You don't have permission to view snapshots in this project.`
+      default:
+        return t`You don't have permission to view shares in this project.`
     }
-    if (matches.some((m) => m.routeId.includes("/security-services"))) {
-      return t`You don't have permission to view security services in this project.`
-    }
-    if (matches.some((m) => m.routeId.includes("$snapshotId"))) {
-      return t`You don't have permission to view snapshots in this project.`
-    }
-    return t`You don't have permission to view shares in this project.`
   })()
 
   return (

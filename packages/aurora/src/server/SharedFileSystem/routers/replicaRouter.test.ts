@@ -13,6 +13,15 @@ describe("replicaRouter", () => {
       expect(h.get).not.toHaveBeenCalled()
     })
 
+    it("requires shares:read before reading the parent share", async () => {
+      const h = setupManila()
+      h.check.mockImplementation((_ctx, permission) => permission !== "shared-file-system:shares:read")
+      await expect(
+        h.caller.sharedFileSystem.listReplicas({ project_id: "project-1", shareId: SHARE_ID })
+      ).rejects.toMatchObject({ code: "FORBIDDEN" })
+      expect(h.get).not.toHaveBeenCalled()
+    })
+
     it("calls the correct permission", async () => {
       const h = setupManila()
       h.get.mockResolvedValueOnce(h.response({ share: { id: SHARE_ID, project_id: "project-1" } }))

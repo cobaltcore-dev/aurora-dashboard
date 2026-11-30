@@ -9,6 +9,7 @@ import {
 } from "@cloudoperators/juno-ui-components"
 import type { Share } from "@/server/SharedFileSystem/types/share"
 import { ShareTableRow } from "./ShareTableRow"
+import { SharedFileSystemUnauthorizedRedirect } from "./SharedFileSystemUnauthorizedRedirect"
 
 const COLUMN_COUNT = 10
 
@@ -68,11 +69,7 @@ export const ShareListContainer = ({ shares, isLoading, error, isFiltered, onRet
         <DataGridRow>
           <DataGridCell colSpan={COLUMN_COUNT}>
             {error.code === "UNAUTHORIZED" ? (
-              <Status
-                status="error"
-                title={t`Session Expired`}
-                body={t`Your session has expired. Sign in again to view shares.`}
-              />
+              <SharedFileSystemUnauthorizedRedirect />
             ) : (
               <Status
                 status="error"

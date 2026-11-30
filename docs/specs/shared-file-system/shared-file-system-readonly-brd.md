@@ -131,7 +131,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 **Acceptance Criteria:**
 
-- [ ] Lists all shares in the current project in the **Shares tab** of the scope (the default tab; peer to the Share Networks and Security Services tabs — see Stories 4 and 6). Columns appear in this order: **Name/ID · Protocol · Size · Share type · Availability Zone · Visibility · Share network · Created · Status · ⋮ (menu)**. Each row shows:
+- [ ] Lists all shares in the current project in the **Shares tab** of the scope (the default tab; peer to the Share Networks and Security Services tabs — see Stories 4 and 6). Columns appear in this order: **Status · Name/ID · Protocol · Size · Share type · Availability Zone · Visibility · Share network · Created · ⋮ (menu)** (Status first is a product decision). Each row shows:
   - [ ] **Name** — with the share's **ID shown beneath the name** (no separate ID column)
   - [ ] **Protocol** (`share_proto`: `NFS`, `CIFS`, `CephFS`, `GlusterFS`, `HDFS`, `MAPRFS`)
   - [ ] **Size (GiB)**
@@ -150,7 +150,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 **Notes:**
 
-> The row overflow menu is the designated extensibility point for future mutation actions. In phase 1 it contains exactly one item — **"View details"** (navigates to the share detail view). No other items appear in phase 1; the "View details" action is equivalent to activating the row. All list search/sort/filter operates on fields already present in the single `GET /shares/detail` list response — no extra API calls and no server-side query params required in phase 1.
+> The row overflow menu is the designated extensibility point for future mutation actions. In phase 1 it contains exactly one item — **"Show Details"** (navigates to the share detail view; label per `docs/guardrails/guardrails.md`). No other items appear in phase 1; the "Show Details" action is equivalent to activating the row. All list search/sort/filter operates on fields already present in the single `GET /shares/detail` list response — no extra API calls and no server-side query params required in phase 1.
 
 ### Story 2: View share details
 
@@ -161,11 +161,11 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Shows all list fields plus the fields the list omits: Name, ID, Status, Size (GiB), Protocol, Share type (name + UUID), Availability Zone, Visibility (`is_public`), Description, Metadata (key/value pairs), Created / Updated timestamps, and the capability flags (`snapshot_support`, `create_share_from_snapshot_support`, `revert_to_snapshot_support`, `mount_snapshot_support`, `replication_type`, `has_replicas`) when present
-- [ ] Shows the share's **export locations** as a read-only list: for each export location show the export `path` and the `preferred` flag; an empty set renders an explicit empty state ("No export locations"). In Manila ≥ v2.9 export locations are a sub-resource (`GET /shares/{id}/export_locations`), so this is one additional scoped call — see §7
-- [ ] Shows the share's **source** when present — created-from-snapshot `snapshot_id` as an ID-based deep-link to that snapshot's detail (a share-snapshot detail), and `share_group_id` as a plain ID — each degrading gracefully to the raw ID
-- [ ] **Exception — share-network deep-link:** the share's `share_network_id` is rendered as a **deep-link to that share network's detail view** in the Share Networks tab, keyed on the ID already present in `share_network_id`. This requires only route construction (no extra API call). If the ID does not resolve to a visible share network, the link **degrades gracefully to showing just the ID**
+- [ ] Shows the share's **export locations** as a read-only list: for each export location show the export `path` and the `preferred` flag; an empty set renders an explicit empty state ("No export locations"). In Manila ≥ v2.9 export locations are a sub-resource (`GET /shares/{id}/export_locations`; the `preferred` flag appears from v2.14), so this is one additional scoped call — see §7
+- [ ] Shows the share's **source** when present — created-from-snapshot `snapshot_id` as an ID-based deep-link to that snapshot's detail (a share-snapshot detail), and `share_group_id` as a plain ID; a `snapshot_id` that no longer resolves lands on the snapshot detail's not-found page
+- [ ] **Exception — share-network deep-link:** the share's `share_network_id` is rendered as a **deep-link to that share network's detail view** in the Share Networks tab, keyed on the ID already present in `share_network_id`. This requires only route construction (no extra API call). The link is always rendered; if the ID does not resolve to a visible share network, the user lands on the share-network detail's not-found page (detecting that up front would need an extra API call)
 - [ ] **Snapshots of this share** — the share detail shows a read-only list of the snapshots created from this share (Name/ID, Status, Size, Created), each row deep-linking to the share-snapshot detail. This section is backed by a scoped Manila call that filters snapshots to the share server-side: `GET /snapshots/detail?share_id=<this share id>`. An empty set renders an explicit empty state ("No snapshots for this share")
-- [ ] **Replicas of this share** — when the deployment's negotiated Manila microversion is ≥ **2.11** and the share reports `has_replicas = true`, the share detail shows a read-only list of the share's replicas (ID, Replica state, Status, Availability Zone, Created), backed by `GET /share-replicas/detail?share_id=<this share id>`. The `replica_state` (`active` / `in_sync` / `out_of_sync` / `error`) is shown distinctly from the provisioning `status` (`available` / `creating` / `deleting` / `error` / `error_deleting`). When replicas are unsupported by the microversion the section is **omitted entirely** (not shown as empty); when supported but empty it renders "No replicas for this share". _(Microversion handling — see engineering decision E8 / open item O6.)_
+- [ ] **Replicas of this share** — the share detail always shows a read-only list of the share's replicas (ID, Replica state, Status, Availability Zone, Created), backed by `GET /share-replicas/detail?share_id=<this share id>`. The `replica_state` (`active` / `in_sync` / `out_of_sync` / `error`) is shown distinctly from the provisioning `status` (`available` / `creating` / `deleting` / `error` / `error_deleting`). When the share has no replicas it renders "No replicas for this share". The section is not gated on `has_replicas`: Manila reported `has_replicas: false` for a share whose only replica is the active primary in the qa-de-1 probe (#1484). _(Microversion handling — see engineering decision E8.)_
 - [ ] Description and metadata are shown when present; when absent, the field renders an explicit empty state (`- -`) rather than being omitted
 - [ ] Access rules, share-server/host admin fields, block-storage and object-storage content are **not** shown here
 
@@ -179,7 +179,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 - [ ] Snapshots and replicas are shown as **nested sections inside the share detail** (there is no standalone project-wide snapshots or replicas list/tab in phase 1 — they are always scoped to their parent share)
 - [ ] For each **snapshot**, show: Name, ID, Status (`available`, `creating`, `deleting`, `error`, `error_deleting`, `restoring`, `migrating`, `manage_starting`, `manage_error`, … — tolerate any string), Size (GiB), Created; each row deep-links to the share-snapshot detail
-- [ ] For each **replica** (microversion ≥ 2.11 only), show: ID, Replica state (`active` / `in_sync` / `out_of_sync` / `error`), Status (`available` / `creating` / `deleting` / `error` / `error_deleting`), Availability Zone, Created
+- [ ] For each **replica**, show: ID, Replica state (`active` / `in_sync` / `out_of_sync` / `error`), Status (`available` / `creating` / `deleting` / `error` / `error_deleting`), Availability Zone, Created
 - [ ] An empty snapshot set shows an inline empty state ("No snapshots for this share"); an empty replica set (when the section is shown at all) shows "No replicas for this share"
 - [ ] There is a dedicated **share-snapshot detail route** reachable by clicking a snapshot row: it shows Name, ID, Status, Size (GiB), the source `share_id` (as an ID-based deep-link back to the share detail), Protocol, Description, Created. _(Replicas do **not** get their own detail route in phase 1 — they are shown only in the nested list.)_
 
@@ -195,7 +195,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
   - [ ] **Name** — with the share network's **ID shown beneath the name**
   - [ ] **Subnet count** — the number of entries in `share_network_subnets`
   - [ ] **Created** timestamp
-  - [ ] a **row overflow menu** (last column) with a single **"View details"** item (phase-1 extension point)
+  - [ ] a **row overflow menu** (last column) with a single **"Show Details"** item (phase-1 extension point)
 - [ ] The list is **searchable** by name and ID
 - [ ] The list is **sortable** by name, subnet count, and created timestamp
 - [ ] The list is **not paginated** in phase 1 (see E5); all rows render, search / sort are client-side
@@ -222,13 +222,13 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 **Acceptance Criteria:**
 
-- [ ] Lists all security services in the current project in the **Security Services tab** of the scope (a peer tab). Each row shows:
+- [ ] Lists all security services in the current project in the **Security Services tab** of the scope (a peer tab). Columns appear in this order: **Status · Name/ID · Type · DNS IP · Server · Created · ⋮ (menu)** (Status first, as in the Shares list). Each row shows:
   - [ ] **Name** — with the security service's **ID shown beneath the name**
   - [ ] **Type** — `ldap` / `kerberos` / `active_directory` (tolerate any string)
   - [ ] **Status** — tolerate any string (observed values include `new`, `active`, `error`)
   - [ ] **DNS IP** (`dns_ip`) and **Server** (`server`) when present
   - [ ] **Created** timestamp
-  - [ ] a **row overflow menu** (last column) with a single **"View details"** item
+  - [ ] a **row overflow menu** (last column) with a single **"Show Details"** item
 - [ ] The list is **searchable** by name and ID
 - [ ] The list is **sortable** by name, type, and created timestamp
 - [ ] The list is **filterable** by type
@@ -242,7 +242,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 **Acceptance Criteria:**
 
-- [ ] Shows: Name, ID, Type, Status, DNS IP (`dns_ip`), Server (`server`), Domain (`domain`), User (`user`), Organizational unit (`ou`, when present), Description, Created / Updated timestamps
+- [ ] Shows: Name, ID, Type, Status, DNS IP (`dns_ip`), Server (`server`), Domain (`domain`), User (`user`), Organizational unit (`ou`, always shown; `- -` when absent), Description, Created / Updated timestamps
 - [ ] The **`password` field is never shown** (it is sensitive/write-only) — it is omitted entirely, not rendered as empty
 - [ ] Description and other optional fields are shown when present; when absent, the field renders an explicit empty state (`- -`)
 
@@ -276,7 +276,7 @@ This alone delivers the core value — "see my shares, their state, how to mount
 snapshots/replicas they have" — and is independently releasable. The tab shell ships in the MVP
 so the Share Networks and Security Services tabs are drop-in fast-follows rather than a
 re-layout. The list's **row overflow menu** ships in the MVP carrying its single phase-1 item
-("View details"); it is included now because it is the designated extension point for later
+("Show Details"); it is included now because it is the designated extension point for later
 mutation actions, and wiring it in from the start avoids re-laying-out the list row when those
 actions arrive.
 
@@ -306,13 +306,13 @@ within the same phase, not a lower-priority backlog item.
 
 ### Details
 
-|                           |                                        | Notes                                                            |
-| ------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
-| **Service Documentation** | OpenStack Manila (Shared File Systems) | Mature, widely-documented service                                |
-| **API Docs**              | OpenStack Shared File System API ref   | https://docs.openstack.org/api-ref/shared-file-system/           |
-| **API Spec**              | OpenStack Shared File System API v2    | Microversioned (negotiated via `X-OpenStack-Manila-API-Version`) |
-| **API stable?**           | [x] Yes [ ] No                         | Manila v2 is mature and microversioned; new fields are additive  |
-| **API available in QA?**  | [x] Yes [ ] No                         | Manila is deployed and in the Keystone catalog in qa-de-1        |
+|                           |                                        | Notes                                                                                     |
+| ------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Service Documentation** | OpenStack Manila (Shared File Systems) | Mature, widely-documented service                                                         |
+| **API Docs**              | OpenStack Shared File System API ref   | https://docs.openstack.org/api-ref/shared-file-system/                                    |
+| **API Spec**              | OpenStack Shared File System API v2    | Microversioned (fixed `X-OpenStack-Manila-API-Version: 2.65`; qa-de-1 supports 2.0–2.100) |
+| **API stable?**           | [x] Yes [ ] No                         | Manila v2 is mature and microversioned; new fields are additive                           |
+| **API available in QA?**  | [x] Yes [ ] No                         | Manila is deployed and in the Keystone catalog in qa-de-1                                 |
 
 ### Authentication Mode
 
@@ -328,8 +328,8 @@ The backing calls are the standard Manila list endpoints — `GET /shares/detail
 `GET /share-networks/detail`, `GET /security-services/detail` — one list call per tab view, with
 no per-item fan-out. The **share detail view** issues a small number of additional scoped calls:
 `GET /shares/{id}/export_locations` (export locations are a sub-resource since v2.9),
-`GET /snapshots/detail?share_id=<id>` (snapshots of this share), and — when the microversion
-supports replicas and `has_replicas` is true — `GET /share-replicas/detail?share_id=<id>`. The
+`GET /snapshots/detail?share_id=<id>` (snapshots of this share), and
+`GET /share-replicas/detail?share_id=<id>` (replicas of this share). The
 **share network detail** issues one additional scoped call,
 `GET /security-services/detail?share_network_id=<id>` (associated security services). These are a
 bounded handful of calls per detail open, not a per-row fan-out. Request volume is low. No
@@ -346,7 +346,7 @@ unauthorized states — no new patterns are invented:
 - **Backend / network error (5xx, timeout):** a generic error state with a retry affordance — never a blank page or stack trace.
 - **Empty nested sections:** inline empty states ("No export locations", "No snapshots for this share", "No subnets", "No security services").
 - **Partial failure:** if the share detail loads but a nested call fails (e.g. export locations returns 500 while the share loaded), the error is scoped to that section and the rest of the detail stays usable.
-- **Microversion-gated sections:** when the negotiated microversion does not support replicas (< 2.11), the replicas section is omitted entirely (not shown as an error).
+- **Microversions:** the BFF pins `X-OpenStack-Manila-API-Version: 2.65`, which supports every section (replicas are stable from 2.56, so no experimental header is needed). No section is hidden on microversion grounds.
 - **Partial / tolerant parsing:** the server procedure parses the Manila response with a tolerant schema; if an individual field is missing the view renders `- -` for it rather than failing the whole page.
 
 ### OpenStack Service Catalog Registration
@@ -395,14 +395,15 @@ Keystone (OpenStack-backed Aurora), via the BFF pattern described in §7.
 
 Authorization is expressed **behaviorally, not as hard-coded Keystone role names**. Entitlement
 is determined by Aurora's `canI`-style capability-validation function, which checks the user's
-roles against Manila's OpenStack (oslo.policy) policy for the relevant read actions — e.g.
-`share:get_all` / `share:get`, `share_snapshot:get_all` / `share_snapshot:get`,
-`share_replica:get_all`, `share_network:get_all` / `share_network:get`,
-`security_service:get_all` / `security_service:get`. The specific roles are intentionally **not**
+roles against Manila's OpenStack (oslo.policy) policy for the relevant read actions — the
+upstream Manila (Dalmatian) keys `share:get_all` / `share:get`, `share_export_location:index`,
+`share_snapshot:get_all_snapshots` / `share_snapshot:get_snapshot`, `share_replica:get_all`,
+`share_network:detail` / `share_network:show`, `security_service:detail` / `security_service:show`.
+The specific roles are intentionally **not**
 specified here, because they are authoritatively defined by whatever Manila policy the deployment
 uses.
 
-> **Implementation note (not a stakeholder gap):** the exact policy actions must be confirmed against the actual Manila policy during implementation.
+> **Implementation note (not a stakeholder gap):** confirmed in #1484/#1485 — the deployment's policy override was not available, so Aurora's `shared-file-system.json` uses the upstream key names above, each mapped to `rule:admin_or_owner`.
 
 **Scope**
 
@@ -465,13 +466,13 @@ These are settled framework facts (not open requirements), recorded to orient im
 - **Scope registration:** built-in Pattern A — file-based routes under `$projectId/shared-file-system/…`, nav section/entry in `buildNavSections.ts`, server tRPC router via `buildBaseRouter()`. **Net-new on both tiers** (closest precedent is the Volumes scope — also net-new, also multi-resource tabs — and the Networks scope — nested list-in-detail + ID-based deep-links).
 - **Auth:** BFF; `projectScopedProcedure`; server injects `X-Auth-Token`; client never holds the token. Server service handle: `ctx.openstack?.service("sharev2")`. The server also sets the Manila microversion header `X-OpenStack-Manila-API-Version`.
 - **Catalog guard:** `getServiceIndex("sharev2", "manilav2")` — confirmed catalog type and name. This gate is load-bearing because Manila is frequently absent.
-- **Tab-shell prior art:** the Volumes scope's Volumes · Snapshots `TabNavigation` is the model for the three Shared File System tabs.
+- **Tab-shell prior art:** the Volumes scope's Volumes · Snapshots `TabBar` is the model for the three Shared File System tabs.
 - **Nested list-in-detail prior art:** the Networks scope nests subnets/ports inside the network detail; the Volumes scope shows "Snapshots of this volume" on the volume detail. The same patterns drive the share detail (export locations, snapshots, replicas) and the share-network detail (subnets, security services).
 - **Cross-scope deep-link prior art:** the Networks scope's port → router deep-link and the Volumes scope's snapshot → volume deep-link (ID-based, no extra API call, graceful degradation) are the model for share → share network, share snapshot → share, and share-network subnet → Neutron network.
 - **List toolbar prior art:** sibling list views compose `DataGridToolbar` + `SearchInput` + the shared `ListToolbar/{SortInput,FiltersInput,SelectedFilters}` sub-components.
 
 > ⚠️ **Still needed (Aurora developer) — refresh strategy:** whether any near-real-time refresh of share/replica status is wanted in phase 1 (shares have many transitional states like `creating`, `extending`, `migrating`, and replicas have sync states). For a read-only phase 1 this is likely unnecessary; if desired later, confirm `refetchInterval` vs. an SSE subscription with an Aurora developer. Not a blocker for phase 1.
 
-> ⚠️ **Still needed (Aurora developer) — microversion:** the exact Manila **microversion** the BFF should request via `X-OpenStack-Manila-API-Version`. Replicas (≥ 2.11), the multi-subnet share-network model (`share_network_subnets`, ≥ 2.51), export locations as a sub-resource (≥ 2.9), and `share_type_name` (≥ 2.6) all depend on it. Recommended: request a high/known microversion and tolerate missing fields. Confirm the deployment's max supported microversion at build (O6).
+> ✅ **Answered — microversion (O6):** qa-de-1 supports `2.0`–`2.100` (Dalmatian, 2024.2); the BFF pins `2.65`. That covers `share_type_name` (≥ 2.6), export locations as a sub-resource (≥ 2.9) with `preferred` (≥ 2.14), stable replication without the experimental header (≥ 2.56; 2.11–2.55 need `X-OpenStack-Manila-API-Experimental: True`), and `share_network_subnets` (≥ 2.51). Because the deployment max is ≥ 2.60, `project_id` is optional in the URL and the catalog endpoint is used as-is.
 
-> ⚠️ **Still needed (Aurora developer) — microversion header mechanism:** confirm whether `signal-openstack` / Aurora's service handle already supports setting `X-OpenStack-Manila-API-Version` per-request, or whether a new BFF pattern is needed.
+> ✅ **Answered — microversion header mechanism:** `signal-openstack` supports per-request headers, so the BFF sets `X-OpenStack-Manila-API-Version` on every Manila call without a new pattern.

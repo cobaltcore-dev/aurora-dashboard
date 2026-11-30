@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import {
-  getShareNetworkDisplayName,
   getSubnetCount,
   matchesShareNetworkSearch,
   filterShareNetworks,
@@ -9,33 +8,6 @@ import {
 } from "./shareNetworkListUtils"
 
 describe("shareNetworkListUtils", () => {
-  describe("getShareNetworkDisplayName", () => {
-    it("returns the name when present", () => {
-      const network: ShareNetwork = { id: "net-1", name: "My Network" }
-      expect(getShareNetworkDisplayName(network)).toBe("My Network")
-    })
-
-    it("trims the name", () => {
-      const network: ShareNetwork = { id: "net-1", name: "  Spaced  " }
-      expect(getShareNetworkDisplayName(network)).toBe("Spaced")
-    })
-
-    it("falls back to ID when name is missing", () => {
-      const network: ShareNetwork = { id: "net-1" }
-      expect(getShareNetworkDisplayName(network)).toBe("net-1")
-    })
-
-    it("falls back to ID when name is empty", () => {
-      const network: ShareNetwork = { id: "net-1", name: "" }
-      expect(getShareNetworkDisplayName(network)).toBe("net-1")
-    })
-
-    it("falls back to ID when name is whitespace", () => {
-      const network: ShareNetwork = { id: "net-1", name: "   " }
-      expect(getShareNetworkDisplayName(network)).toBe("net-1")
-    })
-  })
-
   describe("getSubnetCount", () => {
     it("returns the length of the subnets array", () => {
       const network: ShareNetwork = {

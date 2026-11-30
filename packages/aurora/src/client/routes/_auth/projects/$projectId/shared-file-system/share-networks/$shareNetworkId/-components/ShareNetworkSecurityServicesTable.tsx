@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -6,24 +6,26 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
-  PopupMenu,
-  PopupMenuItem,
-  PopupMenuOptions,
   Stack,
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import { useProjectId } from "@/client/hooks"
-import ClipboardText from "@/client/components/ClipboardText"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import {
   getSecurityServiceTypeLabel,
   sortSecurityServices,
 } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
+import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
+import { NameIdCell, NAME_ID_LINK_CLASS } from "@/client/components/NameIdCell"
 
-const COLUMN_COUNT = 3
+const COLUMN_COUNT = 2
 
 interface ShareNetworkSecurityServicesTableProps {
+  /** The share network whose tab this is: security services open under it, so the breadcrumb leads back */
+  shareNetworkId: string
+  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
+  viaShareId?: string
   securityServices: SecurityService[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
@@ -32,64 +34,56 @@ interface ShareNetworkSecurityServicesTableProps {
 }
 
 interface SecurityServiceRowProps {
+  shareNetworkId: string
+  viaShareId?: string
   securityService: SecurityService
 }
 
-const SecurityServiceRow = ({ securityService }: SecurityServiceRowProps) => {
-  const { t } = useLingui()
-  const navigate = useNavigate()
+const SecurityServiceRow = ({ shareNetworkId, viaShareId, securityService }: SecurityServiceRowProps) => {
   const projectId = useProjectId()
-
-  const navigateToSecurityService = () => {
-    navigate({
-      to: "/projects/$projectId/shared-file-system/security-services/$securityServiceId",
-      params: { projectId, securityServiceId: securityService.id },
-    })
-  }
 
   const typeLabel = getSecurityServiceTypeLabel(securityService.type) ?? EMPTY_VALUE
 
   return (
-    <DataGridRow
-      data-testid={`share-network-security-service-row-${securityService.id}`}
-      onClick={navigateToSecurityService}
-    >
+    // A cross-link to another resource, as the volume's snapshot sub-table (#1534): only the name links,
+    // the row is not clickable and there is no row menu.
+    <DataGridRow data-testid={`share-network-security-service-row-${securityService.id}`}>
       {/* Name / ID */}
-      <DataGridCell>
-        <Stack direction="vertical" gap="0.5" className="min-w-0">
-          {securityService.name ? (
-            <>
-              <span className="break-all">{securityService.name}</span>
-              <ClipboardText text={securityService.id} className="text-theme-light text-sm" truncateAt={13} />
-            </>
-          ) : (
-            <ClipboardText text={securityService.id} truncateAt={13} />
-          )}
-        </Stack>
+      <DataGridCell className="wrap-anywhere">
+        <NameIdCell
+          name={securityService.name}
+          id={securityService.id}
+          renderLink={(text) =>
+            viaShareId ? (
+              <Link
+                to="/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+                params={{ projectId, shareId: viaShareId, shareNetworkId, securityServiceId: securityService.id }}
+                className={NAME_ID_LINK_CLASS}
+              >
+                {text}
+              </Link>
+            ) : (
+              <Link
+                to="/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+                params={{ projectId, shareNetworkId, securityServiceId: securityService.id }}
+                className={NAME_ID_LINK_CLASS}
+              >
+                {text}
+              </Link>
+            )
+          }
+        />
       </DataGridCell>
 
       {/* Type */}
       <DataGridCell>{typeLabel}</DataGridCell>
-
-      {/* Actions */}
-      <DataGridCell onClick={(e) => e.stopPropagation()}>
-        <PopupMenu>
-          <PopupMenuOptions>
-            <PopupMenuItem
-              label={t`Show Details`}
-              onClick={(e) => {
-                e.stopPropagation()
-                navigateToSecurityService()
-              }}
-            />
-          </PopupMenuOptions>
-        </PopupMenu>
-      </DataGridCell>
     </DataGridRow>
   )
 }
 
 export const ShareNetworkSecurityServicesTable = ({
+  shareNetworkId,
+  viaShareId,
   securityServices,
   isLoading,
   error,
@@ -100,12 +94,7 @@ export const ShareNetworkSecurityServicesTable = ({
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
-      <DataGrid
-        columns={COLUMN_COUNT}
-        minContentColumns={[2]}
-        cellVerticalAlignment="top"
-        data-testid="share-network-security-services-table"
-      >
+      <DataGrid columns={COLUMN_COUNT} cellVerticalAlignment="top" data-testid="share-network-security-services-table">
         <DataGridRow>
           <DataGridHeadCell>
             <Trans>Name / ID</Trans>
@@ -113,7 +102,6 @@ export const ShareNetworkSecurityServicesTable = ({
           <DataGridHeadCell>
             <Trans>Type</Trans>
           </DataGridHeadCell>
-          <DataGridHeadCell></DataGridHeadCell>
         </DataGridRow>
 
         {/* DT-7: State rows */}
@@ -136,11 +124,7 @@ export const ShareNetworkSecurityServicesTable = ({
         ) : error?.data?.code === "UNAUTHORIZED" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status
-                status="error"
-                title={t`Session Expired`}
-                body={t`Your session has expired. Sign in again to view security services.`}
-              />
+              <SharedFileSystemUnauthorizedRedirect />
             </DataGridCell>
           </DataGridRow>
         ) : error ? (
@@ -166,7 +150,12 @@ export const ShareNetworkSecurityServicesTable = ({
           </DataGridRow>
         ) : (
           sortSecurityServices(securityServices).map((service) => (
-            <SecurityServiceRow key={service.id} securityService={service} />
+            <SecurityServiceRow
+              key={service.id}
+              shareNetworkId={shareNetworkId}
+              viaShareId={viaShareId}
+              securityService={service}
+            />
           ))
         )}
       </DataGrid>

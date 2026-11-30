@@ -6,15 +6,14 @@ import {
   PopupMenu,
   PopupMenuItem,
   PopupMenuOptions,
-  Stack,
 } from "@cloudoperators/juno-ui-components"
 import type { Share } from "@/server/SharedFileSystem/types/share"
 import { useProjectId } from "@/client/hooks"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
-import { SHARE_PROTOCOL_LABELS } from "./shareListFilters"
-import { getShareTypeLabel, parseManilaTimestamp } from "./shareListUtils"
+import { getShareProtocolLabel, getShareTypeLabel, parseManilaTimestamp } from "./shareListUtils"
+import { NameIdCell } from "@/client/components/NameIdCell"
 
 interface ShareTableRowProps {
   share: Share
@@ -27,17 +26,12 @@ export const ShareTableRow = ({ share }: ShareTableRowProps) => {
 
   const navigateToDetailsPage = () => {
     navigate({
-      to: "/projects/$projectId/shared-file-system/$shareId",
+      to: "/projects/$projectId/shared-file-system/shares/$shareId",
       params: { projectId, shareId: share.id },
     })
   }
 
-  // Protocol label
-  const protocolKey = share.share_proto?.toLowerCase() as keyof typeof SHARE_PROTOCOL_LABELS | undefined
-  const protocolLabel =
-    protocolKey && SHARE_PROTOCOL_LABELS[protocolKey]
-      ? SHARE_PROTOCOL_LABELS[protocolKey]
-      : share.share_proto || EMPTY_VALUE
+  const protocolLabel = getShareProtocolLabel(share.share_proto) ?? EMPTY_VALUE
 
   // Visibility
   const visibilityLabel = share.is_public === true ? t`Public` : share.is_public === false ? t`Private` : EMPTY_VALUE
@@ -57,17 +51,8 @@ export const ShareTableRow = ({ share }: ShareTableRowProps) => {
       </DataGridCell>
 
       {/* Name / ID */}
-      <DataGridCell>
-        <Stack direction="vertical" gap="0.5" className="min-w-0">
-          {share.name ? (
-            <>
-              <span className="break-all">{share.name}</span>
-              <ClipboardText text={share.id} className="text-theme-light text-sm" truncateAt={13} />
-            </>
-          ) : (
-            <ClipboardText text={share.id} truncateAt={13} />
-          )}
-        </Stack>
+      <DataGridCell className="wrap-anywhere">
+        <NameIdCell name={share.name} id={share.id} />
       </DataGridCell>
 
       {/* Protocol */}
@@ -87,7 +72,11 @@ export const ShareTableRow = ({ share }: ShareTableRowProps) => {
 
       {/* Share Network */}
       <DataGridCell>
-        {share.share_network_id ? <span className="break-all">{share.share_network_id}</span> : EMPTY_VALUE}
+        {share.share_network_id ? (
+          <ClipboardText text={share.share_network_id} className="wrap-anywhere" />
+        ) : (
+          EMPTY_VALUE
+        )}
       </DataGridCell>
 
       {/* Created */}

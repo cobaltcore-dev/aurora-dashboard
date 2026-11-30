@@ -5,8 +5,13 @@ import { I18nProvider } from "@lingui/react"
 import type { ComponentType } from "react"
 import { Route } from "./shared-file-system"
 
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+)
+
 const h = vi.hoisted(() => ({
-  matches: [{ routeId: "/_auth/projects/$projectId/shared-file-system/" }],
+  matches: [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/" }],
   catalog: [{ type: "sharev2", name: "manilav2" }] as { type: string; name: string }[],
   canListShares: true,
   canReadShares: true,
@@ -68,7 +73,7 @@ beforeAll(() => {
 })
 beforeEach(() => {
   vi.clearAllMocks()
-  h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/" }]
+  h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/" }]
   h.catalog = [{ type: "sharev2", name: "manilav2" }]
   h.canListShares = true
   h.canReadShares = true
@@ -177,7 +182,7 @@ describe("shared file system scope routing", () => {
     })
   })
   it("suppresses the list shell on a detail route", () => {
-    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/$shareId/" }]
+    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
@@ -187,7 +192,7 @@ describe("shared file system scope routing", () => {
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("hides header and tabs on share detail route", () => {
-    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/$shareId/" }]
+    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
@@ -196,8 +201,10 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header and tabs on snapshot detail route", () => {
-    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/snapshots/$snapshotId" }]
+  it("hides header and tabs on a source snapshot detail route", () => {
+    h.matches = [
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
+    ]
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
@@ -260,7 +267,7 @@ describe("shared file system scope routing", () => {
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
   })
   it("checks share detail read permission independently of list permission", () => {
-    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/$shareId/" }]
+    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
     h.canReadShares = false
     render(
       <I18nProvider i18n={i18n}>
@@ -270,8 +277,11 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
   })
-  it("checks snapshot detail read permission", () => {
-    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/snapshots/$snapshotId" }]
+  it("checks snapshot read permission on the source snapshot of a share", () => {
+    h.matches = [
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
+    ]
     h.canReadSnapshots = false
     render(
       <I18nProvider i18n={i18n}>
@@ -280,6 +290,52 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
+  })
+  it("checks the deepest resource on a nested route: a snapshot under its share", () => {
+    h.matches = [
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId" },
+    ]
+    h.canReadSnapshots = false
+    render(
+      <I18nProvider i18n={i18n}>
+        <Layout />
+      </I18nProvider>
+    )
+    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
+    expect(screen.getByText("You don't have permission to view snapshots in this project.")).toBeInTheDocument()
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument()
+  })
+  it("checks the deepest resource on a nested route: a security service under a share's share network", () => {
+    h.matches = [
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId" },
+      {
+        routeId:
+          "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId",
+      },
+    ]
+    h.canReadSecurityServices = false
+    render(
+      <I18nProvider i18n={i18n}>
+        <Layout />
+      </I18nProvider>
+    )
+    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
+    expect(screen.getByText("You don't have permission to view security services in this project.")).toBeInTheDocument()
+  })
+  it("checks share network read permission for a share network under a share", () => {
+    h.matches = [
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
+      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/" },
+    ]
+    h.canReadShareNetworks = false
+    render(
+      <I18nProvider i18n={i18n}>
+        <Layout />
+      </I18nProvider>
+    )
+    expect(screen.getByText("You don't have permission to view share networks in this project.")).toBeInTheDocument()
   })
   it("denies everything without tabs when canListAny is false", () => {
     h.canListAny = false
@@ -313,17 +369,25 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
   })
-  it("shows Session Expired for UNAUTHORIZED error with retry", () => {
+  it("redirects to Sign-in for an UNAUTHORIZED error, without retry", () => {
     h.error = { data: { code: "UNAUTHORIZED" } }
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByText("Session Expired")).toBeInTheDocument()
-    expect(screen.getByText("Try again")).toBeInTheDocument()
-    fireEvent.click(screen.getByText("Try again"))
-    expect(h.refetch).toHaveBeenCalled()
+    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.queryByText("Try again")).not.toBeInTheDocument()
+  })
+  it("redirects to Sign-in when the scope route errors with UNAUTHORIZED", () => {
+    const ScopeError = Route.options.errorComponent as ComponentType<{ error: unknown }>
+    render(
+      <I18nProvider i18n={i18n}>
+        <ScopeError error={{ data: { code: "UNAUTHORIZED" } }} />
+      </I18nProvider>
+    )
+    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.queryByText("Try again")).not.toBeInTheDocument()
   })
   it("shows generic error for other error codes with retry", () => {
     h.error = { data: { code: "UNKNOWN" } }

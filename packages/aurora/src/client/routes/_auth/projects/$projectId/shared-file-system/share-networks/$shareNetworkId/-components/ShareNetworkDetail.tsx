@@ -1,9 +1,8 @@
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { Status } from "@cloudoperators/juno-ui-components"
-import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
-import { getShareNetworkDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/share-networks/-components/shareNetworkListUtils"
+import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
 import { ShareNetworkDetailsView } from "./ShareNetworkDetailsView"
 import type { ShareNetworkDetailsTab } from "./shareNetworkDetailUtils"
@@ -35,7 +34,8 @@ export function ShareNetworkLoadError({ error, onRetry }: ShareNetworkLoadErrorP
 interface ShareNetworkDetailProps {
   projectId: string
   shareNetworkId: string
-  routeId: string
+  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
+  viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
 }
@@ -43,7 +43,7 @@ interface ShareNetworkDetailProps {
 export function ShareNetworkDetail({
   projectId,
   shareNetworkId,
-  routeId,
+  viaShareId,
   activeTab,
   onTabChange,
 }: ShareNetworkDetailProps) {
@@ -59,9 +59,6 @@ export function ShareNetworkDetail({
     { retry: false }
   )
 
-  // Set breadcrumb before any early return: show the ID while loading/error, the name on success
-  useSetBreadcrumb(routeId, shareNetwork ? getShareNetworkDisplayName(shareNetwork) : shareNetworkId)
-
   if (status === "pending") {
     return <Status status="progress" title={t`Loading Share Network Details...`} />
   }
@@ -72,10 +69,11 @@ export function ShareNetworkDetail({
 
   return (
     <>
-      <ContentHeader title={getShareNetworkDisplayName(shareNetwork)} projectId={projectId} />
+      <ContentHeader title={getSharedFileSystemDisplayName(shareNetwork)} projectId={projectId} />
       <ShareNetworkDetailsView
         shareNetwork={shareNetwork}
         projectId={projectId}
+        viaShareId={viaShareId}
         activeTab={activeTab}
         onTabChange={onTabChange}
       />

@@ -9,6 +9,7 @@ import {
 } from "@cloudoperators/juno-ui-components"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import { SecurityServiceTableRow } from "./SecurityServiceTableRow"
+import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 const COLUMN_COUNT = 7
 
@@ -70,11 +71,7 @@ export const SecurityServiceListContainer = ({
         <DataGridRow>
           <DataGridCell colSpan={COLUMN_COUNT}>
             {error.code === "UNAUTHORIZED" ? (
-              <Status
-                status="error"
-                title={t`Session Expired`}
-                body={t`Your session has expired. Sign in again to view security services.`}
-              />
+              <SharedFileSystemUnauthorizedRedirect />
             ) : (
               <Status
                 status="error"

@@ -20,6 +20,11 @@ vi.mock("@/client/trpcClient", () => ({
       getShareById: { useQuery: mockGetShareByIdQuery },
     },
   },
+  trpcClient: {
+    auth: {
+      terminateUserSession: { mutate: vi.fn().mockResolvedValue(undefined) },
+    },
+  },
 }))
 
 vi.mock("@/client/hooks/useSetBreadcrumb", () => ({
@@ -34,6 +39,18 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({
   ContentHeader: ({ title }: { title: string; projectId: string }) => <h1>{title}</h1>,
 }))
+
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({
+    SharedFileSystemUnauthorizedRedirect: () => (
+      <div data-testid="unauthorized-redirect">
+        <span>Session Expired</span>
+        <span>The session has expired. Sign in again to continue.</span>
+      </div>
+    ),
+  })
+)
 
 vi.mock("./ShareDetailsView", () => ({
   ShareDetailsView: () => <div data-testid="share-details-view">Details View</div>,
@@ -91,7 +108,7 @@ describe("ShareLoadError", () => {
     await user.click(backButton)
 
     expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system",
+      to: "/projects/$projectId/shared-file-system/shares",
       params: { projectId: "proj-1" },
     })
 

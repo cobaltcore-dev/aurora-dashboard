@@ -1,5 +1,5 @@
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
-import { parseManilaTimestamp } from "./shareListUtils"
+import { getSharedFileSystemDisplayName, parseManilaTimestamp } from "./shareListUtils"
 
 export const SECURITY_SERVICE_FILTER_OTHER = "other"
 
@@ -33,13 +33,6 @@ export function getSecurityServiceTypeLabel(type: string | null | undefined): st
 
   const normalized = trimmed.toLowerCase() as keyof typeof SECURITY_SERVICE_TYPE_LABELS
   return SECURITY_SERVICE_TYPE_LABELS[normalized] ?? trimmed
-}
-
-/**
- * Returns the display name for a security service, falling back to its ID.
- */
-export function getSecurityServiceDisplayName(service: Pick<SecurityService, "id" | "name">): string {
-  return service.name?.trim() || service.id
 }
 
 /**
@@ -111,8 +104,8 @@ export function sortSecurityServices(
 
     switch (sortBy) {
       case "name": {
-        const nameA = getSecurityServiceDisplayName(a)
-        const nameB = getSecurityServiceDisplayName(b)
+        const nameA = getSharedFileSystemDisplayName(a)
+        const nameB = getSharedFileSystemDisplayName(b)
         comparison = nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: "base" })
         if (comparison === 0) {
           comparison = a.id.localeCompare(b.id)
@@ -134,8 +127,8 @@ export function sortSecurityServices(
             sensitivity: "base",
           })
           if (comparison === 0) {
-            const nameA = getSecurityServiceDisplayName(a)
-            const nameB = getSecurityServiceDisplayName(b)
+            const nameA = getSharedFileSystemDisplayName(a)
+            const nameB = getSharedFileSystemDisplayName(b)
             comparison = nameA.localeCompare(nameB, undefined, {
               numeric: true,
               sensitivity: "base",
@@ -159,8 +152,8 @@ export function sortSecurityServices(
         else {
           comparison = dateA - dateB
           if (comparison === 0) {
-            const nameA = getSecurityServiceDisplayName(a)
-            const nameB = getSecurityServiceDisplayName(b)
+            const nameA = getSharedFileSystemDisplayName(a)
+            const nameB = getSharedFileSystemDisplayName(b)
             comparison = nameA.localeCompare(nameB, undefined, {
               numeric: true,
               sensitivity: "base",

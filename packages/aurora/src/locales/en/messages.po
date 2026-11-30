@@ -183,15 +183,6 @@ msgstr "{errorCount} item(s) could not be deleted"
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 
-msgid "{matchingCount} of {totalCount} security services"
-msgstr "{matchingCount} of {totalCount} security services"
-
-msgid "{matchingCount} of {totalCount} share networks"
-msgstr "{matchingCount} of {totalCount} share networks"
-
-msgid "{matchingCount} of {totalCount} shares"
-msgstr "{matchingCount} of {totalCount} shares"
-
 msgid "{name} (this group)"
 msgstr "{name} (this group)"
 
@@ -251,15 +242,6 @@ msgstr "{totalCount, plural, one {Empty Bucket} other {Empty Buckets}}"
 
 msgid "{totalCount, plural, one {Empty Container} other {Empty # Containers}}"
 msgstr "{totalCount, plural, one {Empty Container} other {Empty # Containers}}"
-
-msgid "{totalCount} security services"
-msgstr "{totalCount} security services"
-
-msgid "{totalCount} share networks"
-msgstr "{totalCount} share networks"
-
-msgid "{totalCount} shares"
-msgstr "{totalCount} shares"
 
 msgid "{totalItemCount, plural, one {{filteredItemCount} of {totalItemCount} item} other {{filteredItemCount} of {totalItemCount} items}}"
 msgstr "{totalItemCount, plural, one {{filteredItemCount} of {totalItemCount} item} other {{filteredItemCount} of {totalItemCount} items}}"
@@ -3945,6 +3927,9 @@ msgstr "Read ACLs"
 msgid "Read ACLs — Preview"
 msgstr "Read ACLs — Preview"
 
+msgid "Redirecting to Sign-in..."
+msgstr "Redirecting to Sign-in..."
+
 msgid "Reference"
 msgstr "Reference"
 
@@ -4142,9 +4127,6 @@ msgstr "Search by name"
 
 msgid "Search by name or ID"
 msgstr "Search by name or ID"
-
-msgid "Search by name or ID..."
-msgstr "Search by name or ID..."
 
 msgid "Search containers..."
 msgstr "Search containers..."
@@ -4404,6 +4386,9 @@ msgstr "Set to \"Shared\""
 msgid "Share detail sections"
 msgstr "Share detail sections"
 
+msgid "Share Details"
+msgstr "Share Details"
+
 msgid "Share Group"
 msgstr "Share Group"
 
@@ -4503,6 +4488,15 @@ msgstr "Showing {matchingCount} of {totalCount} networks"
 msgid "Showing {matchingCount} of {totalCount} ports"
 msgstr "Showing {matchingCount} of {totalCount} ports"
 
+msgid "Showing {matchingCount} of {totalCount} security services"
+msgstr "Showing {matchingCount} of {totalCount} security services"
+
+msgid "Showing {matchingCount} of {totalCount} share networks"
+msgstr "Showing {matchingCount} of {totalCount} share networks"
+
+msgid "Showing {matchingCount} of {totalCount} shares"
+msgstr "Showing {matchingCount} of {totalCount} shares"
+
 msgid "Showing {matchingCount} of {totalCount} snapshots"
 msgstr "Showing {matchingCount} of {totalCount} snapshots"
 
@@ -4511,6 +4505,15 @@ msgstr "Showing {matchingCount} of {totalCount} volumes"
 
 msgid "Showing {matchingCount} ports"
 msgstr "Showing {matchingCount} ports"
+
+msgid "Showing {matchingCount} security services"
+msgstr "Showing {matchingCount} security services"
+
+msgid "Showing {matchingCount} share networks"
+msgstr "Showing {matchingCount} share networks"
+
+msgid "Showing {matchingCount} shares"
+msgstr "Showing {matchingCount} shares"
 
 msgid "Showing {matchingCount} snapshots"
 msgstr "Showing {matchingCount} snapshots"
@@ -5786,15 +5789,6 @@ msgstr "Your session has expired. Sign in again to view export locations."
 
 msgid "Your session has expired. Sign in again to view replicas."
 msgstr "Your session has expired. Sign in again to view replicas."
-
-msgid "Your session has expired. Sign in again to view security services."
-msgstr "Your session has expired. Sign in again to view security services."
-
-msgid "Your session has expired. Sign in again to view share networks."
-msgstr "Your session has expired. Sign in again to view share networks."
-
-msgid "Your session has expired. Sign in again to view shares."
-msgstr "Your session has expired. Sign in again to view shares."
 
 msgid "Your session has expired. Sign in again to view snapshots."
 msgstr "Your session has expired. Sign in again to view snapshots."

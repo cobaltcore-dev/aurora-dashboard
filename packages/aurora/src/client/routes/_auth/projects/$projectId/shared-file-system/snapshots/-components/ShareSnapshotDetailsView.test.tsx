@@ -28,6 +28,15 @@ vi.mock("@tanstack/react-router", () => ({
   },
 }))
 
+// The related-resource link resolves names with its own queries; it is tested on its own.
+vi.mock("@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink", () => ({
+  SharedFileSystemIdLink: ({ target, id, viaShareId }: { target: string; id: string; viaShareId?: string }) => (
+    <span data-testid={`sfs-link-${target}`} data-via-share-id={viaShareId}>
+      {id}
+    </span>
+  ),
+}))
+
 const TestWrapper = ({ children }: { children: ReactNode }) => (
   <I18nProvider i18n={i18n}>
     <PortalProvider>{children}</PortalProvider>
@@ -56,6 +65,7 @@ describe("ShareSnapshotDetailsView", () => {
       updated_at: null,
       project_id: null,
       share_size: null,
+      provider_location: null,
     }
 
     render(<ShareSnapshotDetailsView snapshot={snapshot} projectId="proj-1" />, { wrapper: TestWrapper })
@@ -101,11 +111,11 @@ describe("ShareSnapshotDetailsView", () => {
     // ID is always shown
     expect(screen.getByText("snap-123")).toBeInTheDocument()
 
-    // 7 fields should show - - (Name, Status, Size, Protocol, Description, Created, Source Share)
-    expect(screen.getAllByText("- -")).toHaveLength(7)
+    // 8 fields should show - - (Name, Status, Size, Protocol, Description, Created, Source Share, Provider Location)
+    expect(screen.getAllByText("- -")).toHaveLength(8)
 
     // No link when share_id is null
-    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("sfs-link-share")).not.toBeInTheDocument()
   })
 
   it("renders 0 when size is 0", () => {
@@ -167,9 +177,7 @@ describe("ShareSnapshotDetailsView", () => {
 
     render(<ShareSnapshotDetailsView snapshot={snapshot} projectId="proj-1" />, { wrapper: TestWrapper })
 
-    const link = screen.getByRole("link", { name: "share-456" })
-    expect(link).toHaveAttribute("href", "/projects/proj-1/shared-file-system/share-456")
-    expect(screen.getByRole("button", { name: /copy share-456 to clipboard/i })).toBeInTheDocument()
+    expect(screen.getByTestId("sfs-link-share")).toHaveTextContent("share-456")
   })
 
   it("renders unknown protocol as raw value", () => {

@@ -130,6 +130,14 @@ describe("SecurityServiceTableRow", () => {
       expect(server).toHaveTextContent("- -")
     })
 
+    it("renders - - for empty or blank dns_ip and server", () => {
+      renderComponent({ ...mockSecurityServiceMinimal, dns_ip: "", server: "   " })
+
+      const [, , , dnsIp, server] = cells("sec-456")
+      expect(dnsIp).toHaveTextContent("- -")
+      expect(server).toHaveTextContent("- -")
+    })
+
     it("renders - - for missing created_at", () => {
       renderComponent(mockSecurityServiceMinimal)
 

@@ -30,14 +30,25 @@ vi.mock("@tanstack/react-router", () => ({
   },
 }))
 
-const { mockGetExportLocationsQuery, mockListSnapshotsQuery, mockListReplicasQuery, mockRefetch, mockPermissions } =
-  vi.hoisted(() => ({
-    mockGetExportLocationsQuery: vi.fn(),
-    mockListSnapshotsQuery: vi.fn(),
-    mockListReplicasQuery: vi.fn(),
-    mockRefetch: vi.fn(),
-    mockPermissions: vi.fn(),
-  }))
+const {
+  mockGetExportLocationsQuery,
+  mockListSnapshotsQuery,
+  mockListReplicasQuery,
+  mockGetShareByIdQuery,
+  mockGetShareNetworkByIdQuery,
+  mockGetSnapshotByIdQuery,
+  mockRefetch,
+  mockPermissions,
+} = vi.hoisted(() => ({
+  mockGetExportLocationsQuery: vi.fn(),
+  mockListSnapshotsQuery: vi.fn(),
+  mockListReplicasQuery: vi.fn(),
+  mockGetShareByIdQuery: vi.fn(),
+  mockGetShareNetworkByIdQuery: vi.fn(),
+  mockGetSnapshotByIdQuery: vi.fn(),
+  mockRefetch: vi.fn(),
+  mockPermissions: vi.fn(),
+}))
 
 vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
@@ -45,6 +56,9 @@ vi.mock("@/client/trpcClient", () => ({
       getShareExportLocations: { useQuery: mockGetExportLocationsQuery },
       listSnapshots: { useQuery: mockListSnapshotsQuery },
       listReplicas: { useQuery: mockListReplicasQuery },
+      getShareById: { useQuery: mockGetShareByIdQuery },
+      getShareNetworkById: { useQuery: mockGetShareNetworkByIdQuery },
+      getSnapshotById: { useQuery: mockGetSnapshotByIdQuery },
     },
   },
 }))
@@ -185,6 +199,8 @@ describe("ShareDetailsView", () => {
       canListSnapshots: true,
       canListReplicas: true,
       canReadSnapshots: true,
+      canReadShares: true,
+      canReadShareNetworks: true,
     })
 
     // Default query results: success, empty
@@ -208,6 +224,11 @@ describe("ShareDetailsView", () => {
       error: null,
       refetch: mockRefetch,
     })
+
+    // Default for SharedFileSystemIdLink lookups: pending (no name resolution)
+    mockGetShareByIdQuery.mockReturnValue({ status: "pending" })
+    mockGetShareNetworkByIdQuery.mockReturnValue({ status: "pending" })
+    mockGetSnapshotByIdQuery.mockReturnValue({ status: "pending" })
   })
 
   afterEach(() => {
@@ -270,23 +291,46 @@ describe("ShareDetailsView", () => {
     })
 
     it("links share network and source snapshot, keeps share group plain", () => {
+      // Configure mocks to return successful lookups for the IDs used in mockShareFull
+      mockGetShareNetworkByIdQuery.mockReturnValue({
+        status: "success",
+        data: { id: "sharenet-789", name: null },
+      })
+      mockGetSnapshotByIdQuery.mockReturnValue({
+        status: "success",
+        data: { id: "snapshot-abc", name: null, share_id: "share-123" },
+      })
+
       renderView(mockShareFull)
 
+      // Share network links directly (no viaShareId passed from ShareDetailsView)
       const shareNetLink = screen.getByRole("link", { name: "sharenet-789" })
       expect(shareNetLink).toHaveAttribute("href", "/projects/proj-1/shared-file-system/share-networks/sharenet-789")
 
+      // Snapshot links via its own share_id (no viaShareId, so uses snapshot's share_id)
       const snapshotLink = screen.getByRole("link", { name: "snapshot-abc" })
-      expect(snapshotLink).toHaveAttribute("href", "/projects/proj-1/shared-file-system/snapshots/snapshot-abc")
+      expect(snapshotLink).toHaveAttribute(
+        "href",
+        "/projects/proj-1/shared-file-system/shares/share-123/snapshots/snapshot-abc"
+      )
 
       expect(screen.queryByRole("link", { name: /group-def/i })).not.toBeInTheDocument()
     })
 
-    it("truncates a 36-character share_network_id in the link text", () => {
+    it("renders full UUID as link text when share_network has no name", () => {
       const uuid = "12345678-1234-1234-1234-123456789abc"
       const share = { ...mockShareFull, share_network_id: uuid }
+
+      // Configure mock to return successful lookup with no name
+      mockGetShareNetworkByIdQuery.mockReturnValue({
+        status: "success",
+        data: { id: uuid, name: null },
+      })
+
       renderView(share)
 
-      const link = screen.getByRole("link", { name: "12345678-1234..." })
+      // NameIdCell shows the full ID as link text when there's no name, links directly
+      const link = screen.getByRole("link", { name: uuid })
       expect(link).toHaveAttribute("href", `/projects/proj-1/shared-file-system/share-networks/${uuid}`)
     })
 

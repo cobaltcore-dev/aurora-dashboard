@@ -4,7 +4,7 @@ import { trpcReact } from "@/client/trpcClient"
 import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
-import { getSecurityServiceDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
+import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SecurityServiceDetailsView } from "./SecurityServiceDetailsView"
 
 interface SecurityServiceLoadErrorProps {
@@ -43,7 +43,7 @@ export function SecurityServiceDetail({ projectId, securityServiceId, routeId }:
   )
 
   // Set breadcrumb before any early return: the ID while loading/error, the name on success
-  useSetBreadcrumb(routeId, data ? getSecurityServiceDisplayName(data) : securityServiceId)
+  useSetBreadcrumb(routeId, data ? getSharedFileSystemDisplayName(data) : securityServiceId)
 
   if (status === "pending") {
     return <Status status="progress" title={t`Loading Security Service Details...`} />
@@ -55,7 +55,7 @@ export function SecurityServiceDetail({ projectId, securityServiceId, routeId }:
 
   return (
     <>
-      <ContentHeader title={getSecurityServiceDisplayName(data)} projectId={projectId} />
+      <ContentHeader title={getSharedFileSystemDisplayName(data)} projectId={projectId} />
       <SecurityServiceDetailsView securityService={data} />
     </>
   )

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
-import { msg, t } from "@lingui/core/macro"
+import { t } from "@lingui/core/macro"
 import type { RouteInfo } from "@/client/routes/routeInfo"
 import { SHARE_NETWORK_SORT_KEYS } from "./-components/shareNetworkListUtils"
 import { ShareNetworksList } from "./-components/ShareNetworksList"
@@ -25,7 +25,6 @@ export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-sys
   staticData: {
     section: "storage",
     service: "shared-file-system",
-    crumb: { text: msg`Share Networks` },
     analytics: { name: "shared-file-system.share_networks.list" },
   } satisfies RouteInfo,
   head: () => ({ meta: [{ title: t`Share Networks` }] }),

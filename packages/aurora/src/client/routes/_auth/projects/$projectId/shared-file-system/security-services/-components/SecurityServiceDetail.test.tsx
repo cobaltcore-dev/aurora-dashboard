@@ -10,6 +10,11 @@ import type { SecurityService } from "@/server/SharedFileSystem/types/securitySe
 import { trpcReact } from "@/client/trpcClient"
 import { SecurityServiceDetail } from "./SecurityServiceDetail"
 
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+)
+
 const mockSetBreadcrumb = vi.fn()
 
 vi.mock("@/client/hooks/useSetBreadcrumb", () => ({
@@ -169,7 +174,7 @@ describe("SecurityServiceDetail", () => {
     expect(screen.getByText("You don't have permission to view this security service.")).toBeInTheDocument()
   })
 
-  it("renders UNAUTHORIZED error", () => {
+  it("redirects to Sign-in on UNAUTHORIZED", () => {
     const error = new TRPCClientError("unauthorized")
     Object.defineProperty(error, "data", { value: { code: "UNAUTHORIZED" } })
     vi.mocked(trpcReact.sharedFileSystem.getSecurityServiceById.useQuery).mockReturnValue(
@@ -178,7 +183,7 @@ describe("SecurityServiceDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Session Expired")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
   })
 
   it("renders generic error with Try Again button that calls refetch", async () => {

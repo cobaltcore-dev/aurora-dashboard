@@ -3,7 +3,8 @@ import type { Share } from "@/server/SharedFileSystem/types/share"
 import {
   getShareStatusRank,
   getShareTypeLabel,
-  getShareDisplayName,
+  getSharedFileSystemDisplayName,
+  getShareProtocolLabel,
   parseManilaTimestamp,
   matchesShareSearch,
   filterShares,
@@ -77,20 +78,36 @@ describe("getShareTypeLabel", () => {
   })
 })
 
-describe("getShareDisplayName", () => {
-  it("returns name when present", () => {
-    const share = { id: "123", name: "my-share" } as Share
-    expect(getShareDisplayName(share)).toBe("my-share")
+describe("getSharedFileSystemDisplayName", () => {
+  it("returns the name when present", () => {
+    expect(getSharedFileSystemDisplayName({ id: "123", name: "my-share" })).toBe("my-share")
   })
 
-  it("falls back to ID when name is missing", () => {
-    const share = { id: "123" } as Share
-    expect(getShareDisplayName(share)).toBe("123")
+  it("trims whitespace from the name", () => {
+    expect(getSharedFileSystemDisplayName({ id: "123", name: "  my-share  " })).toBe("my-share")
   })
 
-  it("trims whitespace from name", () => {
-    const share = { id: "123", name: "  my-share  " } as Share
-    expect(getShareDisplayName(share)).toBe("my-share")
+  it.each([undefined, null, "", "   "])("falls back to the ID when the name is %o", (name) => {
+    expect(getSharedFileSystemDisplayName({ id: "123", name })).toBe("123")
+  })
+})
+
+describe("getShareProtocolLabel", () => {
+  it.each([
+    ["nfs", "NFS"],
+    ["NFS", "NFS"],
+    ["cephfs", "CephFS"],
+    ["  cifs  ", "CIFS"],
+  ])("maps %o to %o", (proto, label) => {
+    expect(getShareProtocolLabel(proto)).toBe(label)
+  })
+
+  it("returns the trimmed raw value for an unknown protocol", () => {
+    expect(getShareProtocolLabel("  weirdfs ")).toBe("weirdfs")
+  })
+
+  it.each([undefined, null, "", "   "])("returns undefined for %o", (proto) => {
+    expect(getShareProtocolLabel(proto)).toBeUndefined()
   })
 })
 
@@ -202,6 +219,12 @@ describe("filterShares", () => {
     const result = filterShares(shares, "", { availabilityZone: "az1" })
     expect(result).toHaveLength(1)
     expect(result[0].id).toBe("4")
+  })
+
+  it("matches availabilityZone with surrounding whitespace (options are trimmed)", () => {
+    const padded = shares.map((s) => (s.id === "4" ? { ...s, availability_zone: " az1 " } : s))
+    const result = filterShares(padded, "", { availabilityZone: "az1" })
+    expect(result.map((s) => s.id)).toEqual(["4"])
   })
 
   it("filters by visibility=public", () => {

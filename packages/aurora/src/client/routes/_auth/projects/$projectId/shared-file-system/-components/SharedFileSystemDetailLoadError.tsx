@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { Button, ButtonRow, Status } from "@cloudoperators/juno-ui-components"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
+import { SharedFileSystemUnauthorizedRedirect } from "./SharedFileSystemUnauthorizedRedirect"
 
 type BackTarget = "shares" | "share-networks" | "security-services"
 
@@ -38,7 +39,7 @@ function BackButtons({ backTarget, projectId, onRetry }: BackButtonsProps) {
       })
     } else {
       navigate({
-        to: "/projects/$projectId/shared-file-system",
+        to: "/projects/$projectId/shared-file-system/shares",
         params: { projectId },
       })
     }
@@ -108,14 +109,7 @@ export function SharedFileSystemDetailLoadError({
   }
 
   if (errorCode === "UNAUTHORIZED") {
-    return (
-      <RouteIdLevelDefaultError
-        code={401}
-        errorTitle={t`Session Expired`}
-        errorDescription={t`The session has expired. Sign in again to continue.`}
-        action={<BackButtons backTarget={backTarget} projectId={projectId as string} />}
-      />
-    )
+    return <SharedFileSystemUnauthorizedRedirect />
   }
 
   // Generic error (retryable)

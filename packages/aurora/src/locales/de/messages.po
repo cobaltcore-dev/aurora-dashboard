@@ -183,15 +183,6 @@ msgstr ""
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} von {totalCount} Container} other {{filteredCount} von {totalCount} Containern}}"
 
-msgid "{matchingCount} of {totalCount} security services"
-msgstr ""
-
-msgid "{matchingCount} of {totalCount} share networks"
-msgstr ""
-
-msgid "{matchingCount} of {totalCount} shares"
-msgstr ""
-
 msgid "{name} (this group)"
 msgstr ""
 
@@ -251,15 +242,6 @@ msgstr "{totalCount, plural, one {Bucket leeren} other {Buckets leeren}}"
 
 msgid "{totalCount, plural, one {Empty Container} other {Empty # Containers}}"
 msgstr "{totalCount, plural, one {Container leeren} other {# Container leeren}}"
-
-msgid "{totalCount} security services"
-msgstr ""
-
-msgid "{totalCount} share networks"
-msgstr ""
-
-msgid "{totalCount} shares"
-msgstr ""
 
 msgid "{totalItemCount, plural, one {{filteredItemCount} of {totalItemCount} item} other {{filteredItemCount} of {totalItemCount} items}}"
 msgstr "{totalItemCount, plural, one {{filteredItemCount} von {totalItemCount} Element} other {{filteredItemCount} von {totalItemCount} Elementen}}"
@@ -3945,6 +3927,9 @@ msgstr "Lese-ACLs"
 msgid "Read ACLs — Preview"
 msgstr "Lese-ACLs — Vorschau"
 
+msgid "Redirecting to Sign-in..."
+msgstr ""
+
 msgid "Reference"
 msgstr ""
 
@@ -4141,9 +4126,6 @@ msgid "Search by name"
 msgstr ""
 
 msgid "Search by name or ID"
-msgstr ""
-
-msgid "Search by name or ID..."
 msgstr ""
 
 msgid "Search containers..."
@@ -4404,6 +4386,9 @@ msgstr "Auf \"Geteilt\" setzen"
 msgid "Share detail sections"
 msgstr ""
 
+msgid "Share Details"
+msgstr ""
+
 msgid "Share Group"
 msgstr "Teilen"
 
@@ -4503,6 +4488,15 @@ msgstr ""
 msgid "Showing {matchingCount} of {totalCount} ports"
 msgstr ""
 
+msgid "Showing {matchingCount} of {totalCount} security services"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} share networks"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} shares"
+msgstr ""
+
 msgid "Showing {matchingCount} of {totalCount} snapshots"
 msgstr ""
 
@@ -4510,6 +4504,15 @@ msgid "Showing {matchingCount} of {totalCount} volumes"
 msgstr ""
 
 msgid "Showing {matchingCount} ports"
+msgstr ""
+
+msgid "Showing {matchingCount} security services"
+msgstr ""
+
+msgid "Showing {matchingCount} share networks"
+msgstr ""
+
+msgid "Showing {matchingCount} shares"
 msgstr ""
 
 msgid "Showing {matchingCount} snapshots"
@@ -5785,15 +5788,6 @@ msgid "Your session has expired. Sign in again to view export locations."
 msgstr ""
 
 msgid "Your session has expired. Sign in again to view replicas."
-msgstr ""
-
-msgid "Your session has expired. Sign in again to view security services."
-msgstr ""
-
-msgid "Your session has expired. Sign in again to view share networks."
-msgstr ""
-
-msgid "Your session has expired. Sign in again to view shares."
 msgstr ""
 
 msgid "Your session has expired. Sign in again to view snapshots."

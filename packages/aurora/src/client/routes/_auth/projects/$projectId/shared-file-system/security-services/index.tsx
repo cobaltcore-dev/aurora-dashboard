@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
-import { msg, t } from "@lingui/core/macro"
+import { t } from "@lingui/core/macro"
 import type { RouteInfo } from "@/client/routes/routeInfo"
 import { SECURITY_SERVICE_SORT_KEYS, SECURITY_SERVICE_TYPE_FILTER_VALUES } from "../-components/securityServiceUtils"
 import { SecurityServicesList } from "./-components/SecurityServicesList"
@@ -26,7 +26,6 @@ export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-sys
   staticData: {
     section: "storage",
     service: "shared-file-system",
-    crumb: { text: msg`Security Services` },
     analytics: { name: "shared-file-system.security_services.list" },
   } satisfies RouteInfo,
   head: () => ({ meta: [{ title: t`Security Services` }] }),

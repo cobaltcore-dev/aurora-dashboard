@@ -100,6 +100,9 @@ export async function readOwnedShare(
   check: SharedFileSystemPermissionCheck,
   shareId: string
 ): Promise<Share> {
+  // Reading a share's sub-resources (export locations, replicas) also requires reading the share itself,
+  // as Manila's own GET shares/{id} does and as the UI gates the share detail page. Fail before any Manila call.
+  if (!check(ctx, "shared-file-system:shares:read")) throw new TRPCError({ code: "FORBIDDEN" })
   const { share } = await readManila(ctx, getManilaService(ctx), `shares/${shareId}`, z.object({ share: shareSchema }))
   await assertProjectOwnership(
     ctx,

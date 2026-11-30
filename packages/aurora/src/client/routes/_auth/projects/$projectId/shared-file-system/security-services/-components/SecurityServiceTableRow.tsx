@@ -6,15 +6,14 @@ import {
   PopupMenu,
   PopupMenuItem,
   PopupMenuOptions,
-  Stack,
 } from "@cloudoperators/juno-ui-components"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import { useProjectId } from "@/client/hooks"
-import ClipboardText from "@/client/components/ClipboardText"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { NameIdCell } from "@/client/components/NameIdCell"
 
 interface SecurityServiceTableRowProps {
   securityService: SecurityService
@@ -47,17 +46,8 @@ export const SecurityServiceTableRow = ({ securityService }: SecurityServiceTabl
       </DataGridCell>
 
       {/* Name / ID */}
-      <DataGridCell>
-        <Stack direction="vertical" gap="0.5" className="min-w-0">
-          {securityService.name ? (
-            <>
-              <span className="break-all">{securityService.name}</span>
-              <ClipboardText text={securityService.id} className="text-theme-light text-sm" truncateAt={13} />
-            </>
-          ) : (
-            <ClipboardText text={securityService.id} truncateAt={13} />
-          )}
-        </Stack>
+      <DataGridCell className="wrap-anywhere">
+        <NameIdCell name={securityService.name} id={securityService.id} />
       </DataGridCell>
 
       {/* Type */}
@@ -65,12 +55,12 @@ export const SecurityServiceTableRow = ({ securityService }: SecurityServiceTabl
 
       {/* DNS IP */}
       <DataGridCell>
-        <span className="break-all">{securityService.dns_ip ?? EMPTY_VALUE}</span>
+        <span className="break-all">{securityService.dns_ip?.trim() || EMPTY_VALUE}</span>
       </DataGridCell>
 
       {/* Server */}
       <DataGridCell>
-        <span className="break-all">{securityService.server ?? EMPTY_VALUE}</span>
+        <span className="break-all">{securityService.server?.trim() || EMPTY_VALUE}</span>
       </DataGridCell>
 
       {/* Created */}
