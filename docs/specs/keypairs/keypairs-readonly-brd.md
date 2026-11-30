@@ -67,9 +67,10 @@ New scopes go to Aurora directly. Keypairs is a built-in OpenStack (Nova) resour
 Aurora's **built-in scope pattern ("Pattern A")**: file-based TanStack Router routes under
 `…/projects/$projectId/compute/keypairs/`, a navigation entry registered in `buildNavSections.ts`,
 and a server-side tRPC router registered via `buildBaseRouter()`. The **Compute scope already
-exists** (instances, flavors, images); **Keypairs as a resource does not exist yet** and is net-new
-within that existing scope — directly analogous to how Networks was added net-new inside the
-existing `network` scope.
+exists** (instances, flavors, images); the **Keypairs client UI does not exist yet** and is net-new
+within that scope — directly analogous to how Networks was added net-new inside the
+existing `network` scope. Note: the server-side `keypairRouter` with a list procedure already
+exists; only the client UI routes/components and a by-name detail procedure are new.
 
 ---
 
@@ -79,7 +80,8 @@ existing `network` scope.
 - **No admin cross-user listing.** The List API's `user_id` query parameter (which lets an admin list _other_ users' keypairs) is not surfaced. The view shows only the caller's keypairs in the current project.
 - **No instance cross-referencing.** The UI does not resolve which instances use a given keypair. (A keypair → instance deep-link is a plausible later iteration — see §1 — and is the compute analog of the Networks ports → router deep-link.)
 - **No username resolution for the owner.** The owning `user_id` is shown as a raw ID; resolving it to a username would require an extra Keystone call per keypair (and an N+1 if ever surfaced in the list view) and is deliberately out of scope (see §5.1 Story 2).
-- **Deferred to a later iteration:** pagination (`limit` / `marker`), microversion-specific fields, and search / sort / filter.
+- **No pagination.** Nova's `limit` / `marker` pagination is explicitly out of scope — keypair lists are small and do not warrant it.
+- **Deferred to a later iteration:** microversion-specific fields and search / sort / filter.
 
 ---
 
@@ -115,7 +117,7 @@ A Project Member can list their project's keypairs and open a keypair to see its
 - [ ] Empty state shown when the project has no keypairs
 - [ ] Loading state shown while the request is in flight
 - [ ] Error / unauthorized states follow Aurora prior art (the existing instances scope) and the Juno UX guidelines
-- [ ] **No** pagination, search, sort, or filter in phase 1 (deferred — see §6)
+- [ ] **No** pagination (out of scope — see §4), search, sort, or filter (deferred — see §6)
 
 **Notes:**
 
@@ -165,10 +167,13 @@ a key's fingerprint / public key."
 
 **Deferred to a later iteration:**
 
-- Pagination (`limit` / `marker`)
 - Search / sort / filter
 - Microversion-specific fields
 - All mutation (create / import / delete)
+
+**Not in scope (will not be implemented):**
+
+- Pagination (`limit` / `marker`) — keypair lists are small; this is explicitly out of scope
 
 **Sequencing dependencies:** the keypair detail view is reached from the list, so the list exists
 first; both ship in the same release.
@@ -321,7 +326,7 @@ No blocking technical dependencies identified — Nova and the Aurora `compute` 
 
 These are settled framework facts (not open requirements), recorded to orient implementation:
 
-- **Scope registration:** built-in Pattern A — file-based routes under `$projectId/compute/keypairs/`, nav entry in `buildNavSections.ts`, server tRPC router via `buildBaseRouter()`. Keypairs is net-new inside the existing `compute` scope (alongside instances, flavors, images).
+- **Scope registration:** built-in Pattern A — file-based routes under `$projectId/compute/keypairs/`, nav entry in `buildNavSections.ts`. The server `keypairRouter` is **already registered** in `buildBaseRouter()` and the list procedure (`getKeypairsByProjectId`) already exists; only the by-name detail procedure (`getKeypairByName`) is new server-side work. The client-side UI (routes, nav, components) is entirely net-new inside the existing `compute` scope (alongside instances, flavors, images).
 - **Auth:** BFF; `projectScopedProcedure`; server injects `X-Auth-Token`; client never holds the token.
 - **Catalog guard:** `getServiceIndex` on the `compute` service + `beforeLoad` guard, as `instances.tsx` / `flavors.tsx` / `images.tsx` already do.
 - **Detail routing:** keyed by keypair **name** (`$keypairName`), not a UUID; names may require URL-encoding in the route param.
