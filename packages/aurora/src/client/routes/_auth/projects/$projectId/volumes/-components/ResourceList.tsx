@@ -1,4 +1,4 @@
-import { Button, DataGridToolbar, SearchInput, Stack, Status } from "@cloudoperators/juno-ui-components"
+import { Button, DataGridToolbar, Pagination, SearchInput, Stack, Status } from "@cloudoperators/juno-ui-components"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { i18n } from "@lingui/core"
@@ -11,9 +11,10 @@ import type { Filter } from "@/client/components/ListToolbar/types"
 import { VOLUME_STATUSES, SNAPSHOT_STATUSES } from "@/types/volume"
 import { filterAndSortVolumes, type VolumeSearch } from "../-utils/list"
 import { ResourceTable } from "./ResourceTable"
-import { ResourceTabs } from "./ResourceTabs"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 import { RouteError } from "@/client/components/Errors/RouteError"
+
+const PAGE_SIZE = 30
 
 export function ResourceList({ projectId, snapshots = false }: { projectId: string; snapshots?: boolean }) {
   const { t } = useLingui()
@@ -34,18 +35,25 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
   const query = snapshots ? snapshotsQuery : volumesQuery
   const allItems = query.data ?? []
   const items = filterAndSortVolumes(allItems, search, snapshots)
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE))
+  const currentPage = Math.max(1, Math.min(search.page ?? 1, totalPages))
+  const pageItems = items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
   const filterKeys = snapshots ? ["status"] : ["status", "volume_type", "bootable", "availability_zone"]
   const selectedFilters = filterKeys.flatMap((name) => {
     const value = search[name as keyof VolumeSearch]
-    return value ? [{ name, value }] : []
+    return typeof value === "string" && value ? [{ name, value }] : []
   })
   const updateSearch = (patch: Partial<VolumeSearch>) =>
     void navigate({
       to: snapshots ? "/projects/$projectId/volumes/snapshots" : "/projects/$projectId/volumes",
       params: { projectId },
-      search: { ...search, ...patch },
+      search: { ...search, page: undefined, ...patch },
       replace: true,
     })
+  const changePage = (page?: number) => {
+    if (page === undefined || !Number.isInteger(page) || page < 1 || page > totalPages || page === currentPage) return
+    updateSearch({ page: page === 1 ? undefined : page })
+  }
   const distinct = (key: "volume_type" | "availability_zone") =>
     [
       ...new Set(volumesQuery.data?.map((volume) => volume[key]).filter((value): value is string => Boolean(value))),
@@ -73,10 +81,10 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
   const hasActiveFilters = Boolean(search.search?.trim() || selectedFilters.length)
   const matchingCount = items.length
   const totalCount = allItems.length
-  const lastUpdatedText =
-    query.dataUpdatedAt && !query.isFetching ? formatRelativeTime(query.dataUpdatedAt, i18n.locale) : null
+  const lastUpdatedText = query.dataUpdatedAt ? formatRelativeTime(query.dataUpdatedAt, i18n.locale) : null
 
-  if (permissions.isPending) return <Status status="progress" title={t`Loading Permissions...`} />
+  if (permissions.isPending)
+    return <Status status="progress" title={snapshots ? t`Loading Snapshots...` : t`Loading Volumes...`} />
   if (permissions.error?.data?.code === "FORBIDDEN" || (!permissions.error && !canList))
     return (
       <Status
@@ -100,11 +108,13 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
       </Stack>
     )
 
+  if (query.isPending)
+    return <Status status="progress" title={snapshots ? t`Loading Snapshots...` : t`Loading Volumes...`} />
+
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
       <Stack direction="vertical" className="juno-pattern-datagrid-header">
-        <Stack distribution="between" alignment="center" gap="2" wrap className="pb-2">
-          <ResourceTabs projectId={projectId} snapshots={snapshots} />
+        <Stack distribution="end" alignment="center" gap="2" wrap className="pb-2">
           <SortInput
             options={[
               { value: "name", label: t`Name` },
@@ -152,6 +162,10 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
                 )}
               </Stack>
             )}
+          </Stack>
+        </DataGridToolbar>
+        {!query.error && (
+          <DataGridToolbar>
             <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
               <span>
                 {hasActiveFilters ? (
@@ -176,12 +190,10 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
                 </span>
               )}
             </Stack>
-          </Stack>
-        </DataGridToolbar>
+          </DataGridToolbar>
+        )}
       </Stack>
-      {query.isPending ? (
-        <Status status="progress" title={snapshots ? t`Loading Snapshots...` : t`Loading Volumes...`} />
-      ) : query.error?.data?.code === "FORBIDDEN" ? (
+      {query.error?.data?.code === "FORBIDDEN" ? (
         <Status
           status="error"
           title={t`Access Denied`}
@@ -224,7 +236,25 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
           }
         />
       ) : (
-        <ResourceTable items={items} snapshots={snapshots} projectId={projectId} canRead={canRead} />
+        <ResourceTable items={pageItems} snapshots={snapshots} projectId={projectId} canRead={canRead} />
+      )}
+      {!query.error && totalPages > 1 && (
+        <div className="flex justify-center py-4">
+          <Pagination
+            role="navigation"
+            aria-label={snapshots ? t`Snapshot Pagination` : t`Volume Pagination`}
+            variant={totalPages <= 8 ? "select" : "input"}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPressPrevious={() => changePage(currentPage - 1)}
+            onPressNext={() => changePage(currentPage + 1)}
+            onSelectChange={changePage}
+            onKeyPress={(value) => {
+              if (typeof value === "number") changePage(value)
+            }}
+            onBlur={changePage}
+          />
+        </div>
       )}
     </Stack>
   )
