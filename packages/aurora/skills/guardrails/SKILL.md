@@ -8,6 +8,7 @@ description: >-
   any Aurora UI and follow every applicable rule; to audit existing UI, use guardrails-validate.
 sources:
   - references/general.md
+  - references/color-tokens.md
   - references/list-views.md
   - references/detail-views.md
   - references/overflow-menus.md
@@ -50,6 +51,7 @@ the stable axis, not its scope.
 | Concern           | Reference                                         | Covers                                                                                  |
 | ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | General           | [general.md](references/general.md)               | Component-first, class prefixes, single visual `h1`, heading outline, `- -` empty value |
+| Color tokens      | [color-tokens.md](references/color-tokens.md)     | Theme tokens only, purpose→token table, `error` vs `danger` semantics                   |
 | List views        | [list-views.md](references/list-views.md)         | DataGrid-only, Name / ID column, pagination                                             |
 | Detail views      | [detail-views.md](references/detail-views.md)     | Single `DescriptionList`, two-column layout                                             |
 | Overflow menus    | [overflow-menus.md](references/overflow-menus.md) | When to use, ordering, "Show Details" first, "Delete" placement                         |

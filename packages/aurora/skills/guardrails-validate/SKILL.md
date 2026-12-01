@@ -9,6 +9,7 @@ requires:
   - guardrails
 sources:
   - skills/guardrails/references/general.md
+  - skills/guardrails/references/color-tokens.md
   - skills/guardrails/references/list-views.md
   - skills/guardrails/references/detail-views.md
   - skills/guardrails/references/overflow-menus.md

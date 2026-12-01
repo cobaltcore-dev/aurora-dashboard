@@ -32,7 +32,7 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 **Review in three passes — report all findings from all passes before submitting:**
 
 1. **Security & Data** — B.7 (Data Fetching), B.8 (Permissions/RBAC), B.14 (DataGrid/Row Interaction)
-2. **UI Correctness** — B.1 (Component Library), B.4 (Color Tokens), B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.9 (URL State), B.10 (Form Validation)
+2. **UI Correctness** — B.1 (Component Library), B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.9 (URL State), B.10 (Form Validation)
 3. **Style & Consistency** — B.2 (List Page Zones), B.3 (Spacing), B.11 (Naming), B.12 (Import Order), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast), B.16 (Utility Hooks), B.17 (UX Writing)
 
 ---
@@ -40,8 +40,6 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 ## Quick Reject Checklist
 
 - [ ] Raw HTML element (`<div>`, `<table>`, `<button>`) where a Juno component exists
-- [ ] Hardcoded Tailwind color class (`text-gray-*`, `bg-red-*`) instead of a `text-theme-*` token
-- [ ] `error` variant used for a destructive action (should be `danger`), or vice versa
 - [ ] Ad-hoc spacing value not in the approved list (B.3)
 - [ ] Permission prop not named `can<Verb><Noun>`
 - [ ] UI control shown before permissions are resolved (not fail-closed)
@@ -180,25 +178,6 @@ Use only these spacing values. Do not invent arbitrary padding or margin classes
 | Section spacing, modal large content | `"6"`   |
 
 **Reject** any use of ad-hoc `mt-3`, `mb-5`, `px-6`, etc. not listed above.
-
-### B.4 [STANDARD] Color Tokens
-
-Use only Juno theme tokens. Do not use raw Tailwind color classes (`text-gray-500`, `bg-red-100`, etc.).
-
-| Purpose                          | Token                            |
-| -------------------------------- | -------------------------------- |
-| Standard body text               | `text-theme-default`             |
-| Muted / secondary text           | `text-theme-light`               |
-| High-emphasis keys               | `text-theme-high`                |
-| Error text inline                | `text-theme-error`               |
-| Spinner accompanying text        | `text-juno-grey-light-1 text-sm` |
-| Action toolbar header background | `bg-theme-background-lvl-1`      |
-| Danger info box (background)     | `bg-theme-danger-10`             |
-| Danger info box (text)           | `text-theme-danger`              |
-
-**`error` vs. `danger` variant distinction** — use `error` for system/operation failures (API error, mutation failed). Use `danger` for destructive or irreversible actions the user is about to take (delete confirmation). Never swap them for visual effect.
-
-**Reject** any PR that introduces a raw Tailwind color class for a purpose covered by the tokens above, or that misuses `error`/`danger` semantics.
 
 ### B.5 [STANDARD] Modal Structure
 
