@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro"
 import { Status } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
-import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
 import { ShareSnapshotDetailsView } from "./ShareSnapshotDetailsView"
+import type { SnapshotPagePath } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 
 interface ShareSnapshotLoadErrorProps {
@@ -30,10 +30,12 @@ export function ShareSnapshotLoadError({ error, onRetry }: ShareSnapshotLoadErro
 interface ShareSnapshotDetailProps {
   projectId: string
   snapshotId: string
-  routeId: string
+  /** See `ShareSnapshotDetailsView` */
+  openedFrom?: Omit<SnapshotPagePath, "snapshotId">
 }
 
-export function ShareSnapshotDetail({ projectId, snapshotId, routeId }: ShareSnapshotDetailProps) {
+// The snapshot's crumb is set by the layout route above it (ShareSnapshotLayout)
+export function ShareSnapshotDetail({ projectId, snapshotId, openedFrom }: ShareSnapshotDetailProps) {
   const { t } = useLingui()
 
   const {
@@ -42,9 +44,6 @@ export function ShareSnapshotDetail({ projectId, snapshotId, routeId }: ShareSna
     error,
     refetch,
   } = trpcReact.sharedFileSystem.getSnapshotById.useQuery({ project_id: projectId, snapshotId }, { retry: false })
-
-  // Set breadcrumb before any early return: the ID while loading/error, the name on success
-  useSetBreadcrumb(routeId, snapshot ? getSharedFileSystemDisplayName(snapshot) : snapshotId)
 
   if (status === "pending") {
     return <Status status="progress" title={t`Loading Share Snapshot Details...`} />
@@ -57,7 +56,7 @@ export function ShareSnapshotDetail({ projectId, snapshotId, routeId }: ShareSna
   return (
     <>
       <ContentHeader title={getSharedFileSystemDisplayName(snapshot)} projectId={projectId} />
-      <ShareSnapshotDetailsView snapshot={snapshot} projectId={projectId} />
+      <ShareSnapshotDetailsView snapshot={snapshot} projectId={projectId} openedFrom={openedFrom} />
     </>
   )
 }

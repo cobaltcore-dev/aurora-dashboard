@@ -2484,6 +2484,21 @@ msgstr ""
 msgid "General Instance Data"
 msgstr ""
 
+msgid "General Security Service Data"
+msgstr ""
+
+msgid "General Share Data"
+msgstr ""
+
+msgid "General Share Network Data"
+msgstr ""
+
+msgid "General Snapshot Data"
+msgstr ""
+
+msgid "General Subnet Data"
+msgstr ""
+
 msgid "Generate URL"
 msgstr "URL generieren"
 
@@ -2956,6 +2971,9 @@ msgid "Loading Snapshot Details..."
 msgstr ""
 
 msgid "Loading Snapshots..."
+msgstr ""
+
+msgid "Loading Subnet Details..."
 msgstr ""
 
 msgid "Loading Subnets..."
@@ -4401,6 +4419,9 @@ msgstr ""
 msgid "Share Network Not Found"
 msgstr ""
 
+msgid "Share Network Subnet"
+msgstr ""
+
 msgid "Share Networks"
 msgstr ""
 
@@ -4672,6 +4693,9 @@ msgid "Subnet Count"
 msgstr ""
 
 msgid "Subnet ID"
+msgstr ""
+
+msgid "Subnet Not Found"
 msgstr ""
 
 msgid "Subnets"
@@ -5268,6 +5292,9 @@ msgstr ""
 msgid "This share snapshot does not exist or is not accessible in this project."
 msgstr ""
 
+msgid "This subnet does not exist in this share network."
+msgstr ""
+
 msgid "This tenant already has access to the flavor."
 msgstr "Dieses Projekt hat bereits Zugriff auf den Flavor."
 
@@ -5783,15 +5810,6 @@ msgstr ""
 
 msgid "Your session has expired. Please log in again."
 msgstr "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an."
-
-msgid "Your session has expired. Sign in again to view export locations."
-msgstr ""
-
-msgid "Your session has expired. Sign in again to view replicas."
-msgstr ""
-
-msgid "Your session has expired. Sign in again to view snapshots."
-msgstr ""
 
 msgid "Your session was changed or ended in another browser tab. This can happen if you logged out or switched to a different account or domain elsewhere. Log in again to continue."
 msgstr ""

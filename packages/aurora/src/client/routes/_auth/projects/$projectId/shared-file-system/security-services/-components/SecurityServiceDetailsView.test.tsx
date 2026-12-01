@@ -44,8 +44,8 @@ describe("SecurityServiceDetailsView", () => {
 
     const labels = screen.getAllByRole("term")
     expect(labels).toHaveLength(12)
-    expect(labels[0]).toHaveTextContent("Name")
-    expect(labels[1]).toHaveTextContent("ID")
+    expect(labels[0]).toHaveTextContent("ID")
+    expect(labels[1]).toHaveTextContent("Name")
     expect(labels[2]).toHaveTextContent("Type")
     expect(labels[3]).toHaveTextContent("Status")
     expect(labels[4]).toHaveTextContent("DNS IP")

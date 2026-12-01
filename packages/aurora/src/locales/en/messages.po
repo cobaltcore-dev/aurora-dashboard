@@ -2484,6 +2484,21 @@ msgstr "General Information"
 msgid "General Instance Data"
 msgstr "General Instance Data"
 
+msgid "General Security Service Data"
+msgstr "General Security Service Data"
+
+msgid "General Share Data"
+msgstr "General Share Data"
+
+msgid "General Share Network Data"
+msgstr "General Share Network Data"
+
+msgid "General Snapshot Data"
+msgstr "General Snapshot Data"
+
+msgid "General Subnet Data"
+msgstr "General Subnet Data"
+
 msgid "Generate URL"
 msgstr "Generate URL"
 
@@ -2957,6 +2972,9 @@ msgstr "Loading Snapshot Details..."
 
 msgid "Loading Snapshots..."
 msgstr "Loading Snapshots..."
+
+msgid "Loading Subnet Details..."
+msgstr "Loading Subnet Details..."
 
 msgid "Loading Subnets..."
 msgstr "Loading Subnets..."
@@ -4401,6 +4419,9 @@ msgstr "Share network detail sections"
 msgid "Share Network Not Found"
 msgstr "Share Network Not Found"
 
+msgid "Share Network Subnet"
+msgstr "Share Network Subnet"
+
 msgid "Share Networks"
 msgstr "Share Networks"
 
@@ -4673,6 +4694,9 @@ msgstr "Subnet Count"
 
 msgid "Subnet ID"
 msgstr "Subnet ID"
+
+msgid "Subnet Not Found"
+msgstr "Subnet Not Found"
 
 msgid "Subnets"
 msgstr "Subnets"
@@ -5268,6 +5292,9 @@ msgstr "This share network has no subnets."
 msgid "This share snapshot does not exist or is not accessible in this project."
 msgstr "This share snapshot does not exist or is not accessible in this project."
 
+msgid "This subnet does not exist in this share network."
+msgstr "This subnet does not exist in this share network."
+
 msgid "This tenant already has access to the flavor."
 msgstr "This tenant already has access to the flavor."
 
@@ -5783,15 +5810,6 @@ msgstr "Your credentials are valid but you don't have permission to perform this
 
 msgid "Your session has expired. Please log in again."
 msgstr "Your session has expired. Please log in again."
-
-msgid "Your session has expired. Sign in again to view export locations."
-msgstr "Your session has expired. Sign in again to view export locations."
-
-msgid "Your session has expired. Sign in again to view replicas."
-msgstr "Your session has expired. Sign in again to view replicas."
-
-msgid "Your session has expired. Sign in again to view snapshots."
-msgstr "Your session has expired. Sign in again to view snapshots."
 
 msgid "Your session was changed or ended in another browser tab. This can happen if you logged out or switched to a different account or domain elsewhere. Log in again to continue."
 msgstr "Your session was changed or ended in another browser tab. This can happen if you logged out or switched to a different account or domain elsewhere. Log in again to continue."

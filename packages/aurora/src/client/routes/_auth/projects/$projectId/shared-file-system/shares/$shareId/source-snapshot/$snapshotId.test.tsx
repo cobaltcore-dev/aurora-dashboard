@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   share: undefined as { id: string; snapshot_id?: string | null } | undefined,
   snapshot: undefined as { id: string; share_id?: string | null } | undefined,
   navigate: vi.fn(),
+  matches: [] as { routeId: string; params: Record<string, string> }[],
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -16,7 +17,7 @@ vi.mock("@tanstack/react-router", () => ({
     useParams: () => ({ projectId: "proj-1", shareId: "share-1", snapshotId: "snap-1" }),
   }),
   useNavigate: () => h.navigate,
-  useRouter: () => ({ invalidate: vi.fn() }),
+  useMatches: () => h.matches,
 }))
 vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
@@ -27,10 +28,9 @@ vi.mock("@/client/trpcClient", () => ({
   },
 }))
 vi.mock(
-  "@/client/routes/_auth/projects/$projectId/shared-file-system/snapshots/-components/ShareSnapshotDetail",
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/snapshots/-components/ShareSnapshotLayout",
   () => ({
-    ShareSnapshotDetail: ({ routeId }: { routeId: string }) => <div data-testid="detail">{routeId}</div>,
-    ShareSnapshotLoadError: () => null,
+    ShareSnapshotLayout: ({ routeId }: { routeId: string }) => <div data-testid="layout">{routeId}</div>,
   })
 )
 
@@ -39,13 +39,14 @@ const Page = (Route as unknown as { options: { component: ComponentType } }).opt
 describe("source snapshot of a share ($shareId/source-snapshot/$snapshotId)", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    h.matches = []
     h.share = undefined
     h.snapshot = undefined
   })
 
-  it("renders the snapshot detail with its own crumb key, and waits while the data loads", () => {
+  it("renders the snapshot layout with its own crumb key, and waits while the data loads", () => {
     render(<Page />)
-    expect(screen.getByTestId("detail")).toHaveTextContent(
+    expect(screen.getByTestId("layout")).toHaveTextContent(
       "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
     )
     expect(h.navigate).not.toHaveBeenCalled()
@@ -74,5 +75,24 @@ describe("source snapshot of a share ($shareId/source-snapshot/$snapshotId)", ()
     h.snapshot = { id: "snap-1", share_id: null }
     render(<Page />)
     expect(h.navigate).not.toHaveBeenCalled()
+  })
+
+  it("keeps the source share open when it moves the snapshot under the share it belongs to", () => {
+    h.share = { id: "share-1", snapshot_id: "snap-9" }
+    h.snapshot = { id: "snap-1", share_id: "share-2" }
+    h.matches = [
+      {
+        routeId:
+          "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId",
+        params: { sourceShareId: "share-2" },
+      },
+    ]
+    render(<Page />)
+    expect(h.navigate).toHaveBeenCalledWith({
+      to: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId",
+      params: { projectId: "proj-1", shareId: "share-2", snapshotId: "snap-1", sourceShareId: "share-2" },
+      search: true,
+      replace: true,
+    })
   })
 })

@@ -1,8 +1,6 @@
-import { useLoaderData, useRouteContext } from "@tanstack/react-router"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
-import { getServiceIndex } from "@/server/Authentication/helpers"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
 import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
@@ -15,7 +13,7 @@ import { isShareNetworkDetailsTab, type ShareNetworkDetailsTab } from "./shareNe
 interface ShareNetworkDetailsViewProps {
   shareNetwork: ShareNetwork
   projectId: string
-  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
+  /** The share this share network was opened from: subnets and security services then open under it, so the breadcrumb leads back through that share */
   viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
@@ -30,14 +28,6 @@ export function ShareNetworkDetailsView({
 }: ShareNetworkDetailsViewProps) {
   const { t } = useLingui()
   const permissions = useSharedFileSystemPermissions(projectId)
-
-  // Neutron deep-link degrades gracefully: only link when the network service is in the catalog and
-  // the Networks scope is enabled — not merely because the route exists in the build.
-  const { availableServices } = useLoaderData({ from: "/_auth/projects/$projectId" })
-  const { enabledServices, deniedServices } = useRouteContext({ strict: false })
-  const isEnabled = (service: string) =>
-    (!enabledServices || enabledServices.includes(service)) && !deniedServices?.includes(service)
-  const networksAvailable = Boolean(getServiceIndex(availableServices ?? [])["network"]) && isEnabled("networks")
 
   // Eager security-services query that starts on mount, whatever the active tab
   const {
@@ -55,8 +45,8 @@ export function ShareNetworkDetailsView({
   const updatedDate = parseManilaTimestamp(shareNetwork.updated_at)
 
   const basicInfoItems: DetailListItem[] = [
-    { label: t`Name`, value: shareNetwork.name },
     { label: t`ID`, value: <ClipboardText text={shareNetwork.id} /> },
+    { label: t`Name`, value: shareNetwork.name },
     { label: t`Description`, value: shareNetwork.description },
     { label: t`Created`, value: createdDate?.toLocaleString() },
     { label: t`Updated`, value: updatedDate?.toLocaleString() },
@@ -69,7 +59,10 @@ export function ShareNetworkDetailsView({
 
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
-      <TwoColumnDescriptionList items={basicInfoItems} />
+      <Stack direction="vertical" gap="2">
+        <h2>{t`General Share Network Data`}</h2>
+        <TwoColumnDescriptionList items={basicInfoItems} />
+      </Stack>
 
       <Stack direction="vertical" gap="4">
         {/* TabBar keeps its own active item once a tab is clicked, so activeItem keeps it in sync with
@@ -90,9 +83,9 @@ export function ShareNetworkDetailsView({
 
         {activeTab === "subnets" && (
           <ShareNetworkSubnetsTable
+            shareNetworkId={shareNetwork.id}
+            viaShareId={viaShareId}
             subnets={shareNetwork.share_network_subnets ?? []}
-            projectId={projectId}
-            networksAvailable={networksAvailable}
           />
         )}
 

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -6,6 +6,9 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
+  PopupMenu,
+  PopupMenuItem,
+  PopupMenuOptions,
   Stack,
   Status,
 } from "@cloudoperators/juno-ui-components"
@@ -16,9 +19,9 @@ import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { sortShareSnapshots } from "./shareDetailUtils"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
-import { NameIdCell, NAME_ID_LINK_CLASS } from "@/client/components/NameIdCell"
+import { NameIdCell } from "@/client/components/NameIdCell"
 
-const COLUMN_COUNT = 4
+const COLUMN_COUNT = 5
 
 interface ShareSnapshotsTableProps {
   /** The share whose Snapshots tab this is: snapshots open under it, so the breadcrumb leads back */
@@ -36,15 +39,22 @@ interface ShareSnapshotRowProps {
 }
 
 const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
+  const { t } = useLingui()
+  const navigate = useNavigate()
   const projectId = useProjectId()
+
+  const navigateToDetailsPage = () => {
+    navigate({
+      to: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId",
+      params: { projectId, shareId, snapshotId: snapshot.id },
+    })
+  }
 
   const createdDate = parseManilaTimestamp(snapshot.created_at)
   const createdLabel = createdDate?.toLocaleString() ?? EMPTY_VALUE
 
   return (
-    // A cross-link to another resource, as the volume's snapshot sub-table (#1534): only the name links,
-    // the row is not clickable and there is no row menu.
-    <DataGridRow data-testid={`share-snapshot-row-${snapshot.id}`}>
+    <DataGridRow data-testid={`share-snapshot-row-${snapshot.id}`} onClick={navigateToDetailsPage}>
       {/* Status */}
       <DataGridCell>
         <StatusLabel value={snapshot.status} />
@@ -52,19 +62,7 @@ const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
 
       {/* Name / ID */}
       <DataGridCell className="wrap-anywhere">
-        <NameIdCell
-          name={snapshot.name}
-          id={snapshot.id}
-          renderLink={(text) => (
-            <Link
-              to="/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
-              params={{ projectId, shareId, snapshotId: snapshot.id }}
-              className={NAME_ID_LINK_CLASS}
-            >
-              {text}
-            </Link>
-          )}
-        />
+        <NameIdCell name={snapshot.name} id={snapshot.id} />
       </DataGridCell>
 
       {/* Size (GiB) */}
@@ -72,6 +70,21 @@ const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
 
       {/* Created */}
       <DataGridCell>{createdLabel}</DataGridCell>
+
+      {/* Actions */}
+      <DataGridCell onClick={(e) => e.stopPropagation()}>
+        <PopupMenu>
+          <PopupMenuOptions>
+            <PopupMenuItem
+              label={t`Show Details`}
+              onClick={(e) => {
+                e.stopPropagation()
+                navigateToDetailsPage()
+              }}
+            />
+          </PopupMenuOptions>
+        </PopupMenu>
+      </DataGridCell>
     </DataGridRow>
   )
 }
@@ -88,7 +101,12 @@ export const ShareSnapshotsTable = ({
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
-      <DataGrid columns={COLUMN_COUNT} cellVerticalAlignment="top" data-testid="share-snapshots-table">
+      <DataGrid
+        columns={COLUMN_COUNT}
+        minContentColumns={[4]}
+        cellVerticalAlignment="top"
+        data-testid="share-snapshots-table"
+      >
         <DataGridRow>
           <DataGridHeadCell>
             <Trans>Status</Trans>
@@ -102,6 +120,7 @@ export const ShareSnapshotsTable = ({
           <DataGridHeadCell>
             <Trans>Created</Trans>
           </DataGridHeadCell>
+          <DataGridHeadCell></DataGridHeadCell>
         </DataGridRow>
 
         {/* DT-7: State rows */}

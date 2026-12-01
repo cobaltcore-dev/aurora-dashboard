@@ -16,9 +16,6 @@ const mockNavigate = vi.fn()
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mockNavigate,
-  Link: ({ to, params, children }: { to: string; params: Record<string, string>; children: React.ReactNode }) => (
-    <a href={Object.entries(params).reduce((href, [key, value]) => href.replace(`$${key}`, value), to)}>{children}</a>
-  ),
 }))
 
 vi.mock("@/client/hooks", () => ({
@@ -85,15 +82,16 @@ describe("ShareSnapshotsTable", () => {
     vi.clearAllMocks()
   })
 
-  it("renders the 4 column headers in the correct order", () => {
+  it("renders the column headers in the correct order, with an empty one for the row menu", () => {
     renderComponent({ snapshots: [] })
 
     const headers = screen.getAllByRole("columnheader")
-    expect(headers).toHaveLength(4)
+    expect(headers).toHaveLength(5)
     expect(headers[0]).toHaveTextContent("Status")
     expect(headers[1]).toHaveTextContent("Name / ID")
     expect(headers[2]).toHaveTextContent("Size (GiB)")
     expect(headers[3]).toHaveTextContent("Created")
+    expect(headers[4]).toHaveTextContent("")
   })
 
   it("renders a named snapshot with all fields", () => {
@@ -109,16 +107,13 @@ describe("ShareSnapshotsTable", () => {
     expect(cells[3]).toHaveTextContent("1/15/2024")
   })
 
-  it("shows - - for a missing name and links the ID line instead", () => {
+  it("shows - - for a missing name, with the ID beneath", () => {
     renderComponent({ snapshots: [mockSnapshotMinimal] })
 
     const row = screen.getByTestId("share-snapshot-row-snapshot-456")
     const cells = within(row).getAllByRole("gridcell")
     expect(cells[1]).toHaveTextContent("- -")
-    expect(within(row).getByRole("link", { name: "snapshot-456" })).toHaveAttribute(
-      "href",
-      "/projects/proj-1/shared-file-system/shares/share-1/snapshots/snapshot-456"
-    )
+    expect(cells[1]).toHaveTextContent("snapshot-456")
   })
 
   it("renders - - for missing size and created fields", () => {
@@ -131,25 +126,42 @@ describe("ShareSnapshotsTable", () => {
     expect(cells[3]).toHaveTextContent("- -") // created
   })
 
-  it("links only the name to the snapshot detail under this share; the row is not clickable (cross-link)", async () => {
+  const expectedNavigation = {
+    to: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId",
+    params: { projectId: "proj-1", shareId: "share-1", snapshotId: "snapshot-123" },
+  }
+
+  it("has no links in the row; the name is plain text", () => {
+    renderComponent({ snapshots: [mockSnapshotFull] })
+
+    const row = screen.getByTestId("share-snapshot-row-snapshot-123")
+    expect(within(row).queryByRole("link")).not.toBeInTheDocument()
+  })
+
+  it("navigates to the snapshot detail under this share when the row is clicked", async () => {
     const user = userEvent.setup()
     renderComponent({ snapshots: [mockSnapshotFull] })
 
-    const row = screen.getByTestId("share-snapshot-row-snapshot-123")
-    expect(within(row).getByRole("link", { name: "my-snapshot" })).toHaveAttribute(
-      "href",
-      "/projects/proj-1/shared-file-system/shares/share-1/snapshots/snapshot-123"
-    )
+    await user.click(screen.getByText("my-snapshot"))
 
-    await user.click(row)
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockNavigate).toHaveBeenCalledWith(expectedNavigation)
   })
 
-  it("has no row menu (cross-link sub-table, as on the volume detail)", () => {
+  it("has a row menu with exactly one item, Show Details, that opens the snapshot detail", async () => {
+    const user = userEvent.setup()
     renderComponent({ snapshots: [mockSnapshotFull] })
 
-    const row = screen.getByTestId("share-snapshot-row-snapshot-123")
-    expect(within(row).queryByRole("button", { name: /more/i })).not.toBeInTheDocument()
+    const buttons = screen.getByTestId("share-snapshot-row-snapshot-123").querySelectorAll("button")
+    await user.click(buttons[buttons.length - 1])
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    const menuItems = await screen.findAllByRole("menuitem")
+    expect(menuItems).toHaveLength(1)
+    expect(menuItems[0]).toHaveTextContent("Show Details")
+
+    await user.click(menuItems[0])
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith(expectedNavigation)
   })
 
   it("sorts snapshots with error status first", () => {

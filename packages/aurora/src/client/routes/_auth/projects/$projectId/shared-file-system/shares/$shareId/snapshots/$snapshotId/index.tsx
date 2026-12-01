@@ -1,7 +1,10 @@
 import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router"
 import { t } from "@lingui/core/macro"
 import type { RouteInfo } from "@/client/routes/routeInfo"
-import { ShareSnapshotDetail, ShareSnapshotLoadError } from "./-components/ShareSnapshotDetail"
+import {
+  ShareSnapshotDetail,
+  ShareSnapshotLoadError,
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/snapshots/-components/ShareSnapshotDetail"
 
 function ShareSnapshotDetailErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
@@ -14,18 +17,27 @@ function ShareSnapshotDetailErrorComponent({ error, reset }: ErrorComponentProps
   return <ShareSnapshotLoadError error={error} onRetry={handleRetry} />
 }
 
-export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-system/snapshots/$snapshotId")({
+export const Route = createFileRoute(
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/"
+)({
   staticData: {
     section: "storage",
     service: "shared-file-system",
     analytics: { name: "shared-file-system.snapshots.detail" },
   } satisfies RouteInfo,
   head: () => ({ meta: [{ title: t`Share Snapshot` }] }),
-  component: ShareSnapshotDetailRoute,
+  component: SnapshotDetailRoute,
   errorComponent: ShareSnapshotDetailErrorComponent,
 })
 
-function ShareSnapshotDetailRoute() {
-  const { projectId, snapshotId } = Route.useParams()
-  return <ShareSnapshotDetail key={snapshotId} projectId={projectId} snapshotId={snapshotId} routeId={Route.id} />
+function SnapshotDetailRoute() {
+  const { projectId, shareId, snapshotId } = Route.useParams()
+  return (
+    <ShareSnapshotDetail
+      key={snapshotId}
+      projectId={projectId}
+      snapshotId={snapshotId}
+      openedFrom={{ from: "snapshots", shareId }}
+    />
+  )
 }

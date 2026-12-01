@@ -91,8 +91,8 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
   const updatedDate = parseManilaTimestamp(share.updated_at)
 
   const basicInfoItems: DetailListItem[] = [
-    { label: t`Name`, value: share.name },
     { label: t`ID`, value: <ClipboardText text={share.id} /> },
+    { label: t`Name`, value: share.name },
     { label: t`Status`, value: <StatusLabel value={share.status} /> },
     { label: t`Size (GiB)`, value: share.size },
     { label: t`Protocol`, value: protocolLabel },
@@ -180,17 +180,22 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
 
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
-      <TwoColumnDescriptionList items={basicInfoItems} />
+      <Stack direction="vertical" gap="2">
+        <h2>{t`General Share Data`}</h2>
+        <TwoColumnDescriptionList items={basicInfoItems} />
+      </Stack>
 
       {capabilityItems.length > 0 && (
-        <>
+        <Stack direction="vertical" gap="2">
           <h2>{t`Capabilities`}</h2>
           <TwoColumnDescriptionList items={capabilityItems} />
-        </>
+        </Stack>
       )}
 
-      <h2>{t`Metadata`}</h2>
-      {metadataItems.length > 0 ? <TwoColumnDescriptionList items={metadataItems} /> : <span>{EMPTY_VALUE}</span>}
+      <Stack direction="vertical" gap="2">
+        <h2>{t`Metadata`}</h2>
+        {metadataItems.length > 0 ? <TwoColumnDescriptionList items={metadataItems} /> : <span>{EMPTY_VALUE}</span>}
+      </Stack>
 
       <Stack direction="vertical" gap="4">
         {/* TabBar keeps its own active item once a tab is clicked, so activeItem keeps it in sync with

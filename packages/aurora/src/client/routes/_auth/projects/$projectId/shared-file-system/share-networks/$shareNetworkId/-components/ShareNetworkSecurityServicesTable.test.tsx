@@ -16,9 +16,6 @@ const mockNavigate = vi.fn()
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mockNavigate,
-  Link: ({ to, params, children }: { to: string; params: Record<string, string>; children: React.ReactNode }) => (
-    <a href={Object.entries(params).reduce((href, [key, value]) => href.replace(`$${key}`, value), to)}>{children}</a>
-  ),
 }))
 
 vi.mock("@/client/hooks", () => ({
@@ -75,13 +72,18 @@ describe("ShareNetworkSecurityServicesTable", () => {
     vi.clearAllMocks()
   })
 
-  it("renders the 2 column headers in the correct order", () => {
+  it("renders the column headers in the correct order, with an empty one for the row menu", () => {
     renderComponent({})
 
     const headers = screen.getAllByRole("columnheader")
-    expect(headers).toHaveLength(2)
-    expect(headers[0]).toHaveTextContent("Name / ID")
-    expect(headers[1]).toHaveTextContent("Type")
+    expect(headers).toHaveLength(7)
+    expect(headers[0]).toHaveTextContent("Status")
+    expect(headers[1]).toHaveTextContent("Name / ID")
+    expect(headers[2]).toHaveTextContent("Type")
+    expect(headers[3]).toHaveTextContent("DNS IP")
+    expect(headers[4]).toHaveTextContent("Server")
+    expect(headers[5]).toHaveTextContent("Created")
+    expect(headers[6]).toHaveTextContent("")
   })
 
   it("renders Access Denied when canList is false", () => {
@@ -151,6 +153,29 @@ describe("ShareNetworkSecurityServicesTable", () => {
     expect(screen.getByText("Active Directory")).toBeInTheDocument()
   })
 
+  it("shows the same columns as the Security Services list: status, DNS IP, server and created", () => {
+    renderComponent({
+      securityServices: [
+        { ...mockSecurityService, dns_ip: "10.0.0.53", server: "ad.example.com", created_at: "2024-01-15T10:30:00Z" },
+      ],
+    })
+
+    const cells = screen.getAllByRole("gridcell")
+    expect(cells[0]).toHaveTextContent(/new/i)
+    expect(cells[3]).toHaveTextContent("10.0.0.53")
+    expect(cells[4]).toHaveTextContent("ad.example.com")
+    expect(cells[5]).not.toHaveTextContent("- -")
+  })
+
+  it("shows - - for a missing DNS IP, server and created", () => {
+    renderComponent({ securityServices: [mockSecurityService] })
+
+    const cells = screen.getAllByRole("gridcell")
+    expect(cells[3]).toHaveTextContent("- -")
+    expect(cells[4]).toHaveTextContent("- -")
+    expect(cells[5]).toHaveTextContent("- -")
+  })
+
   it("renders type as Active Directory for active_directory", () => {
     renderComponent({ securityServices: [mockSecurityService] })
 
@@ -164,42 +189,61 @@ describe("ShareNetworkSecurityServicesTable", () => {
     expect(screen.getByText("unknown_type")).toBeInTheDocument()
   })
 
-  it("links only the name to the security service detail; the row is not clickable (cross-link)", async () => {
-    const user = userEvent.setup()
-    renderComponent({ securityServices: [mockSecurityService] })
+  const canonicalNavigation = {
+    to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId",
+    params: { projectId: "proj-1", shareNetworkId: "net-1", securityServiceId: "sec-123" },
+  }
 
-    expect(screen.getByRole("link", { name: "My Security Service" })).toHaveAttribute(
-      "href",
-      "/projects/proj-1/shared-file-system/share-networks/net-1/security-services/sec-123"
-    )
-
-    await user.click(screen.getByTestId("share-network-security-service-row-sec-123"))
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
-
-  it("keeps the share in the path when the share network was opened from a share", () => {
-    renderComponent({ viaShareId: "share-1", securityServices: [mockSecurityService] })
-
-    expect(screen.getByRole("link", { name: "My Security Service" })).toHaveAttribute(
-      "href",
-      "/projects/proj-1/shared-file-system/shares/share-1/share-network/net-1/security-services/sec-123"
-    )
-  })
-
-  it("shows - - for a missing name and links the ID line instead", () => {
-    renderComponent({ securityServices: [{ ...mockSecurityService, name: null }] })
-
-    expect(screen.getByText("- -")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "sec-123" })).toHaveAttribute(
-      "href",
-      "/projects/proj-1/shared-file-system/share-networks/net-1/security-services/sec-123"
-    )
-  })
-
-  it("has no row menu (cross-link sub-table, as on the volume detail)", () => {
+  it("has no links in the row; the name is plain text", () => {
     renderComponent({ securityServices: [mockSecurityService] })
 
     const row = screen.getByTestId("share-network-security-service-row-sec-123")
-    expect(within(row).queryByRole("button", { name: /more/i })).not.toBeInTheDocument()
+    expect(within(row).queryByRole("link")).not.toBeInTheDocument()
+  })
+
+  it("navigates to the security service detail under this share network when the row is clicked", async () => {
+    const user = userEvent.setup()
+    renderComponent({ securityServices: [mockSecurityService] })
+
+    await user.click(screen.getByText("My Security Service"))
+
+    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
+  })
+
+  it("keeps the share in the path when the share network was opened from a share", async () => {
+    const user = userEvent.setup()
+    renderComponent({ viaShareId: "share-1", securityServices: [mockSecurityService] })
+
+    await user.click(screen.getByText("My Security Service"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId",
+      params: { projectId: "proj-1", shareId: "share-1", shareNetworkId: "net-1", securityServiceId: "sec-123" },
+    })
+  })
+
+  it("shows - - for a missing name, with the ID beneath", () => {
+    renderComponent({ securityServices: [{ ...mockSecurityService, name: null }] })
+
+    const nameCell = screen.getAllByRole("gridcell")[1]
+    expect(nameCell).toHaveTextContent("- -")
+    expect(nameCell).toHaveTextContent("sec-123")
+  })
+
+  it("has a row menu with exactly one item, Show Details, that opens the security service detail", async () => {
+    const user = userEvent.setup()
+    renderComponent({ securityServices: [mockSecurityService] })
+
+    const buttons = screen.getByTestId("share-network-security-service-row-sec-123").querySelectorAll("button")
+    await user.click(buttons[buttons.length - 1])
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    const menuItems = await screen.findAllByRole("menuitem")
+    expect(menuItems).toHaveLength(1)
+    expect(menuItems[0]).toHaveTextContent("Show Details")
+
+    await user.click(menuItems[0])
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
   })
 })

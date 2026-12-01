@@ -16,14 +16,17 @@ export function SecurityServiceDetailsView({ securityService }: SecurityServiceD
     securityService
 
   return (
-    <Stack direction="vertical" gap="6" className="mt-6">
+    <Stack direction="vertical" gap="2" className="mt-6">
+      <h2>
+        <Trans>General Security Service Data</Trans>
+      </h2>
       <TwoColumnDescriptionList
         items={[
-          { label: <Trans>Name</Trans>, value: name },
           {
             label: <Trans>ID</Trans>,
             value: <ClipboardText text={id} />,
           },
+          { label: <Trans>Name</Trans>, value: name },
           {
             label: <Trans>Type</Trans>,
             value: getSecurityServiceTypeLabel(type),

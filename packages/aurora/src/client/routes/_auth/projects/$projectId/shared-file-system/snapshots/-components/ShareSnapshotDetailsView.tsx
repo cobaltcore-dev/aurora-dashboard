@@ -5,20 +5,25 @@ import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
-import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
+import {
+  SharedFileSystemIdLink,
+  type SnapshotPagePath,
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { getShareProtocolLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 
 interface ShareSnapshotDetailsViewProps {
   snapshot: ShareSnapshot
   projectId: string
+  /** The page the snapshot is shown on: its Source Share opens under it, continuing the trail */
+  openedFrom?: Omit<SnapshotPagePath, "snapshotId">
 }
 
-export function ShareSnapshotDetailsView({ snapshot, projectId }: ShareSnapshotDetailsViewProps) {
+export function ShareSnapshotDetailsView({ snapshot, projectId, openedFrom }: ShareSnapshotDetailsViewProps) {
   const { t } = useLingui()
 
   const items: DetailListItem[] = [
-    { label: t`Name`, value: snapshot.name },
     { label: t`ID`, value: <ClipboardText text={snapshot.id} /> },
+    { label: t`Name`, value: snapshot.name },
     { label: t`Status`, value: <StatusLabel value={snapshot.status} /> },
     { label: t`Size (GiB)`, value: snapshot.size },
     { label: t`Protocol`, value: getShareProtocolLabel(snapshot.share_proto) },
@@ -27,7 +32,12 @@ export function ShareSnapshotDetailsView({ snapshot, projectId }: ShareSnapshotD
     {
       label: t`Source Share`,
       value: snapshot.share_id ? (
-        <SharedFileSystemIdLink target="share" id={snapshot.share_id} projectId={projectId} />
+        <SharedFileSystemIdLink
+          target="share"
+          id={snapshot.share_id}
+          projectId={projectId}
+          viaSnapshot={openedFrom && { ...openedFrom, snapshotId: snapshot.id }}
+        />
       ) : undefined,
     },
     // Admin-only field: shown when available, hidden (- -) otherwise
@@ -35,7 +45,8 @@ export function ShareSnapshotDetailsView({ snapshot, projectId }: ShareSnapshotD
   ]
 
   return (
-    <Stack direction="vertical" gap="6" className="mt-6">
+    <Stack direction="vertical" gap="2" className="mt-6">
+      <h2>{t`General Snapshot Data`}</h2>
       <TwoColumnDescriptionList items={items} />
     </Stack>
   )

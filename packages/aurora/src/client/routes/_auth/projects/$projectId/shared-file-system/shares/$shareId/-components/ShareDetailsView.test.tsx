@@ -324,6 +324,16 @@ describe("ShareDetailsView", () => {
     })
   })
 
+  describe("General Share Data", () => {
+    it("shows the General Share Data heading right above the basic info list", () => {
+      renderView(mockShareMinimal)
+
+      const heading = screen.getByRole("heading", { name: "General Share Data" })
+      expect(heading.nextElementSibling?.querySelector("dl")).not.toBeNull()
+      expect(heading.nextElementSibling).toHaveTextContent("share-456")
+    })
+  })
+
   describe("Capabilities", () => {
     it("shows Capabilities heading when flags are present", () => {
       renderView(mockShareFull)

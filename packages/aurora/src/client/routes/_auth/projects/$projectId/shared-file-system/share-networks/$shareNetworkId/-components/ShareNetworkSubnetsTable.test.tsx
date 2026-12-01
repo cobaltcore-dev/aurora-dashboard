@@ -1,10 +1,9 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
-import { type ReactNode } from "react"
 import type { ShareNetworkSubnet } from "@/server/SharedFileSystem/types/shareNetwork"
 import { ShareNetworkSubnetsTable } from "./ShareNetworkSubnetsTable"
 
@@ -12,24 +11,6 @@ const mockNavigate = vi.fn()
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mockNavigate,
-  Link: ({
-    to,
-    params,
-    children,
-    className,
-  }: {
-    to: string
-    params: Record<string, string>
-    children: ReactNode
-    className?: string
-  }) => {
-    const href = Object.entries(params ?? {}).reduce((acc, [k, v]) => acc.replace(`$${k}`, v), to)
-    return (
-      <a href={href} className={className}>
-        {children}
-      </a>
-    )
-  },
 }))
 
 vi.mock("@/client/hooks", () => ({
@@ -51,15 +32,16 @@ const mockSubnetFull: ShareNetworkSubnet = {
   updated_at: null,
 }
 
-const renderComponent = (
-  subnets: ShareNetworkSubnet[] = [mockSubnetFull],
-  projectId = "proj-1",
-  networksAvailable = true
-) =>
+const canonicalNavigation = {
+  to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId",
+  params: { projectId: "proj-1", shareNetworkId: "sn-1", subnetId: "sub-123" },
+}
+
+const renderComponent = (subnets: ShareNetworkSubnet[] = [mockSubnetFull], viaShareId?: string) =>
   render(
     <I18nProvider i18n={i18n}>
       <PortalProvider>
-        <ShareNetworkSubnetsTable subnets={subnets} projectId={projectId} networksAvailable={networksAvailable} />
+        <ShareNetworkSubnetsTable shareNetworkId="sn-1" viaShareId={viaShareId} subnets={subnets} />
       </PortalProvider>
     </I18nProvider>
   )
@@ -74,24 +56,21 @@ describe("ShareNetworkSubnetsTable", () => {
     vi.clearAllMocks()
   })
 
-  it("renders the 10 column headers in the correct order", () => {
+  it("renders the column headers in the correct order, with an empty one for the row menu", () => {
     renderComponent()
 
     const headers = screen.getAllByRole("columnheader")
-    expect(headers).toHaveLength(10)
+    expect(headers).toHaveLength(7)
     expect(headers[0]).toHaveTextContent("Subnet ID")
     expect(headers[1]).toHaveTextContent("Availability Zone")
     expect(headers[2]).toHaveTextContent("CIDR")
     expect(headers[3]).toHaveTextContent("IP Version")
     expect(headers[4]).toHaveTextContent("Gateway")
     expect(headers[5]).toHaveTextContent("Network Type")
-    expect(headers[6]).toHaveTextContent("MTU")
-    expect(headers[7]).toHaveTextContent("Segmentation ID")
-    expect(headers[8]).toHaveTextContent("Neutron Network")
-    expect(headers[9]).toHaveTextContent("Neutron Subnet")
+    expect(headers[6]).toHaveTextContent("")
   })
 
-  it("renders a full subnet with all ten fields", () => {
+  it("shows ID, availability zone, CIDR, IP version, gateway and network type; the rest is on the detail page", () => {
     renderComponent()
 
     expect(screen.getByText("sub-123")).toBeInTheDocument()
@@ -100,18 +79,17 @@ describe("ShareNetworkSubnetsTable", () => {
     expect(screen.getByText("4")).toBeInTheDocument()
     expect(screen.getByText("10.0.0.1")).toBeInTheDocument()
     expect(screen.getByText("vxlan")).toBeInTheDocument()
-    expect(screen.getByText("1500")).toBeInTheDocument()
-    expect(screen.getByText("1001")).toBeInTheDocument()
-    expect(screen.getByText("net-456")).toBeInTheDocument()
-    expect(screen.getByText("subnet-789")).toBeInTheDocument()
+    expect(screen.queryByText("1500")).not.toBeInTheDocument()
+    expect(screen.queryByText("1001")).not.toBeInTheDocument()
+    expect(screen.queryByText("net-456")).not.toBeInTheDocument()
+    expect(screen.queryByText("subnet-789")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
 
-  it("renders - - for all missing fields", () => {
-    const minimalSubnet: ShareNetworkSubnet = {}
-    renderComponent([minimalSubnet])
+  it("renders - - for missing fields", () => {
+    renderComponent([{}])
 
-    // 10 cells with "- -"
-    const cells = screen.getAllByRole("gridcell").slice(0, 10)
+    const cells = screen.getAllByRole("gridcell").slice(0, 6)
     cells.forEach((cell) => {
       expect(cell).toHaveTextContent("- -")
     })
@@ -124,37 +102,52 @@ describe("ShareNetworkSubnetsTable", () => {
     expect(screen.getByText("This share network has no subnets.")).toBeInTheDocument()
   })
 
-  it("does not make rows clickable", async () => {
+  it("navigates to the subnet detail under this share network when the row is clicked", async () => {
     const user = userEvent.setup()
     renderComponent()
 
-    const rows = screen.getAllByRole("row")
-    const dataRow = rows[1] // Skip header row
+    await user.click(screen.getByText("az1"))
 
-    await user.click(dataRow)
+    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
+  })
 
+  it("navigates under the share when the share network was opened from a share", async () => {
+    const user = userEvent.setup()
+    renderComponent([mockSubnetFull], "share-9")
+
+    await user.click(screen.getByText("az1"))
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId",
+      params: { projectId: "proj-1", shareId: "share-9", shareNetworkId: "sn-1", subnetId: "sub-123" },
+    })
+  })
+
+  it("has a row menu with exactly one item, Show Details, that opens the subnet detail", async () => {
+    const user = userEvent.setup()
+    renderComponent()
+
+    const buttons = screen.getByTestId("share-network-subnet-row-sub-123").querySelectorAll("button")
+    await user.click(buttons[buttons.length - 1])
     expect(mockNavigate).not.toHaveBeenCalled()
+
+    const menuItems = await screen.findAllByRole("menuitem")
+    expect(menuItems).toHaveLength(1)
+    expect(menuItems[0]).toHaveTextContent("Show Details")
+
+    await user.click(menuItems[0])
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
   })
 
-  it("links neutron_net_id to the Networks scope network detail", () => {
-    renderComponent()
+  it("leaves a subnet without an ID (legacy shape) unclickable and without a menu", async () => {
+    const user = userEvent.setup()
+    renderComponent([{ availability_zone: "az2" }])
 
-    const link = screen.getByRole("link", { name: "net-456" })
-    expect(link).toHaveAttribute("href", "/projects/proj-1/network/networks/net-456")
-  })
+    const row = screen.getByTestId("share-network-subnet-row-no-id")
+    expect(within(row).queryByRole("button")).not.toBeInTheDocument()
 
-  it("renders neutron_net_id as plain ID when networksAvailable is false", () => {
-    renderComponent([mockSubnetFull], "proj-1", false)
-
-    expect(screen.queryByRole("link")).not.toBeInTheDocument()
-    expect(screen.getByText("net-456")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: /copy net-456 to clipboard/i })).toBeInTheDocument()
-  })
-
-  it("never links neutron_subnet_id", () => {
-    renderComponent()
-
-    expect(screen.queryByRole("link", { name: /subnet-789/i })).not.toBeInTheDocument()
-    expect(screen.getByText("subnet-789")).toBeInTheDocument()
+    await user.click(screen.getByText("az2"))
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 })

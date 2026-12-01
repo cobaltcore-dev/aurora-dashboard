@@ -6,8 +6,10 @@ import { ShareNetworkLayout } from "@/client/routes/_auth/projects/$projectId/sh
 
 const SECURITY_SERVICE_ROUTE_ID =
   "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId" satisfies SharedFileSystemRouteId
+const SUBNET_ROUTE_ID =
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId" satisfies SharedFileSystemRouteId
 
-// The share network of a share: Shared File System › Shares › my-share › my-share-network (› my-security-service)
+// The share network of a share: Shared File System › Shares › my-share › my-share-network (› my-security-service or subnet)
 export const Route = createFileRoute(
   "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
 )({
@@ -26,12 +28,19 @@ function ShareNetworkOfShareLayout() {
 
   const securityServiceId = matches.find((m) => m.routeId === SECURITY_SERVICE_ROUTE_ID)?.params as
     { securityServiceId?: string } | undefined
+  const subnetId = matches.find((m) => m.routeId === SUBNET_ROUTE_ID)?.params as { subnetId?: string } | undefined
 
   useRedirectWhenUnrelated(share ? share.share_network_id !== shareNetworkId : undefined, () => {
     if (securityServiceId?.securityServiceId) {
       void navigate({
         to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId",
         params: { projectId, shareNetworkId, securityServiceId: securityServiceId.securityServiceId },
+        replace: true,
+      })
+    } else if (subnetId?.subnetId) {
+      void navigate({
+        to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId",
+        params: { projectId, shareNetworkId, subnetId: subnetId.subnetId },
         replace: true,
       })
     } else {

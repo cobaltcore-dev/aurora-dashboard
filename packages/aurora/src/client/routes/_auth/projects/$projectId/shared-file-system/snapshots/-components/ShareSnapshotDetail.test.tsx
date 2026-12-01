@@ -12,9 +12,8 @@ vi.mock(
   () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
 )
 
-const { mockGetSnapshotByIdQuery, mockSetBreadcrumb, mockNavigate } = vi.hoisted(() => ({
+const { mockGetSnapshotByIdQuery, mockNavigate } = vi.hoisted(() => ({
   mockGetSnapshotByIdQuery: vi.fn(),
-  mockSetBreadcrumb: vi.fn(),
   mockNavigate: vi.fn(),
 }))
 
@@ -24,10 +23,6 @@ vi.mock("@/client/trpcClient", () => ({
       getSnapshotById: { useQuery: mockGetSnapshotByIdQuery },
     },
   },
-}))
-
-vi.mock("@/client/hooks/useSetBreadcrumb", () => ({
-  useSetBreadcrumb: mockSetBreadcrumb,
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -177,26 +172,11 @@ describe("ShareSnapshotDetail", () => {
       refetch: vi.fn(),
     })
 
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
+    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" />, {
       wrapper: TestWrapper,
     })
 
     expect(screen.getByText("Loading Share Snapshot Details...")).toBeInTheDocument()
-  })
-
-  it("sets breadcrumb with snapshotId while loading", () => {
-    mockGetSnapshotByIdQuery.mockReturnValue({
-      data: undefined,
-      status: "pending",
-      error: null,
-      refetch: vi.fn(),
-    })
-
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
-      wrapper: TestWrapper,
-    })
-
-    expect(mockSetBreadcrumb).toHaveBeenCalledWith("test-route", "snap-123")
   })
 
   it("renders error state and allows retry", async () => {
@@ -209,7 +189,7 @@ describe("ShareSnapshotDetail", () => {
       refetch: mockRefetch,
     })
 
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
+    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" />, {
       wrapper: TestWrapper,
     })
 
@@ -229,7 +209,7 @@ describe("ShareSnapshotDetail", () => {
       refetch: vi.fn(),
     })
 
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
+    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" />, {
       wrapper: TestWrapper,
     })
 
@@ -246,42 +226,11 @@ describe("ShareSnapshotDetail", () => {
       refetch: vi.fn(),
     })
 
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
+    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" />, {
       wrapper: TestWrapper,
     })
 
     expect(screen.getByRole("heading", { name: "snap-123" })).toBeInTheDocument()
-  })
-
-  it("sets breadcrumb with snapshot name on success", () => {
-    mockGetSnapshotByIdQuery.mockReturnValue({
-      data: mockSnapshot,
-      status: "success",
-      error: null,
-      refetch: vi.fn(),
-    })
-
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
-      wrapper: TestWrapper,
-    })
-
-    expect(mockSetBreadcrumb).toHaveBeenCalledWith("test-route", "my-snapshot")
-  })
-
-  it("sets breadcrumb with snapshotId when snapshot has no name", () => {
-    const snapshotWithoutName = { ...mockSnapshot, name: null }
-    mockGetSnapshotByIdQuery.mockReturnValue({
-      data: snapshotWithoutName,
-      status: "success",
-      error: null,
-      refetch: vi.fn(),
-    })
-
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
-      wrapper: TestWrapper,
-    })
-
-    expect(mockSetBreadcrumb).toHaveBeenCalledWith("test-route", "snap-123")
   })
 
   it("calls getSnapshotById with correct arguments and retry: false", () => {
@@ -292,7 +241,7 @@ describe("ShareSnapshotDetail", () => {
       refetch: vi.fn(),
     })
 
-    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" routeId="test-route" />, {
+    render(<ShareSnapshotDetail projectId="proj-1" snapshotId="snap-123" />, {
       wrapper: TestWrapper,
     })
 

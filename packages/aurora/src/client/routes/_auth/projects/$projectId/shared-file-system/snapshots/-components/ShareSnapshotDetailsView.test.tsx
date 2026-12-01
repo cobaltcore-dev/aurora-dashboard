@@ -30,8 +30,22 @@ vi.mock("@tanstack/react-router", () => ({
 
 // The related-resource link resolves names with its own queries; it is tested on its own.
 vi.mock("@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink", () => ({
-  SharedFileSystemIdLink: ({ target, id, viaShareId }: { target: string; id: string; viaShareId?: string }) => (
-    <span data-testid={`sfs-link-${target}`} data-via-share-id={viaShareId}>
+  SharedFileSystemIdLink: ({
+    target,
+    id,
+    viaShareId,
+    viaSnapshot,
+  }: {
+    target: string
+    id: string
+    viaShareId?: string
+    viaSnapshot?: { from: string; shareId: string; snapshotId: string }
+  }) => (
+    <span
+      data-testid={`sfs-link-${target}`}
+      data-via-share-id={viaShareId}
+      data-via-snapshot={viaSnapshot && `${viaSnapshot.from}/${viaSnapshot.shareId}/${viaSnapshot.snapshotId}`}
+    >
       {id}
     </span>
   ),
@@ -198,5 +212,28 @@ describe("ShareSnapshotDetailsView", () => {
     render(<ShareSnapshotDetailsView snapshot={snapshot} projectId="proj-1" />, { wrapper: TestWrapper })
 
     expect(screen.getByText("weirdfs")).toBeInTheDocument()
+  })
+
+  it("opens the Source Share under the page the snapshot is shown on", () => {
+    const snapshot = {
+      id: "snap-123",
+      name: "my-snapshot",
+      status: "available",
+      share_id: "share-456",
+    } as ShareSnapshot
+
+    render(
+      <ShareSnapshotDetailsView
+        snapshot={snapshot}
+        projectId="proj-1"
+        openedFrom={{ from: "source-snapshot", shareId: "share-1" }}
+      />,
+      { wrapper: TestWrapper }
+    )
+
+    expect(screen.getByTestId("sfs-link-share")).toHaveAttribute(
+      "data-via-snapshot",
+      "source-snapshot/share-1/snap-123"
+    )
   })
 })

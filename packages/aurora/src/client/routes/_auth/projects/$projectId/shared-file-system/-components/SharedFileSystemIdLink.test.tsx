@@ -99,6 +99,27 @@ describe("SharedFileSystemIdLink", () => {
     )
   })
 
+  it.each([
+    ["snapshots", "snapshots"],
+    ["source-snapshot", "source-snapshot"],
+  ] as const)("opens the source share under the %s page it is shown on", (from, segment) => {
+    mockGetShare.mockReturnValue(named(SHARE_ID, "app-data-nfs"))
+    render(
+      <SharedFileSystemIdLink
+        target="share"
+        id={SHARE_ID}
+        projectId="proj-1"
+        viaSnapshot={{ from, shareId: "share-1", snapshotId: "snap-1" }}
+      />,
+      { wrapper: TestWrapper }
+    )
+
+    expect(screen.getByRole("link", { name: "app-data-nfs" })).toHaveAttribute(
+      "href",
+      `/projects/proj-1/shared-file-system/shares/share-1/${segment}/snap-1/source-share/${SHARE_ID}`
+    )
+  })
+
   it("links the share network name to its detail", () => {
     mockGetShareNetwork.mockReturnValue(named(SHARE_NETWORK_ID, "prod-share-network"))
     render(<SharedFileSystemIdLink target="shareNetwork" id={SHARE_NETWORK_ID} projectId="proj-1" />, {

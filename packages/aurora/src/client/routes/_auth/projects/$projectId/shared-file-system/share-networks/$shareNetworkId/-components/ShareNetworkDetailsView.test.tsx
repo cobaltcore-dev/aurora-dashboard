@@ -10,20 +10,6 @@ import type { SecurityService } from "@/server/SharedFileSystem/types/securitySe
 import { trpcReact } from "@/client/trpcClient"
 import { ShareNetworkDetailsView } from "./ShareNetworkDetailsView"
 
-const { mockLoaderData, mockRouteContext } = vi.hoisted(() => ({
-  mockLoaderData: vi.fn(),
-  mockRouteContext: vi.fn(),
-}))
-
-vi.mock("@tanstack/react-router", () => ({
-  useLoaderData: () => mockLoaderData(),
-  useRouteContext: () => mockRouteContext(),
-}))
-
-vi.mock("@/server/Authentication/helpers", () => ({
-  getServiceIndex: (services: { type: string }[]) => Object.fromEntries(services.map((s) => [s.type, s])),
-}))
-
 // Mocks
 vi.mock("@/client/hooks/useSharedFileSystemPermissions", () => ({
   useSharedFileSystemPermissions: () => ({
@@ -32,12 +18,8 @@ vi.mock("@/client/hooks/useSharedFileSystemPermissions", () => ({
 }))
 
 vi.mock("./ShareNetworkSubnetsTable", () => ({
-  ShareNetworkSubnetsTable: vi.fn(({ subnets, projectId, networksAvailable }) => (
-    <div
-      data-testid="subnets-table-mock"
-      data-networks-available={String(networksAvailable)}
-      data-project-id={projectId}
-    >
+  ShareNetworkSubnetsTable: vi.fn(({ subnets, shareNetworkId, viaShareId }) => (
+    <div data-testid="subnets-table-mock" data-share-network-id={shareNetworkId} data-via-share-id={viaShareId}>
       Subnets: {subnets.length}
     </div>
   )),
@@ -97,15 +79,6 @@ describe("ShareNetworkDetailsView", () => {
     i18n.activate("en")
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
-    })
-
-    // Default mocks: network service available, all services enabled
-    mockLoaderData.mockReturnValue({
-      availableServices: [{ type: "network" }],
-    })
-    mockRouteContext.mockReturnValue({
-      enabledServices: undefined,
-      deniedServices: undefined,
     })
   })
 
@@ -240,80 +213,17 @@ describe("ShareNetworkDetailsView", () => {
     expect(screen.getByTestId("security-services-table-mock")).toHaveTextContent("(error)")
   })
 
-  describe("networksAvailable gate", () => {
-    it("passes networksAvailable=true by default (network service in catalog, all services enabled)", () => {
-      vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
-        data: mockSecurityServices,
-        isLoading: false,
-        error: null,
-      } as never)
+  it("passes the share network to the subnets table, so its rows open under it", () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
 
-      renderComponent("subnets")
+    renderComponent("subnets")
 
-      expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-networks-available", "true")
-      expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-project-id", "proj-1")
-    })
-
-    it("passes networksAvailable=false when network service is not in the catalog", () => {
-      mockLoaderData.mockReturnValue({ availableServices: [] })
-      vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
-        data: mockSecurityServices,
-        isLoading: false,
-        error: null,
-      } as never)
-
-      renderComponent("subnets")
-
-      expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-networks-available", "false")
-    })
-
-    it("passes networksAvailable=false when networks service is denied", () => {
-      mockRouteContext.mockReturnValue({
-        enabledServices: undefined,
-        deniedServices: ["networks"],
-      })
-      vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
-        data: mockSecurityServices,
-        isLoading: false,
-        error: null,
-      } as never)
-
-      renderComponent("subnets")
-
-      expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-networks-available", "false")
-    })
-
-    it("passes networksAvailable=false when enabledServices does not include networks", () => {
-      mockRouteContext.mockReturnValue({
-        enabledServices: ["shared-file-system"],
-        deniedServices: undefined,
-      })
-      vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
-        data: mockSecurityServices,
-        isLoading: false,
-        error: null,
-      } as never)
-
-      renderComponent("subnets")
-
-      expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-networks-available", "false")
-    })
-
-    it("passes networksAvailable=true when enabledServices explicitly includes networks", () => {
-      mockRouteContext.mockReturnValue({
-        enabledServices: ["shared-file-system", "networks"],
-        deniedServices: undefined,
-      })
-      vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
-        data: mockSecurityServices,
-        isLoading: false,
-        error: null,
-      } as never)
-
-      renderComponent("subnets")
-
-      expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-networks-available", "true")
-    })
+    expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-share-network-id", "net-123")
+    expect(screen.getByTestId("subnets-table-mock")).not.toHaveAttribute("data-via-share-id")
   })
 
   it("renders no extra tRPC query", () => {
