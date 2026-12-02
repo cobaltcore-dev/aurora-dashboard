@@ -22,6 +22,7 @@ sources:
   - references/states.md
   - references/modals.md
   - references/notifications.md
+  - references/a11y.md
   - references/naming.md
   - references/url-state.md
   - references/imports.md
@@ -72,7 +73,8 @@ the stable axis, not its scope.
 | Navigation        | [navigation.md](references/navigation.md)         | Side Navigation, `TabBar` for peer content, stable width                                |
 | States            | [states.md](references/states.md)                 | Loading / empty / error, error-category handling, error copy                            |
 | Modals            | [modals.md](references/modals.md)                 | Primary action, closability, destructive ladder, titles                                 |
-| Notifications     | [notifications.md](references/notifications.md)   | `Message` vs `Toast`, toast extraction                                                  |
+| Notifications     | [notifications.md](references/notifications.md)   | `Message` vs `Toast`, toast extraction, surface-by-situation matrix                     |
+| Accessibility     | [a11y.md](references/a11y.md)                     | i18n wrapping, ARIA roles, icon-only labels, focus rings, no color-only                 |
 | Naming            | [naming.md](references/naming.md)                 | File / component naming by artifact type, no lowercase-dash or generic names            |
 | URL state         | [url-state.md](references/url-state.md)           | Persistent UI state in search params, debounced-search mirror                           |
 | Imports           | [imports.md](references/imports.md)               | Import group order, `@/` aliases, no deep `../../`                                       |

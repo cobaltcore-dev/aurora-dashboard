@@ -25,26 +25,9 @@ Do **not** flag anything the toolchain already enforces. These are caught before
 Focus review effort on **semantics, structure, and consistency** that no compiler or linter can verify: correct pattern/zone usage, permission fail-closed behavior, security boundaries, `error`/`danger` intent, empty-state reasoning, ARIA presence, import ordering, and UX writing — none of which are enforced by tooling in this repo.
 
 > [!NOTE]
-> **Some rules below defer to Intent-loaded skills.** DataGrid and Status guidance (B.14, B.2, B.6) is owned by the `datagrid` / `status` skills shipped in `@cloudoperators/juno-ui-components` and loaded via Intent (see `AGENTS.md`). Those skills are the authoritative source; the summaries here are review aids that cite skill rule IDs (e.g. `DT-2`, `INV-4`), and on any conflict **the skill wins**.
->
-> **If you cannot load the skills** (e.g. a PR-review environment with no `node_modules` and no Intent), you will see rule-ID citations you cannot resolve. That is expected, not a defect: treat the summaries here as the best available guidance, do not flag an unresolvable citation as an error, and leave verification of skill-specific details to a human or a skill-capable agent. These summaries are kept deliberately thin to avoid duplicating — and drifting from — the skills; closing this gap (making skill content readable by non-tool agents) is tracked separately.
+> **DataGrid and Status specifics are owned by their skills.** The `datagrid` and `status` skills in `@cloudoperators/juno-ui-components` (loaded via Intent — see `AGENTS.md`) are the authoritative source for DataGrid composition and `Status`-based states; this file no longer restates them. On any conflict, the skill wins.
 
-**Review in three passes — report all findings from all passes before submitting:**
-
-1. **Security & Data** — B.14 (DataGrid/Row Interaction)
-2. **UI Correctness** — B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.10 (Form Validation)
-3. **Style & Consistency** — B.2 (List Page Zones), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast)
-
----
-
-## Quick Reject Checklist
-
-- [ ] Nested interactive element in a clickable row without `event.stopPropagation()`
-- [ ] `toast.error` used for a persistent/actionable error (use `<Message>` instead)
-- [ ] User-facing string not wrapped in `<Trans>` or `` t`...` `` (skip in `packages/aurora` — enforced by `eslint-plugin-lingui`)
-- [ ] Error element without `role="alert"` and `aria-live="assertive"`
-- [ ] Icon-only button without `aria-label`
-- [ ] `outline-none` suppressing focus ring without replacement
+Review against the **guardrails** skill (and the Intent-loaded `datagrid` / `status` skills) — the authoritative rule set for Aurora UI. The B.5 and B.6 anchors below only redirect there.
 
 ---
 
@@ -55,104 +38,13 @@ Derived from the reference implementations in:
 - `packages/aurora/src/client/routes/_auth/projects/$projectId/compute/flavors`
 - `packages/aurora/src/client/routes/_auth/projects/$projectId/storage/-components/Ceph`
 
-### B.2 [STANDARD] List Page Zone Structure
-
-The DataGrid header zone structure is owned by the `datagrid` skill (loaded via Intent — see `AGENTS.md`). Load it and review against its Decision Trees and Invariants, citing rule IDs. The summary below is a review aid only; if it and the skill ever differ, **the skill wins**.
-
-- Three header zones, rendered only when their contents exist (DT-2): Zone 1 = predefined filter tabs + sorting + overflow menu + primary action (DT-3); Zone 2 = filter inputs + search + active filter pills (DT-4); Zone 3 = bulk actions + item count + last-update/refresh (DT-5).
-- Zone 1 is a bare `Stack`, never wrapped in `DataGridToolbar` (INV-3). Zones 2 and 3 each get **their own** `DataGridToolbar` — they are never merged into one (INV-4).
-
-**Aurora-specific (not covered by the skill):** for navigation-style DataGrids that browse a hierarchy (folder/file), render a breadcrumb / prefix-navigation row above the toolbar. The skill scopes navigation out, so this is an Aurora app pattern — do not number it as a DataGrid header zone.
-
-**Reject** any header that merges Zones 2 and 3 into a single `DataGridToolbar`, wraps Zone 1 in a `DataGridToolbar`, or skips Zone 2 when search is available.
-
 ### B.5 [STANDARD] Modal Structure
 
 Moved to `docs/guardrails/guardrails.md` → **Modals**. Follow the guardrails there; this section remains only as a reference anchor for links that cite `B.5`.
 
 ### B.6 [STANDARD] Empty / Loading / Error States
 
-Moved to `docs/guardrails/guardrails.md` → **States — Loading, Empty, Error**. Follow the guardrails there; this section remains only as a reference anchor for links that cite `B.6`. (DataGrid loading/empty/error rows remain owned by the `datagrid` skill — see B.14.)
-
-### B.10 [STANDARD] Form Validation
-
-Preferred: `@tanstack/react-form` with Zod schema validators.
-
-```tsx
-const form = useForm({
-  defaultValues: { name: "" },
-  validators: { onSubmit: z.object({ name: z.string().min(1) }) },
-  onSubmit: async ({ value }) => { ... },
-})
-<form.Field name="name">
-  {(field) => (
-    <TextInput
-      label={t`Name`}
-      required
-      value={field.state.value}
-      onChange={(e) => field.handleChange(e.target.value)}
-      onBlur={field.handleBlur}
-      invalid={field.state.meta.errors.length > 0}
-      errortext={field.state.meta.errors[0]}
-    />
-  )}
-</form.Field>
-```
-
-- Validate **on blur** by default; always re-validate all fields **on submit**.
-- Validate **as-you-type** only for strict-format fields (slug, key pattern).
-- Never show errors on untouched fields before submit.
-- Inline errors below the field for single-field failures; `<Message variant="error">` at form top for cross-field or multi-field failures. Never use both for the same error.
-- Cross-field errors go on the dependent field, not the first field filled in.
-- `autoFocus` on the primary input. `disabled={isMutating}` on all inputs during in-flight mutations.
-- **Submit button:** primary action rightmost, cancel to its left; show a busy state and disable both on submit to prevent duplicate submissions. Use `primary-danger` when the submit is destructive.
-- **On success:** navigate to the new/edited entity's detail view, **or** (modal) close and show a confirming toast, **or** show an inline confirmation — never combine a toast with an inline confirmation for the same action.
-- **Distinguish failures:** validation errors stay inline and keep the form open; server-side errors show a `Message` at form top (or inside the modal) explaining what went wrong and whether retry helps.
-
-**Reject** any form that mutates without validation, shows no error state on failure, shows errors on untouched fields before submit, or combines a success toast with an inline confirmation for the same action.
-
-### B.13 [STANDARD] Accessibility & Internationalisation
-
-- All user-facing strings **must** be wrapped in `<Trans>` (JSX) or `` t`...` `` (strings) from `@lingui/react/macro` / `@lingui/core/macro`. In `packages/aurora` this is already enforced by `eslint-plugin-lingui` — only review it manually in `packages/signal-openstack`, `packages/policy-engine`, and `apps/dashboard`.
-- Error messages **must** use `role="alert"` and `aria-live="assertive"`. Non-urgent status updates use `role="status"`.
-- `DataGrid` header cells must use `DataGridHeadCell`, never plain `<th>`.
-- **Icon-only buttons** must carry `aria-label` describing the action (e.g. `aria-label="Delete item"`).
-- **Form inputs with help text or error messages** must link them via `aria-describedby`. Juno's `TextInput` handles this automatically when `helptext`/`errortext` props are used.
-- **Do not suppress focus rings.** Juno provides focus ring styles; never override them with `outline-none` without replacement.
-- Do not rely on color alone to convey information — pair color with a text label or icon.
-
-**Reject** any hardcoded English string in JSX (outside `packages/aurora`, where lingui lint already covers it), any error element without appropriate ARIA attributes, or any icon-only button without `aria-label`.
-
-### B.14 [CRITICAL] DataGrid composition
-
-Authoritative rules: the `datagrid` skill in `@cloudoperators/juno-ui-components` (loaded via Intent — see `AGENTS.md`). Load it and review against its Decision Trees and Invariants, citing rule IDs. The summary below is a review aid only; if it and the skill ever differ, **the skill wins**.
-
-- Column order: checkbox (select) → primary identifier → status → remaining → actions (DT-1).
-- Overflow `PopupMenu` even for a single action (DT-8).
-- Clickable row: every nested interactive element calls `event.stopPropagation()` on its own handler (INV-9).
-- Permission-gated controls (bulk actions, per-row checkboxes, Create) are conditionally rendered, never merely disabled (INV-14).
-- Select-all is tri-state and bulk actions stay disabled until at least one item is selected (DT-9).
-
-**Reject** any DataGrid that renders bulk-action or create UI without checking permissions, any nested interactive element in a clickable row without `stopPropagation()`, bulk actions enabled with nothing selected, or a select-all checkbox that is not tri-state.
-
-### B.15 [STANDARD] Messages vs. Toast Notifications — When to Use Which
-
-| Situation                                        | Use                                       |
-| ------------------------------------------------ | ----------------------------------------- |
-| Background / async operation completed           | `toast` (transient)                       |
-| CRUD action confirmed (create, delete, update)   | `toast` (transient)                       |
-| Persistent constraint visible for entire session | `<Message>` (persistent, non-dismissible) |
-| One-off feedback after a user action, inline     | `<Message dismissible>`                   |
-| Error that requires user attention / action      | `<Message variant="error">` (not a toast) |
-| Form-level validation failure                    | `<Message variant="error">` at form top   |
-| DataGrid/section-level error                     | `<Status status="error">` inside the grid |
-
-- Do not use `toast` for actionable errors — they auto-dismiss and the user may miss them.
-- Never make `error` or `warning` messages/toasts auto-dismissing. `autoDismiss` is only for low-stakes `info`/`success` feedback the user need not act on (and be aware it causes a layout shift).
-- Only add a `Message` title when the message is prominent or multi-sentence; do not add a title by default. Place a `Message` as close as possible to the content it relates to (form-level → top of form; page-level → below the page header).
-- `<Message>` inside a modal must match the primary button variant (`info` → blue primary, `danger` → `primary-danger`) — see B.5; a confirmation/destructive modal should carry no extra `Message` at all.
-
-**Reject** any `toast.error` for a persistent or actionable error, or any `<Message>` variant conflicting with the modal's primary button.
+Moved to `docs/guardrails/guardrails.md` → **States — Loading, Empty, Error**. Follow the guardrails there; this section remains only as a reference anchor for links that cite `B.6`. (DataGrid loading/empty/error rows remain owned by the `datagrid` skill.)
 
 ---
 
