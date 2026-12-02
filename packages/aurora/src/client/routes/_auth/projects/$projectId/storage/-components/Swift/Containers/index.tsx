@@ -44,6 +44,7 @@ import { EmptyContainersModal } from "./EmptyContainersModal"
 import { useNavigate } from "@tanstack/react-router"
 import { Route } from "../../../$provider/$storageType/"
 import { useProjectId } from "@/client/hooks/useProjectId"
+import { useSwiftPermissions } from "../hooks/useSwiftPermissions"
 
 export const SwiftContainers = () => {
   const { t, i18n } = useLingui()
@@ -54,14 +55,10 @@ export const SwiftContainers = () => {
   // browser back/forward, and deep links.
   const { sortBy, sortDirection, search: searchParam = "" } = Route.useSearch()
 
-  // Whether the list exposes any bulk action — drives the selection column in
-  // ContainerTableView and the Zone 3 bulk-action controls. Hardcoded to true
-  // for now; the only bulk action today is the destructive Empty.
-  //
-  // TODO(perms): wire this to the real Swift container permission source
-  // (e.g. a usePermissions hook or a tRPC permissions query) instead of
-  // hardcoding it.
-  const hasAnyBulkAction = true
+  const { permissions } = useSwiftPermissions(projectId)
+  // The only bulk action today is the destructive Empty — show the selection
+  // column and Zone 3 controls only when the user has that permission.
+  const hasAnyBulkAction = permissions.canEmptyContainer
 
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [emptyAllModalOpen, setEmptyAllModalOpen] = useState(false)
@@ -336,9 +333,11 @@ export const SwiftContainers = () => {
               onSortDirectionChange={(dir) => handleSortChange({ ...sortSettings, sortDirection: dir })}
             />
           </Stack>
-          <Button variant="primary" className="whitespace-nowrap" onClick={() => setCreateModalOpen(true)}>
-            <Trans>Create Container</Trans>
-          </Button>
+          {permissions.canCreateContainer && (
+            <Button variant="primary" className="whitespace-nowrap" onClick={() => setCreateModalOpen(true)}>
+              <Trans>Create Container</Trans>
+            </Button>
+          )}
         </Stack>
 
         {/* Zone 2 — search (+ filter pills). DataGridToolbar provides the background.
