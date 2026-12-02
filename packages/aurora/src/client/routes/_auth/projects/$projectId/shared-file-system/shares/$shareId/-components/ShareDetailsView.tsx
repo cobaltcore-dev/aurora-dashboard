@@ -1,14 +1,11 @@
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
-import { Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
+import { ContentHeading, Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import type { Share } from "@/server/SharedFileSystem/types/share"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import {
-  TwoColumnDescriptionList,
-  type DetailListItem,
-  EMPTY_VALUE,
-} from "@/client/components/TwoColumnDescriptionList"
+import { type DetailListItem, EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
+import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
 import {
   getShareProtocolLabel,
@@ -181,20 +178,24 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
       <Stack direction="vertical" gap="2">
-        <h2>{t`General Share Data`}</h2>
-        <TwoColumnDescriptionList items={basicInfoItems} />
+        <ContentHeading>{t`General Share Data`}</ContentHeading>
+        <SharedFileSystemDescriptionList items={basicInfoItems} />
       </Stack>
 
       {capabilityItems.length > 0 && (
         <Stack direction="vertical" gap="2">
-          <h2>{t`Capabilities`}</h2>
-          <TwoColumnDescriptionList items={capabilityItems} />
+          <ContentHeading>{t`Capabilities`}</ContentHeading>
+          <SharedFileSystemDescriptionList items={capabilityItems} />
         </Stack>
       )}
 
       <Stack direction="vertical" gap="2">
-        <h2>{t`Metadata`}</h2>
-        {metadataItems.length > 0 ? <TwoColumnDescriptionList items={metadataItems} /> : <span>{EMPTY_VALUE}</span>}
+        <ContentHeading>{t`Metadata`}</ContentHeading>
+        {metadataItems.length > 0 ? (
+          <SharedFileSystemDescriptionList items={metadataItems} />
+        ) : (
+          <span>{EMPTY_VALUE}</span>
+        )}
       </Stack>
 
       <Stack direction="vertical" gap="4">
@@ -216,7 +217,7 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
             exportLocations={exportLocations}
             isLoading={isLoadingExportLocations}
             error={exportLocationsError}
-            canList={permissions.canListExportLocations}
+            canListExportLocations={permissions.canListExportLocations}
             onRetry={() => void refetchExportLocations()}
           />
         )}
@@ -227,7 +228,7 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
             snapshots={snapshots}
             isLoading={isLoadingSnapshots}
             error={snapshotsError}
-            canList={permissions.canListSnapshots}
+            canListSnapshots={permissions.canListSnapshots}
             onRetry={() => void refetchSnapshots()}
           />
         )}
@@ -237,7 +238,7 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
             replicas={replicas}
             isLoading={isLoadingReplicas}
             error={replicasError}
-            canList={permissions.canListReplicas}
+            canListReplicas={permissions.canListReplicas}
             onRetry={() => void refetchReplicas()}
           />
         )}

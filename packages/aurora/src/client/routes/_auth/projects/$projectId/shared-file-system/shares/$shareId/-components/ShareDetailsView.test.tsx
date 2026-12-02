@@ -66,18 +66,18 @@ vi.mock("./ShareExportLocationsTable", () => ({
   ShareExportLocationsTable: ({
     exportLocations,
     isLoading,
-    canList,
+    canListExportLocations,
   }: {
     exportLocations: unknown[]
     isLoading: boolean
     error: unknown
-    canList: boolean
+    canListExportLocations: boolean
     onRetry: () => void
   }) => (
     <div
       data-testid="export-locations-table"
       data-loading={isLoading}
-      data-can-list={canList}
+      data-can-list={canListExportLocations}
       data-count={exportLocations.length}
     >
       <button onClick={() => {}}>Retry export locations</button>
@@ -89,15 +89,20 @@ vi.mock("./ShareSnapshotsTable", () => ({
   ShareSnapshotsTable: ({
     snapshots,
     isLoading,
-    canList,
+    canListSnapshots,
   }: {
     snapshots: unknown[]
     isLoading: boolean
     error: unknown
-    canList: boolean
+    canListSnapshots: boolean
     onRetry: () => void
   }) => (
-    <div data-testid="snapshots-table" data-loading={isLoading} data-can-list={canList} data-count={snapshots.length}>
+    <div
+      data-testid="snapshots-table"
+      data-loading={isLoading}
+      data-can-list={canListSnapshots}
+      data-count={snapshots.length}
+    >
       <button onClick={() => {}}>Retry snapshots</button>
     </div>
   ),
@@ -107,15 +112,20 @@ vi.mock("./ShareReplicasTable", () => ({
   ShareReplicasTable: ({
     replicas,
     isLoading,
-    canList,
+    canListReplicas,
   }: {
     replicas: unknown[]
     isLoading: boolean
     error: unknown
-    canList: boolean
+    canListReplicas: boolean
     onRetry: () => void
   }) => (
-    <div data-testid="replicas-table" data-loading={isLoading} data-can-list={canList} data-count={replicas.length}>
+    <div
+      data-testid="replicas-table"
+      data-loading={isLoading}
+      data-can-list={canListReplicas}
+      data-count={replicas.length}
+    >
       <button onClick={() => {}}>Retry replicas</button>
     </div>
   ),

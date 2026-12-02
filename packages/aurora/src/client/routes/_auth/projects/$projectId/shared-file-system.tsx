@@ -1,12 +1,4 @@
-import {
-  createFileRoute,
-  Outlet,
-  redirect,
-  isRedirect,
-  useMatches,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router"
+import { createFileRoute, Outlet, redirect, useMatches, useNavigate, useRouter } from "@tanstack/react-router"
 import { Button, Stack, Status, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import { msg } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"
@@ -15,6 +7,7 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { RouteError } from "@/client/components/Errors/RouteError"
 import type { RouteInfo } from "@/client/routes/routeInfo"
+import { SharedFileSystemForbiddenMessage } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemForbiddenMessage"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-system")({
@@ -32,13 +25,8 @@ export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-sys
     if (!isEnabled) {
       throw redirect({ to: "/projects/$projectId", params: { projectId } })
     }
-    try {
-      const services = await trpcClient?.auth.getAvailableServices.query()
-      if (!hasManilaService(services ?? [])) {
-        throw redirect({ to: "/projects/$projectId", params: { projectId } })
-      }
-    } catch (err) {
-      if (isRedirect(err)) throw err
+    const services = await trpcClient?.auth.getAvailableServices.query()
+    if (!hasManilaService(services ?? [])) {
       throw redirect({ to: "/projects/$projectId", params: { projectId } })
     }
   },
@@ -53,16 +41,15 @@ function SharedFileSystemScopeError({ error }: { error: unknown }) {
   if (code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
   if (code === "FORBIDDEN")
     return (
-      <Status
-        status="error"
-        title={t`Access Denied`}
+      <SharedFileSystemForbiddenMessage
+        withHeader
         body={t`You don't have permission to view shared file systems in this project.`}
       />
     )
   return (
     <Stack direction="vertical">
       <RouteError error={error} title={t`Failed to Load Shared File System`} />
-      <Button size="xs" label={t`Try again`} onClick={() => void router.invalidate()} />
+      <Button size="xs" label={t`Try Again`} onClick={() => void router.invalidate()} />
     </Stack>
   )
 }
@@ -132,13 +119,12 @@ function SharedFileSystemLayout() {
   const permissions = useSharedFileSystemPermissions(projectId)
   const canAccess = resolveSharedFileSystemAccess(page, permissions)
 
-  if (permissions.isPending) return <Status status="progress" title={t`Loading Shared File System...`} />
+  if (permissions.isPending) return <Status status="progress" title={t`Loading Shared File System…`} />
   if (permissions.error?.data?.code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
   if (permissions.error?.data?.code === "FORBIDDEN")
     return (
-      <Status
-        status="error"
-        title={t`Access Denied`}
+      <SharedFileSystemForbiddenMessage
+        withHeader
         body={t`You don't have permission to view shared file systems in this project.`}
       />
     )
@@ -146,14 +132,13 @@ function SharedFileSystemLayout() {
     return (
       <Stack direction="vertical">
         <RouteError error={permissions.error} title={t`Failed to Load Shared File System`} />
-        <Button size="xs" label={t`Try again`} onClick={() => void permissions.refetch()} />
+        <Button size="xs" label={t`Try Again`} onClick={() => void permissions.refetch()} />
       </Stack>
     )
   if (!isDetail && !permissions.canListAny)
     return (
-      <Status
-        status="error"
-        title={t`Access Denied`}
+      <SharedFileSystemForbiddenMessage
+        withHeader
         body={t`You don't have permission to view shared file systems in this project.`}
       />
     )
@@ -174,9 +159,9 @@ function SharedFileSystemLayout() {
   })()
 
   return (
-    <div>
+    <Stack direction="vertical" gap="4">
       {!isDetail && (
-        <>
+        <Stack direction="vertical">
           <ContentHeader title={t`Shared File System`} projectId={projectId} />
           <TabBar
             appearance="tabs"
@@ -193,11 +178,9 @@ function SharedFileSystemLayout() {
             <TabBarItem label={t`Share Networks`} value="share-networks" />
             <TabBarItem label={t`Security Services`} value="security-services" />
           </TabBar>
-        </>
+        </Stack>
       )}
-      <div className="mt-4">
-        {canAccess ? <Outlet /> : <Status status="error" title={t`Access Denied`} body={accessDeniedBody} />}
-      </div>
-    </div>
+      {canAccess ? <Outlet /> : <SharedFileSystemForbiddenMessage withHeader={isDetail} body={accessDeniedBody} />}
+    </Stack>
   )
 }

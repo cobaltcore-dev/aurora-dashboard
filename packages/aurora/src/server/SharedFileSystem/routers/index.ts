@@ -1,4 +1,4 @@
-import { auroraRouter } from "../../trpc"
+import { auroraRouter } from "@/server/trpc"
 import { createSharedFileSystemPermissionCheck } from "../helpers/permissions"
 import { buildSharedFileSystemPermissionRouter } from "./permissionRouter"
 import { buildShareResourceRouter } from "./shareRouter"

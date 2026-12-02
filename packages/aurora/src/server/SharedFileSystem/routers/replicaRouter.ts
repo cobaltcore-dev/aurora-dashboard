@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server"
-import { projectScopedProcedure } from "../../trpc"
+import { projectScopedProcedure } from "@/server/trpc"
 import { shareReplicaSchema, shareIdInputSchema } from "../types/share"
 import { listManila, readOwnedShare } from "../helpers/request"
 import type { SharedFileSystemPermissionCheck } from "../helpers/permissions"

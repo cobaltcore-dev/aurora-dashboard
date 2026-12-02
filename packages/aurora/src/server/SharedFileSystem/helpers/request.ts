@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server"
 import { SignalOpenstackApiError } from "@cobaltcore-dev/signal-openstack"
 import { z } from "zod"
-import type { AuroraPortalContext } from "../../context"
+import type { AuroraPortalContext } from "@/server/context"
 import type { SharedFileSystemPermissionCheck } from "./permissions"
 import { MANILA_API_VERSION, MANILA_SERVICE_TYPE, hasManilaService } from "@/types/sharedFileSystem"
 import { shareSchema } from "../types/share"

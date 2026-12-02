@@ -2889,8 +2889,8 @@ msgstr "Loading CORS Configuration..."
 msgid "Loading CORS Rules..."
 msgstr "Loading CORS Rules..."
 
-msgid "Loading Export Locations..."
-msgstr "Loading Export Locations..."
+msgid "Loading Export Locations…"
+msgstr "Loading Export Locations…"
 
 msgid "Loading Flavor Details..."
 msgstr "Loading Flavor Details..."
@@ -2973,8 +2973,8 @@ msgstr "Loading preview..."
 msgid "Loading Preview..."
 msgstr "Loading Preview..."
 
-msgid "Loading Replicas..."
-msgstr "Loading Replicas..."
+msgid "Loading Replicas…"
+msgstr "Loading Replicas…"
 
 msgid "Loading Router Details..."
 msgstr "Loading Router Details..."
@@ -2991,29 +2991,29 @@ msgstr "Loading Secrets..."
 msgid "Loading Security Group Details..."
 msgstr "Loading Security Group Details..."
 
-msgid "Loading Security Service Details..."
-msgstr "Loading Security Service Details..."
+msgid "Loading Security Service Details…"
+msgstr "Loading Security Service Details…"
 
-msgid "Loading Security Services..."
-msgstr "Loading Security Services..."
+msgid "Loading Security Services…"
+msgstr "Loading Security Services…"
 
-msgid "Loading Share Details..."
-msgstr "Loading Share Details..."
+msgid "Loading Share Details…"
+msgstr "Loading Share Details…"
 
-msgid "Loading Share Network Details..."
-msgstr "Loading Share Network Details..."
+msgid "Loading Share Network Details…"
+msgstr "Loading Share Network Details…"
 
-msgid "Loading Share Networks..."
-msgstr "Loading Share Networks..."
+msgid "Loading Share Networks…"
+msgstr "Loading Share Networks…"
 
-msgid "Loading Share Snapshot Details..."
-msgstr "Loading Share Snapshot Details..."
+msgid "Loading Share Snapshot Details…"
+msgstr "Loading Share Snapshot Details…"
 
-msgid "Loading Shared File System..."
-msgstr "Loading Shared File System..."
+msgid "Loading Shared File System…"
+msgstr "Loading Shared File System…"
 
-msgid "Loading Shares..."
-msgstr "Loading Shares..."
+msgid "Loading Shares…"
+msgstr "Loading Shares…"
 
 msgid "Loading Snapshot Details..."
 msgstr "Loading Snapshot Details..."
@@ -3021,8 +3021,11 @@ msgstr "Loading Snapshot Details..."
 msgid "Loading Snapshots..."
 msgstr "Loading Snapshots..."
 
-msgid "Loading Subnet Details..."
-msgstr "Loading Subnet Details..."
+msgid "Loading Snapshots…"
+msgstr "Loading Snapshots…"
+
+msgid "Loading Subnet Details…"
+msgstr "Loading Subnet Details…"
 
 msgid "Loading Subnets..."
 msgstr "Loading Subnets..."
@@ -3999,8 +4002,8 @@ msgstr "Read ACLs"
 msgid "Read ACLs — Preview"
 msgstr "Read ACLs — Preview"
 
-msgid "Redirecting to Sign-in..."
-msgstr "Redirecting to Sign-in..."
+msgid "Redirecting to Sign-in…"
+msgstr "Redirecting to Sign-in…"
 
 msgid "Reference"
 msgstr "Reference"

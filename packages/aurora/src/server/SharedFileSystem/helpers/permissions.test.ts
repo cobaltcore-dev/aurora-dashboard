@@ -3,9 +3,9 @@ import os from "node:os"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { createSharedFileSystemPermissionCheck } from "./permissions"
-import type { AuroraPortalContext } from "../../context"
+import type { AuroraPortalContext } from "@/server/context"
 import { SHARED_FILE_SYSTEM_PERMISSIONS } from "@/types/sharedFileSystem"
-import { loadPolicyEngine } from "../../policies/policyEngineLoader"
+import { loadPolicyEngine } from "@/server/policies/policyEngineLoader"
 
 const policyDir = path.resolve(process.cwd(), "../../apps/dashboard/src/policies")
 const context = (role?: string) =>

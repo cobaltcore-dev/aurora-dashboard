@@ -1,7 +1,8 @@
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { Button, ButtonRow, Status } from "@cloudoperators/juno-ui-components"
+import { Trans } from "@lingui/react/macro"
+import { Button, ButtonRow } from "@cloudoperators/juno-ui-components"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
+import { SharedFileSystemForbiddenMessage } from "./SharedFileSystemForbiddenMessage"
 import { SharedFileSystemUnauthorizedRedirect } from "./SharedFileSystemUnauthorizedRedirect"
 
 type BackTarget = "shares" | "share-networks" | "security-services"
@@ -88,7 +89,6 @@ export function SharedFileSystemDetailLoadError({
   errorDescription,
   backTarget = "shares",
 }: SharedFileSystemDetailLoadErrorProps) {
-  const { t } = useLingui()
   const { projectId } = useParams({ strict: false })
 
   const errorCode = (error as { data?: { code?: string } } | null)?.data?.code ?? "UNKNOWN_ERROR"
@@ -105,7 +105,7 @@ export function SharedFileSystemDetailLoadError({
   }
 
   if (errorCode === "FORBIDDEN") {
-    return <Status status="error" title={t`Access Denied`} body={forbiddenDescription} />
+    return <SharedFileSystemForbiddenMessage withHeader body={forbiddenDescription} />
   }
 
   if (errorCode === "UNAUTHORIZED") {

@@ -60,7 +60,7 @@ export function ShareNetworkDetail({
   )
 
   if (status === "pending") {
-    return <Status status="progress" title={t`Loading Share Network Details...`} />
+    return <Status status="progress" title={t`Loading Share Network Details…`} />
   }
 
   if (status === "error") {

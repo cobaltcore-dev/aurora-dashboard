@@ -48,7 +48,7 @@ export function ShareDetail({ projectId, shareId, activeTab, onTabChange }: Shar
   } = trpcReact.sharedFileSystem.getShareById.useQuery({ project_id: projectId, shareId }, { retry: false })
 
   if (status === "pending") {
-    return <Status status="progress" title={t`Loading Share Details...`} />
+    return <Status status="progress" title={t`Loading Share Details…`} />
   }
 
   if (status === "error") {

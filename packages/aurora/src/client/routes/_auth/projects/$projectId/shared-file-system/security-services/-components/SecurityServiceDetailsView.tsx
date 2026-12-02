@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro"
-import { Stack } from "@cloudoperators/juno-ui-components"
+import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import ClipboardText from "@/client/components/ClipboardText"
-import { TwoColumnDescriptionList } from "@/client/components/TwoColumnDescriptionList"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
+import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 
@@ -17,10 +17,10 @@ export function SecurityServiceDetailsView({ securityService }: SecurityServiceD
 
   return (
     <Stack direction="vertical" gap="2" className="mt-6">
-      <h2>
+      <ContentHeading>
         <Trans>General Security Service Data</Trans>
-      </h2>
-      <TwoColumnDescriptionList
+      </ContentHeading>
+      <SharedFileSystemDescriptionList
         items={[
           {
             label: <Trans>ID</Trans>,

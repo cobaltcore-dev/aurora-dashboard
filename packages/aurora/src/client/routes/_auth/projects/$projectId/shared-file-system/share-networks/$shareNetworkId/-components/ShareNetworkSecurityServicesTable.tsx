@@ -34,7 +34,7 @@ interface ShareNetworkSecurityServicesTableProps {
   securityServices: SecurityService[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
-  canList: boolean
+  canListSecurityServices: boolean
   onRetry: () => void
 }
 
@@ -121,7 +121,7 @@ export const ShareNetworkSecurityServicesTable = ({
   securityServices,
   isLoading,
   error,
-  canList,
+  canListSecurityServices,
   onRetry,
 }: ShareNetworkSecurityServicesTableProps) => {
   const { t } = useLingui()
@@ -157,7 +157,7 @@ export const ShareNetworkSecurityServicesTable = ({
         </DataGridRow>
 
         {/* DT-7: State rows */}
-        {!canList || error?.data?.code === "FORBIDDEN" ? (
+        {!canListSecurityServices || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
               <Status
@@ -170,7 +170,7 @@ export const ShareNetworkSecurityServicesTable = ({
         ) : isLoading ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status status="progress" title={t`Loading Security Services...`} />
+              <Status status="progress" title={t`Loading Security Services…`} />
             </DataGridCell>
           </DataGridRow>
         ) : error?.data?.code === "UNAUTHORIZED" ? (

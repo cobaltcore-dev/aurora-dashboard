@@ -40,7 +40,7 @@ describe("SharedFileSystemUnauthorizedRedirect", () => {
     mockTerminate.mockResolvedValue(undefined)
     renderRedirect()
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
   })
 
   it("terminates the session, then redirects to Sign-in with the current URL as the return target", async () => {

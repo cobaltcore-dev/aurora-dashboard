@@ -46,7 +46,7 @@ export function SecurityServiceDetail({ projectId, securityServiceId, routeId }:
   useSetBreadcrumb(routeId, data ? getSharedFileSystemDisplayName(data) : securityServiceId)
 
   if (status === "pending") {
-    return <Status status="progress" title={t`Loading Security Service Details...`} />
+    return <Status status="progress" title={t`Loading Security Service Details…`} />
   }
 
   if (status === "error") {

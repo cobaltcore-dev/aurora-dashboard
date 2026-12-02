@@ -40,7 +40,7 @@ export function ShareNetworkSubnetDetail({
   useSetBreadcrumb(routeId, subnetId)
 
   if (status === "pending") {
-    return <Status status="progress" title={t`Loading Subnet Details...`} />
+    return <Status status="progress" title={t`Loading Subnet Details…`} />
   }
 
   if (status === "error") {

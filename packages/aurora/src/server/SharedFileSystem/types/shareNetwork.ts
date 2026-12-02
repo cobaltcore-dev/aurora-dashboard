@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { projectScopedInputSchema } from "../../trpc"
+import { projectScopedInputSchema } from "@/server/trpc"
 import { optionalText, optionalInteger } from "./fields"
 
 export const shareNetworkSubnetSchema = z.object({

@@ -29,7 +29,7 @@ interface ShareSnapshotsTableProps {
   snapshots: ShareSnapshot[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
-  canList: boolean
+  canListSnapshots: boolean
   onRetry: () => void
 }
 
@@ -94,7 +94,7 @@ export const ShareSnapshotsTable = ({
   snapshots,
   isLoading,
   error,
-  canList,
+  canListSnapshots,
   onRetry,
 }: ShareSnapshotsTableProps) => {
   const { t } = useLingui()
@@ -124,7 +124,7 @@ export const ShareSnapshotsTable = ({
         </DataGridRow>
 
         {/* DT-7: State rows */}
-        {!canList || error?.data?.code === "FORBIDDEN" ? (
+        {!canListSnapshots || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
               <Status
@@ -137,7 +137,7 @@ export const ShareSnapshotsTable = ({
         ) : isLoading ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status status="progress" title={t`Loading Snapshots...`} />
+              <Status status="progress" title={t`Loading Snapshots…`} />
             </DataGridCell>
           </DataGridRow>
         ) : error?.data?.code === "UNAUTHORIZED" ? (

@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest"
 import { SignalOpenstackApiError } from "@cobaltcore-dev/signal-openstack"
 import { setupManila, SHARE_ID, OTHER_PROJECT } from "./mockContext"
 import { buildSharedFileSystemRouters } from "./index"
-import { auroraRouter, createCallerFactory } from "../../trpc"
-import type { AuroraPortalContext } from "../../context"
+import { auroraRouter, createCallerFactory } from "@/server/trpc"
+import type { AuroraPortalContext } from "@/server/context"
 
 describe("shareRouter", () => {
   describe("listShares", () => {

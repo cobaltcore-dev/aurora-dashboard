@@ -9,7 +9,7 @@ import { ShareListContainer } from "./ShareListContainer"
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 // Mock router and hooks
@@ -98,7 +98,7 @@ describe("ShareListContainer", () => {
   it("renders a loading state", () => {
     renderComponent({ isLoading: true })
 
-    expect(screen.getByText("Loading Shares...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Shares…")).toBeInTheDocument()
   })
 
   it("renders an error state with Try Again button", async () => {
@@ -122,7 +122,7 @@ describe("ShareListContainer", () => {
       error: { message: "Unauthorized", code: "UNAUTHORIZED" },
     })
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

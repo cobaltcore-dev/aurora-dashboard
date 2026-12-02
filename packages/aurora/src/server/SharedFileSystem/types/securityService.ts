@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { projectScopedInputSchema } from "../../trpc"
+import { projectScopedInputSchema } from "@/server/trpc"
 import { optionalText } from "./fields"
 
 // password is deliberately absent: z.object strips unknown keys, so Manila's password never leaves the BFF. Never add it, never use .passthrough()/.loose().

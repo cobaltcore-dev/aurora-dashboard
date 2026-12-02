@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { projectScopedProcedure, projectScopedInputSchema } from "../../trpc"
+import { projectScopedProcedure, projectScopedInputSchema } from "@/server/trpc"
 import { SHARED_FILE_SYSTEM_PERMISSIONS } from "@/types/sharedFileSystem"
 import type { SharedFileSystemPermissionCheck } from "../helpers/permissions"
 

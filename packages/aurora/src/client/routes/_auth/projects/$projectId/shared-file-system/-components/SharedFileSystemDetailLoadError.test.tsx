@@ -9,8 +9,12 @@ import { SharedFileSystemDetailLoadError } from "./SharedFileSystemDetailLoadErr
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
+
+vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({
+  ContentHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+}))
 
 const { mockNavigate } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
@@ -76,7 +80,8 @@ describe("SharedFileSystemDetailLoadError", () => {
       { wrapper: TestWrapper }
     )
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.getByText("You don't have permission.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
@@ -198,7 +203,7 @@ describe("SharedFileSystemDetailLoadError", () => {
         { wrapper: TestWrapper }
       )
 
-      expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+      expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Back to Share Networks" })).not.toBeInTheDocument()
     })
 
@@ -306,7 +311,7 @@ describe("SharedFileSystemDetailLoadError", () => {
         { wrapper: TestWrapper }
       )
 
-      expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+      expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Back to Security Services" })).not.toBeInTheDocument()
     })
 

@@ -62,7 +62,7 @@ export const ShareListContainer = ({ shares, isLoading, error, isFiltered, onRet
       {isLoading ? (
         <DataGridRow>
           <DataGridCell colSpan={COLUMN_COUNT}>
-            <Status status="progress" title={t`Loading Shares...`} />
+            <Status status="progress" title={t`Loading Shares…`} />
           </DataGridCell>
         </DataGridRow>
       ) : error ? (

@@ -12,7 +12,7 @@ import { SecurityServiceDetail } from "./SecurityServiceDetail"
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 const mockSetBreadcrumb = vi.fn()
@@ -130,7 +130,7 @@ describe("SecurityServiceDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Loading Security Service Details...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Security Service Details…")).toBeInTheDocument()
   })
 
   it("renders NOT_FOUND error with Back to Security Services", () => {
@@ -161,7 +161,7 @@ describe("SecurityServiceDetail", () => {
     expect(screen.getByText("Security Service Not Found")).toBeInTheDocument()
   })
 
-  it("renders FORBIDDEN error with Access Denied", () => {
+  it("renders FORBIDDEN error with the Insufficient Permissions message", () => {
     const error = new TRPCClientError("forbidden")
     Object.defineProperty(error, "data", { value: { code: "FORBIDDEN" } })
     vi.mocked(trpcReact.sharedFileSystem.getSecurityServiceById.useQuery).mockReturnValue(
@@ -170,7 +170,7 @@ describe("SecurityServiceDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.getByText("You don't have permission to view this security service.")).toBeInTheDocument()
   })
 
@@ -183,7 +183,7 @@ describe("SecurityServiceDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
   })
 
   it("renders generic error with Try Again button that calls refetch", async () => {

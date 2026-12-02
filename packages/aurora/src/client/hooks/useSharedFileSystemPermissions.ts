@@ -9,7 +9,7 @@ export function useSharedFileSystemPermissions(projectId: string, enabled = true
   const active = enabled && Boolean(projectId)
   const query = trpcReact.sharedFileSystem.canUser.useQuery(
     { project_id: projectId, permission: [...SHARED_FILE_SYSTEM_PERMISSIONS] },
-    { enabled: active, staleTime: 60_000, retry: false, refetchOnReconnect: false }
+    { enabled: active, staleTime: Infinity, retry: false, refetchOnReconnect: false }
   )
   const verified = active && !query.error
   const has = (p: (typeof SHARED_FILE_SYSTEM_PERMISSIONS)[number]) =>

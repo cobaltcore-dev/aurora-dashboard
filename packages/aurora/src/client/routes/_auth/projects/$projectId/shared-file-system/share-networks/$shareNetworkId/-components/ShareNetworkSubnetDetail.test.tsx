@@ -83,7 +83,7 @@ describe("ShareNetworkSubnetDetail", () => {
     mockQuery({ status: "pending" })
     renderComponent()
 
-    expect(screen.getByText("Loading Subnet Details...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Subnet Details…")).toBeInTheDocument()
   })
 
   it("shows the share network load error when the share network fails", () => {

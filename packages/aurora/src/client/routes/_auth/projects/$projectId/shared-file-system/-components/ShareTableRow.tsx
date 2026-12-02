@@ -12,8 +12,8 @@ import { useProjectId } from "@/client/hooks"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
-import { getShareProtocolLabel, getShareTypeLabel, parseManilaTimestamp } from "./shareListUtils"
 import { NameIdCell } from "@/client/components/NameIdCell"
+import { getShareProtocolLabel, getShareTypeLabel, parseManilaTimestamp } from "./shareListUtils"
 
 interface ShareTableRowProps {
   share: Share

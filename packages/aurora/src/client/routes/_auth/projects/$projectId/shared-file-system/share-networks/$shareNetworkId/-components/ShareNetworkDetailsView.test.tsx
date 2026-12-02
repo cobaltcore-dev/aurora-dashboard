@@ -26,9 +26,9 @@ vi.mock("./ShareNetworkSubnetsTable", () => ({
 }))
 
 vi.mock("./ShareNetworkSecurityServicesTable", () => ({
-  ShareNetworkSecurityServicesTable: vi.fn(({ securityServices, isLoading, error, canList }) => (
+  ShareNetworkSecurityServicesTable: vi.fn(({ securityServices, isLoading, error, canListSecurityServices }) => (
     <div data-testid="security-services-table-mock">
-      {canList ? `Security Services: ${securityServices.length}` : "No permission"}
+      {canListSecurityServices ? `Security Services: ${securityServices.length}` : "No permission"}
       {isLoading && " (loading)"}
       {error && " (error)"}
     </div>

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import type { ReactNode } from "react"
+import { render, screen, cleanup, within } from "@testing-library/react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
@@ -9,9 +10,14 @@ import type { SecurityService } from "@/server/SharedFileSystem/types/securitySe
 import { trpcReact } from "@/client/trpcClient"
 import { SecurityServicesList } from "./SecurityServicesList"
 
+vi.mock("@cloudoperators/juno-ui-components", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@cloudoperators/juno-ui-components")>()),
+  DataGridToolbar: ({ children }: { children: ReactNode }) => <div data-testid="datagrid-toolbar">{children}</div>,
+}))
+
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 // Mock useParams, useSearch, useNavigate
@@ -141,6 +147,40 @@ describe("SecurityServicesList", () => {
         </I18nProvider>
       </QueryClientProvider>
     )
+
+  it("renders Zone 2 and Zone 3 in separate toolbars once data has loaded", () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue(
+      createMockQueryResult({ data: mockSecurityServices })
+    )
+
+    renderComponent()
+
+    const toolbars = screen.getAllByTestId("datagrid-toolbar")
+    expect(toolbars).toHaveLength(2)
+    expect(within(toolbars[0]).getByTestId("searchbar")).toBeInTheDocument()
+    expect(within(toolbars[0]).queryByText(/Showing/)).not.toBeInTheDocument()
+    expect(within(toolbars[1]).getByText(/Showing 3 security services/)).toBeInTheDocument()
+  })
+
+  it("renders only the Zone 2 toolbar while loading", () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue(
+      createMockQueryResult({ isLoading: true })
+    )
+
+    renderComponent()
+
+    expect(screen.getAllByTestId("datagrid-toolbar")).toHaveLength(1)
+  })
+
+  it("renders only the Zone 2 toolbar on error", () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue(
+      createMockQueryResult({ error: new TRPCClientError("fail") as never })
+    )
+
+    renderComponent()
+
+    expect(screen.getAllByTestId("datagrid-toolbar")).toHaveLength(1)
+  })
 
   it("makes exactly one listSecurityServices call with project_id and no shareNetworkId", () => {
     vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue(
@@ -363,6 +403,6 @@ describe("SecurityServicesList", () => {
     renderComponent()
 
     expect(screen.getByTestId("security-services-table")).toBeInTheDocument()
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
   })
 })

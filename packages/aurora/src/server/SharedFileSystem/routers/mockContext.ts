@@ -1,6 +1,6 @@
 import { vi } from "vitest"
-import { auroraRouter, createCallerFactory } from "../../trpc"
-import type { AuroraPortalContext } from "../../context"
+import { auroraRouter, createCallerFactory } from "@/server/trpc"
+import type { AuroraPortalContext } from "@/server/context"
 import type { SharedFileSystemPermissionCheck } from "../helpers/permissions"
 import { buildShareResourceRouter } from "./shareRouter"
 import { buildShareSnapshotResourceRouter } from "./snapshotRouter"

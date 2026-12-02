@@ -1,8 +1,9 @@
 import { useLingui } from "@lingui/react/macro"
-import { Stack } from "@cloudoperators/juno-ui-components"
+import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareNetworkSubnet } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
-import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { useNetworksAvailable } from "./useNetworksAvailable"
@@ -46,8 +47,8 @@ export function ShareNetworkSubnetDetailsView({ subnet, projectId }: ShareNetwor
 
   return (
     <Stack direction="vertical" gap="2" className="mt-6">
-      <h2>{t`General Subnet Data`}</h2>
-      <TwoColumnDescriptionList items={items} />
+      <ContentHeading>{t`General Subnet Data`}</ContentHeading>
+      <SharedFileSystemDescriptionList items={items} />
     </Stack>
   )
 }

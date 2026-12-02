@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { TRPCError } from "@trpc/server"
-import { projectScopedProcedure } from "../../trpc"
+import { projectScopedProcedure } from "@/server/trpc"
 import { shareSnapshotSchema, listShareSnapshotsInputSchema, shareSnapshotIdInputSchema } from "../types/snapshot"
 import { getManilaService, readManila, listManila, keepProjectItems, assertProjectOwnership } from "../helpers/request"
 import type { SharedFileSystemPermissionCheck } from "../helpers/permissions"

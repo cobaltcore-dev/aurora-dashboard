@@ -1,6 +1,6 @@
 import { useEffect } from "react"
-import { Status } from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
+import { Status } from "@cloudoperators/juno-ui-components"
 import { trpcClient } from "@/client/trpcClient"
 
 /**
@@ -25,5 +25,5 @@ export function SharedFileSystemUnauthorizedRedirect() {
       })
   }, [])
 
-  return <Status status="progress" title={t`Redirecting to Sign-in...`} />
+  return <Status status="progress" title={t`Redirecting to Sign-in…`} />
 }

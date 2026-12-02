@@ -75,7 +75,7 @@ describe("ShareNetworkDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Loading Share Network Details...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Share Network Details…")).toBeInTheDocument()
   })
 
   it("leaves the crumb to the layout while loading", async () => {
@@ -174,7 +174,7 @@ describe("ShareNetworkDetail", () => {
     expect(screen.getByRole("button", { name: "Back to Share Networks" })).toBeInTheDocument()
   })
 
-  it("renders FORBIDDEN error with Access Denied", () => {
+  it("renders FORBIDDEN error with the Insufficient Permissions message", () => {
     const error = new TRPCClientError("Forbidden")
     // @ts-expect-error - mocking error.data
     error.data = { code: "FORBIDDEN" }
@@ -187,7 +187,7 @@ describe("ShareNetworkDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.getByText("You don't have permission to view this share network.")).toBeInTheDocument()
   })
 

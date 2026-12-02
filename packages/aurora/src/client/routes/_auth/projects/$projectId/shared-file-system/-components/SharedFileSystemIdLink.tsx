@@ -55,7 +55,7 @@ export function SharedFileSystemIdLink(props: {
   // A Neutron network (other service): linked by its ID, no lookup. The copy affordance sits beside
   // the link, not inside the anchor (I12), revealed on hover over the whole line (#1527, #1534).
   return (
-    <Stack direction="horizontal" gap="1" className="group min-w-0 items-center">
+    <Stack direction="horizontal" gap="0.5" className="group min-w-0 items-center">
       <Link
         to="/projects/$projectId/network/networks/$networkId"
         params={{ projectId, networkId: id }}

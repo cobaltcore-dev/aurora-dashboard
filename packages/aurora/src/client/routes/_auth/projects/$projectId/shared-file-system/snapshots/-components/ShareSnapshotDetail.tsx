@@ -3,9 +3,9 @@ import { Status } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
-import { ShareSnapshotDetailsView } from "./ShareSnapshotDetailsView"
 import type { SnapshotPagePath } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { ShareSnapshotDetailsView } from "./ShareSnapshotDetailsView"
 
 interface ShareSnapshotLoadErrorProps {
   error: unknown
@@ -46,7 +46,7 @@ export function ShareSnapshotDetail({ projectId, snapshotId, openedFrom }: Share
   } = trpcReact.sharedFileSystem.getSnapshotById.useQuery({ project_id: projectId, snapshotId }, { retry: false })
 
   if (status === "pending") {
-    return <Status status="progress" title={t`Loading Share Snapshot Details...`} />
+    return <Status status="progress" title={t`Loading Share Snapshot Details…`} />
   }
 
   if (status === "error") {

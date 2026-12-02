@@ -14,7 +14,7 @@ Add the read-only Shared File System scope (Manila `sharev2`/`manilav2`) with Sh
 - Share detail page with fields, capabilities, metadata, and Export Locations / Snapshots / Replicas sub-tabs
 
 **Share Networks tab:**
-- List with search and sort (name, ID, subnet count, created)
+- List with search and sort (name, subnet count, created)
 - Detail page with Subnets and Security Services sub-tabs; subnet detail reads from parent (no extra request) and links to Neutron network
 
 **Security Services tab:**

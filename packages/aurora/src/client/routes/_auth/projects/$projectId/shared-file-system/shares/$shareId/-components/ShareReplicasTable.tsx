@@ -22,11 +22,17 @@ interface ShareReplicasTableProps {
   replicas: ShareReplica[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
-  canList: boolean
+  canListReplicas: boolean
   onRetry: () => void
 }
 
-export const ShareReplicasTable = ({ replicas, isLoading, error, canList, onRetry }: ShareReplicasTableProps) => {
+export const ShareReplicasTable = ({
+  replicas,
+  isLoading,
+  error,
+  canListReplicas,
+  onRetry,
+}: ShareReplicasTableProps) => {
   const { t } = useLingui()
 
   return (
@@ -51,7 +57,7 @@ export const ShareReplicasTable = ({ replicas, isLoading, error, canList, onRetr
         </DataGridRow>
 
         {/* DT-7: State rows */}
-        {!canList || error?.data?.code === "FORBIDDEN" ? (
+        {!canListReplicas || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
               <Status
@@ -64,7 +70,7 @@ export const ShareReplicasTable = ({ replicas, isLoading, error, canList, onRetr
         ) : isLoading ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status status="progress" title={t`Loading Replicas...`} />
+              <Status status="progress" title={t`Loading Replicas…`} />
             </DataGridCell>
           </DataGridRow>
         ) : error?.data?.code === "UNAUTHORIZED" ? (

@@ -9,7 +9,7 @@ import { SecurityServiceListContainer } from "./SecurityServiceListContainer"
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 // Mock router and hooks
@@ -85,7 +85,7 @@ describe("SecurityServiceListContainer", () => {
   it("renders a loading state", () => {
     renderComponent({ isLoading: true })
 
-    expect(screen.getByText("Loading Security Services...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Security Services…")).toBeInTheDocument()
   })
 
   it("renders an error state with Try Again button", async () => {
@@ -109,7 +109,7 @@ describe("SecurityServiceListContainer", () => {
       error: { code: "UNAUTHORIZED" },
     })
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

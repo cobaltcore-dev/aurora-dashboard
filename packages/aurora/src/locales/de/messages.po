@@ -2889,7 +2889,7 @@ msgstr ""
 msgid "Loading CORS Rules..."
 msgstr ""
 
-msgid "Loading Export Locations..."
+msgid "Loading Export Locations…"
 msgstr ""
 
 msgid "Loading Flavor Details..."
@@ -2973,7 +2973,7 @@ msgstr "Vorschau wird geladen..."
 msgid "Loading Preview..."
 msgstr ""
 
-msgid "Loading Replicas..."
+msgid "Loading Replicas…"
 msgstr ""
 
 msgid "Loading Router Details..."
@@ -2991,28 +2991,28 @@ msgstr ""
 msgid "Loading Security Group Details..."
 msgstr "Security Group-Details werden geladen..."
 
-msgid "Loading Security Service Details..."
+msgid "Loading Security Service Details…"
 msgstr ""
 
-msgid "Loading Security Services..."
+msgid "Loading Security Services…"
 msgstr ""
 
-msgid "Loading Share Details..."
+msgid "Loading Share Details…"
 msgstr ""
 
-msgid "Loading Share Network Details..."
+msgid "Loading Share Network Details…"
 msgstr ""
 
-msgid "Loading Share Networks..."
+msgid "Loading Share Networks…"
 msgstr ""
 
-msgid "Loading Share Snapshot Details..."
+msgid "Loading Share Snapshot Details…"
 msgstr ""
 
-msgid "Loading Shared File System..."
+msgid "Loading Shared File System…"
 msgstr ""
 
-msgid "Loading Shares..."
+msgid "Loading Shares…"
 msgstr ""
 
 msgid "Loading Snapshot Details..."
@@ -3021,7 +3021,10 @@ msgstr ""
 msgid "Loading Snapshots..."
 msgstr ""
 
-msgid "Loading Subnet Details..."
+msgid "Loading Snapshots…"
+msgstr ""
+
+msgid "Loading Subnet Details…"
 msgstr ""
 
 msgid "Loading Subnets..."
@@ -3999,7 +4002,7 @@ msgstr "Lese-ACLs"
 msgid "Read ACLs — Preview"
 msgstr "Lese-ACLs — Vorschau"
 
-msgid "Redirecting to Sign-in..."
+msgid "Redirecting to Sign-in…"
 msgstr ""
 
 msgid "Reference"
@@ -4216,7 +4219,7 @@ msgid "Search..."
 msgstr "Suchen..."
 
 msgid "Search…"
-msgstr ""
+msgstr "Suchen…"
 
 msgid "Secret"
 msgstr ""

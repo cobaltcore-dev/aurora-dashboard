@@ -10,9 +10,9 @@ import {
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import { useProjectId } from "@/client/hooks"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
-import { getSubnetCount } from "./shareNetworkListUtils"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { NameIdCell } from "@/client/components/NameIdCell"
+import { getSubnetCount } from "./shareNetworkListUtils"
 
 interface ShareNetworkTableRowProps {
   shareNetwork: ShareNetwork

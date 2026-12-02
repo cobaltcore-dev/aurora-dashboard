@@ -1,9 +1,10 @@
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
-import { Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
+import { ContentHeading, Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
-import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { ShareNetworkSubnetsTable } from "./ShareNetworkSubnetsTable"
@@ -60,8 +61,8 @@ export function ShareNetworkDetailsView({
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
       <Stack direction="vertical" gap="2">
-        <h2>{t`General Share Network Data`}</h2>
-        <TwoColumnDescriptionList items={basicInfoItems} />
+        <ContentHeading>{t`General Share Network Data`}</ContentHeading>
+        <SharedFileSystemDescriptionList items={basicInfoItems} />
       </Stack>
 
       <Stack direction="vertical" gap="4">
@@ -96,7 +97,7 @@ export function ShareNetworkDetailsView({
             securityServices={securityServices}
             isLoading={isLoadingSecurityServices}
             error={securityServicesError}
-            canList={permissions.canListSecurityServices}
+            canListSecurityServices={permissions.canListSecurityServices}
             onRetry={() => void refetchSecurityServices()}
           />
         )}

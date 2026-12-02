@@ -1,8 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { TRPCError } from "@trpc/server"
-import { loadPolicyEngine } from "../../policies/policyEngineLoader"
-import type { AuroraPortalContext } from "../../context"
+import { loadPolicyEngine } from "@/server/policies/policyEngineLoader"
+import type { AuroraPortalContext } from "@/server/context"
 import type { SharedFileSystemPermission } from "@/types/sharedFileSystem"
 
 const POLICY_FILE = "shared-file-system.json"

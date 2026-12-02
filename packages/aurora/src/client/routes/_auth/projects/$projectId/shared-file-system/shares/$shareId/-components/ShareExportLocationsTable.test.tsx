@@ -8,7 +8,7 @@ import { ShareExportLocationsTable } from "./ShareExportLocationsTable"
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 const mockLocation: ShareExportLocation = {
@@ -21,7 +21,7 @@ const renderComponent = (props: {
   exportLocations?: ShareExportLocation[]
   isLoading?: boolean
   error?: { message?: string; data?: { code?: string } | null } | null
-  canList?: boolean
+  canListExportLocations?: boolean
   onRetry?: () => void
 }) =>
   render(
@@ -30,7 +30,7 @@ const renderComponent = (props: {
         exportLocations={props.exportLocations ?? []}
         isLoading={props.isLoading ?? false}
         error={props.error ?? null}
-        canList={props.canList ?? true}
+        canListExportLocations={props.canListExportLocations ?? true}
         onRetry={props.onRetry ?? vi.fn()}
       />
     </I18nProvider>
@@ -95,7 +95,7 @@ describe("ShareExportLocationsTable", () => {
   it("renders loading state", () => {
     renderComponent({ isLoading: true })
 
-    expect(screen.getByText("Loading Export Locations...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Export Locations…")).toBeInTheDocument()
   })
 
   it("renders empty state", () => {
@@ -133,9 +133,9 @@ describe("ShareExportLocationsTable", () => {
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 
-  it("renders Access Denied when canList is false", () => {
+  it("renders Access Denied when canListExportLocations is false", () => {
     renderComponent({
-      canList: false,
+      canListExportLocations: false,
     })
 
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
@@ -150,7 +150,7 @@ describe("ShareExportLocationsTable", () => {
       error: { data: { code: "UNAUTHORIZED" } },
     })
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 })

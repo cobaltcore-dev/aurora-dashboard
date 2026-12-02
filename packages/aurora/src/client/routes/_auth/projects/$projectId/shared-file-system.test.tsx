@@ -3,11 +3,12 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import type { ComponentType } from "react"
+import { isRedirect } from "@tanstack/react-router"
 import { Route } from "./shared-file-system"
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 const h = vi.hoisted(() => ({
@@ -35,6 +36,7 @@ vi.mock("@tanstack/react-router", () => ({
   useMatches: () => h.matches,
   useNavigate: () => h.navigate,
   useRouter: () => ({ invalidate: h.invalidate }),
+  useParams: () => ({ projectId: "project-1" }),
   Outlet: () => <div data-testid="scope-content" />,
 }))
 vi.mock("@/client/hooks/useSharedFileSystemPermissions", () => ({
@@ -127,15 +129,19 @@ describe("shared file system scope routing", () => {
       params: { projectId: "project-1" },
     })
   })
-  it("redirects when getAvailableServices rejects", async () => {
-    await expect(
-      guard({
+  it.each([
+    ["UNAUTHORIZED", { data: { code: "UNAUTHORIZED" } }],
+    ["a 500-like error", { data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 } }],
+  ])("rethrows getAvailableServices errors instead of redirecting (%s)", async (_label, failure) => {
+    let thrown: unknown
+    try {
+      await guard({
         context: {
           trpcClient: {
             auth: {
               getAvailableServices: {
                 query: async () => {
-                  throw new Error("network error")
+                  throw failure
                 },
               },
             },
@@ -143,7 +149,11 @@ describe("shared file system scope routing", () => {
         },
         params: { projectId: "project-1" },
       })
-    ).rejects.toEqual({ to: "/projects/$projectId", params: { projectId: "project-1" } })
+    } catch (err) {
+      thrown = err
+    }
+    expect(thrown).toBe(failure)
+    expect(isRedirect(thrown)).toBe(false)
   })
   it("resolves when the catalog has the exact sharev2/manilav2 pair", async () => {
     await expect(
@@ -242,7 +252,7 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.getByRole("navigation", { name: "Shared file system resources" })).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("denies the Share Networks outlet when user lacks list permission", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/share-networks/" }]
@@ -253,7 +263,7 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("denies the Security Services outlet when user lacks list permission", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/security-services/" }]
@@ -264,7 +274,7 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("checks share detail read permission independently of list permission", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
@@ -275,7 +285,7 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("checks snapshot read permission on the source snapshot of a share", () => {
     h.matches = [
@@ -289,7 +299,7 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("checks the deepest resource on a nested route: a snapshot under its share", () => {
     h.matches = [
@@ -349,7 +359,7 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.queryByRole("navigation", { name: "Shared file system resources" })).not.toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("shows loading state when pending", () => {
     h.pending = true
@@ -358,16 +368,16 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByText("Loading Shared File System...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Shared File System…")).toBeInTheDocument()
   })
-  it("shows Access Denied for FORBIDDEN error", () => {
+  it("shows the Insufficient Permissions message for FORBIDDEN error", () => {
     h.error = { data: { code: "FORBIDDEN" } }
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("redirects to Sign-in for an UNAUTHORIZED error, without retry", () => {
     h.error = { data: { code: "UNAUTHORIZED" } }
@@ -376,8 +386,18 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
-    expect(screen.queryByText("Try again")).not.toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
+    expect(screen.queryByText("Try Again")).not.toBeInTheDocument()
+  })
+  it("shows the Insufficient Permissions message with the title when the scope route errors with FORBIDDEN", () => {
+    const ScopeError = Route.options.errorComponent as ComponentType<{ error: unknown }>
+    render(
+      <I18nProvider i18n={i18n}>
+        <ScopeError error={{ data: { code: "FORBIDDEN" } }} />
+      </I18nProvider>
+    )
+    expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
   it("redirects to Sign-in when the scope route errors with UNAUTHORIZED", () => {
     const ScopeError = Route.options.errorComponent as ComponentType<{ error: unknown }>
@@ -386,8 +406,8 @@ describe("shared file system scope routing", () => {
         <ScopeError error={{ data: { code: "UNAUTHORIZED" } }} />
       </I18nProvider>
     )
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
-    expect(screen.queryByText("Try again")).not.toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
+    expect(screen.queryByText("Try Again")).not.toBeInTheDocument()
   })
   it("shows generic error for other error codes with retry", () => {
     h.error = { data: { code: "UNKNOWN" } }
@@ -397,8 +417,8 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.getByText("Failed to Load Shared File System")).toBeInTheDocument()
-    expect(screen.getByText("Try again")).toBeInTheDocument()
-    fireEvent.click(screen.getByText("Try again"))
+    expect(screen.getByText("Try Again")).toBeInTheDocument()
+    fireEvent.click(screen.getByText("Try Again"))
     expect(h.refetch).toHaveBeenCalled()
   })
 })

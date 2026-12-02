@@ -9,7 +9,7 @@ import { ShareSnapshotDetail, ShareSnapshotLoadError } from "./ShareSnapshotDeta
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 const { mockGetSnapshotByIdQuery, mockNavigate } = vi.hoisted(() => ({
@@ -103,7 +103,7 @@ describe("ShareSnapshotLoadError", () => {
 
     render(<ShareSnapshotLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.getByText("You don't have permission to view this share snapshot.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
@@ -114,7 +114,7 @@ describe("ShareSnapshotLoadError", () => {
 
     render(<ShareSnapshotLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 
@@ -176,7 +176,7 @@ describe("ShareSnapshotDetail", () => {
       wrapper: TestWrapper,
     })
 
-    expect(screen.getByText("Loading Share Snapshot Details...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Share Snapshot Details…")).toBeInTheDocument()
   })
 
   it("renders error state and allows retry", async () => {

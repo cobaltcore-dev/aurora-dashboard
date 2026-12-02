@@ -9,7 +9,7 @@ import { ShareNetworkSecurityServicesTable } from "./ShareNetworkSecurityService
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 const mockNavigate = vi.fn()
@@ -43,7 +43,7 @@ const renderComponent = (props: {
   securityServices?: SecurityService[]
   isLoading?: boolean
   error?: { message?: string; data?: { code?: string } | null } | null
-  canList?: boolean
+  canListSecurityServices?: boolean
   onRetry?: () => void
 }) =>
   render(
@@ -55,7 +55,7 @@ const renderComponent = (props: {
           securityServices={props.securityServices ?? []}
           isLoading={props.isLoading ?? false}
           error={props.error ?? null}
-          canList={props.canList ?? true}
+          canListSecurityServices={props.canListSecurityServices ?? true}
           onRetry={props.onRetry ?? vi.fn()}
         />
       </PortalProvider>
@@ -86,8 +86,8 @@ describe("ShareNetworkSecurityServicesTable", () => {
     expect(headers[6]).toHaveTextContent("")
   })
 
-  it("renders Access Denied when canList is false", () => {
-    renderComponent({ canList: false })
+  it("renders Access Denied when canListSecurityServices is false", () => {
+    renderComponent({ canListSecurityServices: false })
 
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
     expect(
@@ -106,14 +106,14 @@ describe("ShareNetworkSecurityServicesTable", () => {
   it("renders loading state", () => {
     renderComponent({ isLoading: true })
 
-    expect(screen.getByText("Loading Security Services...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Security Services…")).toBeInTheDocument()
   })
 
   it("redirects to Sign-in on UNAUTHORIZED, without Try Again", () => {
     const error = { data: { code: "UNAUTHORIZED" } }
     renderComponent({ error })
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

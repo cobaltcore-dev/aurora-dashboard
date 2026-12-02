@@ -20,7 +20,7 @@ interface ShareExportLocationsTableProps {
   exportLocations: ShareExportLocation[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
-  canList: boolean
+  canListExportLocations: boolean
   onRetry: () => void
 }
 
@@ -28,7 +28,7 @@ export const ShareExportLocationsTable = ({
   exportLocations,
   isLoading,
   error,
-  canList,
+  canListExportLocations,
   onRetry,
 }: ShareExportLocationsTableProps) => {
   const { t } = useLingui()
@@ -46,7 +46,7 @@ export const ShareExportLocationsTable = ({
         </DataGridRow>
 
         {/* DT-7: State rows */}
-        {!canList || error?.data?.code === "FORBIDDEN" ? (
+        {!canListExportLocations || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
               <Status
@@ -59,7 +59,7 @@ export const ShareExportLocationsTable = ({
         ) : isLoading ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status status="progress" title={t`Loading Export Locations...`} />
+              <Status status="progress" title={t`Loading Export Locations…`} />
             </DataGridCell>
           </DataGridRow>
         ) : error?.data?.code === "UNAUTHORIZED" ? (

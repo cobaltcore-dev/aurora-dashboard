@@ -8,8 +8,8 @@ import {
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
-import { SecurityServiceTableRow } from "./SecurityServiceTableRow"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
+import { SecurityServiceTableRow } from "./SecurityServiceTableRow"
 
 const COLUMN_COUNT = 7
 
@@ -64,7 +64,7 @@ export const SecurityServiceListContainer = ({
       {isLoading ? (
         <DataGridRow>
           <DataGridCell colSpan={COLUMN_COUNT}>
-            <Status status="progress" title={t`Loading Security Services...`} />
+            <Status status="progress" title={t`Loading Security Services…`} />
           </DataGridCell>
         </DataGridRow>
       ) : error ? (

@@ -210,8 +210,7 @@ export const SharesList = ({ projectId }: SharesListProps) => {
           />
         </Stack>
 
-        {/* Zone 2+3 - filters, search and pills (Zone 2) plus item count and last-updated (Zone 3)
-            share one DataGridToolbar, per the Juno DataGrid header pattern (#1527). */}
+        {/* Zone 2 — filters + search + active filter pills */}
         <DataGridToolbar>
           <Stack direction="vertical" gap="2">
             <Stack distribution="between" alignment="center">
@@ -222,7 +221,7 @@ export const SharesList = ({ projectId }: SharesListProps) => {
                 onChange={handleFilterSelect}
               />
               <SearchInput
-                placeholder={t`Search...`}
+                placeholder={t`Search…`}
                 data-testid="searchbar"
                 value={localSearchTerm}
                 onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -254,27 +253,29 @@ export const SharesList = ({ projectId }: SharesListProps) => {
                 onClear={handleFiltersClear}
               />
             )}
-            {/* Zone 3 - item count + last-updated, only once data has loaded (not loading, no error) */}
-            {!isLoading && !error && (
-              <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-                <span>
-                  {isFiltered ? (
-                    <Trans>
-                      Showing {matchingCount} of {totalCount} shares
-                    </Trans>
-                  ) : (
-                    <Trans>Showing {matchingCount} shares</Trans>
-                  )}
-                </span>
-                {lastUpdatedText && (
-                  <span>
-                    <Trans>Last updated: {lastUpdatedText}</Trans>
-                  </span>
-                )}
-              </Stack>
-            )}
           </Stack>
         </DataGridToolbar>
+        {/* Zone 3 — item count + last-updated; no refresh (E1) */}
+        {!isLoading && !error && (
+          <DataGridToolbar>
+            <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+              <span>
+                {isFiltered ? (
+                  <Trans>
+                    Showing {matchingCount} of {totalCount} shares
+                  </Trans>
+                ) : (
+                  <Trans>Showing {matchingCount} shares</Trans>
+                )}
+              </span>
+              {lastUpdatedText && (
+                <span>
+                  <Trans>Last updated: {lastUpdatedText}</Trans>
+                </span>
+              )}
+            </Stack>
+          </DataGridToolbar>
+        )}
       </Stack>
 
       <ShareListContainer

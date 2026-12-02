@@ -10,7 +10,7 @@ import { DEFAULT_SHARE_DETAILS_TAB } from "./shareDetailUtils"
 
 vi.mock(
   "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
-  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in...</div> })
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
 const { mockGetShareByIdQuery, mockSetBreadcrumb, mockNavigate } = vi.hoisted(() => ({
@@ -119,7 +119,7 @@ describe("ShareLoadError", () => {
 
     render(<ShareLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.getByText("You don't have permission to view this share.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
@@ -130,7 +130,7 @@ describe("ShareLoadError", () => {
 
     render(<ShareLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
-    expect(screen.getByText("Redirecting to Sign-in...")).toBeInTheDocument()
+    expect(screen.getByText("Redirecting to Sign-in…")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 
@@ -189,7 +189,7 @@ describe("ShareDetail", () => {
       { wrapper: TestWrapper }
     )
 
-    expect(screen.getByText("Loading Share Details...")).toBeInTheDocument()
+    expect(screen.getByText("Loading Share Details…")).toBeInTheDocument()
   })
 
   it("leaves the crumb to the share layout while loading", () => {

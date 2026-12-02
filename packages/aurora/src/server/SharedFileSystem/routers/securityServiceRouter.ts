@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { TRPCError } from "@trpc/server"
-import { projectScopedProcedure } from "../../trpc"
+import { projectScopedProcedure } from "@/server/trpc"
 import {
   securityServiceSchema,
   listSecurityServicesInputSchema,

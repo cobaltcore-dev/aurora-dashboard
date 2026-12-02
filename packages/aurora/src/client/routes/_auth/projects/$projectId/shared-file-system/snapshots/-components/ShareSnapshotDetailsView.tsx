@@ -1,9 +1,10 @@
 import { useLingui } from "@lingui/react/macro"
-import { Stack } from "@cloudoperators/juno-ui-components"
+import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import {
   SharedFileSystemIdLink,
@@ -46,8 +47,8 @@ export function ShareSnapshotDetailsView({ snapshot, projectId, openedFrom }: Sh
 
   return (
     <Stack direction="vertical" gap="2" className="mt-6">
-      <h2>{t`General Snapshot Data`}</h2>
-      <TwoColumnDescriptionList items={items} />
+      <ContentHeading>{t`General Snapshot Data`}</ContentHeading>
+      <SharedFileSystemDescriptionList items={items} />
     </Stack>
   )
 }

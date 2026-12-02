@@ -8,8 +8,8 @@ import {
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
-import { ShareNetworkTableRow } from "./ShareNetworkTableRow"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
+import { ShareNetworkTableRow } from "./ShareNetworkTableRow"
 
 const COLUMN_COUNT = 4
 
@@ -54,7 +54,7 @@ export const ShareNetworkListContainer = ({
       {isLoading ? (
         <DataGridRow>
           <DataGridCell colSpan={COLUMN_COUNT}>
-            <Status status="progress" title={t`Loading Share Networks...`} />
+            <Status status="progress" title={t`Loading Share Networks…`} />
           </DataGridCell>
         </DataGridRow>
       ) : error ? (
