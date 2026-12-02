@@ -19,7 +19,8 @@ pnpm exec intent load @cobaltcore-dev/aurora#guardrails
 
 The skill owns the rules as per-concern reference files (general, color tokens, list/detail
 views, overflow menus, forms, multiple datasets, navigation, states, modals, notifications,
-naming), each rule carrying a stable ID (e.g. `FORM-3`, `MODAL-7`) and a scope tag. To audit existing UI
+naming, URL state, imports, utility hooks), each rule carrying a stable ID (e.g. `FORM-3`,
+`MODAL-7`) and a scope tag. To audit existing UI
 against the rules, use the **guardrails-validate** skill:
 
 ```sh

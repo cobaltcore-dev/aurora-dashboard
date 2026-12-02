@@ -32,8 +32,8 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 **Review in three passes — report all findings from all passes before submitting:**
 
 1. **Security & Data** — B.7 (Data Fetching), B.8 (Permissions/RBAC), B.14 (DataGrid/Row Interaction)
-2. **UI Correctness** — B.1 (Component Library), B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.9 (URL State), B.10 (Form Validation)
-3. **Style & Consistency** — B.2 (List Page Zones), B.3 (Spacing), B.12 (Import Order), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast), B.16 (Utility Hooks)
+2. **UI Correctness** — B.1 (Component Library), B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.10 (Form Validation)
+3. **Style & Consistency** — B.2 (List Page Zones), B.3 (Spacing), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast)
 
 ---
 
@@ -46,13 +46,10 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 - [ ] Bulk-action controls or "Create" button rendered without permission check
 - [ ] Nested interactive element in a clickable row without `event.stopPropagation()`
 - [ ] `toast.error` used for a persistent/actionable error (use `<Message>` instead)
-- [ ] URL-worthy state held in `useState` instead of search params
 - [ ] User-facing string not wrapped in `<Trans>` or `` t`...` `` (skip in `packages/aurora` — enforced by `eslint-plugin-lingui`)
 - [ ] Error element without `role="alert"` and `aria-live="assertive"`
 - [ ] Icon-only button without `aria-label`
 - [ ] `outline-none` suppressing focus ring without replacement
-- [ ] Import using `../../` traversal beyond one level instead of `@/`
-- [ ] Re-implementation of a utility hook from B.16
 
 ---
 
@@ -232,26 +229,6 @@ An authorized-content-but-unauthorized-action failure is handled as an Operation
 
 **Reject** any permission prop named `isAllowed`, `hasPermission`, `allowed`, or anything other than `can<Verb><Noun>`; any always-hidden control that should be a disabled+explained control (or vice versa) per the matrix above.
 
-### B.9 [STANDARD] URL State Management
-
-All persistent UI state **must** live in URL search params.
-
-| State type              | Examples                  |
-| ----------------------- | ------------------------- |
-| Sort                    | `sortBy`, `sortDirection` |
-| Search                  | `search`                  |
-| Pagination              | `page`                    |
-| Active tab              | `tab`                     |
-| Hierarchical navigation | `prefix`                  |
-
-```tsx
-navigate({ search: (prev) => ({ ...prev, sortBy: newValue }) })
-```
-
-Use a local mirror state for debounced search inputs; sync back on external navigation via `useEffect`.
-
-**Reject** any `useState` for state that should survive a page refresh or be shareable via URL.
-
 ### B.10 [STANDARD] Form Validation
 
 Preferred: `@tanstack/react-form` with Zod schema validators.
@@ -288,19 +265,6 @@ const form = useForm({
 - **Distinguish failures:** validation errors stay inline and keep the form open; server-side errors show a `Message` at form top (or inside the modal) explaining what went wrong and whether retry helps.
 
 **Reject** any form that mutates without validation, shows no error state on failure, shows errors on untouched fields before submit, or combines a success toast with an inline confirmation for the same action.
-
-### B.12 [STYLE] Import Order
-
-1. React / framework (`react`, `@tanstack/react-router`, `@tanstack/react-form`, `zod`)
-2. i18n (`@lingui/react/macro`, `@lingui/core/macro`)
-3. tRPC client (`@/client/trpcClient`)
-4. Juno components (`@cloudoperators/juno-ui-components`)
-5. Server types (`@/server/...`)
-6. Shared client utilities / hooks (`@/client/utils/...`, `@/client/hooks/...`)
-7. Local sibling components (`./ComponentName`)
-8. Local hooks / stores (`./hooks/...`)
-
-All imports **must** use `@/` path aliases. No relative `../../` traversal beyond one level.
 
 ### B.13 [STANDARD] Accessibility & Internationalisation
 
@@ -344,19 +308,6 @@ Authoritative rules: the `datagrid` skill in `@cloudoperators/juno-ui-components
 - `<Message>` inside a modal must match the primary button variant (`info` → blue primary, `danger` → `primary-danger`) — see B.5; a confirmation/destructive modal should carry no extra `Message` at all.
 
 **Reject** any `toast.error` for a persistent or actionable error, or any `<Message>` variant conflicting with the modal's primary button.
-
-### B.16 [STANDARD] Recurring Utility Hooks (Do Not Reinvent)
-
-| Hook                        | Purpose                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `useProjectId()`            | Read `projectId` from route params                        |
-| `useModal()`                | `[open, toggle]` tuple                                    |
-| `useModalTracking()`        | Analytics: `trackClose`, `markSubmitted`, `resetTracking` |
-| `useSetBreadcrumb()`        | Set breadcrumb label reactively                           |
-| `useErrorTranslation()`     | `translateError(code)`, `isRetryableError(code)`          |
-| `useVirtualizedTableBody()` | Virtual scroll for large tables                           |
-
-**Reject** any re-implementation of the above logic inline in a component.
 
 ---
 

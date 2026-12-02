@@ -20,6 +20,9 @@ sources:
   - skills/guardrails/references/modals.md
   - skills/guardrails/references/notifications.md
   - skills/guardrails/references/naming.md
+  - skills/guardrails/references/url-state.md
+  - skills/guardrails/references/imports.md
+  - skills/guardrails/references/hooks.md
 ---
 
 Audit an Aurora UI implementation against the guardrails and report findings. This skill never

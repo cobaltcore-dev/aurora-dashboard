@@ -19,6 +19,9 @@ sources:
   - references/modals.md
   - references/notifications.md
   - references/naming.md
+  - references/url-state.md
+  - references/imports.md
+  - references/hooks.md
 ---
 
 The canonical rule set for Aurora dashboard UI. This skill **owns** the guardrails; the rules
@@ -62,3 +65,6 @@ the stable axis, not its scope.
 | Modals            | [modals.md](references/modals.md)                 | Primary action, closability, destructive ladder, titles                                 |
 | Notifications     | [notifications.md](references/notifications.md)   | `Message` vs `Toast`, toast extraction                                                  |
 | Naming            | [naming.md](references/naming.md)                 | File / component naming by artifact type, no lowercase-dash or generic names            |
+| URL state         | [url-state.md](references/url-state.md)           | Persistent UI state in search params, debounced-search mirror                           |
+| Imports           | [imports.md](references/imports.md)               | Import group order, `@/` aliases, no deep `../../`                                       |
+| Utility hooks     | [hooks.md](references/hooks.md)                   | Reuse recurring hooks, don't re-implement inline                                        |
