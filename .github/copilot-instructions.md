@@ -33,7 +33,7 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 
 1. **Security & Data** — B.7 (Data Fetching), B.8 (Permissions/RBAC), B.14 (DataGrid/Row Interaction)
 2. **UI Correctness** — B.1 (Component Library), B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.9 (URL State), B.10 (Form Validation)
-3. **Style & Consistency** — B.2 (List Page Zones), B.3 (Spacing), B.11 (Naming), B.12 (Import Order), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast), B.16 (Utility Hooks), B.17 (UX Writing)
+3. **Style & Consistency** — B.2 (List Page Zones), B.3 (Spacing), B.12 (Import Order), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast), B.16 (Utility Hooks)
 
 ---
 
@@ -51,10 +51,8 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 - [ ] Error element without `role="alert"` and `aria-live="assertive"`
 - [ ] Icon-only button without `aria-label`
 - [ ] `outline-none` suppressing focus ring without replacement
-- [ ] File named with lowercase-dash convention or generic name
 - [ ] Import using `../../` traversal beyond one level instead of `@/`
 - [ ] Re-implementation of a utility hook from B.16
-- [ ] String using "Please", "Thanks", "We", exclamation marks, all-caps, or `"Sign In"`/`"Log in"` (use `"Sign in"`)
 
 ---
 
@@ -291,25 +289,6 @@ const form = useForm({
 
 **Reject** any form that mutates without validation, shows no error state on failure, shows errors on untouched fields before submit, or combines a success toast with an inline confirmation for the same action.
 
-### B.11 [STYLE] File & Component Naming
-
-| Artifact       | Convention                                         | Example                        |
-| -------------- | -------------------------------------------------- | ------------------------------ |
-| Route entry    | `index.tsx`, `$resourceId.tsx`                     | `$flavorId.tsx`                |
-| List container | `<Resource>ListContainer.tsx`                      | `FlavorListContainer.tsx`      |
-| Table view     | `<Resource>Table.tsx` or `<Resource>TableView.tsx` | `CorsRulesTable.tsx`           |
-| Modal          | `<Verb><Resource>Modal.tsx`                        | `CreateFlavorModal.tsx`        |
-| Toast helpers  | `<Resource>ToastNotifications.tsx`                 | `BucketToastNotifications.tsx` |
-| Tab container  | `<Resource>Tab.tsx`                                | `CorsRulesTab.tsx`             |
-| Form           | `<Resource>Form.tsx`                               | `CorsRuleForm.tsx`             |
-| Validation     | `<domain>Validation.ts`                            | `flavorValidation.ts`          |
-| Utility        | `camelCase.ts`                                     | `corsUtils.ts`                 |
-| Hook           | `use<PascalCase>.ts`                               | `useCephPermissions.ts`        |
-| Store          | `<resource>Store.ts`                               | `objectDownloadStore.ts`       |
-| Test           | `<ComponentName>.test.tsx` (co-located)            | `FlavorListContainer.test.tsx` |
-
-**Reject** any file using lowercase-dash convention (`create-flavor-modal.tsx`), generic names (`Modal.tsx`, `Table.tsx`), or tests placed outside the source directory.
-
 ### B.12 [STYLE] Import Order
 
 1. React / framework (`react`, `@tanstack/react-router`, `@tanstack/react-form`, `zod`)
@@ -378,24 +357,6 @@ Authoritative rules: the `datagrid` skill in `@cloudoperators/juno-ui-components
 | `useVirtualizedTableBody()` | Virtual scroll for large tables                           |
 
 **Reject** any re-implementation of the above logic inline in a component.
-
-### B.17 [STYLE] UX Writing & Content Standards
-
-- **Title case** for modal titles, page headings, column headers, button labels, toast/message titles, tab labels, lists.
-  - **Capitalize:** first and last word (always), nouns, verbs, pronouns, adjectives, adverbs, numbers, and **subordinating conjunctions** (`Although`, `Because`, `If`, `When`).
-  - **Lowercase** (unless first/last word): articles (`a`, `an`, `the`), short prepositions (max 5 letters: `at`, `by`, `for`, `in`, `of`, `on`, `to`, `up`, …), short coordinating conjunctions (`and`, `but`, `or`, `nor`, `so`, `yet`), and `"to"` in infinitives.
-  - Example: `"How to Use This Guide"`, `"Confirm to Terminate an Action"` — **not** `"How To Use This Guide"`.
-- **`"Sign in"`, not `"Sign In"` or `"Log in"`.** This is the one established exception — follow SAP Fiori: use `"Sign in"` (lowercase `in`) consistently everywhere.
-- **Never** all-caps (ever), exclamation marks, or double/triple punctuation. An ellipsis (`…`) counts as a single glyph and is allowed (e.g. to signal a follow-up step).
-- **No punctuation** at the end of titles unless it conveys actual meaning.
-- **Voice:** active and impersonal. No "We", "Us", "Please", "Thanks". Use `"An error occurred"` not `"We encountered an error"` and not `"Your request could not be processed"` (needless passive).
-- **Avoid nominalizations:** `"Creating an instance may take…"` not `"The creation of an instance may take…"`.
-- **Address the user as "You"** in messages; avoid possessive pronouns in UI labels (`"User Account"`, not `"My Account"` / `"Your Account"`).
-- **Precision:** prefer established domain terms (OpenStack, Kubernetes) over vague synonyms; precision over verbosity. Avoid language-specific idioms/metaphors (i18n-readiness).
-- **Consistency:** one term per concept. Don't mix "terminate" and "stop" for the same action. When a button refers to an action named in the title/copy, use the same verb, or fall back to a generic `"Confirm"` / `"OK"`.
-- **Button labels:** short, infinitive verb, title case. Prefer verb + object type when the object is a single short word (`"Delete Image"`, `"Stop Instance"`); fall back to the verb alone when the object is long or multi-word (`"Delete"`, not `"Delete Kubernetes Node Pool"`). Never `"Click to delete"`. Use `"OK"` only for pure acknowledgement.
-
-**Reject** any string using all-caps, exclamation marks, alarmist language, personal voice ("We"/"Please"/"Thanks"), `"Sign In"`/`"Log in"`, or inconsistent terminology for the same action.
 
 ---
 

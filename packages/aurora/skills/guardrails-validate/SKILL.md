@@ -20,6 +20,7 @@ sources:
   - skills/guardrails/references/modals.md
   - skills/guardrails/references/notifications.md
   - skills/guardrails/references/ux-writing.md
+  - skills/guardrails/references/naming.md
 ---
 
 Audit an Aurora UI implementation against the guardrails and report findings. This skill never

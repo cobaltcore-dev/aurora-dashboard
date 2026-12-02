@@ -19,6 +19,7 @@ sources:
   - references/modals.md
   - references/notifications.md
   - references/ux-writing.md
+  - references/naming.md
 ---
 
 The canonical rule set for Aurora dashboard UI. This skill **owns** the guardrails; the rules
@@ -62,3 +63,4 @@ the stable axis, not its scope.
 | Modals            | [modals.md](references/modals.md)                 | Primary action, closability, destructive ladder, titles                                 |
 | Notifications     | [notifications.md](references/notifications.md)   | `Message` vs `Toast`, toast extraction                                                  |
 | UX writing        | [ux-writing.md](references/ux-writing.md)         | Title Case                                                                              |
+| Naming            | [naming.md](references/naming.md)                 | File / component naming by artifact type, no lowercase-dash or generic names            |
