@@ -3,8 +3,8 @@ name: guardrails
 description: >-
   Mandatory Aurora UI guardrails — the canonical, concern-organized rule set for building or
   reviewing any Aurora dashboard UI (general page rules, list and detail views, overflow menus,
-  forms, multiple datasets, navigation, loading/empty/error states, modals, notifications,
-  naming). Owns the rules as references/*.md with stable IDs, plus a provisional engineering
+  forms, multiple datasets, navigation, loading/empty/error states, modals, notifications, UX
+  writing, naming). Owns the rules as references/*.md with stable IDs, plus a provisional engineering
   conventions group (architecture, data fetching, permissions) earmarked to split out later.
   Load before creating or changing any Aurora UI and follow every applicable rule; to audit
   existing UI, use guardrails-validate.
@@ -23,6 +23,7 @@ sources:
   - references/modals.md
   - references/notifications.md
   - references/a11y.md
+  - references/ux-writing.md
   - references/naming.md
   - references/url-state.md
   - references/imports.md
@@ -75,6 +76,7 @@ the stable axis, not its scope.
 | Modals            | [modals.md](references/modals.md)                 | Primary action, closability, destructive ladder, titles                                 |
 | Notifications     | [notifications.md](references/notifications.md)   | `Message` vs `Toast`, toast extraction, surface-by-situation matrix                     |
 | Accessibility     | [a11y.md](references/a11y.md)                     | i18n wrapping, ARIA roles, icon-only labels, focus rings, no color-only                 |
+| UX writing        | [ux-writing.md](references/ux-writing.md)         | Title Case + mechanics, "Sign in", punctuation, voice, precision, button labels         |
 | Naming            | [naming.md](references/naming.md)                 | File / component naming by artifact type, no lowercase-dash or generic names            |
 | URL state         | [url-state.md](references/url-state.md)           | Persistent UI state in search params, debounced-search mirror                           |
 | Imports           | [imports.md](references/imports.md)               | Import group order, `@/` aliases, no deep `../../`                                      |
