@@ -25,25 +25,20 @@ Do **not** flag anything the toolchain already enforces. These are caught before
 Focus review effort on **semantics, structure, and consistency** that no compiler or linter can verify: correct pattern/zone usage, permission fail-closed behavior, security boundaries, `error`/`danger` intent, empty-state reasoning, ARIA presence, import ordering, and UX writing — none of which are enforced by tooling in this repo.
 
 > [!NOTE]
-> **Some rules below defer to Intent-loaded skills.** DataGrid and Status guidance (B.14, B.2, B.6, and parts of B.1) is owned by the `datagrid` / `status` skills shipped in `@cloudoperators/juno-ui-components` and loaded via Intent (see `AGENTS.md`). Those skills are the authoritative source; the summaries here are review aids that cite skill rule IDs (e.g. `DT-2`, `INV-4`), and on any conflict **the skill wins**.
+> **Some rules below defer to Intent-loaded skills.** DataGrid and Status guidance (B.14, B.2, B.6) is owned by the `datagrid` / `status` skills shipped in `@cloudoperators/juno-ui-components` and loaded via Intent (see `AGENTS.md`). Those skills are the authoritative source; the summaries here are review aids that cite skill rule IDs (e.g. `DT-2`, `INV-4`), and on any conflict **the skill wins**.
 >
 > **If you cannot load the skills** (e.g. a PR-review environment with no `node_modules` and no Intent), you will see rule-ID citations you cannot resolve. That is expected, not a defect: treat the summaries here as the best available guidance, do not flag an unresolvable citation as an error, and leave verification of skill-specific details to a human or a skill-capable agent. These summaries are kept deliberately thin to avoid duplicating — and drifting from — the skills; closing this gap (making skill content readable by non-tool agents) is tracked separately.
 
 **Review in three passes — report all findings from all passes before submitting:**
 
-1. **Security & Data** — B.7 (Data Fetching), B.8 (Permissions/RBAC), B.14 (DataGrid/Row Interaction)
-2. **UI Correctness** — B.1 (Component Library), B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.10 (Form Validation)
-3. **Style & Consistency** — B.2 (List Page Zones), B.3 (Spacing), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast)
+1. **Security & Data** — B.14 (DataGrid/Row Interaction)
+2. **UI Correctness** — B.5 (Modal Structure), B.6 (Empty/Loading/Error), B.10 (Form Validation)
+3. **Style & Consistency** — B.2 (List Page Zones), B.13 (Accessibility/i18n), B.15 (Messages vs. Toast)
 
 ---
 
 ## Quick Reject Checklist
 
-- [ ] Raw HTML element (`<div>`, `<table>`, `<button>`) where a Juno component exists
-- [ ] Ad-hoc spacing value not in the approved list (B.3)
-- [ ] Permission prop not named `can<Verb><Noun>`
-- [ ] UI control shown before permissions are resolved (not fail-closed)
-- [ ] Bulk-action controls or "Create" button rendered without permission check
 - [ ] Nested interactive element in a clickable row without `event.stopPropagation()`
 - [ ] `toast.error` used for a persistent/actionable error (use `<Message>` instead)
 - [ ] User-facing string not wrapped in `<Trans>` or `` t`...` `` (skip in `packages/aurora` — enforced by `eslint-plugin-lingui`)
@@ -53,80 +48,12 @@ Focus review effort on **semantics, structure, and consistency** that no compile
 
 ---
 
-## Part A: Architecture & Code Quality
-
-### A.1 React 19 Best Practices
-
-- **Minimize useEffect:** Critically evaluate every `useEffect` hook. Flag synchronizations, computed states, or event-driven triggers (e.g., click handlers) that can be handled during rendering or inside event handlers instead.
-- **React Server Components (RSC) & Actions:** Ensure proper boundaries between Server and Client Components (`"use client"`). Prefer native React 19 Actions (Form Actions) and hooks like `useActionState` for handling form submissions.
-- **The `use()` Hook:** Ensure that the new `use()` hook is utilized instead of traditional hooks when resolving Promises or Context conditionally or inside loops.
-
-### A.2 tRPC (API Layer)
-
-- **Type-Safety:** All API requests must be fully type-safe and routed via the generated tRPC routers. Flag any manual `fetch` or Axios calls used for internal API communication.
-- **Error Handling:** Verify that tRPC errors (e.g., validation or server errors) are gracefully caught and handled in the UI.
-- **Procedures:** Ensure new API endpoints strictly use the correct tRPC procedure types (e.g., `protectedProcedure` for authenticated routes).
-
-### A.3 TanStack Routing & State Management
-
-- **TanStack React Router:**
-  - Strictly enforce file-based routing.
-  - Data critical for rendering a page must be fetched via the route's `loader` function rather than loading it inside the component body.
-  - Enforce the use of `useNavigate` or the `<Link>` component for type-safe navigation.
-- **TanStack React Query:**
-  - Use React Query for caching and mutating asynchronous server state whenever it is not already managed by native tRPC hooks.
-  - Ensure query keys are consistent and well-structured.
-
-### A.4 Design System: @cloudoperators/juno-ui-components
-
-- **Prefer Juno UI Components:** Prefer using Juno UI components for layouts, buttons, forms, and overlays when they provide the needed functionality. Custom CSS classes are allowed when needed for specific design requirements.
-- **Layout & Grid:** Mandate the use of Juno's layout utilities (e.g., `<AppShell>`, `<Container>`, `<Grid>`) to maintain UI consistency.
-- **Accessibility & Props:** Check that semantic props provided by Juno components (e.g., `variant`, `disabled`, `required`) are used correctly instead of rewriting that logic manually.
-
-### A.5 General Review Instructions
-
-- Provide constructive, concise, and highly actionable feedback.
-- Whenever a guideline is violated, provide a brief code snippet demonstrating the correct implementation.
-
----
-
 ## Part B: UI Patterns & Component Standards
 
 Derived from the reference implementations in:
 
 - `packages/aurora/src/client/routes/_auth/projects/$projectId/compute/flavors`
 - `packages/aurora/src/client/routes/_auth/projects/$projectId/storage/-components/Ceph`
-
-### B.1 [STANDARD] Component Library
-
-Use Juno UI components for UI primitives; use the application components listed below where they are prescribed. Do not use raw HTML elements (`<div>`, `<table>`, `<button>`) where a Juno component exists.
-
-| Purpose                       | Required component                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| Page header                   | `ContentHeader` from `@/client/components/ContentHeader/ContentHeader`         |
-| All tabular data              | `DataGrid`, `DataGridRow`, `DataGridHeadCell`, `DataGridCell`                  |
-| Toolbar above a table         | `DataGridToolbar`                                                              |
-| Key-value detail views        | `DescriptionList`, `DescriptionTerm`, `DescriptionDefinition`                  |
-| Two-column key-value (modal)  | `TwoColumnDescriptionList` from `@/client/components/TwoColumnDescriptionList` |
-| Section headings in detail    | `ContentHeading`                                                               |
-| Loading / empty / error state | `Status`                                                                       |
-| Inline banner messages        | `Message`                                                                      |
-| Pagination                    | `Pagination`                                                                   |
-| Primary layout primitive      | `Stack`                                                                        |
-| All modals / dialogs          | `Modal`                                                                        |
-| Form layout                   | `Form`, `FormRow`, `FormSection`                                               |
-| Text inputs                   | `TextInput`                                                                    |
-| Dropdowns                     | `Select`, `SelectOption`                                                       |
-| Search bar                    | `SearchInput`                                                                  |
-| Loading spinner               | `Spinner` (`variant="primary"`)                                                |
-| Context menus                 | `PopupMenu`, `PopupMenuToggle`, `PopupMenuOptions`, `PopupMenuItem`            |
-| Action buttons in a row       | `ButtonRow`                                                                    |
-| Tab navigation                | `TabBar`, `TabBarItem`                                                         |
-| Toast notifications           | `toast` imperative API (`toast.success`, `toast.error`, `toast.warning`)       |
-| Copyable text                 | `ClipboardText` from `@/client/components/ClipboardText`                       |
-| Sort control                  | `SortInput` from `@/client/components/ListToolbar/SortInput`                   |
-
-**Reject** any PR that introduces a plain `<table>`, `<input>`, `<select>`, or `<button>` where a Juno equivalent exists.
 
 ### B.2 [STANDARD] List Page Zone Structure
 
@@ -139,41 +66,6 @@ The DataGrid header zone structure is owned by the `datagrid` skill (loaded via 
 
 **Reject** any header that merges Zones 2 and 3 into a single `DataGridToolbar`, wraps Zone 1 in a `DataGridToolbar`, or skips Zone 2 when search is available.
 
-### B.3 [STYLE] Spacing Rules
-
-Use only these spacing values. Do not invent arbitrary padding or margin classes.
-
-**Padding**
-
-| Context                              | Class              |
-| ------------------------------------ | ------------------ |
-| Toolbar background bar               | `p-2` or `p-4`     |
-| Zone 1 bottom (tabs/sort/action row) | `pb-2`             |
-| Pagination wrapper                   | `py-4`             |
-| Full-page loading/empty center       | `py-8`             |
-| Inline empty paragraph in table      | `py-8 text-center` |
-
-**Margin**
-
-| Context                                     | Class        |
-| ------------------------------------------- | ------------ |
-| `Message` banners                           | `mb-4`       |
-| `DescriptionList` in modals                 | `mb-6`       |
-| Warning before table                        | `mb-2`       |
-| Detail view top offset                      | `mt-6`       |
-| Tab nav tight spacing below `ContentHeader` | `-mt-4 mb-8` |
-
-**Stack `gap` values**
-
-| Context                              | Gap     |
-| ------------------------------------ | ------- |
-| Tight button grouping                | `"0.5"` |
-| Standard button row                  | `"2"`   |
-| Form fields, modal content           | `"4"`   |
-| Section spacing, modal large content | `"6"`   |
-
-**Reject** any use of ad-hoc `mt-3`, `mb-5`, `px-6`, etc. not listed above.
-
 ### B.5 [STANDARD] Modal Structure
 
 Moved to `docs/guardrails/guardrails.md` → **Modals**. Follow the guardrails there; this section remains only as a reference anchor for links that cite `B.5`.
@@ -181,53 +73,6 @@ Moved to `docs/guardrails/guardrails.md` → **Modals**. Follow the guardrails t
 ### B.6 [STANDARD] Empty / Loading / Error States
 
 Moved to `docs/guardrails/guardrails.md` → **States — Loading, Empty, Error**. Follow the guardrails there; this section remains only as a reference anchor for links that cite `B.6`. (DataGrid loading/empty/error rows remain owned by the `datagrid` skill — see B.14.)
-
-### B.7 [CRITICAL] Data Fetching
-
-Two approved patterns — match the existing pattern in the surrounding module.
-
-**tRPC React Query (preferred):**
-
-```tsx
-const { data, isLoading, error } = trpcReact.namespace.procedure.useQuery(params, {
-  enabled: !!projectId,
-  retry: false,
-  staleTime: N * 1000,
-})
-const mutation = trpcReact.namespace.procedure.useMutation({
-  onSuccess: () => utils.namespace.procedure.invalidate(),
-  onError: (err) => setError(translateError(err)),
-})
-```
-
-**Promise + React `use()` (list pages):**
-
-```tsx
-const [promise, setPromise] = useState(() => createResourcePromise(...))
-// In child wrapped with <Suspense> + <ErrorBoundary>:
-const data = use(promise)
-startTransition(() => setPromise(createResourcePromise(...)))
-```
-
-**Permissions always default to `false`** while loading (fail-closed). **Reject** any pattern that shows UI controls before permissions are confirmed.
-
-### B.8 [CRITICAL] Permissions / RBAC
-
-- Centralize feature-area permissions in a `use<Feature>Permissions(projectId)` hook with `staleTime: Infinity`.
-- Boolean permission props **must** be named `can<Verb><Noun>` (e.g., `canDeleteFlavor`, `canUpdateVersioning`).
-- Never optimistically show actions before permissions resolve.
-
-**Rendering unauthorized controls — pick the right strategy:**
-
-| Situation                                                                 | Strategy                                                                                        |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Permission **known**, feature available to most users, current one not    | **Render disabled**, and explain via tooltip / nearby info `Message`.                           |
-| Permission **known**, feature only for few/privileged or highly sensitive | **Do not render** the control at all.                                                           |
-| Permission **cannot be known** ahead of time                              | Render functional, rely on API response, show a clear "not authorized" error (least desirable). |
-
-An authorized-content-but-unauthorized-action failure is handled as an Operation/CRUD error (B.6) with clear communication of the missing permission.
-
-**Reject** any permission prop named `isAllowed`, `hasPermission`, `allowed`, or anything other than `can<Verb><Noun>`; any always-hidden control that should be a disabled+explained control (or vice versa) per the matrix above.
 
 ### B.10 [STANDARD] Form Validation
 

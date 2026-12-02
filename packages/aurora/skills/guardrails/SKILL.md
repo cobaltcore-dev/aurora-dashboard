@@ -3,12 +3,16 @@ name: guardrails
 description: >-
   Mandatory Aurora UI guardrails — the canonical, concern-organized rule set for building or
   reviewing any Aurora dashboard UI (general page rules, list and detail views, overflow menus,
-  forms, multiple datasets, navigation, loading/empty/error states, modals, notifications, UX
-  writing). Owns the rules as references/*.md with stable IDs. Load before creating or changing
-  any Aurora UI and follow every applicable rule; to audit existing UI, use guardrails-validate.
+  forms, multiple datasets, navigation, loading/empty/error states, modals, notifications,
+  naming). Owns the rules as references/*.md with stable IDs, plus a provisional engineering
+  conventions group (architecture, data fetching, permissions) earmarked to split out later.
+  Load before creating or changing any Aurora UI and follow every applicable rule; to audit
+  existing UI, use guardrails-validate.
 sources:
   - references/general.md
   - references/color-tokens.md
+  - references/components.md
+  - references/spacing.md
   - references/list-views.md
   - references/detail-views.md
   - references/overflow-menus.md
@@ -22,6 +26,9 @@ sources:
   - references/url-state.md
   - references/imports.md
   - references/hooks.md
+  - references/engineering/architecture.md
+  - references/engineering/data-fetching.md
+  - references/engineering/permissions.md
 ---
 
 The canonical rule set for Aurora dashboard UI. This skill **owns** the guardrails; the rules
@@ -55,6 +62,8 @@ the stable axis, not its scope.
 | ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | General           | [general.md](references/general.md)               | Component-first, class prefixes, single visual `h1`, heading outline, `- -` empty value |
 | Color tokens      | [color-tokens.md](references/color-tokens.md)     | Theme tokens only, purpose→token table, `error` vs `danger` semantics                   |
+| Components        | [components.md](references/components.md)         | Required Juno / app component per purpose, no raw HTML where an equivalent exists        |
+| Spacing           | [spacing.md](references/spacing.md)               | Optical-total principle, vertical / horizontal spacing scale, long-text handling        |
 | List views        | [list-views.md](references/list-views.md)         | DataGrid-only, Name / ID column, pagination                                             |
 | Detail views      | [detail-views.md](references/detail-views.md)     | Single `DescriptionList`, two-column layout                                             |
 | Overflow menus    | [overflow-menus.md](references/overflow-menus.md) | When to use, ordering, "Show Details" first, "Delete" placement                         |
@@ -68,3 +77,17 @@ the stable axis, not its scope.
 | URL state         | [url-state.md](references/url-state.md)           | Persistent UI state in search params, debounced-search mirror                           |
 | Imports           | [imports.md](references/imports.md)               | Import group order, `@/` aliases, no deep `../../`                                       |
 | Utility hooks     | [hooks.md](references/hooks.md)                   | Reuse recurring hooks, don't re-implement inline                                        |
+
+## Engineering conventions
+
+These rules are **not** UI design-system guidance — they cover React, the API layer, routing,
+data fetching, and permissions. They live under [`references/engineering/`](references/engineering/)
+as a **provisional grouping** and are a candidate to be refactored out into a dedicated Aurora
+engineering skill; they are kept self-contained (own ID prefixes, no hard cross-references into
+the UI rules) so that extraction is clean. Until then they are part of this skill and binding.
+
+| Concern       | Reference                                                        | Covers                                                            |
+| ------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Architecture  | [architecture.md](references/engineering/architecture.md)       | React 19, tRPC API layer, TanStack Router / Query (`ARCH-*`)      |
+| Data fetching | [data-fetching.md](references/engineering/data-fetching.md)     | Two approved fetch/mutation patterns, fail-closed permissions (`FETCH-*`) |
+| Permissions   | [permissions.md](references/engineering/permissions.md)         | `use<Feature>Permissions`, `can<Verb><Noun>` props, render matrix (`PERM-*`) |
