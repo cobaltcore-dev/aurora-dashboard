@@ -4302,10 +4302,6 @@ msgstr ""
 msgid "Show more info about secret types"
 msgstr ""
 
-#. placeholder {0}: keypairs.length
-msgid "Showing {0} keypairs"
-msgstr ""
-
 msgid "Showing {displayCount} images"
 msgstr ""
 
@@ -4316,6 +4312,9 @@ msgid "Showing {flavorCount} flavors"
 msgstr ""
 
 msgid "Showing {floatingIpCount} floating IPs"
+msgstr ""
+
+msgid "Showing {keypairCount} keypairs"
 msgstr ""
 
 msgid "Showing {matchingCount} instances"
