@@ -57,13 +57,20 @@ Critical path to MVP: **T-00 → T-01 → T-02 → T-03**.
 ## T-00 — API & environment gate
 
 **What to build:** Nothing to code — a verification gate so downstream tickets have a green light.
-**Blocked by:** None · **Status:** ready-for-agent
+**Blocked by:** None · **Status:** done
 
 **Checklist**
 
-- [ ] Confirm OpenStack **Nova (compute, v2.1)** is reachable via the Keystone catalog (already used by instances/flavors/images).
-- [ ] Confirm the test project returns keypairs to render (already confirmed listable in the legacy dashboard, Elektra), or fall back to realistic mock data.
-- [ ] Note the microversion caveat (E5): without a requested microversion, `type` / `user_id` / `created_at` may be absent in responses.
+- [x] Confirm OpenStack **Nova (compute, v2.1)** is reachable via the Keystone catalog (already used by instances/flavors/images).
+  - **Finding:** `keypairRouter.ts` calls `ctx.openstack.service("compute")` — the identical mechanism used by the working instances / flavors / images routes. No separate catalog wiring needed; the `compute` service entry gates all four resources.
+- [x] Confirm the test project returns keypairs to render (already confirmed listable in the legacy dashboard, Elektra), or fall back to realistic mock data.
+  - **Finding:** BRD §7 confirms real keypairs exist in QA (listable in Elektra). `keypair.test.ts` documents both a minimal (`name`-only) and a fully-populated mock shape for unit tests — no additional seed data work needed.
+- [x] Note the microversion caveat (E5): without a requested microversion, `type` / `user_id` / `created_at` may be absent in responses.
+  - **Finding (precise microversion gating):**
+    - `type` — added in Nova microversion **2.2** (list + show)
+    - `user_id` — added in Nova microversion **2.10** (list + show)
+    - `created_at` — added in Nova microversion **2.10** on the _list_ endpoint; present on the _show_ endpoint in earlier versions
+  - **Impact on T-02 / T-03:** `keypairSchema` already marks all three as `.optional()`. Any absent field renders the `- -` empty placeholder (E8) without breaking the page. No schema change needed; the existing tolerance is correct.
 
 **BRD Reference** — API §7.
 

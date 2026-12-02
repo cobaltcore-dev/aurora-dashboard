@@ -65,6 +65,16 @@ export function buildNavSections(
           },
         ]
       : []),
+    ...(serviceIndex?.["compute"]?.["nova"] && isEnabled("keypairs")
+      ? [
+          {
+            service: "keypairs",
+            label: t`Keypairs`,
+            navigate: (nav: NavigateFn) => nav({ to: "/projects/$projectId/compute/keypairs", params: { projectId } }),
+            params: { projectId },
+          },
+        ]
+      : []),
   ]
 
   const networkServices: NavItem[] = serviceIndex["network"]

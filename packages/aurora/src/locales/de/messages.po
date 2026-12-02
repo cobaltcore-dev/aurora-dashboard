@@ -2730,6 +2730,9 @@ msgstr "Schlüssel muss mindestens ein alphanumerisches Zeichen enthalten"
 msgid "Key Name"
 msgstr ""
 
+msgid "Keypairs"
+msgstr ""
+
 msgid "Last modified"
 msgstr ""
 
