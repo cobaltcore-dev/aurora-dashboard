@@ -4,8 +4,8 @@ import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { SharedFileSystemForbiddenMessage } from "./SharedFileSystemForbiddenMessage"
 
-vi.mock("@tanstack/react-router", () => ({
-  useParams: () => ({ projectId: "project-1" }),
+vi.mock("@/client/hooks/useProjectId", () => ({
+  useProjectId: () => "project-1",
 }))
 vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({
   ContentHeader: ({ title }: { title: string }) => <h1>{title}</h1>,

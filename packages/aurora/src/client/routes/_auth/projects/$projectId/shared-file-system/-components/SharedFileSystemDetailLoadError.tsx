@@ -1,7 +1,8 @@
-import { useNavigate, useParams } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import { Trans } from "@lingui/react/macro"
 import { Button, ButtonRow } from "@cloudoperators/juno-ui-components"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
+import { useProjectId } from "@/client/hooks/useProjectId"
 import { SharedFileSystemForbiddenMessage } from "./SharedFileSystemForbiddenMessage"
 import { SharedFileSystemUnauthorizedRedirect } from "./SharedFileSystemUnauthorizedRedirect"
 
@@ -89,7 +90,7 @@ export function SharedFileSystemDetailLoadError({
   errorDescription,
   backTarget = "shares",
 }: SharedFileSystemDetailLoadErrorProps) {
-  const { projectId } = useParams({ strict: false })
+  const projectId = useProjectId()
 
   const errorCode = (error as { data?: { code?: string } } | null)?.data?.code ?? "UNKNOWN_ERROR"
 
@@ -99,7 +100,7 @@ export function SharedFileSystemDetailLoadError({
         code={404}
         errorTitle={notFoundTitle}
         errorDescription={notFoundDescription}
-        action={<BackButtons backTarget={backTarget} projectId={projectId as string} />}
+        action={<BackButtons backTarget={backTarget} projectId={projectId} />}
       />
     )
   }
@@ -118,7 +119,7 @@ export function SharedFileSystemDetailLoadError({
       code={null}
       errorTitle={errorTitle}
       errorDescription={errorDescription}
-      action={<BackButtons backTarget={backTarget} projectId={projectId as string} onRetry={onRetry} />}
+      action={<BackButtons backTarget={backTarget} projectId={projectId} onRetry={onRetry} />}
     />
   )
 }

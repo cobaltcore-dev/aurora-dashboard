@@ -1,7 +1,7 @@
-import { useParams } from "@tanstack/react-router"
 import { useLingui } from "@lingui/react/macro"
 import { Message, Stack } from "@cloudoperators/juno-ui-components"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
+import { useProjectId } from "@/client/hooks/useProjectId"
 
 interface SharedFileSystemForbiddenMessageProps {
   body: string
@@ -12,7 +12,7 @@ interface SharedFileSystemForbiddenMessageProps {
 /** Page-level 403 of the Shared File System scope: an info Message, optionally under the scope title. */
 export function SharedFileSystemForbiddenMessage({ body, withHeader = false }: SharedFileSystemForbiddenMessageProps) {
   const { t } = useLingui()
-  const { projectId } = useParams({ strict: false })
+  const projectId = useProjectId()
 
   const message = (
     <Message variant="info" title={t`Insufficient Permissions`}>
@@ -24,7 +24,7 @@ export function SharedFileSystemForbiddenMessage({ body, withHeader = false }: S
 
   return (
     <Stack direction="vertical" gap="4">
-      <ContentHeader title={t`Shared File System`} projectId={projectId as string} />
+      <ContentHeader title={t`Shared File System`} projectId={projectId} />
       {message}
     </Stack>
   )

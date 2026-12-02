@@ -20,6 +20,10 @@ const { mockNavigate } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
 }))
 
+vi.mock("@/client/hooks/useProjectId", () => ({
+  useProjectId: () => "proj-1",
+}))
+
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mockNavigate,
   useParams: () => ({ projectId: "proj-1" }),
