@@ -63,7 +63,7 @@ the stable axis, not its scope.
 | ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | General           | [general.md](references/general.md)               | Component-first, class prefixes, single visual `h1`, heading outline, `- -` empty value |
 | Color tokens      | [color-tokens.md](references/color-tokens.md)     | Theme tokens only, purpose→token table, `error` vs `danger` semantics                   |
-| Components        | [components.md](references/components.md)         | Required Juno / app component per purpose, no raw HTML where an equivalent exists        |
+| Components        | [components.md](references/components.md)         | Required Juno / app component per purpose, no raw HTML where an equivalent exists       |
 | Spacing           | [spacing.md](references/spacing.md)               | Optical-total principle, vertical / horizontal spacing scale, long-text handling        |
 | List views        | [list-views.md](references/list-views.md)         | DataGrid-only, Name / ID column, pagination                                             |
 | Detail views      | [detail-views.md](references/detail-views.md)     | Single `DescriptionList`, two-column layout                                             |
@@ -77,7 +77,7 @@ the stable axis, not its scope.
 | Accessibility     | [a11y.md](references/a11y.md)                     | i18n wrapping, ARIA roles, icon-only labels, focus rings, no color-only                 |
 | Naming            | [naming.md](references/naming.md)                 | File / component naming by artifact type, no lowercase-dash or generic names            |
 | URL state         | [url-state.md](references/url-state.md)           | Persistent UI state in search params, debounced-search mirror                           |
-| Imports           | [imports.md](references/imports.md)               | Import group order, `@/` aliases, no deep `../../`                                       |
+| Imports           | [imports.md](references/imports.md)               | Import group order, `@/` aliases, no deep `../../`                                      |
 | Utility hooks     | [hooks.md](references/hooks.md)                   | Reuse recurring hooks, don't re-implement inline                                        |
 
 ## Engineering conventions
@@ -88,8 +88,8 @@ as a **provisional grouping** and are a candidate to be refactored out into a de
 engineering skill; they are kept self-contained (own ID prefixes, no hard cross-references into
 the UI rules) so that extraction is clean. Until then they are part of this skill and binding.
 
-| Concern       | Reference                                                        | Covers                                                            |
-| ------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Architecture  | [architecture.md](references/engineering/architecture.md)       | React 19, tRPC API layer, TanStack Router / Query (`ARCH-*`)      |
-| Data fetching | [data-fetching.md](references/engineering/data-fetching.md)     | Two approved fetch/mutation patterns, fail-closed permissions (`FETCH-*`) |
-| Permissions   | [permissions.md](references/engineering/permissions.md)         | `use<Feature>Permissions`, `can<Verb><Noun>` props, render matrix (`PERM-*`) |
+| Concern       | Reference                                                   | Covers                                                                       |
+| ------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Architecture  | [architecture.md](references/engineering/architecture.md)   | React 19, tRPC API layer, TanStack Router / Query (`ARCH-*`)                 |
+| Data fetching | [data-fetching.md](references/engineering/data-fetching.md) | Two approved fetch/mutation patterns, fail-closed permissions (`FETCH-*`)    |
+| Permissions   | [permissions.md](references/engineering/permissions.md)     | `use<Feature>Permissions`, `can<Verb><Noun>` props, render matrix (`PERM-*`) |

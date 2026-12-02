@@ -10,6 +10,7 @@ Rules for in-page messages and toast notifications. IDs are stable; the `[scope:
   const { message, ...options } = getResourceDeletedToast(name)
   toast.success(message, options)
   ```
+
 - **NOTIF-4** `[scope: design-system]` Choose the surface by situation:
 
   | Situation                                        | Use                                       |

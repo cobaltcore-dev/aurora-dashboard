@@ -5,14 +5,14 @@ Rules for color usage. IDs are stable; the `[scope: …]` tag is migration metad
 - **COLOR-1** `[scope: design-system]` Use only Juno theme tokens for color. Never use a raw Tailwind color class (`text-gray-500`, `bg-red-100`, and the like) for a purpose a theme token already covers.
 - **COLOR-2** `[scope: design-system]` Use the token that matches the purpose:
 
-  | Purpose                          | Token                            |
-  | -------------------------------- | -------------------------------- |
-  | Standard body text               | `text-theme-default`             |
-  | Muted / secondary text           | `text-theme-light`               |
-  | High-emphasis keys               | `text-theme-high`                |
-  | Error text inline                | `text-theme-error`               |
-  | Action toolbar header background | `bg-theme-background-lvl-1`      |
-  | Danger info box (background)     | `bg-theme-danger-10`             |
-  | Danger info box (text)           | `text-theme-danger`              |
+  | Purpose                          | Token                       |
+  | -------------------------------- | --------------------------- |
+  | Standard body text               | `text-theme-default`        |
+  | Muted / secondary text           | `text-theme-light`          |
+  | High-emphasis keys               | `text-theme-high`           |
+  | Error text inline                | `text-theme-error`          |
+  | Action toolbar header background | `bg-theme-background-lvl-1` |
+  | Danger info box (background)     | `bg-theme-danger-10`        |
+  | Danger info box (text)           | `text-theme-danger`         |
 
 - **COLOR-3** `[scope: design-system]` Keep the `error` and `danger` variants semantically distinct: use `error` for system or operation failures (API error, failed mutation); use `danger` for destructive or irreversible actions the user is about to take (delete confirmation). Never swap them for visual effect.

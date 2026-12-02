@@ -7,10 +7,10 @@ Rules for which component to use. IDs are stable; the `[scope: …]` tag is migr
   | Purpose                       | Required component                                                             |
   | ----------------------------- | ------------------------------------------------------------------------------ |
   | Page header                   | `ContentHeader` from `@/client/components/ContentHeader/ContentHeader`         |
-  | All tabular data              | `DataGrid`, `DataGridRow`, `DataGridHeadCell`, `DataGridCell`                   |
-  | Toolbar above a table         | `DataGridToolbar`                                                               |
-  | Key-value detail views        | `DescriptionList`, `DescriptionTerm`, `DescriptionDefinition`                   |
-  | Two-column key-value (modal)  | `TwoColumnDescriptionList` from `@/client/components/TwoColumnDescriptionList`  |
+  | All tabular data              | `DataGrid`, `DataGridRow`, `DataGridHeadCell`, `DataGridCell`                  |
+  | Toolbar above a table         | `DataGridToolbar`                                                              |
+  | Key-value detail views        | `DescriptionList`, `DescriptionTerm`, `DescriptionDefinition`                  |
+  | Two-column key-value (modal)  | `TwoColumnDescriptionList` from `@/client/components/TwoColumnDescriptionList` |
   | Section headings in detail    | `ContentHeading`                                                               |
   | Loading / empty / error state | `Status`                                                                       |
   | Inline banner messages        | `Message`                                                                      |

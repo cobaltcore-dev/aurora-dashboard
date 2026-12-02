@@ -7,7 +7,7 @@ Rules for reusing shared hooks. IDs are stable; the `[scope: …]` tag is migrat
   | Hook                        | Purpose                                                   |
   | --------------------------- | --------------------------------------------------------- |
   | `useProjectId()`            | Read `projectId` from route params                        |
-  | `useModal()`                | `[open, toggle]` tuple                                     |
+  | `useModal()`                | `[open, toggle]` tuple                                    |
   | `useModalTracking()`        | Analytics: `trackClose`, `markSubmitted`, `resetTracking` |
   | `useSetBreadcrumb()`        | Set breadcrumb label reactively                           |
   | `useErrorTranslation()`     | `translateError(code)`, `isRetryableError(code)`          |

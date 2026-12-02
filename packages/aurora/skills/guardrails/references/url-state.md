@@ -17,4 +17,5 @@ Rules for persistent UI state. IDs are stable; the `[scope: …]` tag is migrati
   ```
 
   Never hold such state in `useState`.
+
 - **URL-2** `[scope: aurora]` Use a local mirror state for debounced search inputs, and sync it back on external navigation via `useEffect`.
