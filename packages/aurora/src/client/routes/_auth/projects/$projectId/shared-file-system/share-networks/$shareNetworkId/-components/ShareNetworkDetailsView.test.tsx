@@ -38,6 +38,7 @@ vi.mock("./ShareNetworkSecurityServicesTable", () => ({
 const mockShareNetwork: ShareNetwork = {
   id: "net-123",
   name: "My Network",
+  status: "active",
   description: "Test description",
   created_at: "2024-01-15T10:30:00Z",
   updated_at: "2024-01-16T12:00:00Z",
@@ -121,6 +122,7 @@ describe("ShareNetworkDetailsView", () => {
     expect(screen.getByText("My Network")).toBeInTheDocument()
     expect(screen.getByText("ID")).toBeInTheDocument()
     expect(screen.getByText("net-123")).toBeInTheDocument()
+    expect(screen.getByText("Status")).toBeInTheDocument()
     expect(screen.getByText("Description")).toBeInTheDocument()
     expect(screen.getByText("Test description")).toBeInTheDocument()
     expect(screen.getByText("Created")).toBeInTheDocument()

@@ -7,6 +7,21 @@ import {
 export const SHARE_NETWORK_SORT_KEYS = ["name", "subnet_count", "created_at"] as const
 export type ShareNetworkSortKey = (typeof SHARE_NETWORK_SORT_KEYS)[number]
 
+/** Known share network status values. */
+export const SHARE_NETWORK_STATUS_FILTER_VALUES = ["active", "new", "error"] as const
+export type ShareNetworkStatusFilter = (typeof SHARE_NETWORK_STATUS_FILTER_VALUES)[number]
+
+/** Labels for share network status values. */
+export const SHARE_NETWORK_STATUS_LABELS: Record<ShareNetworkStatusFilter, string> = {
+  active: "Active",
+  new: "New",
+  error: "Error",
+}
+
+export interface ShareNetworkFilters {
+  status?: ShareNetworkStatusFilter
+}
+
 /**
  * Returns the subnet count, or undefined if the array is missing or not an array.
  */
@@ -28,10 +43,18 @@ export function matchesShareNetworkSearch(shareNetwork: ShareNetwork, term: stri
 }
 
 /**
- * Filters share networks by search term.
+ * Filters share networks by search term and status filter.
  */
-export function filterShareNetworks(shareNetworks: ShareNetwork[], searchTerm: string): ShareNetwork[] {
-  return shareNetworks.filter((network) => matchesShareNetworkSearch(network, searchTerm))
+export function filterShareNetworks(
+  shareNetworks: ShareNetwork[],
+  searchTerm: string,
+  filters: ShareNetworkFilters = {}
+): ShareNetwork[] {
+  return shareNetworks.filter((network) => {
+    if (!matchesShareNetworkSearch(network, searchTerm)) return false
+    if (filters.status && network.status !== filters.status) return false
+    return true
+  })
 }
 
 /**

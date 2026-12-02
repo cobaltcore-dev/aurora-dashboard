@@ -20,6 +20,7 @@ vi.mock("@/client/hooks", () => ({
 const mockShareNetworkFull: ShareNetwork = {
   id: "net-123",
   name: "my-network",
+  status: "active",
   created_at: "2024-01-15T10:30:00Z",
   share_network_subnets: [{ id: "sub-1" }, { id: "sub-2" }],
 }
@@ -69,42 +70,42 @@ describe("ShareNetworkTableRow", () => {
     it("renders subnet count as a number", () => {
       renderComponent()
 
-      const [, subnetCount] = cells("net-123")
+      const [, , subnetCount] = cells("net-123")
       expect(subnetCount).toHaveTextContent("2")
     })
 
     it("renders subnet count 0 for an empty array", () => {
       renderComponent({ ...mockShareNetworkFull, share_network_subnets: [] })
 
-      const [, subnetCount] = cells("net-123")
+      const [, , subnetCount] = cells("net-123")
       expect(subnetCount).toHaveTextContent("0")
     })
 
     it("renders - - for missing subnet count", () => {
       renderComponent(mockShareNetworkMinimal)
 
-      const [, subnetCount] = cells("net-456")
+      const [, , subnetCount] = cells("net-456")
       expect(subnetCount).toHaveTextContent("- -")
     })
 
     it("renders - - for null subnet array", () => {
       renderComponent({ ...mockShareNetworkFull, share_network_subnets: null })
 
-      const [, subnetCount] = cells("net-123")
+      const [, , subnetCount] = cells("net-123")
       expect(subnetCount).toHaveTextContent("- -")
     })
 
     it("renders created date", () => {
       renderComponent()
 
-      const [, , created] = cells("net-123")
+      const [, , , created] = cells("net-123")
       expect(created).toHaveTextContent("1/15/2024")
     })
 
     it("renders - - for missing created_at", () => {
       renderComponent(mockShareNetworkMinimal)
 
-      const [, , created] = cells("net-456")
+      const [, , , created] = cells("net-456")
       expect(created).toHaveTextContent("- -")
     })
   })
@@ -127,7 +128,7 @@ describe("ShareNetworkTableRow", () => {
       const user = userEvent.setup()
       renderComponent()
 
-      const [, , , actionsCell] = cells("net-123")
+      const [, , , , actionsCell] = cells("net-123")
       await user.click(actionsCell)
 
       expect(mockNavigate).not.toHaveBeenCalled()

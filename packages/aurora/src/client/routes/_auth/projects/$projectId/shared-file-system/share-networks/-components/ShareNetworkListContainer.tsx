@@ -11,7 +11,7 @@ import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 import { ShareNetworkTableRow } from "./ShareNetworkTableRow"
 
-const COLUMN_COUNT = 4
+const COLUMN_COUNT = 5
 
 interface ShareNetworkListContainerProps {
   shareNetworks: ShareNetwork[]
@@ -33,11 +33,14 @@ export const ShareNetworkListContainer = ({
   return (
     <DataGrid
       columns={COLUMN_COUNT}
-      minContentColumns={[3]}
+      minContentColumns={[4]}
       cellVerticalAlignment="top"
       data-testid="share-networks-table"
     >
       <DataGridRow>
+        <DataGridHeadCell>
+          <Trans>Status</Trans>
+        </DataGridHeadCell>
         <DataGridHeadCell>
           <Trans>Name / ID</Trans>
         </DataGridHeadCell>

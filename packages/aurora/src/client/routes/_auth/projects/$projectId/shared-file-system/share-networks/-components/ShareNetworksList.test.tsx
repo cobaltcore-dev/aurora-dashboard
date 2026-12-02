@@ -73,17 +73,20 @@ const mockShareNetworks: ShareNetwork[] = [
   {
     id: "net-1",
     name: "Network A",
+    status: "active",
     created_at: "2024-01-15T10:00:00Z",
     share_network_subnets: [{ id: "sub-1" }],
   },
   {
     id: "net-2",
     name: "Network B",
+    status: "active",
     created_at: "2024-01-14T10:00:00Z",
     share_network_subnets: [{ id: "sub-1" }, { id: "sub-2" }],
   },
   {
     id: "net-3",
+    status: "new",
     created_at: "2024-01-16T10:00:00Z",
   },
 ]

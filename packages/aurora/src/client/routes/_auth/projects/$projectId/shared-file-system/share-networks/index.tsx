@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { t } from "@lingui/core/macro"
 import type { RouteInfo } from "@/client/routes/routeInfo"
-import { SHARE_NETWORK_SORT_KEYS } from "./-components/shareNetworkListUtils"
+import { SHARE_NETWORK_SORT_KEYS, SHARE_NETWORK_STATUS_FILTER_VALUES } from "./-components/shareNetworkListUtils"
 import { ShareNetworksList } from "./-components/ShareNetworksList"
 
 // URL search param validation with per-field fallback
@@ -10,6 +10,7 @@ const shareNetworksSearchFields = {
   search: z.string().optional(),
   sortBy: z.enum(SHARE_NETWORK_SORT_KEYS).optional(),
   sortDirection: z.enum(["asc", "desc"]).optional(),
+  status: z.enum(SHARE_NETWORK_STATUS_FILTER_VALUES).optional(),
 }
 
 const shareNetworksSearchSchema = z.looseObject(shareNetworksSearchFields)
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-sys
       search: validOrUndefined(shareNetworksSearchFields.search, search.search),
       sortBy: validOrUndefined(shareNetworksSearchFields.sortBy, search.sortBy),
       sortDirection: validOrUndefined(shareNetworksSearchFields.sortDirection, search.sortDirection),
+      status: validOrUndefined(shareNetworksSearchFields.status, search.status),
     }
   },
   component: ShareNetworksRoute,

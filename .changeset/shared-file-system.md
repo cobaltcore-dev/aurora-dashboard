@@ -22,6 +22,6 @@ Add the read-only Shared File System scope (Manila `sharev2`/`manilav2`) with Sh
 - Detail page with all fields except password
 
 **Navigation:**
-- Scope root redirects to shares list; resources opened from a parent stay nested for breadcrumb continuity
+- Scope root redirects to the first tab the user may list (Shares, Share Networks, Security Services), falling back to Shares; resources opened from a parent stay nested for breadcrumb continuity
 - Cross-scope deep links (share → share network, snapshot → source share, subnet → Neutron network)
 - Consistent Name/ID cells with copyable IDs, clickable rows and row menus in sub-tables

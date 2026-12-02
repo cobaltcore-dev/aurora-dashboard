@@ -192,13 +192,15 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Lists all share networks in the current project in the **Share Networks tab** of the scope (a peer tab to the Shares list). Each row shows:
+  - [ ] **Status** — the share network's status (e.g. `active`, `new`, `error`)
   - [ ] **Name** — with the share network's **ID shown beneath the name**
   - [ ] **Subnet count** — the number of entries in `share_network_subnets`
   - [ ] **Created** timestamp
   - [ ] a **row overflow menu** (last column) with a single **"Show Details"** item (phase-1 extension point)
 - [ ] The list is **searchable** by name and ID
 - [ ] The list is **sortable** by name, subnet count, and created timestamp
-- [ ] The list is **not paginated** in phase 1 (see E5); all rows render, search / sort are client-side
+- [ ] The list is **filterable** by status (active, new, error)
+- [ ] The list is **not paginated** in phase 1 (see E5); all rows render, search / sort / filter are client-side
 
 ### Story 5: View share network details (subnets + Neutron mapping + security services)
 
@@ -208,7 +210,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 **Acceptance Criteria:**
 
-- [ ] Shows: Name, ID, Description, Created / Updated timestamps
+- [ ] Shows: Name, ID, Status, Description, Created / Updated timestamps
 - [ ] Shows the share network's **subnets** as a nested sub-table. For each subnet (from `share_network_subnets`, Manila ≥ v2.51; on older microversions the fields live directly on the share network — see E8/O6) the sub-table shows: Subnet ID, Availability Zone, CIDR, IP version (4/6), Gateway and Network type. Each row opens the subnet detail page (read from the share network, no extra API call), which shows all fields, including MTU, Segmentation ID, and the **Neutron network** (`neutron_net_id`) and **Neutron subnet** (`neutron_subnet_id`) IDs
 - [ ] **Exception — Neutron deep-link:** each subnet's `neutron_net_id`, shown on the subnet detail page, is rendered as a **deep-link to that network's detail view** in the Networks scope, keyed on the ID already present in `neutron_net_id`. This requires only route construction (no extra API call). If the Networks scope is unavailable in the catalog, the link **degrades gracefully to showing just the ID**. (The `neutron_subnet_id` is shown as a plain ID — the Networks scope nests subnets inside a network and has no standalone subnet route.)
 - [ ] Shows the share network's **associated security services** as a read-only list, derived from `GET /security-services/detail?share_network_id=<this share network id>` — for each, show Status, Name/ID, Type (`ldap` / `kerberos` / `active_directory`), DNS IP, Server and Created, with the same columns as the Security Services list (Status first, as in the Shares list — product decision), and a deep-link to its security-service detail (Story 7). An empty set renders an explicit empty state ("No security services")

@@ -5,19 +5,28 @@ import { i18n } from "@lingui/core"
 import { Message, Stack, DataGridToolbar, SearchInput } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
+import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
+import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters"
+import type { Filter, SelectedFilter } from "@/client/components/ListToolbar/types"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 import type { ShareNetworksSearchParams } from "@/client/routes/_auth/projects/$projectId/shared-file-system/share-networks/index"
 import {
   SHARE_NETWORK_SORT_KEYS,
+  SHARE_NETWORK_STATUS_FILTER_VALUES,
+  SHARE_NETWORK_STATUS_LABELS,
   filterShareNetworks,
   sortShareNetworks,
   type ShareNetworkSortKey,
+  type ShareNetworkStatusFilter,
 } from "./shareNetworkListUtils"
 import { ShareNetworkListContainer } from "./ShareNetworkListContainer"
 
 interface ShareNetworksListProps {
   projectId: string
 }
+
+const isStatusFilter = (value: string): value is ShareNetworkStatusFilter =>
+  (SHARE_NETWORK_STATUS_FILTER_VALUES as readonly string[]).includes(value)
 
 export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
   const { t } = useLingui()
@@ -36,6 +45,7 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
   const searchTerm = searchParams.search ?? ""
   const sortBy: ShareNetworkSortKey = searchParams.sortBy ?? "name"
   const sortDirection = searchParams.sortDirection ?? "asc"
+  const filters = { status: searchParams.status }
 
   const updateSearch = (update: Partial<ShareNetworksSearchParams>) => {
     navigate({
@@ -52,6 +62,35 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
     { label: t`Subnet Count`, value: "subnet_count" },
     { label: t`Created`, value: "created_at" },
   ]
+
+  // Filter definitions
+  const filterDefinitions = useMemo((): Filter[] => {
+    return [
+      {
+        displayName: t`Status`,
+        filterName: "status",
+        values: [...SHARE_NETWORK_STATUS_FILTER_VALUES] as string[],
+        valueLabels: { ...SHARE_NETWORK_STATUS_LABELS },
+      },
+    ]
+  }, [t])
+
+  // Selected filters
+  const selectedFilters: SelectedFilter[] = [...(filters.status ? [{ name: "status", value: filters.status }] : [])]
+
+  const handleFilterSelect = ({ name, value }: SelectedFilter) => {
+    if (name === "status" && isStatusFilter(value)) {
+      updateSearch({ status: value })
+    }
+  }
+
+  const handleFilterRemove = ({ name }: SelectedFilter) => {
+    updateSearch({ [name]: undefined })
+  }
+
+  const handleFiltersClear = () => {
+    updateSearch({ status: undefined })
+  }
 
   // Search input with local mirror and debounce
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
@@ -73,11 +112,11 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
 
   // Visible rows
   const visibleShareNetworks = useMemo(
-    () => sortShareNetworks(filterShareNetworks(shareNetworks, searchTerm), sortBy, sortDirection),
-    [shareNetworks, searchTerm, sortBy, sortDirection]
+    () => sortShareNetworks(filterShareNetworks(shareNetworks, searchTerm, filters), sortBy, sortDirection),
+    [shareNetworks, searchTerm, filters.status, sortBy, sortDirection]
   )
 
-  const isFiltered = Boolean(searchTerm.trim())
+  const isFiltered = Boolean(searchTerm.trim()) || Boolean(filters.status)
 
   // 403: show info message instead of the toolbar and grid
   if (error?.data?.code === "FORBIDDEN") {
@@ -116,7 +155,8 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
         {/* Zone 2 — filters + search + active filter pills */}
         <DataGridToolbar>
           <Stack direction="vertical" gap="2">
-            <Stack distribution="end">
+            <Stack distribution="between">
+              <FiltersInput filters={filterDefinitions} onChange={handleFilterSelect} />
               <SearchInput
                 placeholder={t`Search…`}
                 data-testid="searchbar"
@@ -142,6 +182,14 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
                 }}
               />
             </Stack>
+            {selectedFilters.length > 0 && (
+              <SelectedFilters
+                selectedFilters={selectedFilters}
+                filters={filterDefinitions}
+                onDelete={handleFilterRemove}
+                onClear={handleFiltersClear}
+              />
+            )}
           </Stack>
         </DataGridToolbar>
         {/* Zone 3 — item count + last-updated; no refresh (E1) */}

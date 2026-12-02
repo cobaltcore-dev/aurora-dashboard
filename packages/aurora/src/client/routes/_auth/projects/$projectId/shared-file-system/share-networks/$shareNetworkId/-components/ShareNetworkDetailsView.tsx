@@ -3,6 +3,7 @@ import { trpcReact } from "@/client/trpcClient"
 import { ContentHeading, Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
+import { StatusLabel } from "@/client/components/StatusLabel"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
@@ -48,6 +49,7 @@ export function ShareNetworkDetailsView({
   const basicInfoItems: DetailListItem[] = [
     { label: t`ID`, value: <ClipboardText text={shareNetwork.id} /> },
     { label: t`Name`, value: shareNetwork.name },
+    { label: t`Status`, value: <StatusLabel value={shareNetwork.status} /> },
     { label: t`Description`, value: shareNetwork.description },
     { label: t`Created`, value: createdDate?.toLocaleString() },
     { label: t`Updated`, value: updatedDate?.toLocaleString() },

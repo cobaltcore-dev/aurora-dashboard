@@ -10,6 +10,7 @@ import {
 import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import { useProjectId } from "@/client/hooks"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
+import { StatusLabel } from "@/client/components/StatusLabel"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { NameIdCell } from "@/client/components/NameIdCell"
 import { getSubnetCount } from "./shareNetworkListUtils"
@@ -40,6 +41,11 @@ export const ShareNetworkTableRow = ({ shareNetwork }: ShareNetworkTableRowProps
 
   return (
     <DataGridRow data-testid={`share-network-row-${shareNetwork.id}`} onClick={navigateToDetailsPage}>
+      {/* Status */}
+      <DataGridCell>
+        <StatusLabel value={shareNetwork.status} />
+      </DataGridCell>
+
       {/* Name / ID */}
       <DataGridCell className="wrap-anywhere">
         <NameIdCell name={shareNetwork.name} id={shareNetwork.id} />

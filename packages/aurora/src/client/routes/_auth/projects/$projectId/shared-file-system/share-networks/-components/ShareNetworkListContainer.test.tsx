@@ -24,6 +24,7 @@ vi.mock("@/client/hooks", () => ({
 const mockShareNetwork: ShareNetwork = {
   id: "net-1",
   name: "my-network",
+  status: "active",
   created_at: "2024-01-15T10:30:00Z",
   share_network_subnets: [{ id: "sub-1" }],
 }
@@ -59,15 +60,16 @@ describe("ShareNetworkListContainer", () => {
     vi.clearAllMocks()
   })
 
-  it("renders the 4 column headers in the correct order", () => {
+  it("renders the 5 column headers in the correct order", () => {
     renderComponent({ shareNetworks: [] })
 
     const headers = screen.getAllByRole("columnheader")
-    expect(headers).toHaveLength(4)
-    expect(headers[0]).toHaveTextContent("Name / ID")
-    expect(headers[1]).toHaveTextContent("Subnet Count")
-    expect(headers[2]).toHaveTextContent("Created")
-    expect(headers[3]).toHaveTextContent("") // Actions column
+    expect(headers).toHaveLength(5)
+    expect(headers[0]).toHaveTextContent("Status")
+    expect(headers[1]).toHaveTextContent("Name / ID")
+    expect(headers[2]).toHaveTextContent("Subnet Count")
+    expect(headers[3]).toHaveTextContent("Created")
+    expect(headers[4]).toHaveTextContent("") // Actions column
   })
 
   it("renders a loading state", () => {
