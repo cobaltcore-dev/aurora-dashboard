@@ -19,7 +19,6 @@ sources:
   - skills/guardrails/references/states.md
   - skills/guardrails/references/modals.md
   - skills/guardrails/references/notifications.md
-  - skills/guardrails/references/ux-writing.md
   - skills/guardrails/references/naming.md
 ---
 
