@@ -2139,6 +2139,9 @@ msgstr "Failed to Load Instances"
 msgid "Failed to Load Internal Networks"
 msgstr "Failed to Load Internal Networks"
 
+msgid "Failed to Load Keypairs"
+msgstr "Failed to Load Keypairs"
+
 msgid "Failed to Load Lifecycle Configuration"
 msgstr "Failed to Load Lifecycle Configuration"
 
@@ -2300,6 +2303,9 @@ msgstr "False"
 
 msgid "Filter By"
 msgstr "Filter By"
+
+msgid "Fingerprint"
+msgstr "Fingerprint"
 
 msgid "Fixed IP Address"
 msgstr "Fixed IP Address"
@@ -2730,6 +2736,9 @@ msgstr "Key must contain at least one alphanumeric character"
 msgid "Key Name"
 msgstr "Key Name"
 
+msgid "Keypair"
+msgstr "Keypair"
+
 msgid "Keypairs"
 msgstr "Keypairs"
 
@@ -2840,6 +2849,9 @@ msgstr "Loading Instances..."
 
 msgid "Loading Internal Networks..."
 msgstr "Loading Internal Networks..."
+
+msgid "Loading Keypairs..."
+msgstr "Loading Keypairs..."
 
 msgid "Loading Lifecycle Configuration..."
 msgstr "Loading Lifecycle Configuration..."
@@ -4290,6 +4302,10 @@ msgstr "Show Metadata"
 msgid "Show more info about secret types"
 msgstr "Show more info about secret types"
 
+#. placeholder {0}: keypairs.length
+msgid "Showing {0} keypairs"
+msgstr "Showing {0} keypairs"
+
 msgid "Showing {displayCount} images"
 msgstr "Showing {displayCount} images"
 
@@ -5469,6 +5485,9 @@ msgstr "You don't have permission to view images in this project. Contact your a
 msgid "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 msgstr "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 
+msgid "You don't have permission to view keypairs in this project. Contact your administrator to grant you the necessary permissions."
+msgstr "You don't have permission to view keypairs in this project. Contact your administrator to grant you the necessary permissions."
+
 msgid "You don't have permission to view snapshots in this project."
 msgstr "You don't have permission to view snapshots in this project."
 
@@ -5477,6 +5496,9 @@ msgstr "You don't have permission to view this flavor's details."
 
 msgid "You don't have permission to view volumes in this project."
 msgstr "You don't have permission to view volumes in this project."
+
+msgid "You have no keypairs"
+msgstr "You have no keypairs"
 
 msgid "Your action is required"
 msgstr "Your action is required"

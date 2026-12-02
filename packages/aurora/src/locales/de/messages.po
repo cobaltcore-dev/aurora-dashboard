@@ -2139,6 +2139,9 @@ msgstr ""
 msgid "Failed to Load Internal Networks"
 msgstr ""
 
+msgid "Failed to Load Keypairs"
+msgstr ""
+
 msgid "Failed to Load Lifecycle Configuration"
 msgstr ""
 
@@ -2300,6 +2303,9 @@ msgstr "False"
 
 msgid "Filter By"
 msgstr "Filtern nach"
+
+msgid "Fingerprint"
+msgstr ""
 
 msgid "Fixed IP Address"
 msgstr "Feste IP-Adresse"
@@ -2730,6 +2736,9 @@ msgstr "Schlüssel muss mindestens ein alphanumerisches Zeichen enthalten"
 msgid "Key Name"
 msgstr ""
 
+msgid "Keypair"
+msgstr ""
+
 msgid "Keypairs"
 msgstr ""
 
@@ -2839,6 +2848,9 @@ msgid "Loading Instances..."
 msgstr ""
 
 msgid "Loading Internal Networks..."
+msgstr ""
+
+msgid "Loading Keypairs..."
 msgstr ""
 
 msgid "Loading Lifecycle Configuration..."
@@ -4290,6 +4302,10 @@ msgstr ""
 msgid "Show more info about secret types"
 msgstr ""
 
+#. placeholder {0}: keypairs.length
+msgid "Showing {0} keypairs"
+msgstr ""
+
 msgid "Showing {displayCount} images"
 msgstr ""
 
@@ -5469,6 +5485,9 @@ msgstr ""
 msgid "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 msgstr ""
 
+msgid "You don't have permission to view keypairs in this project. Contact your administrator to grant you the necessary permissions."
+msgstr ""
+
 msgid "You don't have permission to view snapshots in this project."
 msgstr ""
 
@@ -5476,6 +5495,9 @@ msgid "You don't have permission to view this flavor's details."
 msgstr "Sie haben keine Berechtigung, die Details dieses Flavors anzuzeigen."
 
 msgid "You don't have permission to view volumes in this project."
+msgstr ""
+
+msgid "You have no keypairs"
 msgstr ""
 
 msgid "Your action is required"

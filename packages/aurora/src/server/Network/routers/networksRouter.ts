@@ -26,7 +26,8 @@ import {
   mergeNetworks,
   applySubnetNames,
 } from "../helpers/networkHelpers"
-import { getNetworkService, parseOrThrow } from "../helpers/index"
+import { getNetworkService } from "../helpers/index"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import { requestOrThrow, withQuery, nextPageUrl } from "../helpers/requestHelpers"
 
 const NETWORKS_BASE_URL = "v2.0/networks"

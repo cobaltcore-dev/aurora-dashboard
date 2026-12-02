@@ -74,6 +74,8 @@ function RouteComponent() {
     cards.push({ group: t`Compute`, label: t`Flavors`, to: `${base}/compute/flavors`, service: "flavors" })
   if (serviceIndex["compute"]?.["nova"] && isEnabled("instances"))
     cards.push({ group: t`Compute`, label: t`Instances`, to: `${base}/compute/instances`, service: "instances" })
+  if (serviceIndex["compute"]?.["nova"] && isEnabled("keypairs"))
+    cards.push({ group: t`Compute`, label: t`Keypairs`, to: `${base}/compute/keypairs`, service: "keypairs" })
   if (serviceIndex["network"]) {
     if (isEnabled("networks"))
       cards.push({

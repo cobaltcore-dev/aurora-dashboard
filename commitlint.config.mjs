@@ -18,7 +18,7 @@ export const scopes = [
   "build",
   "config",
   "ci",
-  "clavis",
+  "compute",
   "core",
   "dashboard",
   "kubernetes",

@@ -3,7 +3,7 @@ import { z } from "zod"
 import { SignalOpenstackApiError } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure, projectScopedInputSchema } from "@/server/trpc"
 import { validateOpenstackService } from "@/server/helpers/validateOpenstackService"
-import { parseOrThrow } from "@/server/Network/helpers"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import { loadPolicyEngine } from "@/server/policies"
 import type { AuroraPortalContext } from "@/server/context"
 import {

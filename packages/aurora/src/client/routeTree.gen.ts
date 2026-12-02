@@ -47,6 +47,7 @@ import { Route as AuthProjectsProjectIdComputeImagesImageIdRouteImport } from ".
 import { Route as AuthProjectsProjectIdComputeInstancesIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/instances/index"
 import { Route as AuthProjectsProjectIdComputeInstancesInstanceIdRouteImport } from "./routes/_auth/projects/$projectId/compute/instances/$instanceId"
 import { Route as AuthProjectsProjectIdComputeKeypairsIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/keypairs/index"
+import { Route as AuthProjectsProjectIdComputeKeypairsKeypairNameRouteImport } from "./routes/_auth/projects/$projectId/compute/keypairs/$keypairName"
 import { Route as AuthProjectsProjectIdNetworkFloatingipsIndexRouteImport } from "./routes/_auth/projects/$projectId/network/floatingips/index"
 import { Route as AuthProjectsProjectIdNetworkNetworksIndexRouteImport } from "./routes/_auth/projects/$projectId/network/networks/index"
 import { Route as AuthProjectsProjectIdNetworkPortsIndexRouteImport } from "./routes/_auth/projects/$projectId/network/ports/index"
@@ -292,6 +293,12 @@ const AuthProjectsProjectIdComputeKeypairsIndexRoute =
     path: "/",
     getParentRoute: () => AuthProjectsProjectIdComputeKeypairsRoute,
   } as any)
+const AuthProjectsProjectIdComputeKeypairsKeypairNameRoute =
+  AuthProjectsProjectIdComputeKeypairsKeypairNameRouteImport.update({
+    id: "/$keypairName",
+    path: "/$keypairName",
+    getParentRoute: () => AuthProjectsProjectIdComputeKeypairsRoute,
+  } as any)
 const AuthProjectsProjectIdNetworkFloatingipsIndexRoute =
   AuthProjectsProjectIdNetworkFloatingipsIndexRouteImport.update({
     id: "/",
@@ -487,6 +494,7 @@ export interface FileRoutesByFullPath {
   "/projects/$projectId/compute/flavors/$flavorId": typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   "/projects/$projectId/compute/images/$imageId": typeof AuthProjectsProjectIdComputeImagesImageIdRoute
   "/projects/$projectId/compute/instances/$instanceId": typeof AuthProjectsProjectIdComputeInstancesInstanceIdRoute
+  "/projects/$projectId/compute/keypairs/$keypairName": typeof AuthProjectsProjectIdComputeKeypairsKeypairNameRoute
   "/projects/$projectId/network/ports/$portId": typeof AuthProjectsProjectIdNetworkPortsPortIdRoute
   "/projects/$projectId/network/routers/$routerId": typeof AuthProjectsProjectIdNetworkRoutersRouterIdRoute
   "/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
@@ -532,6 +540,7 @@ export interface FileRoutesByTo {
   "/projects/$projectId/compute/flavors/$flavorId": typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   "/projects/$projectId/compute/images/$imageId": typeof AuthProjectsProjectIdComputeImagesImageIdRoute
   "/projects/$projectId/compute/instances/$instanceId": typeof AuthProjectsProjectIdComputeInstancesInstanceIdRoute
+  "/projects/$projectId/compute/keypairs/$keypairName": typeof AuthProjectsProjectIdComputeKeypairsKeypairNameRoute
   "/projects/$projectId/network/ports/$portId": typeof AuthProjectsProjectIdNetworkPortsPortIdRoute
   "/projects/$projectId/network/routers/$routerId": typeof AuthProjectsProjectIdNetworkRoutersRouterIdRoute
   "/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
@@ -596,6 +605,7 @@ export interface FileRoutesById {
   "/_auth/projects/$projectId/compute/flavors/$flavorId": typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   "/_auth/projects/$projectId/compute/images/$imageId": typeof AuthProjectsProjectIdComputeImagesImageIdRoute
   "/_auth/projects/$projectId/compute/instances/$instanceId": typeof AuthProjectsProjectIdComputeInstancesInstanceIdRoute
+  "/_auth/projects/$projectId/compute/keypairs/$keypairName": typeof AuthProjectsProjectIdComputeKeypairsKeypairNameRoute
   "/_auth/projects/$projectId/network/ports/$portId": typeof AuthProjectsProjectIdNetworkPortsPortIdRoute
   "/_auth/projects/$projectId/network/routers/$routerId": typeof AuthProjectsProjectIdNetworkRoutersRouterIdRoute
   "/_auth/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | "/projects/$projectId/compute/flavors/$flavorId"
     | "/projects/$projectId/compute/images/$imageId"
     | "/projects/$projectId/compute/instances/$instanceId"
+    | "/projects/$projectId/compute/keypairs/$keypairName"
     | "/projects/$projectId/network/ports/$portId"
     | "/projects/$projectId/network/routers/$routerId"
     | "/projects/$projectId/services/$serviceType/$"
@@ -706,6 +717,7 @@ export interface FileRouteTypes {
     | "/projects/$projectId/compute/flavors/$flavorId"
     | "/projects/$projectId/compute/images/$imageId"
     | "/projects/$projectId/compute/instances/$instanceId"
+    | "/projects/$projectId/compute/keypairs/$keypairName"
     | "/projects/$projectId/network/ports/$portId"
     | "/projects/$projectId/network/routers/$routerId"
     | "/projects/$projectId/services/$serviceType/$"
@@ -769,6 +781,7 @@ export interface FileRouteTypes {
     | "/_auth/projects/$projectId/compute/flavors/$flavorId"
     | "/_auth/projects/$projectId/compute/images/$imageId"
     | "/_auth/projects/$projectId/compute/instances/$instanceId"
+    | "/_auth/projects/$projectId/compute/keypairs/$keypairName"
     | "/_auth/projects/$projectId/network/ports/$portId"
     | "/_auth/projects/$projectId/network/routers/$routerId"
     | "/_auth/projects/$projectId/services/$serviceType/$"
@@ -1072,6 +1085,13 @@ declare module "@tanstack/react-router" {
       path: "/"
       fullPath: "/projects/$projectId/compute/keypairs/"
       preLoaderRoute: typeof AuthProjectsProjectIdComputeKeypairsIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdComputeKeypairsRoute
+    }
+    "/_auth/projects/$projectId/compute/keypairs/$keypairName": {
+      id: "/_auth/projects/$projectId/compute/keypairs/$keypairName"
+      path: "/$keypairName"
+      fullPath: "/projects/$projectId/compute/keypairs/$keypairName"
+      preLoaderRoute: typeof AuthProjectsProjectIdComputeKeypairsKeypairNameRouteImport
       parentRoute: typeof AuthProjectsProjectIdComputeKeypairsRoute
     }
     "/_auth/projects/$projectId/network/floatingips/": {
@@ -1558,11 +1578,14 @@ const AuthProjectsProjectIdComputeInstancesRouteWithChildren =
   )
 
 interface AuthProjectsProjectIdComputeKeypairsRouteChildren {
+  AuthProjectsProjectIdComputeKeypairsKeypairNameRoute: typeof AuthProjectsProjectIdComputeKeypairsKeypairNameRoute
   AuthProjectsProjectIdComputeKeypairsIndexRoute: typeof AuthProjectsProjectIdComputeKeypairsIndexRoute
 }
 
 const AuthProjectsProjectIdComputeKeypairsRouteChildren: AuthProjectsProjectIdComputeKeypairsRouteChildren =
   {
+    AuthProjectsProjectIdComputeKeypairsKeypairNameRoute:
+      AuthProjectsProjectIdComputeKeypairsKeypairNameRoute,
     AuthProjectsProjectIdComputeKeypairsIndexRoute:
       AuthProjectsProjectIdComputeKeypairsIndexRoute,
   }
