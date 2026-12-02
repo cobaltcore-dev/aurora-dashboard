@@ -3231,6 +3231,9 @@ msgstr "No instances found"
 msgid "No Internal Networks"
 msgstr "No Internal Networks"
 
+msgid "No Keypairs Found"
+msgstr "No Keypairs Found"
+
 msgid "No Lifecycle Rules Matching the Current Search Criteria."
 msgstr "No Lifecycle Rules Matching the Current Search Criteria."
 
@@ -4800,6 +4803,9 @@ msgstr "There are no instances in this project with the current filters applied.
 msgid "There are no items to display."
 msgstr "There are no items to display."
 
+msgid "There are no keypairs available for this project. Keypairs allow you to securely access instances using SSH."
+msgstr "There are no keypairs available for this project. Keypairs allow you to securely access instances using SSH."
+
 msgid "There Are No Lifecycle Rules for This Bucket"
 msgstr "There Are No Lifecycle Rules for This Bucket"
 
@@ -5495,9 +5501,6 @@ msgstr "You don't have permission to view this flavor's details."
 
 msgid "You don't have permission to view volumes in this project."
 msgstr "You don't have permission to view volumes in this project."
-
-msgid "You have no keypairs"
-msgstr "You have no keypairs"
 
 msgid "Your action is required"
 msgstr "Your action is required"

@@ -3231,6 +3231,9 @@ msgstr ""
 msgid "No Internal Networks"
 msgstr ""
 
+msgid "No Keypairs Found"
+msgstr ""
+
 msgid "No Lifecycle Rules Matching the Current Search Criteria."
 msgstr ""
 
@@ -4800,6 +4803,9 @@ msgstr ""
 msgid "There are no items to display."
 msgstr "Es gibt keine Elemente zum Anzeigen."
 
+msgid "There are no keypairs available for this project. Keypairs allow you to securely access instances using SSH."
+msgstr ""
+
 msgid "There Are No Lifecycle Rules for This Bucket"
 msgstr ""
 
@@ -5494,9 +5500,6 @@ msgid "You don't have permission to view this flavor's details."
 msgstr "Sie haben keine Berechtigung, die Details dieses Flavors anzuzeigen."
 
 msgid "You don't have permission to view volumes in this project."
-msgstr ""
-
-msgid "You have no keypairs"
 msgstr ""
 
 msgid "Your action is required"
