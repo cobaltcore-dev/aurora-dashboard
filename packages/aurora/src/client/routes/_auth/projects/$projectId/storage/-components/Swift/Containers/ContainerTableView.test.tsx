@@ -7,6 +7,7 @@ import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { ContainerTableView } from "./ContainerTableView"
 import type { ContainerSummary } from "@/server/Storage/types/swift"
+import type { SwiftPermissions } from "../hooks/useSwiftPermissions"
 
 // ─── Mock virtualizer ─────────────────────────────────────────────────────────
 // useVirtualizer doesn't work in jsdom (no layout engine), so we render all
@@ -153,6 +154,22 @@ vi.mock("./ConfigureStaticWebsiteModal", () => ({
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
+const ALL_PERMISSIONS: SwiftPermissions = {
+  canCreateContainer: true,
+  canDeleteContainer: true,
+  canEmptyContainer: true,
+  canUpdateContainer: true,
+  canUpdateAcls: true,
+  canCreateObject: true,
+  canDeleteObject: true,
+  canCopyObject: true,
+  canMoveObject: true,
+  canShareObject: true,
+  canUpdateObjectMetadata: true,
+  canCreateFolder: true,
+  canDeleteFolder: true,
+}
+
 const makeContainer = (name: string, overrides: Partial<ContainerSummary> = {}): ContainerSummary => ({
   name,
   count: 10,
@@ -190,6 +207,7 @@ const renderView = ({
   onStaticWebsiteError = vi.fn(),
   selectedContainers = [],
   setSelectedContainers = vi.fn(),
+  permissions = ALL_PERMISSIONS,
 }: {
   containers?: ContainerSummary[]
   createModalOpen?: boolean
@@ -211,6 +229,7 @@ const renderView = ({
   onStaticWebsiteError?: (containerName: string, errorMessage: string) => void
   selectedContainers?: string[]
   setSelectedContainers?: (containers: string[]) => void
+  permissions?: SwiftPermissions
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -236,6 +255,7 @@ const renderView = ({
           onStaticWebsiteError={onStaticWebsiteError}
           selectedContainers={selectedContainers}
           setSelectedContainers={setSelectedContainers}
+          permissions={permissions}
         />
       </PortalProvider>
     </I18nProvider>

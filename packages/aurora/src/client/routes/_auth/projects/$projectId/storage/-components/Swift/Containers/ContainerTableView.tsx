@@ -19,6 +19,7 @@ import { ContainerSummary } from "@/server/Storage/types/swift"
 import { formatBytesBinary } from "@/client/utils/formatBytes"
 import { formatSwiftDate } from "@/client/utils/formatSwiftDate"
 import { useVirtualizedTableBody } from "@/client/hooks/useVirtualizedTableBody"
+import type { SwiftPermissions } from "../hooks/useSwiftPermissions"
 import { CreateContainerModal } from "./CreateContainerModal"
 import { EmptyContainerModal } from "./EmptyContainerModal"
 import { DeleteContainerModal } from "./DeleteContainerModal"
@@ -50,6 +51,7 @@ interface ContainerTableViewProps {
   onStaticWebsiteError: (containerName: string, errorMessage: string) => void
   selectedContainers: string[]
   setSelectedContainers: (containers: string[]) => void
+  permissions: SwiftPermissions
   // When false, the row-selection column (header checkbox + per-row checkboxes)
   // is dropped entirely and the grid renders one fewer column. Defaults to true
   // so existing callers that don't pass it keep the selectable layout.
@@ -79,6 +81,7 @@ export const ContainerTableView = ({
   onStaticWebsiteError,
   selectedContainers,
   setSelectedContainers,
+  permissions,
   hasAnyBulkAction = true,
 }: ContainerTableViewProps) => {
   const { projectId, provider, storageType } = useParams({
@@ -261,37 +264,51 @@ export const ContainerTableView = ({
                         />
                       </PopupMenuToggle>
                       <PopupMenuOptions>
-                        <PopupMenuItem
-                          label={t`Manage Access`}
-                          onClick={() => setAccessControlModalContainer(container)}
-                          data-testid={`access-control-action-${container.name}`}
-                        />
-                        <PopupMenuItem
-                          label={t`Edit/Preview Metadata`}
-                          onClick={() => setPropertiesModalContainer(container)}
-                          data-testid={`properties-action-${container.name}`}
-                        />
-                        <PopupMenuItem
-                          label={t`Configure Versioning`}
-                          onClick={() => setVersioningModalContainer(container)}
-                          data-testid={`versioning-action-${container.name}`}
-                        />
-                        <PopupMenuItem
-                          label={t`Configure Static Website`}
-                          onClick={() => setStaticWebsiteModalContainer(container)}
-                          data-testid={`static-website-action-${container.name}`}
-                        />
-                        <PopupMenuItem
-                          label={t`Empty Container`}
-                          onClick={() => setEmptyModalContainer(container)}
-                          data-testid={`empty-action-${container.name}`}
-                        />
-                        <PopupMenuSectionSeparator />
-                        <PopupMenuItem
-                          label={t`Delete Container`}
-                          onClick={() => setDeleteModalContainer(container)}
-                          data-testid={`delete-action-${container.name}`}
-                        />
+                        {permissions.canUpdateAcls && (
+                          <PopupMenuItem
+                            label={t`Manage Access`}
+                            onClick={() => setAccessControlModalContainer(container)}
+                            data-testid={`access-control-action-${container.name}`}
+                          />
+                        )}
+                        {permissions.canUpdateContainer && (
+                          <PopupMenuItem
+                            label={t`Edit/Preview Metadata`}
+                            onClick={() => setPropertiesModalContainer(container)}
+                            data-testid={`properties-action-${container.name}`}
+                          />
+                        )}
+                        {permissions.canUpdateContainer && (
+                          <PopupMenuItem
+                            label={t`Configure Versioning`}
+                            onClick={() => setVersioningModalContainer(container)}
+                            data-testid={`versioning-action-${container.name}`}
+                          />
+                        )}
+                        {permissions.canUpdateContainer && (
+                          <PopupMenuItem
+                            label={t`Configure Static Website`}
+                            onClick={() => setStaticWebsiteModalContainer(container)}
+                            data-testid={`static-website-action-${container.name}`}
+                          />
+                        )}
+                        {permissions.canEmptyContainer && (
+                          <PopupMenuItem
+                            label={t`Empty Container`}
+                            onClick={() => setEmptyModalContainer(container)}
+                            data-testid={`empty-action-${container.name}`}
+                          />
+                        )}
+                        {permissions.canDeleteContainer && (
+                          <>
+                            <PopupMenuSectionSeparator />
+                            <PopupMenuItem
+                              label={t`Delete Container`}
+                              onClick={() => setDeleteModalContainer(container)}
+                              data-testid={`delete-action-${container.name}`}
+                            />
+                          </>
+                        )}
                       </PopupMenuOptions>
                     </PopupMenu>
                   </DataGridCell>

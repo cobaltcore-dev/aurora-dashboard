@@ -7,6 +7,7 @@ import { trpcReact } from "@/client/trpcClient"
 import type { ContainerSummary } from "@/server/Storage/types/swift"
 import type { ContainerProbe } from "../../utils/containerExistence"
 import { ContainerHeaderActions, type ContainerModalType } from "./ContainerHeaderActions"
+import { useSwiftPermissions } from "../hooks/useSwiftPermissions"
 import { ManageContainerAccessModal } from "./ManageContainerAccessModal"
 import { EditContainerMetadataModal } from "./EditContainerMetadataModal"
 import { ConfigureVersioningModal } from "./ConfigureVersioningModal"
@@ -48,6 +49,8 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
 
   const [activeModal, setActiveModal] = useState<ContainerModalType | null>(null)
   const closeModal = () => setActiveModal(null)
+
+  const { permissions } = useSwiftPermissions(projectId)
 
   const { containerInfo: seededContainerInfo, fetchedAt } = (useLoaderData({ strict: false }) ??
     {}) as Partial<ContainerProbe>
@@ -144,7 +147,7 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
       <ContentHeader
         title={containerName}
         projectId={projectId}
-        actions={container ? <ContainerHeaderActions onOpenModal={setActiveModal} /> : null}
+        actions={container ? <ContainerHeaderActions permissions={permissions} onOpenModal={setActiveModal} /> : null}
       />
 
       {containerInfoError && (

@@ -461,6 +461,7 @@ export const SwiftContainers = () => {
         onStaticWebsiteError={handleStaticWebsiteError}
         selectedContainers={selectedContainers}
         setSelectedContainers={setSelectedContainers}
+        permissions={permissions}
         hasAnyBulkAction={hasAnyBulkAction}
       />
 
