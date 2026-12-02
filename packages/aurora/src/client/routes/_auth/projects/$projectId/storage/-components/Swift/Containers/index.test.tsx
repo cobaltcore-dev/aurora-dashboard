@@ -38,6 +38,17 @@ let trpcState = {
   serviceInfo: undefined as { swift?: { max_container_name_length?: number } } | undefined,
 }
 
+// Permission results indexed to match PERMISSION_MAP key order in useSwiftPermissions:
+//   0 canCreateContainer, 1 canDeleteContainer, 2 canEmptyContainer, 3 canUpdateContainer,
+//   4 canUpdateAcls, 5 canCreateObject, 6 canDeleteObject, 7 canCopyObject,
+//   8 canMoveObject, 9 canShareObject, 10 canUpdateObjectMetadata,
+//   11 canCreateFolder, 12 canDeleteFolder
+let permissionsState: { results: boolean[] | null; isLoading: boolean; isError: boolean } = {
+  results: Array(13).fill(true),
+  isLoading: false,
+  isError: false,
+}
+
 // createContainer mutation mock (used by CreateContainerModal rendered inside ContainerListView)
 const mockMutate = vi.fn()
 const mockReset = vi.fn()
@@ -115,6 +126,13 @@ vi.mock("@/client/trpcClient", () => ({
       },
     }),
     storage: {
+      canUser: {
+        useQuery: (_args: unknown, opts: { select?: (data: boolean[]) => unknown; enabled?: boolean }) => {
+          const raw = permissionsState.results
+          const data = raw != null && opts?.select ? opts.select(raw) : (raw ?? undefined)
+          return { data, isLoading: permissionsState.isLoading, isError: permissionsState.isError }
+        },
+      },
       swift: {
         listContainers: {
           useQuery: () => ({
@@ -377,6 +395,7 @@ describe("SwiftContainers (List)", () => {
       accountInfo: undefined,
       serviceInfo: undefined,
     }
+    permissionsState = { results: Array(13).fill(true), isLoading: false, isError: false }
     await act(async () => {
       i18n.activate("en")
     })
@@ -938,6 +957,38 @@ describe("SwiftContainers (List)", () => {
           })
         )
       })
+    })
+  })
+
+  describe("Permission gating", () => {
+    test("hides the Create Container button when canCreateContainer is false", () => {
+      permissionsState.results = Array.from({ length: 13 }, (_, i) => i !== 0)
+      renderList()
+      expect(screen.queryByRole("button", { name: /Create Container/i })).not.toBeInTheDocument()
+    })
+
+    test("shows the Create Container button when canCreateContainer is true", () => {
+      renderList()
+      expect(screen.getByRole("button", { name: /Create Container/i })).toBeInTheDocument()
+    })
+
+    test("hides the bulk Actions controls when canEmptyContainer is false", () => {
+      permissionsState.results = Array.from({ length: 13 }, (_, i) => i !== 2)
+      renderList()
+      expect(screen.queryByRole("button", { name: /^Actions/ })).not.toBeInTheDocument()
+    })
+
+    test("shows the bulk Actions controls when canEmptyContainer is true", () => {
+      renderList()
+      expect(screen.getByRole("button", { name: /^Actions/ })).toBeInTheDocument()
+    })
+
+    test("hides both gated controls while permissions are loading (fail-closed)", () => {
+      permissionsState.results = null
+      permissionsState.isLoading = true
+      renderList()
+      expect(screen.queryByRole("button", { name: /Create Container/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /^Actions/ })).not.toBeInTheDocument()
     })
   })
 })
