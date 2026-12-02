@@ -7,5 +7,5 @@ Rules for spacing. IDs are stable; the `[scope: …]` tag is migration metadata 
   - `2rem` between related containers or groups
   - `1rem` within a group
   - `0.5rem` between a section heading and its content
-- **SPACE-3** `[scope: aurora]` Horizontal spacing (optical): related elements such as filter pills use `gap-2`; button groups use `gap-6`. Use larger gaps only; the optical total is what counts.
+- **SPACE-3** `[scope: aurora]` Horizontal spacing (optical): related elements such as filter pills use `gap-2`; the optical total is what counts.
 - **SPACE-4** `[scope: aurora]` Long text must wrap or truncate and must never break the layout or overflow its container — this applies inside modals and detail lists too. A value that breaks the structure or violates the spacing is a defect.
