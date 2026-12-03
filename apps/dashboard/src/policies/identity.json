@@ -1,0 +1,5 @@
+{
+  "admin_required": "role:admin or is_admin:1",
+  "identity:list_role_assignments": "rule:admin_required or (role:reader and system_scope:all) or (role:reader and domain_id:%(target.domain_id)s and not None:%(target.domain_id)s)",
+  "identity:list_roles": "rule:admin_required or (role:reader and system_scope:all) or (role:manager and not domain_id:None)"
+}

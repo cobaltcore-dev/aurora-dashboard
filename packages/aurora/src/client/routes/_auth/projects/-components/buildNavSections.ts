@@ -208,6 +208,21 @@ export function buildNavSections(
                 },
               ]
             : []),
+          ...(availableServices.some((service) => service.type === "identity") && isEnabled("role-assignments")
+            ? [
+                {
+                  service: "role-assignments",
+                  label: t`Project Role Assignments`,
+                  navigate: (nav: NavigateFn) =>
+                    nav({
+                      to: "/projects/$projectId/authorization/role-assignments",
+                      params: { projectId },
+                      search: { tab: "users", search: "", roleIds: [], page: 1 },
+                    }),
+                  params: { projectId },
+                },
+              ]
+            : []),
         ],
       },
     ],

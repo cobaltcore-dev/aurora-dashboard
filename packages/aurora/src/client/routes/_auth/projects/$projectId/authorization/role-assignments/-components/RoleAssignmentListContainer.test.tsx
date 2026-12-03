@@ -1,0 +1,237 @@
+import { act, fireEvent, render, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { TRPCClientError } from "@trpc/client"
+import { i18n } from "@lingui/core"
+import { I18nProvider } from "@lingui/react"
+import { PortalProvider } from "@cloudoperators/juno-ui-components"
+import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
+import type { RoleAssignmentSearch } from "../-roleAssignmentSearch"
+import { RoleAssignmentListContainer } from "./RoleAssignmentListContainer"
+
+const { listQuery, permissionQuery, refetch } = vi.hoisted(() => ({
+  listQuery: vi.fn(),
+  permissionQuery: vi.fn(),
+  refetch: vi.fn(),
+}))
+vi.mock("@/client/trpcClient", () => ({
+  trpcReact: { roleAssignments: { list: { useSuspenseQuery: listQuery }, canUser: { useQuery: permissionQuery } } },
+}))
+
+const result = (): RoleAssignmentListResult => ({
+  rows: [
+    {
+      id: "alice-id",
+      name: "Alice",
+      roles: [
+        {
+          id: "reader",
+          name: "Reader",
+          sources: [
+            { kind: "direct", incomplete: false },
+            { kind: "group", groupId: "team-id", groupName: "Team", incomplete: false },
+          ],
+        },
+      ],
+    },
+  ],
+  roleOptions: [{ id: "reader", name: "Reader" }],
+  complete: true,
+  totalCount: 1,
+  loadedCount: 1,
+  filteredCount: 1,
+  page: 1,
+  pageCount: 1,
+  issues: [],
+})
+
+const search = (overrides: Partial<RoleAssignmentSearch> = {}): RoleAssignmentSearch => ({
+  tab: "users",
+  search: "",
+  roleIds: [],
+  page: 1,
+  ...overrides,
+})
+
+function setup(state = search()) {
+  const onSearchChange = vi.fn()
+  const view = (params: RoleAssignmentSearch) => (
+    <I18nProvider i18n={i18n}>
+      <PortalProvider>
+        <RoleAssignmentListContainer projectId="p" search={params} onSearchChange={onSearchChange} />
+      </PortalProvider>
+    </I18nProvider>
+  )
+  const rendered = render(view(state))
+  return { onSearchChange, ...rendered, update: (next: RoleAssignmentSearch) => rendered.rerender(view(next)) }
+}
+
+describe("role assignment lists", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    permissionQuery.mockReturnValue({ data: [true, true], isLoading: false, isError: false })
+    listQuery.mockReturnValue([result(), { refetch, isFetching: false, isError: false }])
+  })
+  it("renders three dataset tabs, names, IDs and role counts without write or copy controls", () => {
+    setup()
+    for (const tab of ["Users", "Groups", "Roles"]) expect(screen.getByText(tab)).toBeInTheDocument()
+    expect(screen.getByText("Alice")).toBeInTheDocument()
+    expect(screen.getByText("alice-id")).toBeInTheDocument()
+    expect(screen.getByText("Role Count")).toBeInTheDocument()
+    expect(screen.getByText("1")).toBeInTheDocument()
+    expect(screen.queryByText("Direct")).not.toBeInTheDocument()
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /create|delete|grant|revoke|copy/i })).not.toBeInTheDocument()
+  })
+  it("keeps the tabs visible while the dataset suspends", () => {
+    listQuery.mockImplementation(() => {
+      throw new Promise(() => {})
+    })
+    setup()
+    expect(screen.getByText("Groups")).toBeInTheDocument()
+    expect(screen.getByText("Loading Role Assignments")).toBeInTheDocument()
+  })
+  it("requests actual data even when the advisory check cannot confirm access", () => {
+    permissionQuery.mockReturnValue({ data: [false, false], isLoading: false, isError: false })
+    setup()
+    expect(screen.queryByText(/local permission check could not confirm access/)).not.toBeInTheDocument()
+    expect(listQuery).toHaveBeenCalled()
+    expect(screen.getByText("Alice")).toBeInTheDocument()
+  })
+  it("switches datasets and resets list-specific search and pagination", () => {
+    const { onSearchChange } = setup(search({ search: "Alice", roleIds: ["reader"], page: 1 }))
+    fireEvent.click(screen.getByText("Groups"))
+    expect(onSearchChange).toHaveBeenCalledWith(search({ tab: "groups" }))
+  })
+  it("debounces search into URL state and follows external navigation", async () => {
+    vi.useFakeTimers()
+    try {
+      const { onSearchChange, update } = setup()
+      fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), { target: { value: "Bob" } })
+      expect(onSearchChange).not.toHaveBeenCalled()
+      await act(async () => {
+        vi.advanceTimersByTime(500)
+      })
+      expect(onSearchChange).toHaveBeenCalledWith(search({ search: "Bob" }))
+      update(search({ search: "Alice" }))
+      expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("Alice")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it("shows distinct filtered-empty and incomplete states", () => {
+    listQuery.mockReturnValue([
+      { ...result(), rows: [], filteredCount: 0, totalCount: 0 },
+      { refetch, isFetching: false },
+    ])
+    const view = setup(search({ search: "nobody" }))
+    expect(screen.getByText("No Matching Records")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Clear All" }))
+    expect(view.onSearchChange).toHaveBeenCalledWith(search())
+    view.unmount()
+    listQuery.mockReturnValue([
+      {
+        ...result(),
+        rows: [],
+        complete: false,
+        totalCount: undefined,
+        filteredCount: 0,
+        issues: ["collection-incomplete"],
+      },
+      { refetch, isFetching: false },
+    ])
+    setup()
+    expect(screen.getByText("No Records Loaded")).toBeInTheDocument()
+    expect(screen.getByText(/Total Unknown/)).toBeInTheDocument()
+    expect(screen.queryByText("No Records Found")).not.toBeInTheDocument()
+  })
+  it("has no refresh button and does not configure polling or focus refetch", () => {
+    setup()
+    expect(screen.queryByRole("button", { name: "Refresh" })).not.toBeInTheDocument()
+    expect(refetch).not.toHaveBeenCalled()
+    expect(listQuery.mock.calls[0][1]).toMatchObject({ refetchOnWindowFocus: false, refetchOnReconnect: false })
+    expect(listQuery.mock.calls[0][1].refetchInterval).toBeUndefined()
+  })
+  it("hides exact counts and labels stale data after a refresh failure", () => {
+    listQuery.mockReturnValue([result(), { refetch, isFetching: false, isError: true }])
+    setup()
+    expect(screen.getByText(/Refreshing failed/)).toBeInTheDocument()
+    expect(screen.queryByText("1 Items")).not.toBeInTheDocument()
+    expect(screen.getByText("Alice")).toBeInTheDocument()
+  })
+  it("keeps the last successful fetch time visible during background refresh", () => {
+    listQuery.mockReturnValue([
+      result(),
+      { refetch, isFetching: true, isError: false, dataUpdatedAt: Date.now() - 60_000 },
+    ])
+    setup()
+    expect(screen.getByText(/Last Updated/)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Refresh" })).not.toBeInTheDocument()
+  })
+  it("provides German labels for the new feature", () => {
+    i18n.activate("de")
+    setup()
+    expect(screen.getByText("Benutzer")).toBeInTheDocument()
+    expect(screen.getByText("Gruppen")).toBeInTheDocument()
+    expect(screen.getByText("Rollen")).toBeInTheDocument()
+    i18n.activate("en")
+  })
+  it("does not add assignment filters to the role catalog", () => {
+    setup(search({ tab: "roles" }))
+    expect(screen.getByRole("searchbox", { name: "Search" })).toBeInTheDocument()
+    expect(screen.queryByText("Filter By")).not.toBeInTheDocument()
+    expect(screen.queryByText("Role Count")).not.toBeInTheDocument()
+  })
+  it.each(["users", "groups", "roles"] as const)(
+    "uses Juno's default Search placeholder without an extra label in %s",
+    (tab) => {
+      setup(search({ tab }))
+      expect(screen.getByPlaceholderText("Search…")).toBeInTheDocument()
+      expect(screen.queryByText("Search by Name or ID")).not.toBeInTheDocument()
+      expect(screen.queryByText("Search", { selector: "label" })).not.toBeInTheDocument()
+    }
+  )
+  it("sends role catalog free-text search to the BFF without assignment filters", () => {
+    setup(search({ tab: "roles", search: "reader", roleIds: ["ignored"], page: 1 }))
+    expect(listQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ dataset: "roles", search: "reader", roleIds: [] }),
+      expect.anything()
+    )
+    expect(screen.queryByText("ignored")).not.toBeInTheDocument()
+  })
+  it("hides cached records after read access is denied and supports retry", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      const error = Object.assign(TRPCClientError.from(new Error("private upstream message")), {
+        data: { code: "FORBIDDEN" },
+      })
+      listQuery.mockReturnValue([result(), { refetch, isFetching: false, isError: true, error }])
+      setup()
+      expect(screen.getByText("Access Denied")).toBeInTheDocument()
+      expect(screen.queryByText("Alice")).not.toBeInTheDocument()
+      expect(screen.queryByText("private upstream message")).not.toBeInTheDocument()
+      expect(screen.getByText("Groups")).toBeInTheDocument()
+      listQuery.mockReturnValue([result(), { refetch, isFetching: false, isError: false }])
+      fireEvent.click(screen.getByRole("button", { name: "Try Again" }))
+      expect(screen.getByText("Alice")).toBeInTheDocument()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+  it("shows a safe upstream HTTP status when the Identity read fails", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      const error = Object.assign(TRPCClientError.from(new Error("Identity read request failed (HTTP 503).")), {
+        data: { code: "INTERNAL_SERVER_ERROR" },
+      })
+      listQuery.mockImplementation(() => {
+        throw error
+      })
+      setup()
+      expect(screen.getByText("503")).toBeInTheDocument()
+      expect(screen.getByText("Failed to Load Role Assignments")).toBeInTheDocument()
+      expect(screen.getByText("Groups")).toBeInTheDocument()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+})

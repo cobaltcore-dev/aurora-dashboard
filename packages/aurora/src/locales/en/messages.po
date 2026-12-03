@@ -131,6 +131,12 @@ msgstr "{count, plural, one {Failed to Delete Lifecycle Rule} other {Failed to D
 msgid "{count, plural, one {Lifecycle Rule Deleted} other {Lifecycle Rules Deleted}}"
 msgstr "{count, plural, one {Lifecycle Rule Deleted} other {Lifecycle Rules Deleted}}"
 
+msgid "{count} Items"
+msgstr "{count} Items"
+
+msgid "{count} Matching Items Loaded; Total Unknown"
+msgstr "{count} Matching Items Loaded; Total Unknown"
+
 msgid "{customMinutes} minutes"
 msgstr "{customMinutes} minutes"
 
@@ -197,6 +203,9 @@ msgstr "{numberDeleted} objects were permanently deleted."
 
 msgid "{percent}%"
 msgstr "{percent}%"
+
+msgid "{roleCount} Loaded"
+msgstr "{roleCount} Loaded"
 
 msgid "{ruleCount, plural, one {Delete CORS Rule} other {Delete CORS Rules}}"
 msgstr "{ruleCount, plural, one {Delete CORS Rule} other {Delete CORS Rules}}"
@@ -879,6 +888,12 @@ msgstr "CIDR"
 msgid "Clear all"
 msgstr "Clear all"
 
+msgid "Clear All"
+msgstr "Clear All"
+
+msgid "Clear search and filters to see available records."
+msgstr "Clear search and filters to see available records."
+
 msgid "Click \"Add Property\" to create one."
 msgstr "Click \"Add Property\" to create one."
 
@@ -1539,6 +1554,15 @@ msgstr "DHCP"
 msgid "DHCP agent"
 msgstr "DHCP agent"
 
+msgid "Direct Project Grant"
+msgstr "Direct Project Grant"
+
+msgid "Direct Project Roles"
+msgstr "Direct Project Roles"
+
+msgid "Direct Role Count"
+msgstr "Direct Role Count"
+
 msgid "Direction"
 msgstr "Direction"
 
@@ -2130,6 +2154,9 @@ msgstr "Failed to Load Floating IP"
 msgid "Failed to Load Floating IPs"
 msgstr "Failed to Load Floating IPs"
 
+msgid "Failed to Load Group Details"
+msgstr "Failed to Load Group Details"
+
 msgid "Failed to Load Images"
 msgstr "Failed to Load Images"
 
@@ -2175,6 +2202,9 @@ msgstr "Failed to Load Policy"
 msgid "Failed to Load Ports"
 msgstr "Failed to Load Ports"
 
+msgid "Failed to Load Role Assignments"
+msgstr "Failed to Load Role Assignments"
+
 msgid "Failed to Load Routers"
 msgstr "Failed to Load Routers"
 
@@ -2195,6 +2225,9 @@ msgstr "Failed to Load Snapshots"
 
 msgid "Failed to Load Subnets"
 msgstr "Failed to Load Subnets"
+
+msgid "Failed to Load User Details"
+msgstr "Failed to Load User Details"
 
 msgid "Failed to Load Versions"
 msgstr "Failed to Load Versions"
@@ -2451,6 +2484,12 @@ msgstr "For <0>dynamic</0> and <1>static large objects</1> only the manifests ar
 msgid "For more details, have a look at the <0>documentation</0>."
 msgstr "For more details, have a look at the <0>documentation</0>."
 
+msgid "From Domain {originDomainId}"
+msgstr "From Domain {originDomainId}"
+
+msgid "From Project {originProjectId}"
+msgstr "From Project {originProjectId}"
+
 msgid "Full Path"
 msgstr "Full Path"
 
@@ -2463,6 +2502,9 @@ msgstr "Gateway IP"
 msgid "General"
 msgstr "General"
 
+msgid "General Group Data"
+msgstr "General Group Data"
+
 msgid "General Image Data"
 msgstr "General Image Data"
 
@@ -2471,6 +2513,9 @@ msgstr "General Information"
 
 msgid "General Instance Data"
 msgstr "General Instance Data"
+
+msgid "General User Data"
+msgstr "General User Data"
 
 msgid "Generate Temporary URL"
 msgstr "Generate Temporary URL"
@@ -2504,6 +2549,24 @@ msgstr "Grant access to a user from a different project."
 
 msgid "Grant access to all users from that project."
 msgstr "Grant access to all users from that project."
+
+msgid "Group Details"
+msgstr "Group Details"
+
+msgid "Group Details Access Denied"
+msgstr "Group Details Access Denied"
+
+msgid "Group Details Unavailable"
+msgstr "Group Details Unavailable"
+
+msgid "Group Not Found"
+msgstr "Group Not Found"
+
+msgid "Group-Based"
+msgstr "Group-Based"
+
+msgid "Groups"
+msgstr "Groups"
 
 msgid "Hardware Specifications"
 msgstr "Hardware Specifications"
@@ -2625,6 +2688,12 @@ msgstr "Images Deactivated"
 msgid "Images Deleted"
 msgstr "Images Deleted"
 
+msgid "Implied"
+msgstr "Implied"
+
+msgid "Implied by Role {priorRoleId}"
+msgstr "Implied by Role {priorRoleId}"
+
 msgid "Index document"
 msgstr "Index document"
 
@@ -2633,6 +2702,9 @@ msgstr "Ingress"
 
 msgid "Ingress: traffic coming in to the instances. Egress: traffic going out of them."
 msgstr "Ingress: traffic coming in to the instances. Egress: traffic going out of them."
+
+msgid "Inherited"
+msgstr "Inherited"
 
 msgid "Inside a project, objects are stored in containers. Containers are where you define access permissions and quotas."
 msgstr "Inside a project, objects are stored in containers. Containers are where you define access permissions and quotas."
@@ -2730,6 +2802,12 @@ msgstr "Key must contain at least one alphanumeric character"
 msgid "Key Name"
 msgstr "Key Name"
 
+msgid "Keystone denied the direct-assignment read. Available effective assignments remain visible."
+msgstr "Keystone denied the direct-assignment read. Available effective assignments remain visible."
+
+msgid "Keystone denied the effective-assignment read. Available direct assignments remain visible."
+msgstr "Keystone denied the effective-assignment read. Available direct assignments remain visible."
+
 msgid "Last modified"
 msgstr "Last modified"
 
@@ -2738,6 +2816,9 @@ msgstr "Last Modified"
 
 msgid "Last update: {lastUpdated}"
 msgstr "Last update: {lastUpdated}"
+
+msgid "Last Updated {lastUpdated}"
+msgstr "Last Updated {lastUpdated}"
 
 msgid "Last updated: {formattedDate}"
 msgstr "Last updated: {formattedDate}"
@@ -2823,6 +2904,9 @@ msgstr "Loading Floating IP Details..."
 msgid "Loading Floating IPs..."
 msgstr "Loading Floating IPs..."
 
+msgid "Loading Group Details"
+msgstr "Loading Group Details"
+
 msgid "Loading Image Details..."
 msgstr "Loading Image Details..."
 
@@ -2892,6 +2976,9 @@ msgstr "Loading preview..."
 msgid "Loading Preview..."
 msgstr "Loading Preview..."
 
+msgid "Loading Role Assignments"
+msgstr "Loading Role Assignments"
+
 msgid "Loading Router Details..."
 msgstr "Loading Router Details..."
 
@@ -2915,6 +3002,9 @@ msgstr "Loading Snapshots..."
 
 msgid "Loading Subnets..."
 msgstr "Loading Subnets..."
+
+msgid "Loading User Details"
+msgstr "Loading User Details"
 
 msgid "Loading Versions..."
 msgstr "Loading Versions..."
@@ -3195,6 +3285,9 @@ msgstr "No custom metadata. Click \"Add Property\" to create one."
 msgid "No custom properties defined"
 msgstr "No custom properties defined"
 
+msgid "No Direct Project Roles"
+msgstr "No Direct Project Roles"
+
 msgid "No External Gateway"
 msgstr "No External Gateway"
 
@@ -3218,6 +3311,9 @@ msgstr "No Internal Networks"
 
 msgid "No Lifecycle Rules Matching the Current Search Criteria."
 msgstr "No Lifecycle Rules Matching the Current Search Criteria."
+
+msgid "No Matching Records"
+msgstr "No Matching Records"
 
 msgid "No Metadata Properties Found"
 msgstr "No Metadata Properties Found"
@@ -3276,6 +3372,9 @@ msgstr "No project access configured."
 msgid "No project access configured. Click \"Add Project\" to grant access."
 msgstr "No project access configured. Click \"Add Project\" to grant access."
 
+msgid "No Project Roles"
+msgstr "No Project Roles"
+
 msgid "No project selected"
 msgstr "No project selected"
 
@@ -3290,6 +3389,12 @@ msgstr "No RBAC Policies Found"
 
 msgid "No RBAC policies match your search. Clear the search to view all RBAC policies."
 msgstr "No RBAC policies match your search. Clear the search to view all RBAC policies."
+
+msgid "No Records Found"
+msgstr "No Records Found"
+
+msgid "No Records Loaded"
+msgstr "No Records Loaded"
 
 msgid "No routers are attached to this network."
 msgstr "No routers are attached to this network."
@@ -3717,6 +3822,18 @@ msgstr "Project Not Found"
 msgid "Project not found."
 msgstr "Project not found."
 
+msgid "Project Role Assignment Lists"
+msgstr "Project Role Assignment Lists"
+
+msgid "Project Role Assignments"
+msgstr "Project Role Assignments"
+
+msgid "Project Role Count"
+msgstr "Project Role Count"
+
+msgid "Project Roles"
+msgstr "Project Roles"
+
 msgid "Projects"
 msgstr "Projects"
 
@@ -3819,6 +3936,9 @@ msgstr "Read ACLs — Preview"
 msgid "Reference"
 msgstr "Reference"
 
+msgid "Refreshing failed. The displayed records are from the previous successful request."
+msgstr "Refreshing failed. The displayed records are from the previous successful request."
+
 msgid "Region"
 msgstr "Region"
 
@@ -3890,6 +4010,15 @@ msgstr "Reveal"
 
 msgid "Reveal Payload"
 msgstr "Reveal Payload"
+
+msgid "Role"
+msgstr "Role"
+
+msgid "Role Count"
+msgstr "Role Count"
+
+msgid "Roles"
+msgstr "Roles"
 
 msgid "Root"
 msgstr "Root"
@@ -3995,6 +4124,9 @@ msgstr "Schedule Deletion"
 
 msgid "Scope"
 msgstr "Scope"
+
+msgid "Search"
+msgstr "Search"
 
 msgid "Search buckets..."
 msgstr "Search buckets..."
@@ -4287,6 +4419,9 @@ msgstr "Show Metadata"
 msgid "Show more info about secret types"
 msgstr "Show more info about secret types"
 
+msgid "Showing {count} of {total} Items"
+msgstr "Showing {count} of {total} Items"
+
 msgid "Showing {displayCount} images"
 msgstr "Showing {displayCount} images"
 
@@ -4409,6 +4544,9 @@ msgstr "Sort By"
 
 msgid "Source"
 msgstr "Source"
+
+msgid "Source Information Incomplete"
+msgstr "Source Information Incomplete"
 
 msgid "Source snapshot"
 msgstr "Source snapshot"
@@ -4569,6 +4707,12 @@ msgstr "The application configuration could not be loaded. Some services and fea
 msgid "The bucket could not be created. Try again or choose a different name."
 msgstr "The bucket could not be created. Try again or choose a different name."
 
+msgid "The collection is incomplete or its completeness is unknown. Search and filters apply only to the loaded records. Counts are not complete totals."
+msgstr "The collection is incomplete or its completeness is unknown. Search and filters apply only to the loaded records. Counts are not complete totals."
+
+msgid "The collection is incomplete. This does not establish that no assignments exist."
+msgstr "The collection is incomplete. This does not establish that no assignments exist."
+
 msgid "The compute service is currently unavailable for this project. Please try again later."
 msgstr "The compute service is currently unavailable for this project. Please try again later."
 
@@ -4586,6 +4730,9 @@ msgstr "The container's settings could not be applied."
 
 msgid "The CORS configuration has changed. Please refresh and try again."
 msgstr "The CORS configuration has changed. Please refresh and try again."
+
+msgid "The direct-role collection is incomplete. Only loaded grants are shown."
+msgstr "The direct-role collection is incomplete. Only loaded grants are shown."
 
 msgid "The encoding used for the payload. Currently only base64 is supported."
 msgstr "The encoding used for the payload. Currently only base64 is supported."
@@ -4616,6 +4763,12 @@ msgstr "The flavor or tenant could not be found. Please verify they exist."
 
 msgid "The folder could not be created. Try again."
 msgstr "The folder could not be created. Try again."
+
+msgid "The group detail lookup failed. Available project-assignment information remains visible."
+msgstr "The group detail lookup failed. Available project-assignment information remains visible."
+
+msgid "The group is missing or is not related to this project."
+msgstr "The group is missing or is not related to this project."
 
 msgid "The ID of the network associated with the floating IP."
 msgstr "The ID of the network associated with the floating IP."
@@ -4683,6 +4836,15 @@ msgstr "The port could not be loaded. Try again."
 msgid "The project you are looking for doesn't exist or you don't have access to it."
 msgstr "The project you are looking for doesn't exist or you don't have access to it."
 
+msgid "The project-role collection is incomplete. Only loaded roles are shown."
+msgstr "The project-role collection is incomplete. Only loaded roles are shown."
+
+msgid "The request could not be completed. Try again."
+msgstr "The request could not be completed. Try again."
+
+msgid "The request failed. Previously loaded identity data is still displayed."
+msgstr "The request failed. Previously loaded identity data is still displayed."
+
 msgid "The requested flavor could not be found. It may have been deleted or you may not have access to it."
 msgstr "The requested flavor could not be found. It may have been deleted or you may not have access to it."
 
@@ -4749,6 +4911,12 @@ msgstr "The text must match \"detach\" in lowercase."
 msgid "The text must match \"release\" in lowercase."
 msgstr "The text must match \"release\" in lowercase."
 
+msgid "The user detail lookup failed. Available project-assignment information remains visible."
+msgstr "The user detail lookup failed. Available project-assignment information remains visible."
+
+msgid "The user is missing or is not related to this project."
+msgstr "The user is missing or is not related to this project."
+
 msgid "There are {bucketsCount} buckets, start typing to search"
 msgstr "There are {bucketsCount} buckets, start typing to search"
 
@@ -4799,6 +4967,9 @@ msgstr "There are no ports on this network."
 
 msgid "There are no RBAC Policy items to display for this Security Group."
 msgstr "There are no RBAC Policy items to display for this Security Group."
+
+msgid "There are no records in this collection."
+msgstr "There are no records in this collection."
 
 msgid "There are no resources to display."
 msgstr "There are no resources to display."
@@ -5118,6 +5289,9 @@ msgstr "Unknown domain"
 msgid "Unknown Error"
 msgstr "Unknown Error"
 
+msgid "Unknown Source"
+msgstr "Unknown Source"
+
 msgid "Up"
 msgstr "Up"
 
@@ -5192,6 +5366,21 @@ msgstr "User {userId} (any project)"
 
 msgid "User {userId} from project {projectId}"
 msgstr "User {userId} from project {projectId}"
+
+msgid "User Details"
+msgstr "User Details"
+
+msgid "User Details Access Denied"
+msgstr "User Details Access Denied"
+
+msgid "User Details Unavailable"
+msgstr "User Details Unavailable"
+
+msgid "User Not Found"
+msgstr "User Not Found"
+
+msgid "Users"
+msgstr "Users"
 
 msgid "Valid bit length is required."
 msgstr "Valid bit length is required."
@@ -5285,6 +5474,9 @@ msgstr "Versions Partially Deleted"
 
 msgid "Versions to delete:"
 msgstr "Versions to delete:"
+
+msgid "Via Group {group}"
+msgstr "Via Group {group}"
 
 msgid "View details"
 msgstr "View details"
@@ -5405,6 +5597,9 @@ msgstr "You do not have the necessary permissions to view this Secret."
 
 msgid "You do not have the required permissions to access this port."
 msgstr "You do not have the required permissions to access this port."
+
+msgid "You do not have the required permissions to access this resource."
+msgstr "You do not have the required permissions to access this resource."
 
 msgid "You do not have the required permissions to view networks in this project."
 msgstr "You do not have the required permissions to view networks in this project."
