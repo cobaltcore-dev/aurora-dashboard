@@ -1,0 +1,14 @@
+# UX writing guardrails
+
+Rules for user-facing copy. IDs are stable; the `[scope: …]` tag is migration metadata only — every rule is binding. See [../SKILL.md](../SKILL.md) for the scope legend.
+
+- **WRITE-1** `[scope: design-system]` Use Title Case for modal titles, page and section titles, DataGrid column headers, button labels, toast/message titles, tab labels, and overflow- and popup-menu item labels.
+- **WRITE-2** `[scope: design-system]` Title Case mechanics:
+  - **Capitalize:** the first and last word (always), plus nouns, verbs, pronouns, adjectives, adverbs, numbers, and **subordinating conjunctions** (`Although`, `Because`, `If`, `When`).
+  - **Lowercase** (unless first or last word): articles (`a`, `an`, `the`), short prepositions (max 5 letters: `at`, `by`, `for`, `in`, `of`, `on`, `to`, `up`, …), short coordinating conjunctions (`and`, `but`, `or`, `nor`, `so`, `yet`), and `"to"` in infinitives.
+  - Example: `"How to Use This Guide"`, `"Confirm to Terminate an Action"` — **not** `"How To Use This Guide"`.
+- **WRITE-3** `[scope: design-system]` Use `"Sign in"` (lowercase `in`), never `"Sign In"` or `"Log in"`. This is the one established exception to Title Case — follow SAP Fiori and use `"Sign in"` consistently everywhere.
+- **WRITE-4** `[scope: design-system]` Never use all-caps (ever), exclamation marks, or double/triple punctuation. An ellipsis (`…`) counts as a single glyph and is allowed (e.g. to signal a follow-up step). Do not put punctuation at the end of a title unless it conveys actual meaning.
+- **WRITE-5** `[scope: design-system]` Keep the voice active and impersonal. No "We", "Us", "Please", or "Thanks": use `"An error occurred"`, not `"We encountered an error"` and not `"Your request could not be processed"` (needless passive). Address the user as "You" in messages; avoid possessive pronouns in UI labels (`"User Account"`, not `"My Account"` / `"Your Account"`). Avoid nominalizations: `"Creating an instance may take…"`, not `"The creation of an instance may take…"`.
+- **WRITE-6** `[scope: design-system]` Be precise and consistent: prefer established domain terms (OpenStack, Kubernetes) over vague synonyms, precision over verbosity, and avoid language-specific idioms or metaphors (i18n-readiness). Use one term per concept — don't mix "terminate" and "stop" for the same action. When a button refers to an action named in the title or copy, use the same verb, or fall back to a generic `"Confirm"` / `"OK"`.
+- **WRITE-7** `[scope: design-system]` Button labels: short, infinitive verb, Title Case. Prefer verb + object type when the object is a single short word (`"Delete Image"`, `"Stop Instance"`); fall back to the verb alone when the object is long or multi-word (`"Delete"`, not `"Delete Kubernetes Node Pool"`). Never `"Click to delete"`. Use `"OK"` only for pure acknowledgement.
