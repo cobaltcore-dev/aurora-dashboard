@@ -395,11 +395,11 @@ export const EditContainerMetadataModal = ({
                 <DescriptionTerm>
                   <Trans>Object count quota</Trans>
                 </DescriptionTerm>
-                <DescriptionDefinition>{quotaCount !== "" ? quotaCount : "—"}</DescriptionDefinition>
+                <DescriptionDefinition>{quotaCount !== "" ? quotaCount : "- -"}</DescriptionDefinition>
                 <DescriptionTerm>
                   <Trans>Total size quota</Trans>
                 </DescriptionTerm>
-                <DescriptionDefinition>{quotaBytes !== "" ? `${quotaBytes} B` : "—"}</DescriptionDefinition>
+                <DescriptionDefinition>{quotaBytes !== "" ? `${quotaBytes} B` : "- -"}</DescriptionDefinition>
               </DescriptionList>
             ) : (
               <div className="grid grid-cols-2 gap-4">
