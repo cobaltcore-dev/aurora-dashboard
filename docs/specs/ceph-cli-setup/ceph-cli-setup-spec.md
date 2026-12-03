@@ -76,7 +76,7 @@ so that **I can start using command-line tools (AWS CLI, s3cmd, rclone) without 
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-Info-only modal per copilot-instructions B.5: no confirm action, built-in footer, template `ManageCredentialsModal.tsx`. The tool selector and Manage Credentials render in every state (loading/error/success); only the state area changes.
+Info-only modal per the guardrails Modals rules (`modals.md`): no confirm action, built-in footer, template `ManageCredentialsModal.tsx`. The tool selector and Manage Credentials render in every state (loading/error/success); only the state area changes.
 
 | Element            | Component             | Notes                                                                                                                       |
 | ------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -221,7 +221,7 @@ const isNetworkError = !error.data?.code
 />
 ```
 
-`Status` renders `role="alert"` for `status="error"` (Juno 9.7.2), and `aria-live="assertive"` is passed through, so both B.6 attributes are present. Same component as the `status` error in `ManageCredentialsModal.tsx`. Juno `Button` has a `progress` prop, not `loading`, so the sketch uses `progress`.
+`Status` renders `role="alert"` for `status="error"` (Juno 9.7.2), and `aria-live="assertive"` is passed through, so both of these attributes are present. Same component as the `status` error in `ManageCredentialsModal.tsx`. Juno `Button` has a `progress` prop, not `loading`, so the sketch uses `progress`.
 
 ---
 
