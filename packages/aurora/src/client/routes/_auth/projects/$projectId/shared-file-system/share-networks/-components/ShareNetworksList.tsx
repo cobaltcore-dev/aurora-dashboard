@@ -13,7 +13,7 @@ import type { ShareNetworksSearchParams } from "@/client/routes/_auth/projects/$
 import {
   SHARE_NETWORK_SORT_KEYS,
   SHARE_NETWORK_STATUS_FILTER_VALUES,
-  SHARE_NETWORK_STATUS_LABELS,
+  SHARE_NETWORK_FILTER_OTHER,
   filterShareNetworks,
   sortShareNetworks,
   type ShareNetworkSortKey,
@@ -70,7 +70,12 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
         displayName: t`Status`,
         filterName: "status",
         values: [...SHARE_NETWORK_STATUS_FILTER_VALUES] as string[],
-        valueLabels: { ...SHARE_NETWORK_STATUS_LABELS },
+        valueLabels: {
+          active: t`Active`,
+          error: t`Error`,
+          network_change: t`Network Change`,
+          [SHARE_NETWORK_FILTER_OTHER]: t`Other`,
+        },
       },
     ]
   }, [t])
@@ -156,7 +161,12 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
         <DataGridToolbar>
           <Stack direction="vertical" gap="2">
             <Stack distribution="between">
-              <FiltersInput filters={filterDefinitions} onChange={handleFilterSelect} />
+              <FiltersInput
+                filters={filterDefinitions}
+                onChange={handleFilterSelect}
+                selectClassName="sm:min-w-40"
+                comboboxClassName="sm:min-w-40"
+              />
               <SearchInput
                 placeholder={t`Search…`}
                 data-testid="searchbar"

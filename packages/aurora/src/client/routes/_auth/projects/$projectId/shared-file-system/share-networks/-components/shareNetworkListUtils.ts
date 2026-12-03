@@ -7,16 +7,13 @@ import {
 export const SHARE_NETWORK_SORT_KEYS = ["name", "subnet_count", "created_at"] as const
 export type ShareNetworkSortKey = (typeof SHARE_NETWORK_SORT_KEYS)[number]
 
-/** Known share network status values. */
-export const SHARE_NETWORK_STATUS_FILTER_VALUES = ["active", "new", "error"] as const
-export type ShareNetworkStatusFilter = (typeof SHARE_NETWORK_STATUS_FILTER_VALUES)[number]
+export const SHARE_NETWORK_FILTER_OTHER = "other"
 
-/** Labels for share network status values. */
-export const SHARE_NETWORK_STATUS_LABELS: Record<ShareNetworkStatusFilter, string> = {
-  active: "Active",
-  new: "New",
-  error: "Error",
-}
+/** Documented Manila share network statuses (API 2.63+): active, error, network_change */
+export const SHARE_NETWORK_STATUS_VALUES = ["active", "error", "network_change"] as const
+
+export const SHARE_NETWORK_STATUS_FILTER_VALUES = [...SHARE_NETWORK_STATUS_VALUES, SHARE_NETWORK_FILTER_OTHER] as const
+export type ShareNetworkStatusFilter = (typeof SHARE_NETWORK_STATUS_FILTER_VALUES)[number]
 
 export interface ShareNetworkFilters {
   status?: ShareNetworkStatusFilter
@@ -52,7 +49,20 @@ export function filterShareNetworks(
 ): ShareNetwork[] {
   return shareNetworks.filter((network) => {
     if (!matchesShareNetworkSearch(network, searchTerm)) return false
-    if (filters.status && network.status !== filters.status) return false
+
+    // Status filter
+    if (filters.status) {
+      const normalized = network.status?.toLowerCase()
+      if (filters.status === SHARE_NETWORK_FILTER_OTHER) {
+        // "other" matches missing or unknown statuses
+        if (normalized && SHARE_NETWORK_STATUS_VALUES.some((s) => s === normalized)) {
+          return false
+        }
+      } else {
+        if (normalized !== filters.status.toLowerCase()) return false
+      }
+    }
+
     return true
   })
 }

@@ -71,9 +71,11 @@ describe("shareNetworkListUtils", () => {
 
   describe("filterShareNetworks", () => {
     const networks: ShareNetwork[] = [
-      { id: "net-1", name: "Alpha" },
-      { id: "net-2", name: "Beta" },
-      { id: "net-3" }, // no name
+      { id: "net-1", name: "Alpha", status: "active" },
+      { id: "net-2", name: "Beta", status: "error" },
+      { id: "net-3", status: "network_change" },
+      { id: "net-4", name: "Delta", status: "unknown_status" },
+      { id: "net-5", name: "Echo" }, // no status
     ]
 
     it("filters by name", () => {
@@ -90,12 +92,50 @@ describe("shareNetworkListUtils", () => {
 
     it("returns all networks when term is empty", () => {
       const result = filterShareNetworks(networks, "")
-      expect(result).toHaveLength(3)
+      expect(result).toHaveLength(5)
     })
 
     it("returns no networks when no match", () => {
       const result = filterShareNetworks(networks, "zzz")
       expect(result).toHaveLength(0)
+    })
+
+    describe("status filter", () => {
+      it("filters by known status (active)", () => {
+        const result = filterShareNetworks(networks, "", { status: "active" })
+        expect(result).toHaveLength(1)
+        expect(result[0].id).toBe("net-1")
+      })
+
+      it("filters by known status (error)", () => {
+        const result = filterShareNetworks(networks, "", { status: "error" })
+        expect(result).toHaveLength(1)
+        expect(result[0].id).toBe("net-2")
+      })
+
+      it("filters by known status (network_change)", () => {
+        const result = filterShareNetworks(networks, "", { status: "network_change" })
+        expect(result).toHaveLength(1)
+        expect(result[0].id).toBe("net-3")
+      })
+
+      it("filters by other (unknown or missing status)", () => {
+        const result = filterShareNetworks(networks, "", { status: "other" })
+        expect(result).toHaveLength(2)
+        expect(result.map((n) => n.id).sort()).toEqual(["net-4", "net-5"])
+      })
+
+      it("combines search and status filter", () => {
+        const result = filterShareNetworks(networks, "net", { status: "active" })
+        expect(result).toHaveLength(1)
+        expect(result[0].id).toBe("net-1")
+      })
+
+      it("is case-insensitive for status comparison", () => {
+        const mixedCase: ShareNetwork[] = [{ id: "net-x", status: "ACTIVE" }]
+        const result = filterShareNetworks(mixedCase, "", { status: "active" })
+        expect(result).toHaveLength(1)
+      })
     })
   })
 

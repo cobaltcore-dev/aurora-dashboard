@@ -3240,6 +3240,9 @@ msgstr "Network"
 msgid "Network & Routing"
 msgstr "Network & Routing"
 
+msgid "Network Change"
+msgstr "Network Change"
+
 msgid "Network detail sections"
 msgstr "Network detail sections"
 

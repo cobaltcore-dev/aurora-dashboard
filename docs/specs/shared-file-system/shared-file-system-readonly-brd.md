@@ -192,14 +192,14 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Lists all share networks in the current project in the **Share Networks tab** of the scope (a peer tab to the Shares list). Each row shows:
-  - [ ] **Status** — the share network's status (e.g. `active`, `new`, `error`)
+  - [ ] **Status** — the share network's status (e.g. `active`, `error`, `network_change`)
   - [ ] **Name** — with the share network's **ID shown beneath the name**
   - [ ] **Subnet count** — the number of entries in `share_network_subnets`
   - [ ] **Created** timestamp
   - [ ] a **row overflow menu** (last column) with a single **"Show Details"** item (phase-1 extension point)
 - [ ] The list is **searchable** by name and ID
 - [ ] The list is **sortable** by name, subnet count, and created timestamp
-- [ ] The list is **filterable** by status (active, new, error)
+- [ ] The list is **filterable** by status (active, error, network_change, other)
 - [ ] The list is **not paginated** in phase 1 (see E5); all rows render, search / sort / filter are client-side
 
 ### Story 5: View share network details (subnets + Neutron mapping + security services)
