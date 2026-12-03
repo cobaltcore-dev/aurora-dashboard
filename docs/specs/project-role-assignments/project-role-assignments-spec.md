@@ -65,7 +65,7 @@ Policy fixtures are examples, not production configuration. No local policy mapp
 
 ### UI, States and Accessibility
 
-Follow `docs/guardrails/guardrails.md`, shared project memory and installed Juno guidance. Existing Aurora features are structural references, not UI/UX authority. Detailed Juno component/prop mapping remains pending.
+Follow the `guardrails` skill, shared project memory and installed Juno guidance. Existing Aurora features are structural references, not UI/UX authority. Detailed Juno component/prop mapping remains pending.
 
 - Persistent search/filter labels, keyboard-operable tabs/navigation and announced loading/error states.
 - DataGrid page size 30; pagination only for multiple pages, using verified count precision.
