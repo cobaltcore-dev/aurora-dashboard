@@ -46,7 +46,7 @@ export const NetworkTableRow = ({ network }: NetworkTableRowProps) => {
       <DataGridCell onClick={(e) => e.stopPropagation()}>
         <PopupMenu>
           <PopupMenuOptions>
-            <PopupMenuItem label={t`View Details`} onClick={navigateToDetailsPage} />
+            <PopupMenuItem label={t`Show Details`} onClick={navigateToDetailsPage} />
           </PopupMenuOptions>
         </PopupMenu>
       </DataGridCell>

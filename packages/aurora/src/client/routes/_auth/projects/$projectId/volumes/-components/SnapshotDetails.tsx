@@ -65,23 +65,26 @@ export function SnapshotDetails({ projectId, snapshotId }: { projectId: string; 
   return (
     <Stack direction="vertical" gap="6" data-testid="snapshot-detail">
       <ContentHeader title={snapshot.name || snapshot.id} projectId={projectId} />
-      <TwoColumnDescriptionList
-        items={[
-          { label: t`Name`, value: snapshot.name },
-          { label: t`ID`, value: <ClipboardText text={snapshot.id} /> },
-          { label: t`Status`, value: <StatusLabel value={snapshot.status} /> },
-          { label: t`Size (GiB)`, value: snapshot.size },
-          {
-            label: t`Description`,
-            value: snapshot.description ? (
-              <span className="break-words whitespace-normal">{snapshot.description}</span>
-            ) : undefined,
-          },
-          { label: t`Created`, value: formatCinderDate(snapshot.created_at, i18n.locale) },
-          { label: t`Updated`, value: formatCinderDate(snapshot.updated_at, i18n.locale) },
-          { label: t`Source volume`, value: <SourceVolumeLink id={snapshot.volume_id} copyable /> },
-        ]}
-      />
+      <Stack direction="vertical" gap="2">
+        <h2>{t`General Snapshot Data`}</h2>
+        <TwoColumnDescriptionList
+          items={[
+            { label: t`Name`, value: snapshot.name },
+            { label: t`ID`, value: <ClipboardText text={snapshot.id} /> },
+            { label: t`Status`, value: <StatusLabel value={snapshot.status} /> },
+            { label: t`Size (GiB)`, value: snapshot.size },
+            {
+              label: t`Description`,
+              value: snapshot.description ? (
+                <span className="break-words whitespace-normal">{snapshot.description}</span>
+              ) : undefined,
+            },
+            { label: t`Created`, value: formatCinderDate(snapshot.created_at, i18n.locale) },
+            { label: t`Updated`, value: formatCinderDate(snapshot.updated_at, i18n.locale) },
+            { label: t`Source volume`, value: <SourceVolumeLink id={snapshot.volume_id} copyable /> },
+          ]}
+        />
+      </Stack>
       {Object.keys(snapshot.metadata ?? {}).length > 0 && (
         <Stack direction="vertical" gap="2">
           <h2>{t`Metadata`}</h2>
