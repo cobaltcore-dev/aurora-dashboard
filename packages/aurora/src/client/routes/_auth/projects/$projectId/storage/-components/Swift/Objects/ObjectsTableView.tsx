@@ -34,6 +34,7 @@ import { GenerateTempUrlModal } from "./GenerateTempUrlModal"
 import { EditObjectMetadataModal } from "./EditObjectMetadataModal"
 import { ScheduleObjectDeletionModal } from "./ScheduleObjectDeletionModal"
 import { getObjectDownloadCancelledToast } from "./ObjectToastNotifications"
+import type { SwiftPermissions } from "../hooks/useSwiftPermissions"
 import {
   startObjectDownload,
   cancelObjectDownload,
@@ -105,6 +106,7 @@ interface ObjectsTableViewProps {
   onScheduleDeletionError: (objectName: string, errorMessage: string) => void
   selectedObjects: string[]
   setSelectedObjects: (objects: string[]) => void
+  permissions: SwiftPermissions
   // When false, the selection column (header select-all + per-row checkboxes) is
   // dropped and the grid renders one fewer column. Defaults to true so existing
   // callers keep the selectable layout.
@@ -133,6 +135,7 @@ export const ObjectsTableView = ({
   onScheduleDeletionError,
   selectedObjects,
   setSelectedObjects,
+  permissions,
   hasAnyBulkAction = true,
 }: ObjectsTableViewProps) => {
   const { t } = useLingui()
@@ -424,11 +427,13 @@ export const ObjectsTableView = ({
                       <PopupMenuOptions>
                         {isFolder ? (
                           // Folder actions
-                          <PopupMenuItem
-                            label={t`Delete Recursively`}
-                            onClick={() => setDeleteFolderTarget(row as FolderRow)}
-                            data-testid={`delete-recursively-action-${row.name}`}
-                          />
+                          permissions.canDeleteFolder && (
+                            <PopupMenuItem
+                              label={t`Delete Recursively`}
+                              onClick={() => setDeleteFolderTarget(row as FolderRow)}
+                              data-testid={`delete-recursively-action-${row.name}`}
+                            />
+                          )
                         ) : (
                           // File actions
                           <>
@@ -438,43 +443,57 @@ export const ObjectsTableView = ({
                               onClick={() => handleDownload(row as ObjectRow)}
                               data-testid={`download-action-${row.name}`}
                             />
-                            <PopupMenuItem
-                              label={t`Share Object URL`}
-                              disabled={isStreaming}
-                              onClick={() => setTempUrlTarget(row as ObjectRow)}
-                              data-testid={`temp-url-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Edit/Preview Metadata`}
-                              disabled={isStreaming}
-                              onClick={() => setEditMetadataTarget(row as ObjectRow)}
-                              data-testid={`edit-metadata-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Copy Object`}
-                              disabled={isStreaming}
-                              onClick={() => setCopyObjectTarget(row as ObjectRow)}
-                              data-testid={`copy-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Move/Rename Object`}
-                              disabled={isStreaming}
-                              onClick={() => setMoveRenameObjectTarget(row as ObjectRow)}
-                              data-testid={`move-rename-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Schedule Deletion`}
-                              disabled={isStreaming}
-                              onClick={() => setScheduleDeletionTarget(row as ObjectRow)}
-                              data-testid={`schedule-deletion-action-${row.name}`}
-                            />
-                            <PopupMenuSectionSeparator />
-                            <PopupMenuItem
-                              label={t`Delete Object`}
-                              disabled={isStreaming}
-                              onClick={() => setDeleteObjectTarget(row as ObjectRow)}
-                              data-testid={`delete-action-${row.name}`}
-                            />
+                            {permissions.canShareObject && (
+                              <PopupMenuItem
+                                label={t`Share Object URL`}
+                                disabled={isStreaming}
+                                onClick={() => setTempUrlTarget(row as ObjectRow)}
+                                data-testid={`temp-url-action-${row.name}`}
+                              />
+                            )}
+                            {permissions.canUpdateObjectMetadata && (
+                              <PopupMenuItem
+                                label={t`Edit/Preview Metadata`}
+                                disabled={isStreaming}
+                                onClick={() => setEditMetadataTarget(row as ObjectRow)}
+                                data-testid={`edit-metadata-action-${row.name}`}
+                              />
+                            )}
+                            {permissions.canCopyObject && (
+                              <PopupMenuItem
+                                label={t`Copy Object`}
+                                disabled={isStreaming}
+                                onClick={() => setCopyObjectTarget(row as ObjectRow)}
+                                data-testid={`copy-action-${row.name}`}
+                              />
+                            )}
+                            {permissions.canMoveObject && (
+                              <PopupMenuItem
+                                label={t`Move/Rename Object`}
+                                disabled={isStreaming}
+                                onClick={() => setMoveRenameObjectTarget(row as ObjectRow)}
+                                data-testid={`move-rename-action-${row.name}`}
+                              />
+                            )}
+                            {permissions.canDeleteObject && (
+                              <PopupMenuItem
+                                label={t`Schedule Deletion`}
+                                disabled={isStreaming}
+                                onClick={() => setScheduleDeletionTarget(row as ObjectRow)}
+                                data-testid={`schedule-deletion-action-${row.name}`}
+                              />
+                            )}
+                            {permissions.canDeleteObject && (
+                              <>
+                                <PopupMenuSectionSeparator />
+                                <PopupMenuItem
+                                  label={t`Delete Object`}
+                                  disabled={isStreaming}
+                                  onClick={() => setDeleteObjectTarget(row as ObjectRow)}
+                                  data-testid={`delete-action-${row.name}`}
+                                />
+                              </>
+                            )}
                           </>
                         )}
                       </PopupMenuOptions>
