@@ -7,7 +7,7 @@ Aurora is an AWS-style cloud management dashboard backed by OpenStack. It provid
 ---
 
 > [!IMPORTANT]
-> **This file holds no UI rules of its own.** Aurora's UI rules live in the `guardrails` skill; design-system, pattern, and component rules live in the Intent-loaded skills in `@cloudoperators/juno-ui-components`. This file keeps only review-process guidance and a pointer to those.
+> **This file holds no UI rules of its own.** Aurora's UI rules live in the `guardrails` skill; design-system, pattern, and component rules live in the skills in `@cloudoperators/juno-ui-components`. This file keeps only review-process guidance and a pointer to those.
 >
 > **Read the `guardrails` skill first and respect it.** It is the authoritative source for Aurora UI rules. Wherever this file and the guardrails overlap, or whenever you are in doubt or find a conflict, **the guardrails take precedence.**
 
