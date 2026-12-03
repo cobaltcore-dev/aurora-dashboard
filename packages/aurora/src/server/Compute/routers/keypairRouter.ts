@@ -1,7 +1,9 @@
+import { TRPCError } from "@trpc/server"
+import { encodeOpenstackPathSegment, SignalOpenstackError } from "@cobaltcore-dev/signal-openstack"
 import { parseOrThrow } from "@/server/helpers/parseOrThrow"
-import { projectScopedProcedure, projectScopedInputSchema } from "../../trpc"
-import { keypairsResponseSchema, Keypair } from "../types/keypair"
 import { validateOpenstackService } from "@/server/helpers/validateOpenstackService"
+import { projectScopedProcedure, projectScopedInputSchema } from "../../trpc"
+import { keypairsResponseSchema, keypairResponseSchema, getKeypairByNameInputSchema, Keypair } from "../types/keypair"
 
 export const keypairRouter = {
   list: projectScopedProcedure.input(projectScopedInputSchema).query(async ({ ctx }): Promise<Keypair[]> => {
@@ -24,4 +26,35 @@ export const keypairRouter = {
     // so we map them to the flat array of keypair objects [{...}, {...}]
     return keypairs.map((item) => item.keypair)
   }),
+
+  getByName: projectScopedProcedure
+    .input(getKeypairByNameInputSchema)
+    .query(async ({ ctx, input }): Promise<Keypair> => {
+      const compute = ctx.openstack?.service("compute")
+      validateOpenstackService(compute, "compute")
+
+      let encodedName: string
+      try {
+        encodedName = encodeOpenstackPathSegment(input.keypairName, "Keypair name")
+      } catch (error) {
+        if (error instanceof SignalOpenstackError) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Invalid keypair name",
+            cause: error,
+          })
+        }
+        throw error
+      }
+
+      // Scope to the caller's own user_id so Nova returns only this user's key.
+      const userId = ctx.openstack?.getToken()?.tokenData?.user?.id
+      const options = userId ? { queryParams: { user_id: userId } } : undefined
+
+      const response = await compute.get(`os-keypairs/${encodedName}`, options)
+      const data = await response.json()
+      const { keypair } = parseOrThrow(keypairResponseSchema, data, "keypairRouter.getByName")
+
+      return keypair
+    }),
 }

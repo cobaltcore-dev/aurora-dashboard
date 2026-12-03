@@ -699,6 +699,9 @@ msgstr "Back to Images"
 msgid "Back to Key Manager"
 msgstr "Back to Key Manager"
 
+msgid "Back to Keypairs"
+msgstr "Back to Keypairs"
+
 msgid "Back to Networks"
 msgstr "Back to Networks"
 
@@ -2139,6 +2142,9 @@ msgstr "Failed to Load Instances"
 msgid "Failed to Load Internal Networks"
 msgstr "Failed to Load Internal Networks"
 
+msgid "Failed to Load Keypair"
+msgstr "Failed to Load Keypair"
+
 msgid "Failed to Load Keypairs"
 msgstr "Failed to Load Keypairs"
 
@@ -2736,8 +2742,8 @@ msgstr "Key must contain at least one alphanumeric character"
 msgid "Key Name"
 msgstr "Key Name"
 
-msgid "Keypair"
-msgstr "Keypair"
+msgid "Keypair Not Found"
+msgstr "Keypair Not Found"
 
 msgid "Keypairs"
 msgstr "Keypairs"
@@ -2849,6 +2855,9 @@ msgstr "Loading Instances..."
 
 msgid "Loading Internal Networks..."
 msgstr "Loading Internal Networks..."
+
+msgid "Loading Keypair..."
+msgstr "Loading Keypair..."
 
 msgid "Loading Keypairs..."
 msgstr "Loading Keypairs..."
@@ -4665,6 +4674,9 @@ msgstr "The image service rejected this change."
 msgid "The image upload was cancelled."
 msgstr "The image upload was cancelled."
 
+msgid "The keypair \"{keypairName}\" could not be found. It may have been deleted."
+msgstr "The keypair \"{keypairName}\" could not be found. It may have been deleted."
+
 msgid "The lifecycle configuration has changed. Please refresh and try again."
 msgstr "The lifecycle configuration has changed. Please refresh and try again."
 
@@ -5216,6 +5228,9 @@ msgstr "User {userId} (any project)"
 
 msgid "User {userId} from project {projectId}"
 msgstr "User {userId} from project {projectId}"
+
+msgid "User ID"
+msgstr "User ID"
 
 msgid "Valid bit length is required."
 msgstr "Valid bit length is required."

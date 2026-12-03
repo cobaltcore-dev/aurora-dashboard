@@ -699,6 +699,9 @@ msgstr "Zurück zu Images"
 msgid "Back to Key Manager"
 msgstr ""
 
+msgid "Back to Keypairs"
+msgstr ""
+
 msgid "Back to Networks"
 msgstr ""
 
@@ -2139,6 +2142,9 @@ msgstr ""
 msgid "Failed to Load Internal Networks"
 msgstr ""
 
+msgid "Failed to Load Keypair"
+msgstr ""
+
 msgid "Failed to Load Keypairs"
 msgstr ""
 
@@ -2736,7 +2742,7 @@ msgstr "Schlüssel muss mindestens ein alphanumerisches Zeichen enthalten"
 msgid "Key Name"
 msgstr ""
 
-msgid "Keypair"
+msgid "Keypair Not Found"
 msgstr ""
 
 msgid "Keypairs"
@@ -2848,6 +2854,9 @@ msgid "Loading Instances..."
 msgstr ""
 
 msgid "Loading Internal Networks..."
+msgstr ""
+
+msgid "Loading Keypair..."
 msgstr ""
 
 msgid "Loading Keypairs..."
@@ -4665,6 +4674,9 @@ msgstr ""
 msgid "The image upload was cancelled."
 msgstr ""
 
+msgid "The keypair \"{keypairName}\" could not be found. It may have been deleted."
+msgstr ""
+
 msgid "The lifecycle configuration has changed. Please refresh and try again."
 msgstr ""
 
@@ -5216,6 +5228,9 @@ msgstr "Benutzer {userId} (beliebiges Projekt)"
 
 msgid "User {userId} from project {projectId}"
 msgstr "Benutzer {userId} aus Projekt {projectId}"
+
+msgid "User ID"
+msgstr ""
 
 msgid "Valid bit length is required."
 msgstr ""

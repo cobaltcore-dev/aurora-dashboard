@@ -51,3 +51,53 @@ describe("keypairRouter", () => {
     })
   })
 })
+
+describe("keypairRouter.getByName", () => {
+  it("returns keypair by name", async () => {
+    const ctx = createMockContext()
+    ctx.compute.get.mockResolvedValue({
+      json: vi.fn().mockResolvedValue({ keypair: { name: "key-one", public_key: "ssh-rsa key-one" } }),
+    })
+    const caller = createCaller(ctx)
+
+    const result = await caller.compute.keypairs.getByName({ project_id: "project-123", keypairName: "key-one" })
+
+    expect(result).toEqual({ name: "key-one", public_key: "ssh-rsa key-one" })
+    expect(ctx.compute.get).toHaveBeenCalledWith("os-keypairs/key-one", {
+      queryParams: { user_id: "user-123" },
+    })
+  })
+
+  it("rejects an empty keypair name before calling Nova", async () => {
+    const ctx = createMockContext()
+    const caller = createCaller(ctx)
+
+    await expect(
+      caller.compute.keypairs.getByName({ project_id: "project-123", keypairName: "" })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" })
+
+    expect(ctx.compute.get).not.toHaveBeenCalled()
+  })
+
+  it("rejects keypair name containing '..'", async () => {
+    const ctx = createMockContext()
+    const caller = createCaller(ctx)
+
+    await expect(
+      caller.compute.keypairs.getByName({ project_id: "project-123", keypairName: ".." })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" })
+
+    expect(ctx.compute.get).not.toHaveBeenCalled()
+  })
+
+  it("rejects keypair name containing '/'", async () => {
+    const ctx = createMockContext()
+    const caller = createCaller(ctx)
+
+    await expect(
+      caller.compute.keypairs.getByName({ project_id: "project-123", keypairName: "foo/bar" })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" })
+
+    expect(ctx.compute.get).not.toHaveBeenCalled()
+  })
+})
