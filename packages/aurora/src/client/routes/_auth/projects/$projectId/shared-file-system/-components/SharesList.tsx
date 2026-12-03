@@ -234,11 +234,13 @@ export const SharesList = ({ projectId }: SharesListProps) => {
                   }, 500)
                 }}
                 onSearch={(v) => {
+                  clearTimeout(debounceTimer.current)
                   const term = typeof v === "string" ? v : ""
                   submittedSearchTerm.current = term
                   handleSearchChange(term)
                 }}
                 onClear={() => {
+                  clearTimeout(debounceTimer.current)
                   setLocalSearchTerm("")
                   submittedSearchTerm.current = ""
                   handleSearchChange("")
