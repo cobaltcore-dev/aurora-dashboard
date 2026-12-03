@@ -17,9 +17,13 @@ applicable rule:
 pnpm exec intent load @cobaltcore-dev/aurora#guardrails
 ```
 
-The skill owns the rules as per-concern reference files (general, list/detail views, overflow
-menus, forms, multiple datasets, navigation, states, modals, notifications, UX writing), each
-rule carrying a stable ID (e.g. `FORM-3`, `MODAL-7`) and a scope tag. To audit existing UI
+The skill owns the rules as per-concern reference files (general, color tokens, components,
+spacing, list/detail views, overflow menus, forms, multiple datasets, navigation, states,
+modals, notifications, accessibility, UX writing, naming, URL state, imports, utility hooks), each rule
+carrying a stable ID (e.g. `FORM-3`, `MODAL-7`) and a scope tag. It also carries a provisional
+**engineering conventions** group under `references/engineering/` (architecture, data fetching,
+permissions) — not UI design-system rules, and earmarked to be split into a dedicated Aurora
+engineering skill. To audit existing UI
 against the rules, use the **guardrails-validate** skill:
 
 ```sh

@@ -9,6 +9,9 @@ requires:
   - guardrails
 sources:
   - skills/guardrails/references/general.md
+  - skills/guardrails/references/color-tokens.md
+  - skills/guardrails/references/components.md
+  - skills/guardrails/references/spacing.md
   - skills/guardrails/references/list-views.md
   - skills/guardrails/references/detail-views.md
   - skills/guardrails/references/overflow-menus.md
@@ -18,7 +21,15 @@ sources:
   - skills/guardrails/references/states.md
   - skills/guardrails/references/modals.md
   - skills/guardrails/references/notifications.md
+  - skills/guardrails/references/a11y.md
   - skills/guardrails/references/ux-writing.md
+  - skills/guardrails/references/naming.md
+  - skills/guardrails/references/url-state.md
+  - skills/guardrails/references/imports.md
+  - skills/guardrails/references/hooks.md
+  - skills/guardrails/references/engineering/architecture.md
+  - skills/guardrails/references/engineering/data-fetching.md
+  - skills/guardrails/references/engineering/permissions.md
 ---
 
 Audit an Aurora UI implementation against the guardrails and report findings. This skill never
