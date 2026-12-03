@@ -149,7 +149,7 @@ describe("SecurityGroupDetailsView", () => {
       }
     )
 
-    expect(screen.getByRole("heading", { level: 2, name: "General Information" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "General Security Group Data" })).toBeInTheDocument()
   })
 
   it("lists Name, Description, ID and Tags in the left column", () => {

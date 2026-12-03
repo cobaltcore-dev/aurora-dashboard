@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
+import { Stack } from "@cloudoperators/juno-ui-components"
 import type { PortDetails } from "@/server/Network/types/port"
 import ClipboardText from "@/client/components/ClipboardText"
 import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
@@ -69,16 +69,16 @@ export function PortDetailsView({ port }: PortDetailsViewProps) {
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
       <Stack direction="vertical" gap="2">
-        <ContentHeading>
-          <Trans>General</Trans>
-        </ContentHeading>
+        <h2>
+          <Trans>General Port Data</Trans>
+        </h2>
         <TwoColumnDescriptionList items={generalItems} />
       </Stack>
 
       <Stack direction="vertical" gap="2">
-        <ContentHeading>
+        <h2>
           <Trans>Status & Security</Trans>
-        </ContentHeading>
+        </h2>
         <TwoColumnDescriptionList items={statusSecurityItems} />
       </Stack>
     </Stack>
