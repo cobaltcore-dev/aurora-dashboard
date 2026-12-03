@@ -264,7 +264,12 @@ vi.mock("@/client/trpcClient", () => ({
       canUser: {
         useQuery: (_args: unknown, opts: { select?: (data: boolean[]) => unknown } | undefined) => {
           const raw = permissionsState.results
-          const data = raw != null && opts?.select ? opts.select(raw) : (raw ?? undefined)
+          const data =
+            permissionsState.isLoading || permissionsState.isError
+              ? undefined
+              : raw != null && opts?.select
+                ? opts.select(raw)
+                : (raw ?? undefined)
           return { data, isLoading: permissionsState.isLoading, isError: permissionsState.isError }
         },
       },
