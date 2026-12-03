@@ -143,7 +143,7 @@ export function ResourceTable({
                   <PopupMenu onClick={(event) => event.stopPropagation()} aria-label={t`Actions for ${name}`}>
                     <PopupMenuOptions>
                       <PopupMenuItem
-                        label={t`View details`}
+                        label={t`Show Details`}
                         onClick={(event) => {
                           event.stopPropagation()
                           open(item.id)

@@ -190,11 +190,11 @@ describe("FloatingIpDetailsView", () => {
     })
   })
 
-  describe("Basic Info section", () => {
+  describe("General Floating IP Data section", () => {
     it("displays basic info heading", () => {
       render(<FloatingIpDetailsView floatingIp={mockFloatingIp} />, { wrapper: TestWrapper })
 
-      expect(screen.getByRole("heading", { level: 2, name: "Basic Info" })).toBeInTheDocument()
+      expect(screen.getByRole("heading", { level: 2, name: "General Floating IP Data" })).toBeInTheDocument()
     })
 
     it("displays floating IP ID", () => {
@@ -412,7 +412,7 @@ describe("FloatingIpDetailsView", () => {
     it("renders multiple sections", () => {
       render(<FloatingIpDetailsView floatingIp={mockFloatingIp} />, { wrapper: TestWrapper })
 
-      expect(screen.getByText("Basic Info")).toBeInTheDocument()
+      expect(screen.getByText("General Floating IP Data")).toBeInTheDocument()
       expect(screen.getByText("Network & Routing")).toBeInTheDocument()
       expect(screen.getByText("DNS")).toBeInTheDocument()
     })

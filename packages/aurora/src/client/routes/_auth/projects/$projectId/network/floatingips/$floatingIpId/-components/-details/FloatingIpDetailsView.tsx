@@ -114,7 +114,7 @@ export const FloatingIpDetailsView = ({ floatingIp }: FloatingIpDetailsViewProps
 
       <Stack direction="vertical" gap="6" className="my-6">
         <Stack direction="vertical" gap="2">
-          <h2>{t`Basic Info`}</h2>
+          <h2>{t`General Floating IP Data`}</h2>
           <TwoColumnDescriptionList items={basicInfoItems} />
         </Stack>
 

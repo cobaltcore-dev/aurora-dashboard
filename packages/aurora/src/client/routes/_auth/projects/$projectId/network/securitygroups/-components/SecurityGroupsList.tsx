@@ -336,17 +336,20 @@ export const SecurityGroups = ({ project: projectId }: SecurityGroupsProps) => {
                   onClear={() => handleFilterChange({ ...filterSettings, selectedFilters: [] })}
                 />
               )}
-              {/* Zone 3: item count + last-updated */}
-              <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+            </Stack>
+          </DataGridToolbar>
+
+          {/* Zone 3: item count + last-updated */}
+          <DataGridToolbar>
+            <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+              <span>
+                <Trans>Showing {securityGroupCount} security groups</Trans>
+              </span>
+              {lastUpdatedText && (
                 <span>
-                  <Trans>Showing {securityGroupCount} security groups</Trans>
+                  <Trans>Last updated: {lastUpdatedText}</Trans>
                 </span>
-                {lastUpdatedText && (
-                  <span>
-                    <Trans>Last updated: {lastUpdatedText}</Trans>
-                  </span>
-                )}
-              </Stack>
+              )}
             </Stack>
           </DataGridToolbar>
         </Stack>

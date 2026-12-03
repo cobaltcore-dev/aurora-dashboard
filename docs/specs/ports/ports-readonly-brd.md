@@ -150,7 +150,7 @@ assignment, and Security Group IDs. Everything is read-only.
 
 **Notes:**
 
-> The row overflow menu is the designated extensibility point for future mutation actions (edit/delete). In phase 1 it contains exactly one item — **"Show Details"** (navigates to the port detail view; title case, first item per `docs/guardrails/guardrails.md`), already implemented in `PortTableRow.tsx`. No other items appear in phase 1; the "Show Details" action is equivalent to activating the row. All search/sort/filter operates on fields already present in the single list response — no extra API calls.
+> The row overflow menu is the designated extensibility point for future mutation actions (edit/delete). In phase 1 it contains exactly one item — **"Show Details"** (navigates to the port detail view; title case, first item per guardrails rule `MENU-3`), already implemented in `PortTableRow.tsx`. No other items appear in phase 1; the "Show Details" action is equivalent to activating the row. All search/sort/filter operates on fields already present in the single list response — no extra API calls.
 
 ### Story 2: View port details
 
