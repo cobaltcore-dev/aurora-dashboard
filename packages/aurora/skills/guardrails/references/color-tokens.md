@@ -2,7 +2,7 @@
 
 Rules for color usage. IDs are stable; the `[scope: …]` tag is migration metadata only — every rule is binding. See [../SKILL.md](../SKILL.md) for the scope legend.
 
-- **COLOR-1** `[scope: design-system]` Use only Juno theme tokens for color. Never use a raw Tailwind color class (`text-gray-500`, `bg-red-100`, and the like) for a purpose a theme token already covers.
+- **COLOR-1** `[scope: design-system]` For color use only Juno theme tokens, i.e. the color class names that contain the word `theme`. Never use a raw Tailwind color class without `theme` in the name (`text-gray-500`, `bg-red-100`, and the like) unless explicitly instructed to do so.
 - **COLOR-2** `[scope: design-system]` Use the token that matches the purpose:
 
   | Purpose                          | Token                       |
