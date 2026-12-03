@@ -82,7 +82,7 @@ export function ContainerDetailsView({ projectId, containerId }: ContainerDetail
 
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
-          <h2>{t`Container Details`}</h2>
+          <h2>{t`General Container Data`}</h2>
           <TwoColumnDescriptionList items={detailItems} />
         </Stack>
 

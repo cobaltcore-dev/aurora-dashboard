@@ -129,7 +129,7 @@ describe("InstanceListView", () => {
     expect(screen.getByText("No instances found")).toBeInTheDocument()
   })
 
-  it("navigates to the detail route on row click and from the 'View details' menu item", async () => {
+  it("navigates to the detail route on row click and from the 'Show Details' menu item", async () => {
     await act(async () => {
       render(<InstanceListView instances={makeServers(1)} currentPage={1} totalPages={1} />, {
         wrapper: TestingProvider,
@@ -142,7 +142,7 @@ describe("InstanceListView", () => {
     // Open the row overflow menu (its trigger carries the "More" title/label).
     const menuTrigger = screen.getByRole("button", { name: /more/i })
     fireEvent.click(menuTrigger)
-    fireEvent.click(await screen.findByText("View details"))
+    fireEvent.click(await screen.findByText("Show Details"))
     expect(mockNavigate).toHaveBeenCalledTimes(2)
     expect(mockNavigate).toHaveBeenLastCalledWith(DETAIL)
   })

@@ -143,7 +143,7 @@ Upstream v3 contracts are documented. Deployed capabilities, QA readiness, catal
 
 ### UI and Accessibility
 
-Follow `docs/guardrails/guardrails.md`, shared project memory, and installed Juno guidance. Use existing UI components where appropriate. Preserve accessible labels, keyboard operation, focus management, and meaningful state feedback.
+Follow the `guardrails` skill, shared project memory, and installed Juno guidance. Use existing UI components where appropriate. Preserve accessible labels, keyboard operation, focus management, and meaningful state feedback.
 
 Detailed Juno component/prop mapping is pending; these drafts do not claim that review has been completed.
 

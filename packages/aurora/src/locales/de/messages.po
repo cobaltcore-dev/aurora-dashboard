@@ -720,9 +720,6 @@ msgstr ""
 msgid "Back to Security Groups"
 msgstr "Zurück zu Security Groups"
 
-msgid "Basic Info"
-msgstr "Grundlegende Informationen"
-
 msgid "Bit Length"
 msgstr ""
 
@@ -983,9 +980,6 @@ msgstr ""
 
 msgid "Container Deleted"
 msgstr "Container gelöscht"
-
-msgid "Container Details"
-msgstr ""
 
 msgid "Container Emptied"
 msgstr "Container geleert"
@@ -2499,7 +2493,13 @@ msgstr ""
 msgid "Gateway IP"
 msgstr ""
 
-msgid "General"
+msgid "General Container Data"
+msgstr ""
+
+msgid "General Flavor Data"
+msgstr ""
+
+msgid "General Floating IP Data"
 msgstr ""
 
 msgid "General Group Data"
@@ -2508,14 +2508,35 @@ msgstr "Allgemeine Gruppendaten"
 msgid "General Image Data"
 msgstr "Allgemeine Image-Daten"
 
-msgid "General Information"
+msgid "General Instance Data"
 msgstr ""
 
-msgid "General Instance Data"
+msgid "General Network Data"
+msgstr ""
+
+msgid "General Order Data"
+msgstr ""
+
+msgid "General Port Data"
+msgstr ""
+
+msgid "General Router Data"
+msgstr ""
+
+msgid "General Secret Data"
+msgstr ""
+
+msgid "General Security Group Data"
+msgstr ""
+
+msgid "General Snapshot Data"
 msgstr ""
 
 msgid "General User Data"
 msgstr "Allgemeine Benutzerdaten"
+
+msgid "General Volume Data"
+msgstr ""
 
 msgid "Generate Temporary URL"
 msgstr ""
@@ -3624,9 +3645,6 @@ msgstr ""
 msgid "Order Deleted"
 msgstr ""
 
-msgid "Order Details"
-msgstr ""
-
 msgid "Order Not Found"
 msgstr ""
 
@@ -4174,9 +4192,6 @@ msgid "Secret Created"
 msgstr ""
 
 msgid "Secret Deleted"
-msgstr ""
-
-msgid "Secret Details"
 msgstr ""
 
 msgid "Secret Not Found"
@@ -5477,12 +5492,6 @@ msgstr ""
 
 msgid "Via Group {group}"
 msgstr "Über Gruppe {group}"
-
-msgid "View details"
-msgstr ""
-
-msgid "View Details"
-msgstr ""
 
 msgid "View Versions"
 msgstr ""
