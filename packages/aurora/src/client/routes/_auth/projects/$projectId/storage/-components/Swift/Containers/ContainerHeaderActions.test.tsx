@@ -113,10 +113,20 @@ describe("ContainerHeaderActions", () => {
       expect(screen.queryByTestId("container-actions-manage-access")).not.toBeInTheDocument()
     })
 
-    test("hides Edit/Preview Metadata when canUpdateContainer is false", async () => {
+    test("shows 'Preview Metadata' label when canUpdateContainer is false", async () => {
       const user = userEvent.setup()
       await openMenuWith(user, noPerms({ canUpdateContainer: false }))
-      expect(screen.queryByTestId("container-actions-edit-metadata")).not.toBeInTheDocument()
+      const item = screen.getByTestId("container-actions-edit-metadata")
+      expect(item).toBeInTheDocument()
+      expect(item).toHaveTextContent("Preview Metadata")
+    })
+
+    test("shows 'Edit/Preview Metadata' label when canUpdateContainer is true", async () => {
+      const user = userEvent.setup()
+      renderActions()
+      await openMenu(user)
+      const item = screen.getByTestId("container-actions-edit-metadata")
+      expect(item).toHaveTextContent("Edit/Preview Metadata")
     })
 
     test("hides Configure Versioning when canUpdateContainer is false", async () => {

@@ -451,14 +451,14 @@ export const ObjectsTableView = ({
                                 data-testid={`temp-url-action-${row.name}`}
                               />
                             )}
-                            {permissions.canUpdateObjectMetadata && (
-                              <PopupMenuItem
-                                label={t`Edit/Preview Metadata`}
-                                disabled={isStreaming}
-                                onClick={() => setEditMetadataTarget(row as ObjectRow)}
-                                data-testid={`edit-metadata-action-${row.name}`}
-                              />
-                            )}
+                            <PopupMenuItem
+                              label={
+                                permissions.canUpdateObjectMetadata ? t`Edit/Preview Metadata` : t`Preview Metadata`
+                              }
+                              disabled={isStreaming}
+                              onClick={() => setEditMetadataTarget(row as ObjectRow)}
+                              data-testid={`edit-metadata-action-${row.name}`}
+                            />
                             {permissions.canCopyObject && (
                               <PopupMenuItem
                                 label={t`Copy Object`}
@@ -552,6 +552,7 @@ export const ObjectsTableView = ({
         onClose={() => setEditMetadataTarget(null)}
         onSuccess={onEditMetadataSuccess}
         onError={onEditMetadataError}
+        readOnly={!permissions.canUpdateObjectMetadata}
       />
 
       <ScheduleObjectDeletionModal

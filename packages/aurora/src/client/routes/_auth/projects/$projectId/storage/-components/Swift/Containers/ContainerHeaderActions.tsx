@@ -38,13 +38,11 @@ export const ContainerHeaderActions = ({ permissions, onOpenModal }: ContainerHe
             data-testid="container-actions-manage-access"
           />
         )}
-        {permissions.canUpdateContainer && (
-          <PopupMenuItem
-            label={t`Edit/Preview Metadata`}
-            onClick={() => onOpenModal("editMetadata")}
-            data-testid="container-actions-edit-metadata"
-          />
-        )}
+        <PopupMenuItem
+          label={permissions.canUpdateContainer ? t`Edit/Preview Metadata` : t`Preview Metadata`}
+          onClick={() => onOpenModal("editMetadata")}
+          data-testid="container-actions-edit-metadata"
+        />
         {permissions.canUpdateContainer && (
           <PopupMenuItem
             label={t`Configure Versioning`}

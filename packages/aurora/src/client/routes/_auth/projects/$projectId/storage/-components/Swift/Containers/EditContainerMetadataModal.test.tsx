@@ -116,12 +116,14 @@ const renderModal = ({
   onClose = vi.fn(),
   onSuccess = vi.fn(),
   onError = vi.fn(),
+  readOnly = false,
 }: {
   isOpen?: boolean
   container?: ContainerSummary | null
   onClose?: () => void
   onSuccess?: (name: string) => void
   onError?: (name: string, error: string) => void
+  readOnly?: boolean
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -132,6 +134,7 @@ const renderModal = ({
           onClose={onClose}
           onSuccess={onSuccess}
           onError={onError}
+          readOnly={readOnly}
         />
       </PortalProvider>
     </I18nProvider>
@@ -414,6 +417,37 @@ describe("EditContainerMetadataModal", () => {
       await waitFor(() => {
         expect(screen.queryByText(/Must be a whole number, 0 or greater/i)).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe("Read-only / preview mode", () => {
+    test("shows 'Preview Container Metadata' as the title", () => {
+      renderModal({ readOnly: true })
+      expect(screen.getByText("Preview Container Metadata")).toBeInTheDocument()
+      expect(screen.queryByText("Edit/Preview Container Metadata")).not.toBeInTheDocument()
+    })
+
+    test("does not render the Save button", () => {
+      renderModal({ readOnly: true })
+      expect(screen.queryByRole("button", { name: /^Save$/i })).not.toBeInTheDocument()
+    })
+
+    test("does not render the Add Property button", () => {
+      renderModal({ readOnly: true })
+      expect(screen.queryByRole("button", { name: /Add Property/i })).not.toBeInTheDocument()
+    })
+
+    test("quota inputs are readOnly", () => {
+      renderModal({ readOnly: true })
+      expect(screen.getByLabelText(/Object count quota/i)).toHaveAttribute("readOnly")
+      expect(screen.getByLabelText(/Total size quota/i)).toHaveAttribute("readOnly")
+    })
+
+    test("does not render Edit/Delete buttons for existing metadata rows", () => {
+      mockContainerInfo = makeContainerInfo({ metadata: { color: "blue", env: "prod" } })
+      renderModal({ readOnly: true })
+      expect(screen.queryByTitle(/^Edit$/i)).not.toBeInTheDocument()
+      expect(screen.queryByTitle(/^Delete$/i)).not.toBeInTheDocument()
     })
   })
 })

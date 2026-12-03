@@ -271,13 +271,11 @@ export const ContainerTableView = ({
                             data-testid={`access-control-action-${container.name}`}
                           />
                         )}
-                        {permissions.canUpdateContainer && (
-                          <PopupMenuItem
-                            label={t`Edit/Preview Metadata`}
-                            onClick={() => setPropertiesModalContainer(container)}
-                            data-testid={`properties-action-${container.name}`}
-                          />
-                        )}
+                        <PopupMenuItem
+                          label={permissions.canUpdateContainer ? t`Edit/Preview Metadata` : t`Preview Metadata`}
+                          onClick={() => setPropertiesModalContainer(container)}
+                          data-testid={`properties-action-${container.name}`}
+                        />
                         {permissions.canUpdateContainer && (
                           <PopupMenuItem
                             label={t`Configure Versioning`}
@@ -351,6 +349,7 @@ export const ContainerTableView = ({
         onClose={() => setPropertiesModalContainer(null)}
         onSuccess={onPropertiesSuccess}
         onError={onPropertiesError}
+        readOnly={!permissions.canUpdateContainer}
       />
 
       <ManageContainerAccessModal

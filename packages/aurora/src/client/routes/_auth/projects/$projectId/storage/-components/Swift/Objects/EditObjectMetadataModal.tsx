@@ -34,6 +34,7 @@ interface EditObjectMetadataModalProps {
   onClose: () => void
   onSuccess?: (objectName: string) => void
   onError?: (objectName: string, errorMessage: string) => void
+  readOnly?: boolean
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -61,6 +62,7 @@ export const EditObjectMetadataModal = ({
   onClose,
   onSuccess,
   onError,
+  readOnly = false,
 }: EditObjectMetadataModalProps) => {
   const { t } = useLingui()
   const projectId = useProjectId()
@@ -292,12 +294,12 @@ export const EditObjectMetadataModal = ({
 
   return (
     <Modal
-      title={t`Edit/Preview Object Metadata`}
+      title={readOnly ? t`Preview Object Metadata` : t`Edit/Preview Object Metadata`}
       open={isOpen}
       onCancel={handleClose}
-      confirmButtonLabel={isPending ? t`Saving...` : t`Save`}
-      onConfirm={handleSubmit}
-      cancelButtonLabel={t`Cancel`}
+      confirmButtonLabel={readOnly ? undefined : isPending ? t`Saving...` : t`Save`}
+      onConfirm={readOnly ? undefined : handleSubmit}
+      cancelButtonLabel={readOnly ? undefined : t`Cancel`}
       size="xl"
       disableConfirmButton={isBusy || !hasChanges || hasEditing || isAddingNew}
     >
@@ -369,21 +371,27 @@ export const EditObjectMetadataModal = ({
           {/* ── Custom metadata ───────────────────────────────────────────── */}
           <div>
             <div className="mb-2 flex justify-end">
-              <Button
-                label={t`Add Property`}
-                onClick={() => setIsAddingNew(true)}
-                disabled={isAddingNew || hasEditing || isBusy}
-              />
+              {!readOnly && (
+                <Button
+                  label={t`Add Property`}
+                  onClick={() => setIsAddingNew(true)}
+                  disabled={isAddingNew || hasEditing || isBusy}
+                />
+              )}
             </div>
 
             {metadata.length === 0 && !isAddingNew ? (
               <p className="text-theme-light py-8 text-center">
-                <Trans>No custom metadata. Click "Add Property" to create one.</Trans>
+                {readOnly ? (
+                  <Trans>No custom metadata.</Trans>
+                ) : (
+                  <Trans>No custom metadata. Click "Add Property" to create one.</Trans>
+                )}
               </p>
             ) : (
               <DescriptionList className="mb-6" alignTerms="left">
                 <>
-                  {isAddingNew && (
+                  {!readOnly && isAddingNew && (
                     <>
                       <DescriptionTerm>
                         <TextInput
@@ -481,23 +489,25 @@ export const EditObjectMetadataModal = ({
                             <span className="text-theme-default block max-w-md truncate" title={entry.value}>
                               {entry.value}
                             </span>
-                            <Stack direction="horizontal" gap="2">
-                              <Button
-                                size="small"
-                                variant="subdued"
-                                onClick={() => handleEdit(index)}
-                                icon="edit"
-                                title={t`Edit`}
-                                disabled={isAddingNew || hasEditing || isBusy}
-                              />
-                              <Button
-                                size="small"
-                                onClick={() => handleDeleteMeta(index)}
-                                icon="deleteForever"
-                                title={t`Delete`}
-                                disabled={isAddingNew || hasEditing || isBusy}
-                              />
-                            </Stack>
+                            {!readOnly && (
+                              <Stack direction="horizontal" gap="2">
+                                <Button
+                                  size="small"
+                                  variant="subdued"
+                                  onClick={() => handleEdit(index)}
+                                  icon="edit"
+                                  title={t`Edit`}
+                                  disabled={isAddingNew || hasEditing || isBusy}
+                                />
+                                <Button
+                                  size="small"
+                                  onClick={() => handleDeleteMeta(index)}
+                                  icon="deleteForever"
+                                  title={t`Delete`}
+                                  disabled={isAddingNew || hasEditing || isBusy}
+                                />
+                              </Stack>
+                            )}
                           </>
                         )}
                       </DescriptionDefinition>

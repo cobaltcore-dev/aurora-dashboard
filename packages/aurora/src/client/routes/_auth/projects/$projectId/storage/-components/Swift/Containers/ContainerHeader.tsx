@@ -173,6 +173,7 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
         onClose={closeModal}
         onSuccess={handlePropertiesSuccess}
         onError={handlePropertiesError}
+        readOnly={!permissions.canUpdateContainer}
       />
 
       <ConfigureVersioningModal

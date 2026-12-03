@@ -3210,6 +3210,9 @@ msgstr ""
 msgid "No custom metadata properties found. Click \"Add Property\" to create one."
 msgstr "Keine benutzerdefinierten Metadaten-Eigenschaften gefunden. Klicken Sie auf \"Eigenschaft hinzufügen\", um eine zu erstellen."
 
+msgid "No custom metadata."
+msgstr ""
+
 msgid "No custom metadata. Click \"Add Property\" to create one."
 msgstr "Keine benutzerdefinierten Metadaten. Klicken Sie auf \"Eigenschaft hinzufügen\", um eine zu erstellen."
 
@@ -3689,6 +3692,15 @@ msgstr "{rowDisplayName} vorschauen"
 
 msgid "Preview and download aren't available for older versions yet"
 msgstr "Vorschau und Download sind für ältere Versionen noch nicht verfügbar"
+
+msgid "Preview Container Metadata"
+msgstr ""
+
+msgid "Preview Metadata"
+msgstr ""
+
+msgid "Preview Object Metadata"
+msgstr ""
 
 msgid "Private"
 msgstr "Privat"
