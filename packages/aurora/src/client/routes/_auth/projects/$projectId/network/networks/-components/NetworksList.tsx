@@ -99,11 +99,11 @@ const createNetworksPromise = (client: TrpcClient, project: string): Promise<Net
     .query({ project_id: project })
     .then((networks) => ({ networks, resolvedAt: Date.now() }))
     .catch((err: unknown) => {
-      // 403: no access — render as an info message, not an error boundary (B.6)
+      // 403: no access — render as an info message, not an error boundary
       if (err instanceof TRPCClientError && err.data?.code === "FORBIDDEN") {
         return { networks: [], forbidden: true }
       }
-      // 401: session expired — redirect to sign-in (B.6)
+      // 401: session expired — redirect to sign-in
       if (err instanceof TRPCClientError && err.data?.code === "UNAUTHORIZED") {
         return { networks: [], unauthorized: true }
       }
@@ -121,7 +121,7 @@ const isExternalFilter = (value: string): value is NetworkExternalFilter =>
   (NETWORK_EXTERNAL_FILTER_VALUES as readonly string[]).includes(value)
 
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
- *  reload; a client navigate keeps its stale cached user and bounces straight back to this list (B.6).
+ *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
  *  Terminates the server session first so the landing route does not immediately send the user back. */
 function UnauthorizedRedirect() {
   useEffect(() => {
