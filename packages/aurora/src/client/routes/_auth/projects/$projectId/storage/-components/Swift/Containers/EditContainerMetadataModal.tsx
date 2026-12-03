@@ -390,50 +390,61 @@ export const EditContainerMetadataModal = ({
             )}
 
             {/* ── Quotas ──────────────────────────────────────────────────── */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <TextInput
-                  label={t`Object count quota`}
-                  value={quotaCount}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setQuotaCount(e.target.value)
-                    if (quotaCountError) setQuotaCountError(null)
-                  }}
-                  onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
-                    setQuotaCountError(validateQuotaValue(e.target.value))
-                  }
-                  placeholder={t`e.g. 1000`}
-                  invalid={!!quotaCountError}
-                  errortext={quotaCountError ?? undefined}
-                  readOnly={readOnly}
-                  disabled={isBusy}
-                  helptext={t`Maximum number of objects. Leave empty for no limit.`}
-                />
+            {readOnly ? (
+              <DescriptionList>
+                <DescriptionTerm>
+                  <Trans>Object count quota</Trans>
+                </DescriptionTerm>
+                <DescriptionDefinition>{quotaCount !== "" ? quotaCount : "—"}</DescriptionDefinition>
+                <DescriptionTerm>
+                  <Trans>Total size quota</Trans>
+                </DescriptionTerm>
+                <DescriptionDefinition>{quotaBytes !== "" ? `${quotaBytes} B` : "—"}</DescriptionDefinition>
+              </DescriptionList>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <TextInput
+                    label={t`Object count quota`}
+                    value={quotaCount}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      setQuotaCount(e.target.value)
+                      if (quotaCountError) setQuotaCountError(null)
+                    }}
+                    onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
+                      setQuotaCountError(validateQuotaValue(e.target.value))
+                    }
+                    placeholder={t`e.g. 1000`}
+                    invalid={!!quotaCountError}
+                    errortext={quotaCountError ?? undefined}
+                    disabled={isBusy}
+                    helptext={t`Maximum number of objects. Leave empty for no limit.`}
+                  />
+                </div>
+                <div>
+                  <TextInput
+                    label={t`Total size quota`}
+                    value={quotaBytes}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      setQuotaBytes(e.target.value)
+                      if (quotaBytesError) setQuotaBytesError(null)
+                    }}
+                    onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
+                      setQuotaBytesError(validateQuotaValue(e.target.value))
+                    }
+                    placeholder={t`e.g. 10737418240`}
+                    invalid={!!quotaBytesError}
+                    errortext={quotaBytesError ?? undefined}
+                    disabled={isBusy}
+                    helptext={
+                      quotaBytes && displayedQuotaBytes
+                        ? displayedQuotaBytes
+                        : t`Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit.`
+                    }
+                  />
+                </div>
               </div>
-              <div>
-                <TextInput
-                  label={t`Total size quota`}
-                  value={quotaBytes}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setQuotaBytes(e.target.value)
-                    if (quotaBytesError) setQuotaBytesError(null)
-                  }}
-                  onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
-                    setQuotaBytesError(validateQuotaValue(e.target.value))
-                  }
-                  placeholder={t`e.g. 10737418240`}
-                  invalid={!!quotaBytesError}
-                  errortext={quotaBytesError ?? undefined}
-                  readOnly={readOnly}
-                  disabled={isBusy}
-                  helptext={
-                    quotaBytes && displayedQuotaBytes
-                      ? displayedQuotaBytes
-                      : t`Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit.`
-                  }
-                />
-              </div>
-            </div>
+            )}
 
             {/* ── Custom Metadata ──────────────────────────────────────────── */}
             <div>
@@ -456,7 +467,7 @@ export const EditContainerMetadataModal = ({
                   )}
                 </p>
               ) : (
-                <DescriptionList className="mb-6" alignTerms="left">
+                <DescriptionList className="mb-6" alignTerms={readOnly ? undefined : "left"}>
                   <>
                     {!readOnly && isAddingNew && (
                       <>
@@ -528,7 +539,9 @@ export const EditContainerMetadataModal = ({
                             </span>
                           )}
                         </DescriptionTerm>
-                        <DescriptionDefinition className="flex items-center justify-between gap-2">
+                        <DescriptionDefinition
+                          className={readOnly ? undefined : "flex items-center justify-between gap-2"}
+                        >
                           {entry.isEditing ? (
                             <>
                               <div className="flex-1">

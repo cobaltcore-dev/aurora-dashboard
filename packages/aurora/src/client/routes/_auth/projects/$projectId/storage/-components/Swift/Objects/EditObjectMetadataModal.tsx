@@ -389,7 +389,7 @@ export const EditObjectMetadataModal = ({
                 )}
               </p>
             ) : (
-              <DescriptionList className="mb-6" alignTerms="left">
+              <DescriptionList className="mb-6" alignTerms={readOnly ? undefined : "left"}>
                 <>
                   {!readOnly && isAddingNew && (
                     <>
@@ -456,7 +456,9 @@ export const EditObjectMetadataModal = ({
                           </span>
                         )}
                       </DescriptionTerm>
-                      <DescriptionDefinition className="flex items-center justify-between gap-2">
+                      <DescriptionDefinition
+                        className={readOnly ? undefined : "flex items-center justify-between gap-2"}
+                      >
                         {entry.isEditing ? (
                           <>
                             <div className="flex-1">

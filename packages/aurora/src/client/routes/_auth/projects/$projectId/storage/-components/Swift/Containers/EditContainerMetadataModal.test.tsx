@@ -437,10 +437,12 @@ describe("EditContainerMetadataModal", () => {
       expect(screen.queryByRole("button", { name: /Add Property/i })).not.toBeInTheDocument()
     })
 
-    test("quota inputs are readOnly", () => {
+    test("quota values are shown as description-list items, not inputs", () => {
       renderModal({ readOnly: true })
-      expect(screen.getByLabelText(/Object count quota/i)).toHaveAttribute("readOnly")
-      expect(screen.getByLabelText(/Total size quota/i)).toHaveAttribute("readOnly")
+      expect(screen.queryByLabelText(/Object count quota/i)).not.toBeInTheDocument()
+      expect(screen.queryByLabelText(/Total size quota/i)).not.toBeInTheDocument()
+      expect(screen.getByText(/Object count quota/i)).toBeInTheDocument()
+      expect(screen.getByText(/Total size quota/i)).toBeInTheDocument()
     })
 
     test("does not render Edit/Delete buttons for existing metadata rows", () => {
@@ -448,6 +450,28 @@ describe("EditContainerMetadataModal", () => {
       renderModal({ readOnly: true })
       expect(screen.queryByTitle(/^Edit$/i)).not.toBeInTheDocument()
       expect(screen.queryByTitle(/^Delete$/i)).not.toBeInTheDocument()
+    })
+
+    test("metadata key-value pairs are still visible in preview mode", () => {
+      mockContainerInfo = makeContainerInfo({ metadata: { color: "blue", env: "prod" } })
+      renderModal({ readOnly: true })
+      expect(screen.getByText("color")).toBeInTheDocument()
+      expect(screen.getByText("blue")).toBeInTheDocument()
+      expect(screen.getByText("env")).toBeInTheDocument()
+      expect(screen.getByText("prod")).toBeInTheDocument()
+    })
+
+    test("closes modal via Close button in preview mode", async () => {
+      const onClose = vi.fn()
+      const user = userEvent.setup()
+      renderModal({ readOnly: true, onClose })
+      const footerClose = screen
+        .getAllByRole("button", { name: /^Close$/i })
+        .find((btn) =>
+          Array.from(btn.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim() === "Close")
+        )!
+      await user.click(footerClose)
+      expect(onClose).toHaveBeenCalled()
     })
   })
 })

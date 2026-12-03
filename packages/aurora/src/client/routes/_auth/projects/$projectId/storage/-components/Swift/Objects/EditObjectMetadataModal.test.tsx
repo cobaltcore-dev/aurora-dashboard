@@ -414,5 +414,30 @@ describe("EditObjectMetadataModal", () => {
       expect(screen.queryByTitle(/^Edit$/i)).not.toBeInTheDocument()
       expect(screen.queryByTitle(/^Delete$/i)).not.toBeInTheDocument()
     })
+
+    test("metadata key-value pairs are still visible in preview mode", async () => {
+      mockObjectMetadata = makeObjectMetadata({ customMetadata: { author: "alice", env: "prod" } })
+      renderModal({ readOnly: true })
+      await flushEffects()
+      expect(screen.getByText("author")).toBeInTheDocument()
+      expect(screen.getByText("alice")).toBeInTheDocument()
+      expect(screen.getByText("env")).toBeInTheDocument()
+      expect(screen.getByText("prod")).toBeInTheDocument()
+    })
+
+    test("closes modal via Close button in preview mode", async () => {
+      const onClose = vi.fn()
+      mockObjectMetadata = makeObjectMetadata()
+      const user = userEvent.setup()
+      renderModal({ readOnly: true, onClose })
+      await flushEffects()
+      const footerClose = screen
+        .getAllByRole("button", { name: /^Close$/i })
+        .find((btn) =>
+          Array.from(btn.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim() === "Close")
+        )!
+      await user.click(footerClose)
+      expect(onClose).toHaveBeenCalled()
+    })
   })
 })
