@@ -7,12 +7,17 @@ import {
   Stack,
   Spinner,
   TextInput,
-  Icon,
   Select,
   SelectOption,
   Message,
+  DescriptionList,
+  DescriptionTerm,
+  DescriptionDefinition,
 } from "@cloudoperators/juno-ui-components"
 import { useParams } from "@tanstack/react-router"
+import { formatBytesBinary } from "@/client/utils/formatBytes"
+import { formatSwiftDate } from "@/client/utils/formatSwiftDate"
+import ClipboardText from "@/client/components/ClipboardText"
 import { ObjectRow } from "./"
 
 // ── Expiry presets ────────────────────────────────────────────────────────────
@@ -62,18 +67,14 @@ export const GenerateTempUrlModal = ({
   // Custom duration in minutes (only active when selectedPreset === "custom")
   const [customMinutes, setCustomMinutes] = useState("")
   const [customMinutesError, setCustomMinutesError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-
   // Generated URL state
   const [tempUrl, setTempUrl] = useState<string | null>(null)
   const [expiresAt, setExpiresAt] = useState<number | null>(null)
   // "no key" errors get special inline treatment
   const [noKeyError, setNoKeyError] = useState(false)
   const [generalError, setGeneralError] = useState<string | null>(null)
-  const [copyError, setCopyError] = useState<string | null>(null)
 
   const displayNameRef = useRef("")
-  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Incremented on every generate call and on modal close/reopen.
   // Callbacks check their captured requestId against the ref to discard
   // stale in-flight responses that arrive after the modal was closed or
@@ -99,26 +100,22 @@ export const GenerateTempUrlModal = ({
 
   const generateMutation = trpcReact.storage.swift.generateTempUrl.useMutation()
 
+  const { data: metadataRaw } = trpcReact.storage.swift.getObjectMetadata.useQuery(
+    { project_id: projectId, container: containerName, object: object?.name ?? "" },
+    { enabled: isOpen && object !== null, refetchOnWindowFocus: false }
+  )
+
   useEffect(() => {
     if (!isOpen) {
       requestIdRef.current += 1
-      if (copyTimeoutRef.current) {
-        clearTimeout(copyTimeoutRef.current)
-        copyTimeoutRef.current = null
-      }
       generateMutation.reset()
       setTempUrl(null)
       setExpiresAt(null)
       setSelectedPreset(String(EXPIRY_PRESETS[1].seconds))
       setCustomMinutes("")
       setCustomMinutesError(null)
-      setCopied(false)
       setNoKeyError(false)
       setGeneralError(null)
-      setCopyError(null)
-    }
-    return () => {
-      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
     }
   }, [isOpen])
 
@@ -133,6 +130,20 @@ export const GenerateTempUrlModal = ({
     return Number.isInteger(mins) && mins > 0 ? mins : null
   }
 
+  const validateCustomMinutes = (value: string): boolean => {
+    if (!value.trim()) {
+      setCustomMinutesError(null)
+      return false
+    }
+    const mins = Number(value)
+    if (!Number.isInteger(mins) || mins <= 0) {
+      setCustomMinutesError(t`Please enter a valid number of minutes greater than 0`)
+      return false
+    }
+    setCustomMinutesError(null)
+    return true
+  }
+
   const resolveExpiresIn = (): number | null => {
     if (selectedPreset === CUSTOM_VALUE) {
       const mins = parseCustomMinutes()
@@ -145,19 +156,13 @@ export const GenerateTempUrlModal = ({
   const handleGenerate = () => {
     if (!object) return
     if (selectedPreset === CUSTOM_VALUE) {
-      const mins = parseCustomMinutes()
-      if (mins === null) {
-        setCustomMinutesError(t`Please enter a valid number of minutes greater than 0`)
-        return
-      }
-      setCustomMinutesError(null)
+      if (!validateCustomMinutes(customMinutes)) return
     }
     const expiresIn = resolveExpiresIn()
     if (expiresIn === null) return
     displayNameRef.current = object.displayName
     setTempUrl(null)
     setExpiresAt(null)
-    setCopied(false)
     const requestId = ++requestIdRef.current
     generateMutation.mutate(
       {
@@ -181,25 +186,6 @@ export const GenerateTempUrlModal = ({
     )
   }
 
-  const handleCopy = () => {
-    if (!tempUrl) return
-    setCopyError(null)
-    navigator.clipboard
-      .writeText(tempUrl)
-      .then(() => {
-        setCopied(true)
-        onCopySuccess?.(displayNameRef.current)
-        if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current)
-        copyTimeoutRef.current = setTimeout(() => {
-          copyTimeoutRef.current = null
-          setCopied(false)
-        }, 2000)
-      })
-      .catch(() => {
-        setCopyError(t`Failed to copy the temporary URL to the clipboard`)
-      })
-  }
-
   const handlePresetChange = (value?: string | number | string[]) => {
     const defaultPreset = String(EXPIRY_PRESETS[1].seconds)
     const candidate =
@@ -221,21 +207,18 @@ export const GenerateTempUrlModal = ({
     // Reset generated URL when config changes
     setTempUrl(null)
     setExpiresAt(null)
-    setCopied(false)
     setGeneralError(null)
-    setCopyError(null)
     setNoKeyError(false)
   }
 
   const handleCustomMinutesChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setCustomMinutes(e.target.value)
-    if (customMinutesError) setCustomMinutesError(null)
+    const value = e.target.value
+    setCustomMinutes(value)
+    if (customMinutesError) validateCustomMinutes(value)
     // Reset generated URL when config changes
     setTempUrl(null)
     setExpiresAt(null)
-    setCopied(false)
     setGeneralError(null)
-    setCopyError(null)
     setNoKeyError(false)
   }
 
@@ -260,32 +243,16 @@ export const GenerateTempUrlModal = ({
 
   return (
     <Modal
-      title={
-        <span className="flex max-w-100 items-center gap-1">
-          <span className="shrink-0">
-            <Trans>Share URL:</Trans>
-          </span>
-          <span className="truncate" title={displayName}>
-            {displayName}
-          </span>
-        </span>
-      }
+      title={t`Generate Temporary URL`}
       open={isOpen}
       onCancel={onClose}
       confirmButtonLabel={isPending ? t`Generating...` : t`Generate URL`}
       onConfirm={handleGenerate}
       cancelButtonLabel={t`Cancel`}
-      size="small"
+      size="large"
       disableConfirmButton={isPending || noKeyError || (isCustom && (!customMinutes.trim() || !!customMinutesError))}
     >
       <Stack direction="vertical" gap="4">
-        <p className="text-theme-default">
-          <Trans>
-            A temporary URL grants time-limited read access to this object without requiring authentication. Anyone with
-            the link can download it until it expires.
-          </Trans>
-        </p>
-
         {/* No key configured error */}
         {noKeyError && (
           <Message variant="warning">
@@ -299,17 +266,51 @@ export const GenerateTempUrlModal = ({
 
         {/* General error */}
         {generalError && (
-          <p className="text-theme-error" role="alert" aria-live="assertive">
+          <Message variant="error">
             <Trans>Failed to generate temporary URL: {generalError}</Trans>
-          </p>
+          </Message>
         )}
 
-        {/* Clipboard copy error */}
-        {copyError && (
-          <p className="text-theme-error" role="alert" aria-live="assertive">
-            {copyError}
-          </p>
-        )}
+        <p className="text-theme-default">
+          <Trans>
+            A temporary URL grants time-limited read access to this object without requiring authentication. Anyone with
+            the link can download it until it expires.
+          </Trans>
+        </p>
+        <DescriptionList>
+          <DescriptionTerm>
+            <Trans>Name</Trans>
+          </DescriptionTerm>
+          <DescriptionDefinition>{displayName}</DescriptionDefinition>
+          <DescriptionTerm>
+            <Trans>Content type</Trans>
+          </DescriptionTerm>
+          <DescriptionDefinition>{metadataRaw?.contentType ?? object.content_type ?? "- -"}</DescriptionDefinition>
+          <DescriptionTerm>
+            <Trans>MD5 checksum</Trans>
+          </DescriptionTerm>
+          <DescriptionDefinition className="break-all">{metadataRaw?.etag ?? "- -"}</DescriptionDefinition>
+          <DescriptionTerm>
+            <Trans>Size</Trans>
+          </DescriptionTerm>
+          <DescriptionDefinition>
+            {metadataRaw?.contentLength != null
+              ? formatBytesBinary(metadataRaw.contentLength)
+              : object.bytes != null
+                ? formatBytesBinary(object.bytes)
+                : "- -"}
+          </DescriptionDefinition>
+          <DescriptionTerm>
+            <Trans>Last modified</Trans>
+          </DescriptionTerm>
+          <DescriptionDefinition>
+            {metadataRaw?.lastModified
+              ? (formatSwiftDate(metadataRaw.lastModified) ?? "- -")
+              : object.last_modified
+                ? (formatSwiftDate(object.last_modified) ?? "- -")
+                : "- -"}
+          </DescriptionDefinition>
+        </DescriptionList>
 
         {/* Expiry selector */}
         <Select label={t`Expires in`} value={selectedPreset} onChange={handlePresetChange} disabled={isPending}>
@@ -325,8 +326,10 @@ export const GenerateTempUrlModal = ({
             label={t`Custom duration (minutes)`}
             value={customMinutes}
             onChange={handleCustomMinutesChange}
+            onBlur={(e) => validateCustomMinutes(e.target.value)}
             invalid={!!customMinutesError}
             errortext={customMinutesError || undefined}
+            helptext={t`Positive whole number of minutes (e.g. 60 for 1 hour).`}
             disabled={isPending}
             placeholder="60"
             type="number"
@@ -346,16 +349,15 @@ export const GenerateTempUrlModal = ({
           <Stack direction="vertical" gap="2">
             <div className="relative">
               <TextInput label={t`Temporary URL`} value={tempUrl} readOnly className="pr-10 text-xs" />
-              <button
-                type="button"
-                onClick={handleCopy}
-                title={copied ? t`Copied!` : t`Copy URL`}
-                aria-label={copied ? t`Copied!` : t`Copy URL`}
-                className="text-theme-light hover:text-theme-default absolute top-1/2 right-2 inline-flex items-center transition-colors"
-                style={{ transform: "translateY(-50%)" }}
-              >
-                <Icon icon={copied ? "checkCircle" : "contentCopy"} size="18" />
-              </button>
+              <div className="absolute top-1/2 right-2 -translate-y-1/2">
+                <ClipboardText
+                  text={tempUrl}
+                  iconOnly
+                  showTooltip={false}
+                  iconVisible="always"
+                  onCopy={() => onCopySuccess?.(displayNameRef.current)}
+                />
+              </div>
             </div>
             {expiresAtFormatted && selectedPresetLabel && (
               <p className="text-theme-light text-xs">
