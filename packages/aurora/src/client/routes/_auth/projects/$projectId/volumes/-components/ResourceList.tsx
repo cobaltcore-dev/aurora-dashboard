@@ -152,30 +152,32 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
                 )}
               </Stack>
             )}
-            <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-              <span>
-                {hasActiveFilters ? (
-                  snapshots ? (
-                    <Trans>
-                      Showing {matchingCount} of {totalCount} snapshots
-                    </Trans>
-                  ) : (
-                    <Trans>
-                      Showing {matchingCount} of {totalCount} volumes
-                    </Trans>
-                  )
-                ) : snapshots ? (
-                  <Trans>Showing {matchingCount} snapshots</Trans>
+          </Stack>
+        </DataGridToolbar>
+        <DataGridToolbar>
+          <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+            <span>
+              {hasActiveFilters ? (
+                snapshots ? (
+                  <Trans>
+                    Showing {matchingCount} of {totalCount} snapshots
+                  </Trans>
                 ) : (
-                  <Trans>Showing {matchingCount} volumes</Trans>
-                )}
-              </span>
-              {lastUpdatedText && (
-                <span>
-                  <Trans>Last updated: {lastUpdatedText}</Trans>
-                </span>
+                  <Trans>
+                    Showing {matchingCount} of {totalCount} volumes
+                  </Trans>
+                )
+              ) : snapshots ? (
+                <Trans>Showing {matchingCount} snapshots</Trans>
+              ) : (
+                <Trans>Showing {matchingCount} volumes</Trans>
               )}
-            </Stack>
+            </span>
+            {lastUpdatedText && (
+              <span>
+                <Trans>Last updated: {lastUpdatedText}</Trans>
+              </span>
+            )}
           </Stack>
         </DataGridToolbar>
       </Stack>

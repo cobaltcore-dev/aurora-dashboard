@@ -232,8 +232,7 @@ function PortsContent({
         />
       </Stack>
 
-      {/* Zone 2+3 — status filter, search, active filter pills (Zone 2) and item count (Zone 3)
-          share a single DataGridToolbar per the Juno DataGrid header pattern. */}
+      {/* Zone 2 — status filter, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
@@ -268,23 +267,26 @@ function PortsContent({
               onClear={() => onStatusChange(undefined)}
             />
           )}
-          {/* Zone 3 — item count + last-updated */}
-          <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-            <span>
-              {isFiltered ? (
-                <Trans>
-                  Showing {matchingCount} of {totalCount} ports
-                </Trans>
-              ) : (
-                <Trans>Showing {matchingCount} ports</Trans>
-              )}
-            </span>
-            {lastUpdatedText && (
-              <span>
-                <Trans>Last updated: {lastUpdatedText}</Trans>
-              </span>
+        </Stack>
+      </DataGridToolbar>
+
+      {/* Zone 3 — item count + last-updated */}
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+          <span>
+            {isFiltered ? (
+              <Trans>
+                Showing {matchingCount} of {totalCount} ports
+              </Trans>
+            ) : (
+              <Trans>Showing {matchingCount} ports</Trans>
             )}
-          </Stack>
+          </span>
+          {lastUpdatedText && (
+            <span>
+              <Trans>Last updated: {lastUpdatedText}</Trans>
+            </span>
+          )}
         </Stack>
       </DataGridToolbar>
 

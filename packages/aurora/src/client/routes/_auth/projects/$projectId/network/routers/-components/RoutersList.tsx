@@ -169,8 +169,7 @@ function RoutersContent({
         />
       </Stack>
 
-      {/* Zone 2+3 — status filter, search, active filter pills (Zone 2) and item count (Zone 3)
-          share a single DataGridToolbar per the Juno DataGrid header pattern. */}
+      {/* Zone 2 — status filter, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
@@ -205,13 +204,16 @@ function RoutersContent({
               onClear={() => onStatusChange(undefined)}
             />
           )}
-          {/* Zone 3 — item count; the list is server-paginated/filtered, so only the current
-              result size is known (no reliable unfiltered total), hence "Showing N routers". */}
-          <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-            <span>
-              <Trans>Showing {routerCount} routers</Trans>
-            </span>
-          </Stack>
+        </Stack>
+      </DataGridToolbar>
+
+      {/* Zone 3 — item count; the list is server-paginated/filtered, so only the current
+          result size is known (no reliable unfiltered total), hence "Showing N routers". */}
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+          <span>
+            <Trans>Showing {routerCount} routers</Trans>
+          </span>
         </Stack>
       </DataGridToolbar>
 
