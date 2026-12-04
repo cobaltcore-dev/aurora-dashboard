@@ -32,49 +32,8 @@ function setup(
 }
 
 describe("read-only role assignment router", () => {
-  it.each([null, "d"])("reads role definitions applicable to the selected project (%s)", async (domainId) => {
-    const role = { id: "admin-id", name: "admin", description: "Deployment administrator", domain_id: domainId }
-    const { caller, get } = setup(() => response({ role, links: { self: "https://evil.test/role" } }))
-    expect(await caller.getRoleDetails({ project_id: "p", role_id: "admin-id" })).toEqual(role)
-    expect(get).toHaveBeenCalledTimes(1)
-    expect(get.mock.calls[0][0]).toBe("https://identity.test/v3/roles/admin-id")
-    expect(get.mock.calls[0][1]?.signal).toBeDefined()
-  })
-  it("rejects role definitions outside the selected project domain", async () => {
-    const { caller } = setup(() => response({ role: { id: "role", name: "Private role", domain_id: "other" } }))
-    await expect(caller.getRoleDetails({ project_id: "p", role_id: "role" })).rejects.toMatchObject({
-      code: "NOT_FOUND",
-    })
-  })
-  it.each(["../admin", "x/y", "x?scope=system", "x#other"])(
-    "rejects unsafe role IDs before reading: %s",
-    async (roleId) => {
-      const { caller, get } = setup()
-      await expect(caller.getRoleDetails({ project_id: "p", role_id: roleId })).rejects.toMatchObject({
-        code: "BAD_REQUEST",
-      })
-      expect(get).not.toHaveBeenCalled()
-    }
-  )
-  it("rejects a role-show response for a different role", async () => {
-    const { caller } = setup(() => response({ role: { id: "different", name: "admin" } }))
-    await expect(caller.getRoleDetails({ project_id: "p", role_id: "role" })).rejects.toMatchObject({
-      code: "INTERNAL_SERVER_ERROR",
-    })
-  })
-  it.each([
-    [401, "UNAUTHORIZED"],
-    [403, "FORBIDDEN"],
-    [404, "NOT_FOUND"],
-    [503, "INTERNAL_SERVER_ERROR"],
-  ])("preserves safe role-show error handling for HTTP %s", async (status, code) => {
-    const { caller } = setup(() => {
-      throw new SignalOpenstackApiError("Private upstream message", Number(status))
-    })
-    await expect(caller.getRoleDetails({ project_id: "p", role_id: "role" })).rejects.toMatchObject({
-      code,
-      message: `Identity read request failed (HTTP ${status}).`,
-    })
+  it("does not expose a role detail endpoint", () => {
+    expect(roleAssignmentsRouter).not.toHaveProperty("getRoleDetails")
   })
   it("reads direct/effective assignments with explicit project filters and no directory lookups", async () => {
     const { caller, get } = setup()
@@ -401,7 +360,6 @@ describe("project-bound user details", () => {
       priorRoleId: "member",
       priorRoleName: "Member",
       incomplete: true,
-      canLinkPriorRole: true,
     })
     expect(get).toHaveBeenCalledTimes(4)
     expect(get.mock.calls.some(([url]) => new URL(url).pathname.includes("/groups/"))).toBe(false)
@@ -410,7 +368,7 @@ describe("project-bound user details", () => {
     ["d", true],
     ["other-domain", false],
     [null, true],
-  ] as const)("only links role definitions applicable to the project domain (%s)", async (domainId, linkable) => {
+  ] as const)("only resolves role names applicable to the project domain (%s)", async (domainId, applicable) => {
     const { caller, get } = setup((url) => {
       if (url.pathname === "/v3/users/alice") return responseForUser(url)
       if (url.pathname === "/v3/roles")
@@ -423,8 +381,7 @@ describe("project-bound user details", () => {
       })
     })
     const result = await caller.getUserDetails({ project_id: "p", user_id: "alice" })
-    expect(result.roles[0].sources[0].canLinkPriorRole).toBe(linkable)
-    expect(result.roles[0].sources[0].priorRoleName).toBe(linkable ? "Member" : undefined)
+    expect(result.roles[0].sources[0].priorRoleName).toBe(applicable ? "Member" : undefined)
     expect(get.mock.calls.filter(([url]) => new URL(url).pathname === "/v3/roles")).toHaveLength(1)
   })
   it.each([403, 404, 500])("keeps prior-role IDs as text when catalog reads return HTTP %s", async (status) => {
@@ -441,11 +398,10 @@ describe("project-bound user details", () => {
     const result = await caller.getUserDetails({ project_id: "p", user_id: "alice" })
     expect(result.user.id).toBe("alice")
     expect(result.roles[0].sources[0].priorRoleId).toBe("member")
-    expect(result.roles[0].sources[0].canLinkPriorRole).toBeFalsy()
     expect(result.roles[0].sources[0].priorRoleName).toBeUndefined()
     expect(JSON.stringify(result)).not.toContain("Private catalog error")
   })
-  it("does not discard loaded details when optional role-link resolution reaches its deadline", async () => {
+  it("does not discard loaded details when optional role-name resolution reaches its deadline", async () => {
     const deadline = new AbortController()
     const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal)
     try {
@@ -467,7 +423,7 @@ describe("project-bound user details", () => {
       })
       const result = await caller.getUserDetails({ project_id: "p", user_id: "alice" })
       expect(result.user.id).toBe("alice")
-      expect(result.roles[0].sources[0].canLinkPriorRole).toBeFalsy()
+      expect(result.roles[0].sources[0].priorRoleName).toBeUndefined()
     } finally {
       timeout.mockRestore()
     }

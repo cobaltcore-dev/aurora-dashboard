@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-import { Link } from "@tanstack/react-router"
 import { useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -12,9 +11,9 @@ import {
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
+import ClipboardText from "@/client/components/ClipboardText"
 
 type Props = {
-  projectId: string
   data: RoleAssignmentListResult
   dataset: "users" | "groups" | "roles"
   hasFilters: boolean
@@ -28,7 +27,6 @@ type Props = {
 }
 
 export function RoleAssignmentTable({
-  projectId,
   data,
   dataset,
   hasFilters,
@@ -110,23 +108,24 @@ export function RoleAssignmentTable({
               <DataGridCell textContain="break-word">
                 {combinedIdentity ? (
                   <Stack direction="vertical" gap="1">
-                    <span>{row.name || row.id}</span>
-                    {row.name && row.name !== row.id && <span className="text-theme-light text-sm">{row.id}</span>}
+                    {row.name && row.name !== row.id ? (
+                      <>
+                        <span>{row.name}</span>
+                        <ClipboardText text={row.id} className="text-theme-light max-w-full text-sm break-all" />
+                      </>
+                    ) : (
+                      <ClipboardText text={row.id} className="max-w-full break-all" />
+                    )}
                   </Stack>
-                ) : dataset === "roles" ? (
-                  <Link
-                    to="/projects/$projectId/authorization/role-assignments/roles/$roleId"
-                    params={{ projectId, roleId: row.id }}
-                    search={{ tab: "roles", search: "", roleIds: [], page: 1 }}
-                    className="text-inherit no-underline hover:underline"
-                  >
-                    {row.name && row.name !== row.id ? row.name : row.id}
-                  </Link>
                 ) : (
                   <span>{row.name && row.name !== row.id ? row.name : "- -"}</span>
                 )}
               </DataGridCell>
-              {!combinedIdentity && <DataGridCell textContain="break-word">{row.id}</DataGridCell>}
+              {!combinedIdentity && (
+                <DataGridCell textContain="break-word">
+                  <ClipboardText text={row.id} className="max-w-full break-all" />
+                </DataGridCell>
+              )}
               {dataset !== "roles" && <DataGridCell>{row.roles.length}</DataGridCell>}
             </DataGridRow>
           ))}

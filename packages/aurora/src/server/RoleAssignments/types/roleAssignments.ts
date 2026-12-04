@@ -42,18 +42,15 @@ export const assignmentCollectionSchema = z.object({
   truncated: z.boolean().optional(),
 })
 
-export const roleDefinitionSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().nullish(),
-  description: z.string().nullish(),
-  // Role definitions use domain_id; include_names assignment references use domain objects.
-  domain_id: z.string().nullish(),
-})
-
-export const roleDefinitionResponseSchema = z.object({ role: roleDefinitionSchema })
-
 export const roleCollectionSchema = z.object({
-  roles: z.array(roleDefinitionSchema),
+  roles: z.array(
+    z.object({
+      id: z.string().min(1),
+      name: z.string().nullish(),
+      // Role definitions use domain_id; include_names assignment references use domain objects.
+      domain_id: z.string().nullish(),
+    })
+  ),
   links: collectionLinksSchema,
   truncated: z.boolean().optional(),
 })
@@ -91,17 +88,6 @@ export const userIdentityResponseSchema = z.object({
   user: z.object({ id: z.string().min(1), name: z.string().nullish() }),
 })
 
-export const roleDetailsInputSchema = projectScopedInputSchema.extend({
-  role_id: z
-    .string()
-    .trim()
-    .min(1)
-    .max(128)
-    .refine((id) => id !== "." && !id.includes("..") && !/[\\/?#]/.test(id), "Invalid role ID"),
-})
-
-export type RoleDefinition = z.infer<typeof roleDefinitionSchema>
-
 export type RoleAssignment = z.infer<typeof roleAssignmentSchema>
 export type IdentityReference = z.infer<typeof identityReferenceSchema>
 export type RoleAssignmentListInput = z.infer<typeof roleAssignmentListInputSchema>
@@ -114,7 +100,6 @@ export type AssignmentSource = {
   originDomainId?: string
   priorRoleId?: string
   priorRoleName?: string
-  canLinkPriorRole?: boolean
   incomplete: boolean
 }
 

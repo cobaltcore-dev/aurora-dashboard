@@ -1,9 +1,8 @@
 import { Suspense } from "react"
-import { Link } from "@tanstack/react-router"
 import { useQueryErrorResetBoundary } from "@tanstack/react-query"
 import { ErrorBoundary } from "react-error-boundary"
 import { TRPCClientError } from "@trpc/client"
-import { Trans, useLingui } from "@lingui/react/macro"
+import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import {
   Button,
@@ -243,14 +242,7 @@ function IdentityDetailsContent({
               {data.roles.map((role) => (
                 <DataGridRow key={role.id}>
                   <DataGridCell textContain="break-word">
-                    <Link
-                      to="/projects/$projectId/authorization/role-assignments/roles/$roleId"
-                      params={{ projectId, roleId: role.id }}
-                      search={{ tab: "roles", search: "", roleIds: [], page: 1 }}
-                      className="text-inherit no-underline hover:underline"
-                    >
-                      {role.name && role.name !== role.id ? role.name : role.id}
-                    </Link>
+                    {role.name && role.name !== role.id ? role.name : "- -"}
                   </DataGridCell>
                   <DataGridCell textContain="break-word">
                     <ClipboardText text={role.id} className="max-w-full break-all" />
@@ -258,7 +250,7 @@ function IdentityDetailsContent({
                   <DataGridCell textContain="break-word">
                     <Stack direction="vertical" gap="2">
                       {role.sources.map((source, index) => (
-                        <RoleSource key={index} source={source} projectId={projectId} />
+                        <RoleSource key={index} source={source} />
                       ))}
                     </Stack>
                   </DataGridCell>
@@ -307,7 +299,7 @@ function IdentityLookupState({
   )
 }
 
-function RoleSource({ source, projectId }: { source: AssignmentSource; projectId: string }) {
+function RoleSource({ source }: { source: AssignmentSource }) {
   const { t } = useLingui()
   const { originProjectId, originDomainId, priorRoleId } = source
   const priorRoleLabel = source.priorRoleName || priorRoleId
@@ -325,24 +317,7 @@ function RoleSource({ source, projectId }: { source: AssignmentSource; projectId
       {source.groupId && <span>{t`Via Group ${group}`}</span>}
       {originProjectId && <span>{t`From Project ${originProjectId}`}</span>}
       {originDomainId && <span>{t`From Domain ${originDomainId}`}</span>}
-      {priorRoleId &&
-        (source.canLinkPriorRole ? (
-          <span>
-            <Trans>
-              Implied by Role{" "}
-              <Link
-                to="/projects/$projectId/authorization/role-assignments/roles/$roleId"
-                params={{ projectId, roleId: priorRoleId }}
-                search={{ tab: "roles", search: "", roleIds: [], page: 1 }}
-                className="text-inherit no-underline hover:underline"
-              >
-                {priorRoleLabel}
-              </Link>
-            </Trans>
-          </span>
-        ) : (
-          <span>{t`Implied by Role ${priorRoleLabel}`}</span>
-        ))}
+      {priorRoleId && <span>{t`Implied by Role ${priorRoleLabel}`}</span>}
       {source.incomplete && !(source.kind === "implied" && priorRoleId) && (
         <span className="text-theme-light text-sm">{t`Source Information Incomplete`}</span>
       )}

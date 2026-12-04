@@ -1,31 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react"
-import type { ReactNode } from "react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
 import { RoleAssignmentTable } from "./RoleAssignmentTable"
-
-vi.mock("@tanstack/react-router", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@tanstack/react-router")>()),
-  Link: ({
-    children,
-    params,
-    className,
-  }: {
-    children: ReactNode
-    params: { projectId: string; roleId: string }
-    className?: string
-  }) => (
-    <a
-      className={className}
-      href={`/projects/${params.projectId}/authorization/role-assignments/roles/${params.roleId}`}
-    >
-      {children}
-    </a>
-  ),
-}))
 
 const result = (): RoleAssignmentListResult => ({
   rows: [
@@ -62,7 +41,6 @@ function setup(
     <I18nProvider i18n={i18n}>
       <PortalProvider>
         <RoleAssignmentTable
-          projectId="p"
           data={data}
           dataset={dataset}
           hasFilters={false}
@@ -88,7 +66,9 @@ describe("read-only assignment table", () => {
     setup({ ...result(), rows: [{ id: "team-id", name: "Team", roles: [] }] }, "groups")
     expect(screen.getByRole("columnheader", { name: "Name / ID" })).toBeInTheDocument()
     expect(screen.queryByRole("columnheader", { name: /^ID$/ })).not.toBeInTheDocument()
-    expect(screen.getByText("Team").parentElement).toBe(screen.getByText("team-id").parentElement)
+    expect(screen.getByText("Team").closest(".juno-datagrid-cell")).toBe(
+      screen.getByText("team-id").closest(".juno-datagrid-cell")
+    )
   })
   it("shows an unnamed/ID-named identity once and only a role count, not provenance", () => {
     setup()
@@ -102,21 +82,22 @@ describe("read-only assignment table", () => {
     setup()
     expect(screen.queryByRole("button", { name: /next/i })).not.toBeInTheDocument()
   })
-  it("links role catalog names to their detail pages without copy controls", () => {
+  it("shows role catalog names as plain text without cross-links and copyable IDs", () => {
     setup({ ...result(), rows: [{ id: "admin-id", name: "admin", roles: [] }] }, "roles")
-    const link = screen.getByRole("link", { name: "admin" })
-    expect(link).toHaveAttribute("href", "/projects/p/authorization/role-assignments/roles/admin-id")
-    expect(link).toHaveClass("text-inherit", "no-underline")
-    expect(link.querySelector("button")).toBeNull()
+    expect(screen.getByText("admin")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Copy admin-id to clipboard" })).toBeInTheDocument()
   })
   it("paginates only loaded records when no exact total is available", () => {
     const onPageChange = setup({ ...result(), complete: false, totalCount: undefined, pageCount: 3 })
-    const buttons = screen.getAllByRole("button")
+    const buttons = screen
+      .getAllByRole("button")
+      .filter((button) => !button.getAttribute("aria-label")?.startsWith("Copy "))
     fireEvent.click(buttons.find((button) => !button.hasAttribute("disabled"))!)
     expect(onPageChange).toHaveBeenCalledWith(2)
   })
   it.each(["users", "groups"] as const)(
-    "opens %s details by row click and keyboard without copy controls or menus",
+    "opens %s details by row click and keyboard with separate copy controls and no menus",
     (dataset) => {
       const onShowDetails = vi.fn()
       setup({ ...result(), rows: [{ id: "principal", name: "Principal", roles: [] }] }, dataset, onShowDetails)
@@ -125,9 +106,34 @@ describe("read-only assignment table", () => {
       expect(onShowDetails).toHaveBeenLastCalledWith(dataset === "users" ? "user" : "group", "principal")
       fireEvent.keyDown(row, { key: "Enter" })
       expect(onShowDetails).toHaveBeenCalledTimes(2)
-      expect(screen.queryByRole("button", { name: /copy/i })).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Copy principal to clipboard" })).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Actions" })).not.toBeInTheDocument()
       expect(screen.queryByRole("menu")).not.toBeInTheDocument()
     }
   )
+  it.each(["users", "groups", "roles"] as const)("copies the %s ID without opening row details", async (dataset) => {
+    const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard")
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+    try {
+      const onShowDetails = vi.fn()
+      setup({ ...result(), rows: [{ id: "resource-id", name: "Display name", roles: [] }] }, dataset, onShowDetails)
+      const copy = screen.getByRole("button", { name: "Copy resource-id to clipboard" })
+      fireEvent.keyDown(copy, { key: "Enter" })
+      fireEvent.keyDown(copy, { key: " " })
+      await act(async () => {
+        fireEvent.click(copy)
+      })
+      expect(writeText).toHaveBeenCalledWith("resource-id")
+      expect(onShowDetails).not.toHaveBeenCalled()
+    } finally {
+      if (previous) Object.defineProperty(navigator, "clipboard", previous)
+      else Reflect.deleteProperty(navigator, "clipboard")
+    }
+  })
+  it.each([undefined, "id-only"])("shows an unnamed group ID only once with one copy control (%s)", (name) => {
+    setup({ ...result(), rows: [{ id: "id-only", name, roles: [] }] }, "groups")
+    expect(screen.getAllByText("id-only")).toHaveLength(1)
+    expect(screen.getAllByRole("button", { name: "Copy id-only to clipboard" })).toHaveLength(1)
+  })
 })

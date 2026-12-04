@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server"
 import { SignalOpenstackApiError } from "@cobaltcore-dev/signal-openstack"
 import type { SignalOpenstackServiceType } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure } from "@/server/trpc"
-import { readCollection, readPrincipalReference, readRoleDefinition } from "../helpers/collections"
+import { readCollection, readPrincipalReference } from "../helpers/collections"
 import { normalizeAssignments, paginateAssignments } from "../helpers/normalizeAssignments"
 import {
   assignmentCollectionSchema,
@@ -12,8 +12,6 @@ import {
   groupIdentityResponseSchema,
   userRoleDetailsInputSchema,
   userIdentityResponseSchema,
-  roleDetailsInputSchema,
-  roleDefinitionResponseSchema,
 } from "../types/roleAssignments"
 import type {
   AssignmentListIssue,
@@ -22,7 +20,6 @@ import type {
   GroupRoleDetailsResult,
   RoleAssignmentListResult,
   UserRoleDetailsResult,
-  RoleDefinition,
 } from "../types/roleAssignments"
 
 const isForbidden = (error: unknown) =>
@@ -58,7 +55,7 @@ async function lookupRelatedPrincipal(
   return { principal, identityState }
 }
 
-async function resolvePriorRoleLinks(
+async function resolvePriorRoleNames(
   identity: SignalOpenstackServiceType,
   roles: AssignmentRole[],
   domainId: string | undefined,
@@ -76,8 +73,8 @@ async function resolvePriorRoleLinks(
   )
   if (candidates.size === 0) return
   try {
-    // One bounded catalog read, not a request waterfall per source. Only actual readable,
-    // project-applicable definitions can link to the role detail destination.
+    // Resolve display names from one bounded catalog read, not a request waterfall per source.
+    // Keep only readable definitions applicable to the selected project's domain.
     const catalog = await readCollection(
       identity,
       "roles",
@@ -91,33 +88,17 @@ async function resolvePriorRoleLinks(
     )
     for (const role of roles)
       for (const source of role.sources) {
-        if (source.priorRoleId) {
-          source.canLinkPriorRole = candidates.has(source.priorRoleId) && visible.has(source.priorRoleId)
-          if (source.canLinkPriorRole) source.priorRoleName = visible.get(source.priorRoleId)?.name || undefined
-        }
+        if (source.priorRoleId && candidates.has(source.priorRoleId))
+          source.priorRoleName = visible.get(source.priorRoleId)?.name || undefined
       }
   } catch (error) {
     if (clientSignal.aborted || (error instanceof TRPCError && error.code === "UNAUTHORIZED")) throw error
-    // Optional navigation context: catalog refusal/failure leaves the verified role sources
-    // visible as text, without inventing authorization or blocking the identity detail.
+    // Optional display context: catalog refusal/failure preserves source IDs as plain text
+    // without inventing authorization or blocking the identity detail.
   }
 }
 
 export const roleAssignmentsRouter = {
-  getRoleDetails: projectScopedProcedure
-    .input(roleDetailsInputSchema)
-    .query(async ({ ctx, input }): Promise<RoleDefinition> => {
-      const identity = ctx.openstack?.service("identity")
-      if (!identity) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Identity service is unavailable." })
-      const signal = AbortSignal.any([ctx.signal, AbortSignal.timeout(30_000)])
-      const { role } = await readRoleDefinition(identity, input.role_id, roleDefinitionResponseSchema, signal)
-      if (role.id !== input.role_id)
-        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Identity returned a different role." })
-      const domainId = ctx.openstack?.getToken()?.tokenData.project?.domain?.id
-      if (role.domain_id && role.domain_id !== domainId)
-        throw new TRPCError({ code: "NOT_FOUND", message: "Role not found or not applicable to the selected project." })
-      return role
-    }),
   list: projectScopedProcedure
     .input(roleAssignmentListInputSchema)
     .query(async ({ ctx, input }): Promise<RoleAssignmentListResult> => {
@@ -244,7 +225,7 @@ export const roleAssignmentsRouter = {
       // Only look up a directory record after establishing its selected-project relationship.
       // Directory read authorization is independent of assignment-list authorization.
       const lookup = await lookupRelatedPrincipal(identity, "group", relatedGroup, signal)
-      await resolvePriorRoleLinks(
+      await resolvePriorRoleNames(
         identity,
         relatedGroup.roles,
         ctx.openstack?.getToken()?.tokenData.project?.domain?.id,
@@ -311,7 +292,7 @@ export const roleAssignmentsRouter = {
         })
       }
       const lookup = await lookupRelatedPrincipal(identity, "user", relatedUser, signal)
-      await resolvePriorRoleLinks(
+      await resolvePriorRoleNames(
         identity,
         relatedUser.roles,
         ctx.openstack?.getToken()?.tokenData.project?.domain?.id,

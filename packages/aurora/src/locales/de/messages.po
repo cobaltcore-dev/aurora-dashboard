@@ -1599,12 +1599,6 @@ msgstr ""
 msgid "DNS Nameservers"
 msgstr ""
 
-msgid "Domain"
-msgstr "Domäne"
-
-msgid "Domain ID"
-msgstr "Domänen-ID"
-
 msgid "Done"
 msgstr ""
 
@@ -2205,9 +2199,6 @@ msgstr ""
 msgid "Failed to Load Role Assignments"
 msgstr "Rollenzuweisungen konnten nicht geladen werden"
 
-msgid "Failed to Load Role Details"
-msgstr "Rollendetails konnten nicht geladen werden"
-
 msgid "Failed to Load Routers"
 msgstr ""
 
@@ -2529,9 +2520,6 @@ msgstr ""
 msgid "General Port Data"
 msgstr ""
 
-msgid "General Role Data"
-msgstr "Allgemeine Rollendaten"
-
 msgid "General Router Data"
 msgstr ""
 
@@ -2567,9 +2555,6 @@ msgstr "Wird generiert..."
 
 msgid "Get Involved"
 msgstr "Mitmachen"
-
-msgid "Global"
-msgstr "Global"
 
 msgid "Go to Project"
 msgstr ""
@@ -2729,9 +2714,6 @@ msgstr "Impliziert"
 
 msgid "Implied by Role {priorRoleLabel}"
 msgstr "Impliziert durch Rolle {priorRoleLabel}"
-
-msgid "Implied by Role <0>{priorRoleLabel}</0>"
-msgstr "Impliziert durch Rolle <0>{priorRoleLabel}</0>"
 
 msgid "Index document"
 msgstr ""
@@ -3017,9 +2999,6 @@ msgstr ""
 
 msgid "Loading Role Assignments"
 msgstr "Rollenzuweisungen werden geladen"
-
-msgid "Loading Role Details"
-msgstr "Rollendetails werden geladen"
 
 msgid "Loading Router Details..."
 msgstr ""
@@ -4056,12 +4035,6 @@ msgstr "Rolle"
 msgid "Role Count"
 msgstr "Rollenanzahl"
 
-msgid "Role Details"
-msgstr "Rollendetails"
-
-msgid "Role Not Found"
-msgstr "Rolle nicht gefunden"
-
 msgid "Roles"
 msgstr "Rollen"
 
@@ -4895,9 +4868,6 @@ msgstr ""
 
 msgid "The Resource you are looking for does not exist or is not accessible."
 msgstr ""
-
-msgid "The role is missing or is not applicable to this project."
-msgstr "Die Rolle fehlt oder ist für dieses Projekt nicht anwendbar."
 
 msgid "The router could not be loaded."
 msgstr ""

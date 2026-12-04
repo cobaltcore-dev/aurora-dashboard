@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { useNavigate } from "@tanstack/react-router"
 import { TRPCClientError } from "@trpc/client"
@@ -15,9 +14,6 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   useParams: vi.fn(() => ({ projectId: "p" })),
   useRouteContext: vi.fn(() => ({})),
   useMatches: vi.fn(() => []),
-  Link: ({ children, params }: { children: ReactNode; params: { projectId: string; roleId: string } }) => (
-    <a href={`/projects/${params.projectId}/authorization/role-assignments/roles/${params.roleId}`}>{children}</a>
-  ),
 }))
 
 const { detailQuery, breadcrumb } = vi.hoisted(() => ({ detailQuery: vi.fn(), breadcrumb: vi.fn() }))
@@ -60,10 +56,8 @@ describe("read-only group role assignment details", () => {
     expect(screen.getByRole("heading", { name: "Direct Project Roles" })).toBeInTheDocument()
     expect(screen.getByText("Direct Project Grant")).toBeInTheDocument()
     expect(screen.getByText("reader")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Reader" })).toHaveAttribute(
-      "href",
-      "/projects/p/authorization/role-assignments/roles/reader"
-    )
+    expect(screen.getByText("Reader")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /edit|delete|grant|revoke|add member/i })).not.toBeInTheDocument()
     expect(breadcrumb).toHaveBeenCalledWith("group-detail-route", "Team")
   })

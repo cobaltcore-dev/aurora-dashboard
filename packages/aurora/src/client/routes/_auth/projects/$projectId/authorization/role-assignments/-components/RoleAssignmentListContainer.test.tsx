@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { TRPCClientError } from "@trpc/client"
 import { i18n } from "@lingui/core"
@@ -8,13 +7,6 @@ import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
 import type { RoleAssignmentSearch } from "../-roleAssignmentSearch"
 import { RoleAssignmentListContainer } from "./RoleAssignmentListContainer"
-
-vi.mock("@tanstack/react-router", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@tanstack/react-router")>()),
-  Link: ({ children, params }: { children: ReactNode; params: { projectId: string; roleId: string } }) => (
-    <a href={`/projects/${params.projectId}/authorization/role-assignments/roles/${params.roleId}`}>{children}</a>
-  ),
-}))
 
 const { listQuery, permissionQuery, refetch } = vi.hoisted(() => ({
   listQuery: vi.fn(),
@@ -89,7 +81,7 @@ describe("role assignment lists", () => {
     permissionQuery.mockReturnValue({ data: [true, true], isLoading: false, isError: false })
     listQuery.mockReturnValue(queryResult())
   })
-  it("renders three dataset tabs, names, IDs and role counts without write or copy controls", () => {
+  it("renders three dataset tabs, names, copyable IDs and role counts without write controls", () => {
     setup()
     for (const tab of ["Users", "Groups", "Roles"]) expect(screen.getByText(tab)).toBeInTheDocument()
     expect(screen.getByText("Alice")).toBeInTheDocument()
@@ -98,7 +90,8 @@ describe("role assignment lists", () => {
     expect(screen.getByText("1")).toBeInTheDocument()
     expect(screen.queryByText("Direct")).not.toBeInTheDocument()
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /create|delete|grant|revoke|copy/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /create|delete|grant|revoke/i })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Copy alice-id to clipboard" })).toBeInTheDocument()
   })
   it("keeps tabs and the search toolbar visible while the initial dataset loads", () => {
     listQuery.mockReturnValue(queryResult({ data: undefined, isFetching: true }))

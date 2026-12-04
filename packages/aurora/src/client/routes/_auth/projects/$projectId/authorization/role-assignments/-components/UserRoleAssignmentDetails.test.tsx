@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
@@ -19,21 +18,6 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
     useRouteContext: () => ({}),
     useMatches: () => [],
     useNavigate: () => vi.fn(),
-    Link: ({
-      children,
-      to,
-      params,
-      className,
-    }: {
-      children: ReactNode
-      to: string
-      params: { projectId: string; roleId: string }
-      className?: string
-    }) => (
-      <a className={className} href={to.replace("$projectId", params.projectId).replace("$roleId", params.roleId)}>
-        {children}
-      </a>
-    ),
   }
 })
 const data = (): UserRoleDetailsResult => ({
@@ -116,16 +100,16 @@ describe("read-only user role assignment details", () => {
       else Reflect.deleteProperty(navigator, "clipboard")
     }
   })
-  it("copies the assigned role ID from a separate cell, not from the name link", async () => {
+  it("copies the assigned role ID from a separate cell while role names stay plain text", async () => {
     const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard")
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
     try {
       setup()
-      const link = screen.getByRole("link", { name: "Reader" })
+      const name = screen.getByText("Reader")
       const copy = screen.getByRole("button", { name: "Copy reader to clipboard" })
-      expect(link.closest(".juno-datagrid-cell")).not.toBe(copy.closest(".juno-datagrid-cell"))
-      expect(link.querySelector("button")).toBeNull()
+      expect(name.closest(".juno-datagrid-cell")).not.toBe(copy.closest(".juno-datagrid-cell"))
+      expect(screen.queryByRole("link")).not.toBeInTheDocument()
       await act(async () => {
         fireEvent.click(copy)
       })
@@ -135,35 +119,28 @@ describe("read-only user role assignment details", () => {
       else Reflect.deleteProperty(navigator, "clipboard")
     }
   })
-  it("links both the assigned role and a verified prior role to role details without copy controls", () => {
+  it("shows assigned and resolved implied role names without cross-links or redundant source labels", () => {
     const result = data()
-    result.roles[0].sources[3].canLinkPriorRole = true
     result.roles[0].sources[3].priorRoleName = "Member"
     detailQuery.mockReturnValue([result, { isError: false }])
     setup()
-    const link = screen.getByRole("link", { name: "Member" })
-    expect(link.parentElement).toHaveTextContent("Implied by Role Member")
+    expect(screen.getByText("Implied by Role Member")).toBeInTheDocument()
+    expect(screen.getByText("Reader")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
     expect(screen.queryByText("Implied", { exact: true })).not.toBeInTheDocument()
     expect(screen.queryByText("Source Information Incomplete")).not.toBeInTheDocument()
-    const url = new URL(link.getAttribute("href")!, "http://localhost")
-    expect(url.pathname).toBe("/projects/p/authorization/role-assignments/roles/member")
-    expect(screen.getByRole("link", { name: "Reader" })).toHaveAttribute(
-      "href",
-      "/projects/p/authorization/role-assignments/roles/reader"
-    )
-    expect(link.querySelector("button")).toBeNull()
   })
   it("does not invent a navigation link for an unresolved prior role", () => {
     setup()
     expect(screen.getByText("Implied by Role member")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "member" })).not.toBeInTheDocument()
   })
-  it("links the ID as a fallback when a readable role has no name", () => {
+  it("uses the ID as plain-text fallback when a readable role has no name", () => {
     const result = data()
-    result.roles[0].sources[3].canLinkPriorRole = true
     detailQuery.mockReturnValue([result, { isError: false }])
     setup()
-    expect(screen.getByRole("link", { name: "member" }).parentElement).toHaveTextContent("Implied by Role member")
+    expect(screen.getByText("Implied by Role member")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
   it("retains incomplete-source feedback when the implying role is unknown", () => {
     const result = data()
