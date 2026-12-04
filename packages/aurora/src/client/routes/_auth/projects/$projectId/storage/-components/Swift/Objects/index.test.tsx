@@ -229,6 +229,12 @@ let trpcState = {
   error: null as { message: string } | null,
 }
 
+let permissionsState: { results: boolean[] | null; isLoading: boolean; isError: boolean } = {
+  results: Array(13).fill(true),
+  isLoading: false,
+  isError: false,
+}
+
 vi.mock("./ObjectToastNotifications", () => ({
   getContainerAccessErrorToast: vi.fn(() => ({ message: null, description: null })),
   getFolderCreatedToast: vi.fn(() => ({ message: null, description: null })),
@@ -255,6 +261,18 @@ vi.mock("./ObjectToastNotifications", () => ({
 vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
     storage: {
+      canUser: {
+        useQuery: (_args: unknown, opts: { select?: (data: boolean[]) => unknown } | undefined) => {
+          const raw = permissionsState.results
+          const data =
+            permissionsState.isLoading || permissionsState.isError
+              ? undefined
+              : raw != null && opts?.select
+                ? opts.select(raw)
+                : (raw ?? undefined)
+          return { data, isLoading: permissionsState.isLoading, isError: permissionsState.isError }
+        },
+      },
       swift: {
         listObjects: {
           useQuery: () => ({
@@ -305,6 +323,7 @@ describe("SwiftObjects (index)", () => {
     vi.clearAllMocks()
     resetSearch()
     trpcState = { objects: mockObjects, isLoading: false, error: null }
+    permissionsState = { results: Array(13).fill(true), isLoading: false, isError: false }
     await act(async () => {
       i18n.activate("en")
     })
@@ -830,6 +849,56 @@ describe("SwiftObjects (index)", () => {
       expect(screen.getByTestId("objects-table-view")).toHaveAttribute("data-row-count", "3")
     })
   })
+
+  describe("Permission gating", () => {
+    // permissions array index map (from PERMISSION_MAP in useSwiftPermissions.ts):
+    // 0=canCreateContainer, 1=canDeleteContainer, 2=canEmptyContainer, 3=canUpdateContainer,
+    // 4=canUpdateAcls, 5=canCreateObject, 6=canDeleteObject, 7=canCopyObject, 8=canMoveObject,
+    // 9=canShareObject, 10=canUpdateObjectMetadata, 11=canCreateFolder, 12=canDeleteFolder
+
+    test("hides Upload Object button when canCreateObject (index 5) is false", () => {
+      const results = Array(13).fill(true)
+      results[5] = false
+      permissionsState = { results, isLoading: false, isError: false }
+      renderObjects()
+      expect(screen.queryByRole("button", { name: /Upload Object/i })).not.toBeInTheDocument()
+    })
+
+    test("shows Upload Object button when canCreateObject is true", () => {
+      renderObjects()
+      expect(screen.getByRole("button", { name: /Upload Object/i })).toBeInTheDocument()
+    })
+
+    test("hides More Actions menu (Create Folder) when canCreateFolder (index 11) is false", () => {
+      const results = Array(13).fill(true)
+      results[11] = false
+      permissionsState = { results, isLoading: false, isError: false }
+      renderObjects()
+      expect(screen.queryByRole("button", { name: /More Actions/i })).not.toBeInTheDocument()
+    })
+
+    test("shows More Actions menu when canCreateFolder is true", async () => {
+      const user = userEvent.setup()
+      renderObjects()
+      await user.click(screen.getByRole("button", { name: /More Actions/i }))
+      expect(screen.getByRole("menuitem", { name: /Create Folder/i })).toBeInTheDocument()
+    })
+
+    test("hides Actions button (bulk delete) when canDeleteObject (index 6) is false", async () => {
+      const results = Array(13).fill(true)
+      results[6] = false
+      permissionsState = { results, isLoading: false, isError: false }
+      renderObjects()
+      expect(screen.queryByRole("button", { name: /^Actions/i })).not.toBeInTheDocument()
+    })
+
+    test("fail-closed: hides all write controls while permissions are loading", () => {
+      permissionsState = { results: Array(13).fill(true), isLoading: true, isError: false }
+      renderObjects()
+      expect(screen.queryByRole("button", { name: /Upload Object/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /More Actions/i })).not.toBeInTheDocument()
+    })
+  })
 })
 
 /**
@@ -843,6 +912,7 @@ describe("SwiftObjects - a folder that isn't there", () => {
     vi.clearAllMocks()
     resetSearch()
     trpcState = { objects: mockObjects, isLoading: false, error: null }
+    permissionsState = { results: Array(13).fill(true), isLoading: false, isError: false }
     await act(async () => {
       i18n.activate("en")
     })

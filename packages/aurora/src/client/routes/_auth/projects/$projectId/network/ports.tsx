@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_auth/projects/$projectId/network/ports")
   staticData: {
     section: "network",
     service: "ports",
-    crumb: { text: msg`Ports` },
+    crumb: { text: msg`Fixed IPs / Ports` },
   } satisfies RouteInfo,
   component: () => <Outlet />,
   // Render errors from the ports subtree inside the project layout

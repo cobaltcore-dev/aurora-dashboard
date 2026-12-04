@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_auth/projects/$projectId/network/ports/"
       page: portsSearchFields.page.safeParse(search.page).success ? (search.page as number) : undefined,
     }
   },
-  head: () => ({ meta: [{ title: t`Ports` }] }),
+  head: () => ({ meta: [{ title: t`Fixed IPs / Ports` }] }),
   component: RouteComponent,
 })
 
@@ -51,7 +51,7 @@ function RouteComponent() {
 
   return (
     <>
-      <ContentHeader title={t`Ports`} projectId={projectId} />
+      <ContentHeader title={t`Fixed IPs / Ports`} projectId={projectId} />
       {/* Remount on project change, so the previous project's ports are not shown while the new list loads */}
       <Ports key={projectId} project={projectId} client={trpcClient!} />
     </>

@@ -125,7 +125,7 @@ export function SecretDetailsView({ projectId, secretId }: SecretDetailsViewProp
 
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
-          <h2>{t`Secret Details`}</h2>
+          <h2>{t`General Secret Data`}</h2>
           <TwoColumnDescriptionList items={detailItems} />
         </Stack>
 

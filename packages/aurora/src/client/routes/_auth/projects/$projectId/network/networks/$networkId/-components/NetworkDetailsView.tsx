@@ -109,7 +109,10 @@ export function NetworkDetailsView({ network, activeTab, onTabChange }: NetworkD
 
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
-      <TwoColumnDescriptionList items={basicInfoItems} />
+      <Stack direction="vertical" gap="2">
+        <h2>{t`General Network Data`}</h2>
+        <TwoColumnDescriptionList items={basicInfoItems} />
+      </Stack>
 
       <Stack direction="vertical" gap="4">
         {/* TabBar keeps its own active item once a tab is clicked, so activeItem keeps it in sync with

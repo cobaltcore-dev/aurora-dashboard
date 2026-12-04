@@ -7,6 +7,23 @@ import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { ObjectsTableView } from "./ObjectsTableView"
 import type { BrowserRow } from "./"
+import type { SwiftPermissions } from "../hooks/useSwiftPermissions"
+
+const ALL_PERMISSIONS: SwiftPermissions = {
+  canCreateContainer: true,
+  canDeleteContainer: true,
+  canEmptyContainer: true,
+  canUpdateContainer: true,
+  canUpdateAcls: true,
+  canCreateObject: true,
+  canDeleteObject: true,
+  canCopyObject: true,
+  canMoveObject: true,
+  canShareObject: true,
+  canUpdateObjectMetadata: true,
+  canCreateFolder: true,
+  canDeleteFolder: true,
+}
 
 // ─── Mock virtualizer ─────────────────────────────────────────────────────────
 // useVirtualizer doesn't work in jsdom (no layout engine), so we render all
@@ -239,6 +256,7 @@ const renderView = ({
   selectedObjects = [] as string[],
   setSelectedObjects = vi.fn(),
   hasAnyBulkAction = true,
+  permissions = ALL_PERMISSIONS,
 }: {
   rows?: BrowserRow[]
   searchTerm?: string
@@ -262,6 +280,7 @@ const renderView = ({
   selectedObjects?: string[]
   setSelectedObjects?: (objects: string[]) => void
   hasAnyBulkAction?: boolean
+  permissions?: SwiftPermissions
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -289,6 +308,7 @@ const renderView = ({
           selectedObjects={selectedObjects}
           setSelectedObjects={setSelectedObjects}
           hasAnyBulkAction={hasAnyBulkAction}
+          permissions={permissions}
         />
       </PortalProvider>
     </I18nProvider>

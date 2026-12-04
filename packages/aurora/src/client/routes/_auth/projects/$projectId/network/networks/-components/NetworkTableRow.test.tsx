@@ -160,7 +160,7 @@ describe("NetworkTableRow", () => {
       // The overflow menu button is the last button in the row (ClipboardText buttons precede it)
       const buttons = screen.getByTestId("network-row-net-123").querySelectorAll("button")
       await user.click(buttons[buttons.length - 1])
-      await user.click(await screen.findByText("View Details"))
+      await user.click(await screen.findByText("Show Details"))
 
       expect(mockNavigate).toHaveBeenCalledWith(expectedNavigation)
     })

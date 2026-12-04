@@ -10,3 +10,17 @@ Rules for in-page messages and toast notifications. IDs are stable; the `[scope:
   const { message, ...options } = getResourceDeletedToast(name)
   toast.success(message, options)
   ```
+
+- **NOTIF-4** `[scope: design-system]` Choose the surface by situation:
+
+  | Situation                                        | Use                                       |
+  | ------------------------------------------------ | ----------------------------------------- |
+  | Background / async operation completed           | `toast` (transient)                       |
+  | CRUD action confirmed (create, delete, update)   | `toast` (transient)                       |
+  | Persistent constraint visible for entire session | `<Message>` (persistent, non-dismissible) |
+  | One-off feedback after a user action, inline     | `<Message dismissible>`                   |
+  | Error that requires user attention / action      | `<Message variant="error">` (not a toast) |
+  | Form-level validation failure                    | `<Message variant="error">` at form top   |
+  | DataGrid/section-level error                     | `<Status status="error">` inside the grid |
+
+- **NOTIF-5** `[scope: design-system]` Only add a `Message` title when the message is prominent or multi-sentence; don't add one by default. Place a `Message` as close as possible to the content it relates to (form-level → top of the form; page-level → below the page header).

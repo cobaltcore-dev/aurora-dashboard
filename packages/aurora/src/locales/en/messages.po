@@ -714,9 +714,6 @@ msgstr "Back to Security Groups"
 msgid "Back to SSH Key Pairs"
 msgstr "Back to SSH Key Pairs"
 
-msgid "Basic Info"
-msgstr "Basic Info"
-
 msgid "Bit Length"
 msgstr "Bit Length"
 
@@ -971,9 +968,6 @@ msgstr "Container Created with Warnings"
 
 msgid "Container Deleted"
 msgstr "Container Deleted"
-
-msgid "Container Details"
-msgstr "Container Details"
 
 msgid "Container Emptied"
 msgstr "Container Emptied"
@@ -2472,17 +2466,44 @@ msgstr "Full path:"
 msgid "Gateway IP"
 msgstr "Gateway IP"
 
-msgid "General"
-msgstr "General"
+msgid "General Container Data"
+msgstr "General Container Data"
+
+msgid "General Flavor Data"
+msgstr "General Flavor Data"
+
+msgid "General Floating IP Data"
+msgstr "General Floating IP Data"
 
 msgid "General Image Data"
 msgstr "General Image Data"
 
-msgid "General Information"
-msgstr "General Information"
-
 msgid "General Instance Data"
 msgstr "General Instance Data"
+
+msgid "General Network Data"
+msgstr "General Network Data"
+
+msgid "General Order Data"
+msgstr "General Order Data"
+
+msgid "General Port Data"
+msgstr "General Port Data"
+
+msgid "General Router Data"
+msgstr "General Router Data"
+
+msgid "General Secret Data"
+msgstr "General Secret Data"
+
+msgid "General Security Group Data"
+msgstr "General Security Group Data"
+
+msgid "General Snapshot Data"
+msgstr "General Snapshot Data"
+
+msgid "General Volume Data"
+msgstr "General Volume Data"
 
 msgid "Generate Temporary URL"
 msgstr "Generate Temporary URL"
@@ -3204,6 +3225,9 @@ msgstr "No custom metadata properties found."
 msgid "No custom metadata properties found. Click \"Add Property\" to create one."
 msgstr "No custom metadata properties found. Click \"Add Property\" to create one."
 
+msgid "No custom metadata."
+msgstr "No custom metadata."
+
 msgid "No custom metadata. Click \"Add Property\" to create one."
 msgstr "No custom metadata. Click \"Add Property\" to create one."
 
@@ -3537,9 +3561,6 @@ msgstr "Order Created"
 msgid "Order Deleted"
 msgstr "Order Deleted"
 
-msgid "Order Details"
-msgstr "Order Details"
-
 msgid "Order Not Found"
 msgstr "Order Not Found"
 
@@ -3689,6 +3710,15 @@ msgstr "Preview {rowDisplayName}"
 
 msgid "Preview and download aren't available for older versions yet"
 msgstr "Preview and download aren't available for older versions yet"
+
+msgid "Preview Container Metadata"
+msgstr "Preview Container Metadata"
+
+msgid "Preview Metadata"
+msgstr "Preview Metadata"
+
+msgid "Preview Object Metadata"
+msgstr "Preview Object Metadata"
 
 msgid "Private"
 msgstr "Private"
@@ -4061,9 +4091,6 @@ msgstr "Secret Created"
 
 msgid "Secret Deleted"
 msgstr "Secret Deleted"
-
-msgid "Secret Details"
-msgstr "Secret Details"
 
 msgid "Secret Not Found"
 msgstr "Secret Not Found"
@@ -5321,12 +5348,6 @@ msgstr "Versions Partially Deleted"
 
 msgid "Versions to delete:"
 msgstr "Versions to delete:"
-
-msgid "View details"
-msgstr "View details"
-
-msgid "View Details"
-msgstr "View Details"
 
 msgid "View Versions"
 msgstr "View Versions"

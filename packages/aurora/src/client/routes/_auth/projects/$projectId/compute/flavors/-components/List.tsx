@@ -164,43 +164,43 @@ function FlavorsContent({
         </Stack>
       </Stack>
 
-      {/* Zone 2+3 — search (Zone 2) and item count + last-updated (Zone 3)
-          share a single DataGridToolbar per the Juno DataGrid header pattern. */}
+      {/* Zone 2 — search */}
       <DataGridToolbar>
-        <Stack direction="vertical" gap="2">
-          <Stack distribution="end" alignment="center">
-            <SearchInput
-              placeholder={t`Search…`}
-              data-testid="searchbar"
-              value={localSearchTerm}
-              onInput={(e: React.FormEvent<HTMLInputElement>) => {
-                const v = e.currentTarget.value
-                setLocalSearchTerm(v)
-                clearTimeout(debounceTimer.current)
-                debounceTimer.current = window.setTimeout(() => setSearchTerm(v), 500)
-              }}
-              onSearch={(v) => {
-                clearTimeout(debounceTimer.current)
-                setSearchTerm(typeof v === "string" ? v : "")
-              }}
-              onClear={() => {
-                clearTimeout(debounceTimer.current)
-                setLocalSearchTerm("")
-                setSearchTerm("")
-              }}
-            />
-          </Stack>
-          {/* Zone 3 — item count + last-updated */}
-          <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+        <Stack distribution="end" alignment="center">
+          <SearchInput
+            placeholder={t`Search…`}
+            data-testid="searchbar"
+            value={localSearchTerm}
+            onInput={(e: React.FormEvent<HTMLInputElement>) => {
+              const v = e.currentTarget.value
+              setLocalSearchTerm(v)
+              clearTimeout(debounceTimer.current)
+              debounceTimer.current = window.setTimeout(() => setSearchTerm(v), 500)
+            }}
+            onSearch={(v) => {
+              clearTimeout(debounceTimer.current)
+              setSearchTerm(typeof v === "string" ? v : "")
+            }}
+            onClear={() => {
+              clearTimeout(debounceTimer.current)
+              setLocalSearchTerm("")
+              setSearchTerm("")
+            }}
+          />
+        </Stack>
+      </DataGridToolbar>
+
+      {/* Zone 3 — item count + last-updated */}
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+          <span>
+            <Trans>Showing {flavorCount} flavors</Trans>
+          </span>
+          {lastUpdatedText && (
             <span>
-              <Trans>Showing {flavorCount} flavors</Trans>
+              <Trans>Last updated: {lastUpdatedText}</Trans>
             </span>
-            {lastUpdatedText && (
-              <span>
-                <Trans>Last updated: {lastUpdatedText}</Trans>
-              </span>
-            )}
-          </Stack>
+          )}
         </Stack>
       </DataGridToolbar>
 

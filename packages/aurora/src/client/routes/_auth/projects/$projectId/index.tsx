@@ -108,7 +108,7 @@ function RouteComponent() {
     if (isEnabled("ports"))
       cards.push({
         group: t`Network`,
-        label: t`Ports`,
+        label: t`Fixed IPs / Ports`,
         to: `${base}/network/ports`,
         service: "ports",
       })
