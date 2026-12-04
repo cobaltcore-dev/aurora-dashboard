@@ -7,7 +7,8 @@ import {
   SubnetSummary,
   SubnetSummaryListResponseSchema,
 } from "../types/index"
-import { getNetworkService, parseOrThrow } from "./index"
+import { getNetworkService } from "./index"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import { chunk, withQuery } from "./requestHelpers"
 
 /**

@@ -69,7 +69,7 @@ describe("buildNavSections", () => {
     const sections = buildNavSections("proj-1", ALL_SERVICES)
 
     const compute = sections.find((s) => s.section === "compute")
-    expect(compute?.services.map((s) => s.service)).toEqual(["images", "flavors", "instances"])
+    expect(compute?.services.map((s) => s.service)).toEqual(["images", "flavors", "instances", "keypairs"])
 
     const network = sections.find((s) => s.section === "network")
     expect(network?.services.map((s) => s.service)).toEqual([

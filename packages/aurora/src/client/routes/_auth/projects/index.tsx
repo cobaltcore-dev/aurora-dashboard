@@ -41,7 +41,7 @@ function ProjectsContent({ searchTerm }: ProjectsContentProps) {
   return <ProjectCardView projects={projects} />
 }
 
-export function ProjectsOverview() {
+function ProjectsOverview() {
   const { search = "" } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { slots } = useRouteContext({ strict: false })

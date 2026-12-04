@@ -1,9 +1,10 @@
 import { TRPCError } from "@trpc/server"
+import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure } from "@/server/trpc"
 import { withErrorHandling } from "@/server/helpers/errorHandling"
 import { appendQueryParamsFromObject } from "@/server/helpers/queryParams"
 import { omit } from "@/server/helpers/object"
-import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import {
   Port,
   PortListItem,
@@ -23,7 +24,7 @@ import {
   applySecurityGroupNames,
   filterPortsBySearchTerm,
 } from "../helpers/portHelpers"
-import { getNetworkService, parseOrThrow } from "../helpers/index"
+import { getNetworkService } from "../helpers/index"
 import { requestOrThrow, withQuery, nextPageUrl } from "../helpers/requestHelpers"
 import { fetchNetworkSummaries, fetchSecurityGroupSummaries, fetchSubnetSummaries } from "../helpers/lookupHelpers"
 
