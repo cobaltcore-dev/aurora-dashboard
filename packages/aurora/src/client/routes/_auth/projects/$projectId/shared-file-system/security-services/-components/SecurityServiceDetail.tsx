@@ -21,7 +21,7 @@ export function SecurityServiceLoadError({ error, onRetry }: SecurityServiceLoad
       backTarget="security-services"
       notFoundTitle={t`Security Service Not Found`}
       notFoundDescription={t`This security service does not exist or is not accessible in this project.`}
-      forbiddenDescription={t`You don't have permission to view this security service.`}
+      forbiddenDescription={t`You do not have the required permissions to view this security service.`}
       errorTitle={t`Error Loading Security Service`}
       errorDescription={t`The security service could not be loaded. Try again.`}
     />

@@ -171,7 +171,9 @@ describe("SecurityServiceDetail", () => {
     renderComponent()
 
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view this security service.")).toBeInTheDocument()
+    expect(
+      screen.getByText("You do not have the required permissions to view this security service.")
+    ).toBeInTheDocument()
   })
 
   it("redirects to Sign-in on UNAUTHORIZED", () => {

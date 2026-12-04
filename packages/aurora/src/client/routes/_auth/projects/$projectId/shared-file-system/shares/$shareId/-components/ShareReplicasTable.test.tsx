@@ -183,18 +183,22 @@ describe("ShareReplicasTable", () => {
       error: { data: { code: "FORBIDDEN" } },
     })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view the replicas of this share.")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(
+      screen.getByText("You do not have the required permissions to view the replicas of this share.")
+    ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 
-  it("renders Access Denied when canListReplicas is false", () => {
+  it("renders Insufficient Permissions when canListReplicas is false", () => {
     renderComponent({
       canListReplicas: false,
     })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view the replicas of this share.")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(
+      screen.getByText("You do not have the required permissions to view the replicas of this share.")
+    ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

@@ -104,7 +104,9 @@ describe("ShareSnapshotLoadError", () => {
     render(<ShareSnapshotLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view this share snapshot.")).toBeInTheDocument()
+    expect(
+      screen.getByText("You do not have the required permissions to view this share snapshot.")
+    ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

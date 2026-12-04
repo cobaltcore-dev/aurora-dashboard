@@ -86,20 +86,20 @@ describe("ShareNetworkSecurityServicesTable", () => {
     expect(headers[6]).toHaveTextContent("")
   })
 
-  it("renders Access Denied when canListSecurityServices is false", () => {
+  it("renders Insufficient Permissions when canListSecurityServices is false", () => {
     renderComponent({ canListSecurityServices: false })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(
-      screen.getByText("You don't have permission to view the security services of this share network.")
+      screen.getByText("You do not have the required permissions to view the security services of this share network.")
     ).toBeInTheDocument()
   })
 
-  it("renders Access Denied on FORBIDDEN error even with data", () => {
+  it("renders Insufficient Permissions on FORBIDDEN error even with data", () => {
     const error = { data: { code: "FORBIDDEN" } }
     renderComponent({ error, securityServices: [mockSecurityService] })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.queryByText("My Security Service")).not.toBeInTheDocument()
   })
 

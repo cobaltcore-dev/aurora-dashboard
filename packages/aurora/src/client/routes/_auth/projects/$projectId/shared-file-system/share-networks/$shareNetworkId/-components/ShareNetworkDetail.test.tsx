@@ -188,7 +188,7 @@ describe("ShareNetworkDetail", () => {
     renderComponent()
 
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view this share network.")).toBeInTheDocument()
+    expect(screen.getByText("You do not have the required permissions to view this share network.")).toBeInTheDocument()
   })
 
   it("renders generic error with Try Again", async () => {

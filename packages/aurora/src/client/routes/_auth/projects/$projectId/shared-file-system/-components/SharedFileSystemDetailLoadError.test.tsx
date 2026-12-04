@@ -77,7 +77,7 @@ describe("SharedFileSystemDetailLoadError", () => {
         onRetry={onRetry}
         notFoundTitle="Resource Not Found"
         notFoundDescription="This resource does not exist."
-        forbiddenDescription="You don't have permission."
+        forbiddenDescription="You do not have the required permissions."
         errorTitle="Error Loading Resource"
         errorDescription="The resource could not be loaded."
       />,
@@ -86,7 +86,7 @@ describe("SharedFileSystemDetailLoadError", () => {
 
     expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission.")).toBeInTheDocument()
+    expect(screen.getByText("You do not have the required permissions.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

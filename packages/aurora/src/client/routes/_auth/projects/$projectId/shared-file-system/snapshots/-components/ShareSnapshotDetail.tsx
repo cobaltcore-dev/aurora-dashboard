@@ -20,7 +20,7 @@ export function ShareSnapshotLoadError({ error, onRetry }: ShareSnapshotLoadErro
       onRetry={onRetry}
       notFoundTitle={t`Share Snapshot Not Found`}
       notFoundDescription={t`This share snapshot does not exist or is not accessible in this project.`}
-      forbiddenDescription={t`You don't have permission to view this share snapshot.`}
+      forbiddenDescription={t`You do not have the required permissions to view this share snapshot.`}
       errorTitle={t`Error Loading Share Snapshot`}
       errorDescription={t`The share snapshot could not be loaded. Try again.`}
     />

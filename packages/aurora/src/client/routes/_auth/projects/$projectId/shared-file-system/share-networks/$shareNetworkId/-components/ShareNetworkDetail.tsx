@@ -24,7 +24,7 @@ export function ShareNetworkLoadError({ error, onRetry }: ShareNetworkLoadErrorP
       backTarget="share-networks"
       notFoundTitle={t`Share Network Not Found`}
       notFoundDescription={t`This share network does not exist or is not accessible in this project.`}
-      forbiddenDescription={t`You don't have permission to view this share network.`}
+      forbiddenDescription={t`You do not have the required permissions to view this share network.`}
       errorTitle={t`Error Loading Share Network`}
       errorDescription={t`The share network could not be loaded. Try again.`}
     />

@@ -213,18 +213,22 @@ describe("ShareSnapshotsTable", () => {
       error: { data: { code: "FORBIDDEN" } },
     })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view the snapshots of this share.")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(
+      screen.getByText("You do not have the required permissions to view the snapshots of this share.")
+    ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 
-  it("renders Access Denied when canListSnapshots is false", () => {
+  it("renders Insufficient Permissions when canListSnapshots is false", () => {
     renderComponent({
       canListSnapshots: false,
     })
 
-    expect(screen.getByText("Access Denied")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view the snapshots of this share.")).toBeInTheDocument()
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(
+      screen.getByText("You do not have the required permissions to view the snapshots of this share.")
+    ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
 

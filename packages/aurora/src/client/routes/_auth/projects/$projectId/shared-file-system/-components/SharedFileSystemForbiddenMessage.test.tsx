@@ -25,16 +25,16 @@ const renderMessage = (props: { body: string; withHeader?: boolean }) =>
 
 describe("SharedFileSystemForbiddenMessage", () => {
   it("renders the info message with the given body and no title by default", () => {
-    renderMessage({ body: "You don't have permission." })
+    renderMessage({ body: "You do not have the required permissions." })
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission.")).toBeInTheDocument()
+    expect(screen.getByText("You do not have the required permissions.")).toBeInTheDocument()
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
   })
 
   it("renders the scope title above the message with withHeader", () => {
-    renderMessage({ body: "You don't have permission.", withHeader: true })
+    renderMessage({ body: "You do not have the required permissions.", withHeader: true })
     expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-    expect(screen.getByText("You don't have permission.")).toBeInTheDocument()
+    expect(screen.getByText("You do not have the required permissions.")).toBeInTheDocument()
   })
 })

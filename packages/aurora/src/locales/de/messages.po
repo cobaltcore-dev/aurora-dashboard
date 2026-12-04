@@ -5805,6 +5805,15 @@ msgstr ""
 msgid "You do not have the required permissions to view the snapshots of this share."
 msgstr ""
 
+msgid "You do not have the required permissions to view this security service."
+msgstr ""
+
+msgid "You do not have the required permissions to view this share network."
+msgstr ""
+
+msgid "You do not have the required permissions to view this share snapshot."
+msgstr ""
+
 msgid "You do not have the required permissions to view this share."
 msgstr ""
 
@@ -5876,15 +5885,6 @@ msgstr ""
 
 msgid "You don't have permission to view this flavor's details."
 msgstr "Sie haben keine Berechtigung, die Details dieses Flavors anzuzeigen."
-
-msgid "You don't have permission to view this security service."
-msgstr ""
-
-msgid "You don't have permission to view this share network."
-msgstr ""
-
-msgid "You don't have permission to view this share snapshot."
-msgstr ""
 
 msgid "You don't have permission to view volumes in this project."
 msgstr ""
