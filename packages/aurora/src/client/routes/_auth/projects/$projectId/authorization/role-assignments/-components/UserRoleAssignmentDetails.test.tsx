@@ -23,19 +23,14 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
       children,
       to,
       params,
-      search,
       className,
     }: {
       children: ReactNode
       to: string
-      params: { projectId: string }
-      search: { tab: string; search: string }
+      params: { projectId: string; roleId: string }
       className?: string
     }) => (
-      <a
-        className={className}
-        href={`${to.replace("$projectId", params.projectId)}?${new URLSearchParams({ tab: search.tab, search: search.search })}`}
-      >
+      <a className={className} href={to.replace("$projectId", params.projectId).replace("$roleId", params.roleId)}>
         {children}
       </a>
     ),
@@ -121,7 +116,26 @@ describe("read-only user role assignment details", () => {
       else Reflect.deleteProperty(navigator, "clipboard")
     }
   })
-  it("links a verified prior role to the current project's filtered Roles catalog without copy controls", () => {
+  it("copies the assigned role ID from a separate cell, not from the name link", async () => {
+    const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard")
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+    try {
+      setup()
+      const link = screen.getByRole("link", { name: "Reader" })
+      const copy = screen.getByRole("button", { name: "Copy reader to clipboard" })
+      expect(link.closest(".juno-datagrid-cell")).not.toBe(copy.closest(".juno-datagrid-cell"))
+      expect(link.querySelector("button")).toBeNull()
+      await act(async () => {
+        fireEvent.click(copy)
+      })
+      expect(writeText).toHaveBeenCalledWith("reader")
+    } finally {
+      if (previous) Object.defineProperty(navigator, "clipboard", previous)
+      else Reflect.deleteProperty(navigator, "clipboard")
+    }
+  })
+  it("links both the assigned role and a verified prior role to role details without copy controls", () => {
     const result = data()
     result.roles[0].sources[3].canLinkPriorRole = true
     result.roles[0].sources[3].priorRoleName = "Member"
@@ -132,15 +146,17 @@ describe("read-only user role assignment details", () => {
     expect(screen.queryByText("Implied", { exact: true })).not.toBeInTheDocument()
     expect(screen.queryByText("Source Information Incomplete")).not.toBeInTheDocument()
     const url = new URL(link.getAttribute("href")!, "http://localhost")
-    expect(url.pathname).toBe("/projects/p/authorization/role-assignments")
-    expect(url.searchParams.get("tab")).toBe("roles")
-    expect(url.searchParams.get("search")).toBe("member")
+    expect(url.pathname).toBe("/projects/p/authorization/role-assignments/roles/member")
+    expect(screen.getByRole("link", { name: "Reader" })).toHaveAttribute(
+      "href",
+      "/projects/p/authorization/role-assignments/roles/reader"
+    )
     expect(link.querySelector("button")).toBeNull()
   })
   it("does not invent a navigation link for an unresolved prior role", () => {
     setup()
     expect(screen.getByText("Implied by Role member")).toBeInTheDocument()
-    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "member" })).not.toBeInTheDocument()
   })
   it("links the ID as a fallback when a readable role has no name", () => {
     const result = data()

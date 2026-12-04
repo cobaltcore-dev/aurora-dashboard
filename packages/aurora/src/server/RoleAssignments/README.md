@@ -1,6 +1,6 @@
 # Project Role Assignments — read-only lists and details
 
-The implementation includes Users, Groups and Roles lists (#1550), plus the requested read-only user/group detail views from #1554 in the selected project. Grant/revoke operations, directory administration, membership management and optional service/access-level/C/D/I metadata are not implemented.
+The implementation includes Users, Groups and Roles lists (#1550), plus the requested read-only user/group detail views from #1554 and role definition details in the selected project context. Grant/revoke operations, directory administration, membership management and optional service/access-level/C/D/I metadata are not implemented.
 
 ## Reads and data processing
 
@@ -15,6 +15,7 @@ The implementation includes Users, Groups and Roles lists (#1550), plus the requ
 - Reads share a technical 30-second deadline and propagate client-disconnect cancellation. This follows Aurora's existing read-request default, not a deployment performance SLA. Validate this default in DevStack before treating it as production-ready.
 - The UI fetches on opening, list-state changes and browser reload. There is no refresh button, polling or focus/reconnect refetch. Last successful fetch time stays visible during background refetch; failures label retained data as stale. Error retry remains available.
 - User/group rows open details by click or keyboard. No row-action/hamburger menus or custom Back buttons are rendered; breadcrumbs and browser history remain available. Details use a DescriptionList for name/own copyable ID/count and a DataGrid for roles and sources, with Images-style headers and scoped states.
+- Role names in the Roles catalog and identity-detail role tables link to the read-only role definition page. Role IDs in identity-detail tables are copyable in their separate ID column; copy controls are never nested in navigation links. The Roles catalog remains free of copy controls.
 
 ## Authorization
 
@@ -37,7 +38,7 @@ This sample is **not** evidence of the deployed policy configuration. The local 
 - Distinct direct, group-derived, inherited and implied sources of the same role are retained. Exact duplicate sources are collapsed.
 - Non-effective records establish stored grants. Effective records alone do not establish a direct grant without supporting origin information.
 - Keystone assignment links identify group, source project/domain and prior-role IDs. Group names are resolved only from already returned assignment records; no per-row directory lookups are made.
-- Prior-role information does not establish the complete implication chain. Implied or unknown sources remain explicitly incomplete.
+- Prior-role information does not establish the complete implication chain. The BFF retains its incomplete flag, but known implied sources show only “Implied by Role ROLENAME” (ID fallback), without a repeated “Implied” heading or generic source warning. Unknown sources and incomplete collections retain scoped feedback.
 - The Groups list and group details cover direct grants in the selected project, not inherited grants originating elsewhere. The blanket inheritance-warning banner was removed at stakeholder request; this does not add inherited-group retrieval or claim full indirect-group coverage. Group details label their role section **Direct Project Roles**. The group dataset is not reconstructed from effective user expansion.
 - A 403 for either direct or effective Users reads preserves the other successful collection with explicit partial-access feedback. Network, schema, cancellation and other failures are errors, never empty collections.
 - Effective roles are not an inventory of all permitted service actions.
@@ -49,7 +50,8 @@ This sample is **not** evidence of the deployed policy configuration. The local 
 - Empty complete collections yield missing/not-related feedback; incomplete collections cannot establish absence. Unrelated deep links, mismatched records and path-syntax IDs cannot trigger arbitrary directory reads.
 - Group/user lookup authorization remains independent of assignment access. Only name and ID are returned from the directory response; additional identity fields are not exposed. Denied/missing/failed lookups preserve allowed assignment information with scoped feedback. Session expiry/cancellation is not swallowed as missing metadata.
 - Actual collection/provenance limitations appear in the affected detail section. Loss of project relationship or read access hides cached detail data.
-- Implied prior-role IDs link to the existing Roles catalog, filtered by ID, only after an actual readable, project-applicable definition is found. Resolution uses one bounded catalog read for all prior-role IDs, not per-source requests. Optional catalog refusals/failures leave the source as plain text; expiry and client cancellation still propagate. No new role-definition detail route or privilege escalation is introduced.
+- Implied prior-role names link to role details only after an actual readable, project-applicable definition is found. Resolution uses one bounded catalog read for all prior-role IDs, not per-source requests. Optional catalog refusals/failures leave the source as plain text; expiry and client cancellation still propagate.
+- `getRoleDetails` reads `GET /v3/roles/{id}` with the current project-scoped session. It validates the returned ID and allows only global definitions or definitions from the selected project's domain, matching the Roles catalog contract. The read-only page shows name, copyable ID, description and domain scope; it does not infer service permissions or retrieve an implication graph. No privilege escalation is introduced.
 
 ## Remaining verification
 

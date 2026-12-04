@@ -1599,6 +1599,12 @@ msgstr "DNS name must use only letters, digits, and hyphens, and must start and 
 msgid "DNS Nameservers"
 msgstr "DNS Nameservers"
 
+msgid "Domain"
+msgstr "Domain"
+
+msgid "Domain ID"
+msgstr "Domain ID"
+
 msgid "Done"
 msgstr "Done"
 
@@ -2199,6 +2205,9 @@ msgstr "Failed to Load Ports"
 msgid "Failed to Load Role Assignments"
 msgstr "Failed to Load Role Assignments"
 
+msgid "Failed to Load Role Details"
+msgstr "Failed to Load Role Details"
+
 msgid "Failed to Load Routers"
 msgstr "Failed to Load Routers"
 
@@ -2520,6 +2529,9 @@ msgstr "General Order Data"
 msgid "General Port Data"
 msgstr "General Port Data"
 
+msgid "General Role Data"
+msgstr "General Role Data"
+
 msgid "General Router Data"
 msgstr "General Router Data"
 
@@ -2555,6 +2567,9 @@ msgstr "Generating..."
 
 msgid "Get Involved"
 msgstr "Get Involved"
+
+msgid "Global"
+msgstr "Global"
 
 msgid "Go to Project"
 msgstr "Go to Project"
@@ -3002,6 +3017,9 @@ msgstr "Loading Preview..."
 
 msgid "Loading Role Assignments"
 msgstr "Loading Role Assignments"
+
+msgid "Loading Role Details"
+msgstr "Loading Role Details"
 
 msgid "Loading Router Details..."
 msgstr "Loading Router Details..."
@@ -4038,6 +4056,12 @@ msgstr "Role"
 msgid "Role Count"
 msgstr "Role Count"
 
+msgid "Role Details"
+msgstr "Role Details"
+
+msgid "Role Not Found"
+msgstr "Role Not Found"
+
 msgid "Roles"
 msgstr "Roles"
 
@@ -4871,6 +4895,9 @@ msgstr "The requested instance could not be found. It may have been deleted or y
 
 msgid "The Resource you are looking for does not exist or is not accessible."
 msgstr "The Resource you are looking for does not exist or is not accessible."
+
+msgid "The role is missing or is not applicable to this project."
+msgstr "The role is missing or is not applicable to this project."
 
 msgid "The router could not be loaded."
 msgstr "The router could not be loaded."

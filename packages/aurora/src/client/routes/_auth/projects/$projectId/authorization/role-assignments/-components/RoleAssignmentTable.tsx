@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Link } from "@tanstack/react-router"
 import { useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -13,6 +14,7 @@ import {
 import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
 
 type Props = {
+  projectId: string
   data: RoleAssignmentListResult
   dataset: "users" | "groups" | "roles"
   hasFilters: boolean
@@ -26,6 +28,7 @@ type Props = {
 }
 
 export function RoleAssignmentTable({
+  projectId,
   data,
   dataset,
   hasFilters,
@@ -110,6 +113,15 @@ export function RoleAssignmentTable({
                     <span>{row.name || row.id}</span>
                     {row.name && row.name !== row.id && <span className="text-theme-light text-sm">{row.id}</span>}
                   </Stack>
+                ) : dataset === "roles" ? (
+                  <Link
+                    to="/projects/$projectId/authorization/role-assignments/roles/$roleId"
+                    params={{ projectId, roleId: row.id }}
+                    search={{ tab: "roles", search: "", roleIds: [], page: 1 }}
+                    className="text-inherit no-underline hover:underline"
+                  >
+                    {row.name && row.name !== row.id ? row.name : row.id}
+                  </Link>
                 ) : (
                   <span>{row.name && row.name !== row.id ? row.name : "- -"}</span>
                 )}

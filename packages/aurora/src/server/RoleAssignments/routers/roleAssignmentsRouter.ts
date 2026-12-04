@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server"
 import { SignalOpenstackApiError } from "@cobaltcore-dev/signal-openstack"
 import type { SignalOpenstackServiceType } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure } from "@/server/trpc"
-import { readCollection, readPrincipalReference } from "../helpers/collections"
+import { readCollection, readPrincipalReference, readRoleDefinition } from "../helpers/collections"
 import { normalizeAssignments, paginateAssignments } from "../helpers/normalizeAssignments"
 import {
   assignmentCollectionSchema,
@@ -12,6 +12,8 @@ import {
   groupIdentityResponseSchema,
   userRoleDetailsInputSchema,
   userIdentityResponseSchema,
+  roleDetailsInputSchema,
+  roleDefinitionResponseSchema,
 } from "../types/roleAssignments"
 import type {
   AssignmentListIssue,
@@ -20,6 +22,7 @@ import type {
   GroupRoleDetailsResult,
   RoleAssignmentListResult,
   UserRoleDetailsResult,
+  RoleDefinition,
 } from "../types/roleAssignments"
 
 const isForbidden = (error: unknown) =>
@@ -74,7 +77,7 @@ async function resolvePriorRoleLinks(
   if (candidates.size === 0) return
   try {
     // One bounded catalog read, not a request waterfall per source. Only actual readable,
-    // project-applicable definitions can link to the existing Roles catalog destination.
+    // project-applicable definitions can link to the role detail destination.
     const catalog = await readCollection(
       identity,
       "roles",
@@ -101,6 +104,20 @@ async function resolvePriorRoleLinks(
 }
 
 export const roleAssignmentsRouter = {
+  getRoleDetails: projectScopedProcedure
+    .input(roleDetailsInputSchema)
+    .query(async ({ ctx, input }): Promise<RoleDefinition> => {
+      const identity = ctx.openstack?.service("identity")
+      if (!identity) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Identity service is unavailable." })
+      const signal = AbortSignal.any([ctx.signal, AbortSignal.timeout(30_000)])
+      const { role } = await readRoleDefinition(identity, input.role_id, roleDefinitionResponseSchema, signal)
+      if (role.id !== input.role_id)
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Identity returned a different role." })
+      const domainId = ctx.openstack?.getToken()?.tokenData.project?.domain?.id
+      if (role.domain_id && role.domain_id !== domainId)
+        throw new TRPCError({ code: "NOT_FOUND", message: "Role not found or not applicable to the selected project." })
+      return role
+    }),
   list: projectScopedProcedure
     .input(roleAssignmentListInputSchema)
     .query(async ({ ctx, input }): Promise<RoleAssignmentListResult> => {

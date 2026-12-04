@@ -79,6 +79,19 @@ export async function readPrincipalReference<T>(
   return readIdentityResponse(identity, url, schema, signal, "Identity returned an invalid identity response.")
 }
 
+export async function readRoleDefinition<T>(
+  identity: SignalOpenstackServiceType,
+  roleId: string,
+  schema: z.ZodType<T>,
+  signal: AbortSignal
+): Promise<T> {
+  const endpoint = identity.getEndpoint()
+  if (!endpoint) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Identity endpoint is unavailable." })
+  const url = identityCollectionBase(endpoint, "roles")
+  url.pathname += `/${validateAndEncodeResourceId(roleId, "Identity")}`
+  return readIdentityResponse(identity, url, schema, signal, "Identity returned an invalid role response.")
+}
+
 /** Follow only the same collection on the same Identity endpoint. Never forward a token elsewhere. */
 export function collectionUrl(link: string, base: URL, params: URLSearchParams): URL {
   let url: URL

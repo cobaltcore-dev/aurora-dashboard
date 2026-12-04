@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
+import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { TRPCClientError } from "@trpc/client"
 import { i18n } from "@lingui/core"
@@ -7,6 +8,13 @@ import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
 import type { RoleAssignmentSearch } from "../-roleAssignmentSearch"
 import { RoleAssignmentListContainer } from "./RoleAssignmentListContainer"
+
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-router")>()),
+  Link: ({ children, params }: { children: ReactNode; params: { projectId: string; roleId: string } }) => (
+    <a href={`/projects/${params.projectId}/authorization/role-assignments/roles/${params.roleId}`}>{children}</a>
+  ),
+}))
 
 const { listQuery, permissionQuery, refetch } = vi.hoisted(() => ({
   listQuery: vi.fn(),

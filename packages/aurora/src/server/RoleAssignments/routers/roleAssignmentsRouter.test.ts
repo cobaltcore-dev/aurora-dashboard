@@ -32,6 +32,50 @@ function setup(
 }
 
 describe("read-only role assignment router", () => {
+  it.each([null, "d"])("reads role definitions applicable to the selected project (%s)", async (domainId) => {
+    const role = { id: "admin-id", name: "admin", description: "Deployment administrator", domain_id: domainId }
+    const { caller, get } = setup(() => response({ role, links: { self: "https://evil.test/role" } }))
+    expect(await caller.getRoleDetails({ project_id: "p", role_id: "admin-id" })).toEqual(role)
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(get.mock.calls[0][0]).toBe("https://identity.test/v3/roles/admin-id")
+    expect(get.mock.calls[0][1]?.signal).toBeDefined()
+  })
+  it("rejects role definitions outside the selected project domain", async () => {
+    const { caller } = setup(() => response({ role: { id: "role", name: "Private role", domain_id: "other" } }))
+    await expect(caller.getRoleDetails({ project_id: "p", role_id: "role" })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    })
+  })
+  it.each(["../admin", "x/y", "x?scope=system", "x#other"])(
+    "rejects unsafe role IDs before reading: %s",
+    async (roleId) => {
+      const { caller, get } = setup()
+      await expect(caller.getRoleDetails({ project_id: "p", role_id: roleId })).rejects.toMatchObject({
+        code: "BAD_REQUEST",
+      })
+      expect(get).not.toHaveBeenCalled()
+    }
+  )
+  it("rejects a role-show response for a different role", async () => {
+    const { caller } = setup(() => response({ role: { id: "different", name: "admin" } }))
+    await expect(caller.getRoleDetails({ project_id: "p", role_id: "role" })).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+    })
+  })
+  it.each([
+    [401, "UNAUTHORIZED"],
+    [403, "FORBIDDEN"],
+    [404, "NOT_FOUND"],
+    [503, "INTERNAL_SERVER_ERROR"],
+  ])("preserves safe role-show error handling for HTTP %s", async (status, code) => {
+    const { caller } = setup(() => {
+      throw new SignalOpenstackApiError("Private upstream message", Number(status))
+    })
+    await expect(caller.getRoleDetails({ project_id: "p", role_id: "role" })).rejects.toMatchObject({
+      code,
+      message: `Identity read request failed (HTTP ${status}).`,
+    })
+  })
   it("reads direct/effective assignments with explicit project filters and no directory lookups", async () => {
     const { caller, get } = setup()
     const result = await caller.list({ project_id: "p", dataset: "users" })

@@ -281,6 +281,7 @@ function RoleAssignmentListContent({ projectId, search, onSearchChange, onShowDe
           )}
         </Stack>
         <RoleAssignmentTable
+          projectId={projectId}
           data={data ?? emptyResult}
           dataset={search.tab}
           hasFilters={hasFilters}

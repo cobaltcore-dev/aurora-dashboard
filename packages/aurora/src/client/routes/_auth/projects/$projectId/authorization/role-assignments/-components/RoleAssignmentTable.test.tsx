@@ -1,10 +1,31 @@
 import { fireEvent, render, screen } from "@testing-library/react"
+import type { ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { RoleAssignmentListResult } from "@/server/RoleAssignments/types/roleAssignments"
 import { RoleAssignmentTable } from "./RoleAssignmentTable"
+
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-router")>()),
+  Link: ({
+    children,
+    params,
+    className,
+  }: {
+    children: ReactNode
+    params: { projectId: string; roleId: string }
+    className?: string
+  }) => (
+    <a
+      className={className}
+      href={`/projects/${params.projectId}/authorization/role-assignments/roles/${params.roleId}`}
+    >
+      {children}
+    </a>
+  ),
+}))
 
 const result = (): RoleAssignmentListResult => ({
   rows: [
@@ -41,6 +62,7 @@ function setup(
     <I18nProvider i18n={i18n}>
       <PortalProvider>
         <RoleAssignmentTable
+          projectId="p"
           data={data}
           dataset={dataset}
           hasFilters={false}
@@ -79,6 +101,13 @@ describe("read-only assignment table", () => {
   it("omits pagination for one page", () => {
     setup()
     expect(screen.queryByRole("button", { name: /next/i })).not.toBeInTheDocument()
+  })
+  it("links role catalog names to their detail pages without copy controls", () => {
+    setup({ ...result(), rows: [{ id: "admin-id", name: "admin", roles: [] }] }, "roles")
+    const link = screen.getByRole("link", { name: "admin" })
+    expect(link).toHaveAttribute("href", "/projects/p/authorization/role-assignments/roles/admin-id")
+    expect(link).toHaveClass("text-inherit", "no-underline")
+    expect(link.querySelector("button")).toBeNull()
   })
   it("paginates only loaded records when no exact total is available", () => {
     const onPageChange = setup({ ...result(), complete: false, totalCount: undefined, pageCount: 3 })

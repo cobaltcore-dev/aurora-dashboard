@@ -243,9 +243,18 @@ function IdentityDetailsContent({
               {data.roles.map((role) => (
                 <DataGridRow key={role.id}>
                   <DataGridCell textContain="break-word">
-                    {role.name && role.name !== role.id ? role.name : "- -"}
+                    <Link
+                      to="/projects/$projectId/authorization/role-assignments/roles/$roleId"
+                      params={{ projectId, roleId: role.id }}
+                      search={{ tab: "roles", search: "", roleIds: [], page: 1 }}
+                      className="text-inherit no-underline hover:underline"
+                    >
+                      {role.name && role.name !== role.id ? role.name : role.id}
+                    </Link>
                   </DataGridCell>
-                  <DataGridCell textContain="break-word">{role.id}</DataGridCell>
+                  <DataGridCell textContain="break-word">
+                    <ClipboardText text={role.id} className="max-w-full break-all" />
+                  </DataGridCell>
                   <DataGridCell textContain="break-word">
                     <Stack direction="vertical" gap="2">
                       {role.sources.map((source, index) => (
@@ -322,9 +331,9 @@ function RoleSource({ source, projectId }: { source: AssignmentSource; projectId
             <Trans>
               Implied by Role{" "}
               <Link
-                to="/projects/$projectId/authorization/role-assignments"
-                params={{ projectId }}
-                search={{ tab: "roles", search: priorRoleId, roleIds: [], page: 1 }}
+                to="/projects/$projectId/authorization/role-assignments/roles/$roleId"
+                params={{ projectId, roleId: priorRoleId }}
+                search={{ tab: "roles", search: "", roleIds: [], page: 1 }}
                 className="text-inherit no-underline hover:underline"
               >
                 {priorRoleLabel}
