@@ -16,6 +16,7 @@ import {
 } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { useProjectId } from "@/client/hooks/useProjectId"
+import { useSwiftPermissions } from "../hooks/useSwiftPermissions"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
 import { ObjectSummary } from "@/server/Storage/types/swift"
 import { parseSwiftDate } from "@/client/utils/formatSwiftDate"
@@ -142,14 +143,8 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
   const { storageType } = Route.useParams()
   const currentPrefix = decodePrefix(encodedPrefix)
 
-  // Whether the list exposes any bulk action — drives the selection column in
-  // ObjectsTableView and the Zone 4 bulk-action controls. Hardcoded to true for
-  // now; the only bulk action today is the destructive Delete.
-  //
-  // TODO(perms): wire this to the real Swift object permission source
-  // (e.g. a usePermissions hook or a tRPC permissions query) instead of
-  // hardcoding it.
-  const hasAnyBulkAction = true
+  const { permissions } = useSwiftPermissions(projectId)
+  const hasAnyBulkAction = permissions.canDeleteObject
 
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false)
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
@@ -455,21 +450,25 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
             />
           </Stack>
           <Stack gap="0.5" alignment="center">
-            <PopupMenu className="flex items-center">
-              <PopupMenuToggle as="div">
-                <Button icon="moreVert" title={t`More Actions`} />
-              </PopupMenuToggle>
-              <PopupMenuOptions>
-                <PopupMenuItem
-                  label={t`Create Folder`}
-                  onClick={() => setCreateFolderModalOpen(true)}
-                  data-testid="create-folder-action"
-                />
-              </PopupMenuOptions>
-            </PopupMenu>
-            <Button variant="primary" className="whitespace-nowrap" onClick={() => setUploadModalOpen(true)}>
-              <Trans>Upload Object</Trans>
-            </Button>
+            {permissions.canCreateFolder && (
+              <PopupMenu className="flex items-center">
+                <PopupMenuToggle as="div">
+                  <Button icon="moreVert" title={t`More Actions`} />
+                </PopupMenuToggle>
+                <PopupMenuOptions>
+                  <PopupMenuItem
+                    label={t`Create Folder`}
+                    onClick={() => setCreateFolderModalOpen(true)}
+                    data-testid="create-folder-action"
+                  />
+                </PopupMenuOptions>
+              </PopupMenu>
+            )}
+            {permissions.canCreateObject && (
+              <Button variant="primary" className="whitespace-nowrap" onClick={() => setUploadModalOpen(true)}>
+                <Trans>Upload Object</Trans>
+              </Button>
+            )}
           </Stack>
         </Stack>
 
@@ -583,6 +582,7 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
         selectedObjects={selectedObjects}
         setSelectedObjects={setSelectedObjects}
         hasAnyBulkAction={hasAnyBulkAction}
+        permissions={permissions}
       />
 
       <DeleteObjectsModal
