@@ -21,6 +21,7 @@ import { Route as AuthProjectsProjectIdNetworkRouteImport } from "./routes/_auth
 import { Route as AuthProjectsProjectIdServicesRouteImport } from "./routes/_auth/projects/$projectId/services"
 import { Route as AuthProjectsProjectIdVolumesRouteImport } from "./routes/_auth/projects/$projectId/volumes"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager"
+import { Route as AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteImport } from "./routes/_auth/projects/$projectId/authorization/role-assignments"
 import { Route as AuthProjectsProjectIdComputeIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/index"
 import { Route as AuthProjectsProjectIdComputeFlavorsRouteImport } from "./routes/_auth/projects/$projectId/compute/flavors"
 import { Route as AuthProjectsProjectIdComputeImagesRouteImport } from "./routes/_auth/projects/$projectId/compute/images"
@@ -39,6 +40,7 @@ import { Route as AuthProjectsProjectIdAuthorizationKeyManagerIndexRouteImport }
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerContainersRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/containers"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerOrdersRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/orders"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerSecretsRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/secrets"
+import { Route as AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRouteImport } from "./routes/_auth/projects/$projectId/authorization/role-assignments/index"
 import { Route as AuthProjectsProjectIdComputeFlavorsIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/flavors/index"
 import { Route as AuthProjectsProjectIdComputeFlavorsFlavorIdRouteImport } from "./routes/_auth/projects/$projectId/compute/flavors/$flavorId"
 import { Route as AuthProjectsProjectIdComputeImagesIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/images/index"
@@ -64,6 +66,9 @@ import { Route as AuthProjectsProjectIdAuthorizationKeyManagerOrdersIndexRouteIm
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/orders/$orderId"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerSecretsIndexRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/secrets/index"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/secrets/$secretId"
+import { Route as AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRouteImport } from "./routes/_auth/projects/$projectId/authorization/role-assignments/groups/$groupId"
+import { Route as AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRouteImport } from "./routes/_auth/projects/$projectId/authorization/role-assignments/roles/$roleId"
+import { Route as AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRouteImport } from "./routes/_auth/projects/$projectId/authorization/role-assignments/users/$userId"
 import { Route as AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRouteImport } from "./routes/_auth/projects/$projectId/network/floatingips/$floatingIpId/index"
 import { Route as AuthProjectsProjectIdNetworkNetworksNetworkIdIndexRouteImport } from "./routes/_auth/projects/$projectId/network/networks/$networkId/index"
 import { Route as AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRouteImport } from "./routes/_auth/projects/$projectId/network/securitygroups/$securityGroupId/index"
@@ -132,6 +137,12 @@ const AuthProjectsProjectIdAuthorizationKeyManagerRoute =
   AuthProjectsProjectIdAuthorizationKeyManagerRouteImport.update({
     id: "/authorization/key-manager",
     path: "/authorization/key-manager",
+    getParentRoute: () => AuthProjectsProjectIdRoute,
+  } as any)
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute =
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteImport.update({
+    id: "/authorization/role-assignments",
+    path: "/authorization/role-assignments",
     getParentRoute: () => AuthProjectsProjectIdRoute,
   } as any)
 const AuthProjectsProjectIdComputeIndexRoute =
@@ -241,6 +252,13 @@ const AuthProjectsProjectIdAuthorizationKeyManagerSecretsRoute =
     id: "/secrets",
     path: "/secrets",
     getParentRoute: () => AuthProjectsProjectIdAuthorizationKeyManagerRoute,
+  } as any)
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute =
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute,
   } as any)
 const AuthProjectsProjectIdComputeFlavorsIndexRoute =
   AuthProjectsProjectIdComputeFlavorsIndexRouteImport.update({
@@ -404,6 +422,33 @@ const AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute =
         AuthProjectsProjectIdAuthorizationKeyManagerSecretsRoute,
     } as any,
   )
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute =
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRouteImport.update(
+    {
+      id: "/groups/$groupId",
+      path: "/groups/$groupId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute =
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRouteImport.update(
+    {
+      id: "/roles/$roleId",
+      path: "/roles/$roleId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute =
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRouteImport.update(
+    {
+      id: "/users/$userId",
+      path: "/users/$userId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute,
+    } as any,
+  )
 const AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRoute =
   AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRouteImport.update({
     id: "/$floatingIpId/",
@@ -452,6 +497,7 @@ export interface FileRoutesByFullPath {
   "/projects/$projectId/volumes": typeof AuthProjectsProjectIdVolumesRouteWithChildren
   "/projects/$projectId/": typeof AuthProjectsProjectIdIndexRoute
   "/projects/$projectId/authorization/key-manager": typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren
+  "/projects/$projectId/authorization/role-assignments": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteWithChildren
   "/projects/$projectId/compute/flavors": typeof AuthProjectsProjectIdComputeFlavorsRouteWithChildren
   "/projects/$projectId/compute/images": typeof AuthProjectsProjectIdComputeImagesRouteWithChildren
   "/projects/$projectId/compute/instances": typeof AuthProjectsProjectIdComputeInstancesRouteWithChildren
@@ -478,6 +524,7 @@ export interface FileRoutesByFullPath {
   "/projects/$projectId/storage/$provider/$storageType": typeof AuthProjectsProjectIdStorageProviderStorageTypeRouteWithChildren
   "/projects/$projectId/volumes/snapshots/$snapshotId": typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
   "/projects/$projectId/authorization/key-manager/": typeof AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute
+  "/projects/$projectId/authorization/role-assignments/": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute
   "/projects/$projectId/compute/flavors/": typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
   "/projects/$projectId/compute/images/": typeof AuthProjectsProjectIdComputeImagesIndexRoute
   "/projects/$projectId/compute/instances/": typeof AuthProjectsProjectIdComputeInstancesIndexRoute
@@ -492,6 +539,9 @@ export interface FileRoutesByFullPath {
   "/projects/$projectId/authorization/key-manager/containers/$containerId": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   "/projects/$projectId/authorization/key-manager/orders/$orderId": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRoute
   "/projects/$projectId/authorization/key-manager/secrets/$secretId": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute
+  "/projects/$projectId/authorization/role-assignments/groups/$groupId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute
+  "/projects/$projectId/authorization/role-assignments/roles/$roleId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute
+  "/projects/$projectId/authorization/role-assignments/users/$userId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute
   "/projects/$projectId/authorization/key-manager/containers/": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute
   "/projects/$projectId/authorization/key-manager/orders/": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersIndexRoute
   "/projects/$projectId/authorization/key-manager/secrets/": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsIndexRoute
@@ -521,6 +571,7 @@ export interface FileRoutesByTo {
   "/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
   "/projects/$projectId/volumes/snapshots/$snapshotId": typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
   "/projects/$projectId/authorization/key-manager": typeof AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute
+  "/projects/$projectId/authorization/role-assignments": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute
   "/projects/$projectId/compute/flavors": typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
   "/projects/$projectId/compute/images": typeof AuthProjectsProjectIdComputeImagesIndexRoute
   "/projects/$projectId/compute/instances": typeof AuthProjectsProjectIdComputeInstancesIndexRoute
@@ -535,6 +586,9 @@ export interface FileRoutesByTo {
   "/projects/$projectId/authorization/key-manager/containers/$containerId": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   "/projects/$projectId/authorization/key-manager/orders/$orderId": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRoute
   "/projects/$projectId/authorization/key-manager/secrets/$secretId": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute
+  "/projects/$projectId/authorization/role-assignments/groups/$groupId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute
+  "/projects/$projectId/authorization/role-assignments/roles/$roleId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute
+  "/projects/$projectId/authorization/role-assignments/users/$userId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute
   "/projects/$projectId/authorization/key-manager/containers": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute
   "/projects/$projectId/authorization/key-manager/orders": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersIndexRoute
   "/projects/$projectId/authorization/key-manager/secrets": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsIndexRoute
@@ -558,6 +612,7 @@ export interface FileRoutesById {
   "/_auth/projects/$projectId/volumes": typeof AuthProjectsProjectIdVolumesRouteWithChildren
   "/_auth/projects/$projectId/": typeof AuthProjectsProjectIdIndexRoute
   "/_auth/projects/$projectId/authorization/key-manager": typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren
+  "/_auth/projects/$projectId/authorization/role-assignments": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteWithChildren
   "/_auth/projects/$projectId/compute/flavors": typeof AuthProjectsProjectIdComputeFlavorsRouteWithChildren
   "/_auth/projects/$projectId/compute/images": typeof AuthProjectsProjectIdComputeImagesRouteWithChildren
   "/_auth/projects/$projectId/compute/instances": typeof AuthProjectsProjectIdComputeInstancesRouteWithChildren
@@ -584,6 +639,7 @@ export interface FileRoutesById {
   "/_auth/projects/$projectId/storage/$provider/$storageType": typeof AuthProjectsProjectIdStorageProviderStorageTypeRouteWithChildren
   "/_auth/projects/$projectId/volumes/snapshots/$snapshotId": typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/": typeof AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute
+  "/_auth/projects/$projectId/authorization/role-assignments/": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute
   "/_auth/projects/$projectId/compute/flavors/": typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
   "/_auth/projects/$projectId/compute/images/": typeof AuthProjectsProjectIdComputeImagesIndexRoute
   "/_auth/projects/$projectId/compute/instances/": typeof AuthProjectsProjectIdComputeInstancesIndexRoute
@@ -598,6 +654,9 @@ export interface FileRoutesById {
   "/_auth/projects/$projectId/authorization/key-manager/containers/$containerId": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/orders/$orderId": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/secrets/$secretId": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute
+  "/_auth/projects/$projectId/authorization/role-assignments/groups/$groupId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute
+  "/_auth/projects/$projectId/authorization/role-assignments/roles/$roleId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute
+  "/_auth/projects/$projectId/authorization/role-assignments/users/$userId": typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/containers/": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute
   "/_auth/projects/$projectId/authorization/key-manager/orders/": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersIndexRoute
   "/_auth/projects/$projectId/authorization/key-manager/secrets/": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsIndexRoute
@@ -621,6 +680,7 @@ export interface FileRouteTypes {
     | "/projects/$projectId/volumes"
     | "/projects/$projectId/"
     | "/projects/$projectId/authorization/key-manager"
+    | "/projects/$projectId/authorization/role-assignments"
     | "/projects/$projectId/compute/flavors"
     | "/projects/$projectId/compute/images"
     | "/projects/$projectId/compute/instances"
@@ -647,6 +707,7 @@ export interface FileRouteTypes {
     | "/projects/$projectId/storage/$provider/$storageType"
     | "/projects/$projectId/volumes/snapshots/$snapshotId"
     | "/projects/$projectId/authorization/key-manager/"
+    | "/projects/$projectId/authorization/role-assignments/"
     | "/projects/$projectId/compute/flavors/"
     | "/projects/$projectId/compute/images/"
     | "/projects/$projectId/compute/instances/"
@@ -661,6 +722,9 @@ export interface FileRouteTypes {
     | "/projects/$projectId/authorization/key-manager/containers/$containerId"
     | "/projects/$projectId/authorization/key-manager/orders/$orderId"
     | "/projects/$projectId/authorization/key-manager/secrets/$secretId"
+    | "/projects/$projectId/authorization/role-assignments/groups/$groupId"
+    | "/projects/$projectId/authorization/role-assignments/roles/$roleId"
+    | "/projects/$projectId/authorization/role-assignments/users/$userId"
     | "/projects/$projectId/authorization/key-manager/containers/"
     | "/projects/$projectId/authorization/key-manager/orders/"
     | "/projects/$projectId/authorization/key-manager/secrets/"
@@ -690,6 +754,7 @@ export interface FileRouteTypes {
     | "/projects/$projectId/services/$serviceType/$"
     | "/projects/$projectId/volumes/snapshots/$snapshotId"
     | "/projects/$projectId/authorization/key-manager"
+    | "/projects/$projectId/authorization/role-assignments"
     | "/projects/$projectId/compute/flavors"
     | "/projects/$projectId/compute/images"
     | "/projects/$projectId/compute/instances"
@@ -704,6 +769,9 @@ export interface FileRouteTypes {
     | "/projects/$projectId/authorization/key-manager/containers/$containerId"
     | "/projects/$projectId/authorization/key-manager/orders/$orderId"
     | "/projects/$projectId/authorization/key-manager/secrets/$secretId"
+    | "/projects/$projectId/authorization/role-assignments/groups/$groupId"
+    | "/projects/$projectId/authorization/role-assignments/roles/$roleId"
+    | "/projects/$projectId/authorization/role-assignments/users/$userId"
     | "/projects/$projectId/authorization/key-manager/containers"
     | "/projects/$projectId/authorization/key-manager/orders"
     | "/projects/$projectId/authorization/key-manager/secrets"
@@ -726,6 +794,7 @@ export interface FileRouteTypes {
     | "/_auth/projects/$projectId/volumes"
     | "/_auth/projects/$projectId/"
     | "/_auth/projects/$projectId/authorization/key-manager"
+    | "/_auth/projects/$projectId/authorization/role-assignments"
     | "/_auth/projects/$projectId/compute/flavors"
     | "/_auth/projects/$projectId/compute/images"
     | "/_auth/projects/$projectId/compute/instances"
@@ -752,6 +821,7 @@ export interface FileRouteTypes {
     | "/_auth/projects/$projectId/storage/$provider/$storageType"
     | "/_auth/projects/$projectId/volumes/snapshots/$snapshotId"
     | "/_auth/projects/$projectId/authorization/key-manager/"
+    | "/_auth/projects/$projectId/authorization/role-assignments/"
     | "/_auth/projects/$projectId/compute/flavors/"
     | "/_auth/projects/$projectId/compute/images/"
     | "/_auth/projects/$projectId/compute/instances/"
@@ -766,6 +836,9 @@ export interface FileRouteTypes {
     | "/_auth/projects/$projectId/authorization/key-manager/containers/$containerId"
     | "/_auth/projects/$projectId/authorization/key-manager/orders/$orderId"
     | "/_auth/projects/$projectId/authorization/key-manager/secrets/$secretId"
+    | "/_auth/projects/$projectId/authorization/role-assignments/groups/$groupId"
+    | "/_auth/projects/$projectId/authorization/role-assignments/roles/$roleId"
+    | "/_auth/projects/$projectId/authorization/role-assignments/users/$userId"
     | "/_auth/projects/$projectId/authorization/key-manager/containers/"
     | "/_auth/projects/$projectId/authorization/key-manager/orders/"
     | "/_auth/projects/$projectId/authorization/key-manager/secrets/"
@@ -866,6 +939,13 @@ declare module "@tanstack/react-router" {
       path: "/authorization/key-manager"
       fullPath: "/projects/$projectId/authorization/key-manager"
       preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteImport
+      parentRoute: typeof AuthProjectsProjectIdRoute
+    }
+    "/_auth/projects/$projectId/authorization/role-assignments": {
+      id: "/_auth/projects/$projectId/authorization/role-assignments"
+      path: "/authorization/role-assignments"
+      fullPath: "/projects/$projectId/authorization/role-assignments"
+      preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteImport
       parentRoute: typeof AuthProjectsProjectIdRoute
     }
     "/_auth/projects/$projectId/compute/": {
@@ -993,6 +1073,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/projects/$projectId/authorization/key-manager/secrets"
       preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsRouteImport
       parentRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerRoute
+    }
+    "/_auth/projects/$projectId/authorization/role-assignments/": {
+      id: "/_auth/projects/$projectId/authorization/role-assignments/"
+      path: "/"
+      fullPath: "/projects/$projectId/authorization/role-assignments/"
+      preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute
     }
     "/_auth/projects/$projectId/compute/flavors/": {
       id: "/_auth/projects/$projectId/compute/flavors/"
@@ -1168,6 +1255,27 @@ declare module "@tanstack/react-router" {
       fullPath: "/projects/$projectId/authorization/key-manager/secrets/$secretId"
       preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRouteImport
       parentRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsRoute
+    }
+    "/_auth/projects/$projectId/authorization/role-assignments/groups/$groupId": {
+      id: "/_auth/projects/$projectId/authorization/role-assignments/groups/$groupId"
+      path: "/groups/$groupId"
+      fullPath: "/projects/$projectId/authorization/role-assignments/groups/$groupId"
+      preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute
+    }
+    "/_auth/projects/$projectId/authorization/role-assignments/roles/$roleId": {
+      id: "/_auth/projects/$projectId/authorization/role-assignments/roles/$roleId"
+      path: "/roles/$roleId"
+      fullPath: "/projects/$projectId/authorization/role-assignments/roles/$roleId"
+      preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute
+    }
+    "/_auth/projects/$projectId/authorization/role-assignments/users/$userId": {
+      id: "/_auth/projects/$projectId/authorization/role-assignments/users/$userId"
+      path: "/users/$userId"
+      fullPath: "/projects/$projectId/authorization/role-assignments/users/$userId"
+      preLoaderRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute
     }
     "/_auth/projects/$projectId/network/floatingips/$floatingIpId/": {
       id: "/_auth/projects/$projectId/network/floatingips/$floatingIpId/"
@@ -1465,6 +1573,30 @@ const AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren =
     AuthProjectsProjectIdAuthorizationKeyManagerRouteChildren,
   )
 
+interface AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteChildren {
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute
+}
+
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteChildren: AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteChildren =
+  {
+    AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute:
+      AuthProjectsProjectIdAuthorizationRoleAssignmentsIndexRoute,
+    AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute:
+      AuthProjectsProjectIdAuthorizationRoleAssignmentsGroupsGroupIdRoute,
+    AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute:
+      AuthProjectsProjectIdAuthorizationRoleAssignmentsRolesRoleIdRoute,
+    AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute:
+      AuthProjectsProjectIdAuthorizationRoleAssignmentsUsersUserIdRoute,
+  }
+
+const AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteWithChildren =
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute._addFileChildren(
+    AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteChildren,
+  )
+
 interface AuthProjectsProjectIdComputeFlavorsRouteChildren {
   AuthProjectsProjectIdComputeFlavorsFlavorIdRoute: typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   AuthProjectsProjectIdComputeFlavorsIndexRoute: typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
@@ -1543,6 +1675,7 @@ interface AuthProjectsProjectIdRouteChildren {
   AuthProjectsProjectIdVolumesRoute: typeof AuthProjectsProjectIdVolumesRouteWithChildren
   AuthProjectsProjectIdIndexRoute: typeof AuthProjectsProjectIdIndexRoute
   AuthProjectsProjectIdAuthorizationKeyManagerRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute: typeof AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteWithChildren
   AuthProjectsProjectIdComputeFlavorsRoute: typeof AuthProjectsProjectIdComputeFlavorsRouteWithChildren
   AuthProjectsProjectIdComputeImagesRoute: typeof AuthProjectsProjectIdComputeImagesRouteWithChildren
   AuthProjectsProjectIdComputeInstancesRoute: typeof AuthProjectsProjectIdComputeInstancesRouteWithChildren
@@ -1561,6 +1694,8 @@ const AuthProjectsProjectIdRouteChildren: AuthProjectsProjectIdRouteChildren = {
   AuthProjectsProjectIdIndexRoute: AuthProjectsProjectIdIndexRoute,
   AuthProjectsProjectIdAuthorizationKeyManagerRoute:
     AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren,
+  AuthProjectsProjectIdAuthorizationRoleAssignmentsRoute:
+    AuthProjectsProjectIdAuthorizationRoleAssignmentsRouteWithChildren,
   AuthProjectsProjectIdComputeFlavorsRoute:
     AuthProjectsProjectIdComputeFlavorsRouteWithChildren,
   AuthProjectsProjectIdComputeImagesRoute:

@@ -24,6 +24,23 @@ const CUSTOM_SERVICE: ServiceExtension = {
 }
 
 describe("buildNavSections", () => {
+  it("places role assignments after Key Manager without changing other navigation", () => {
+    const services = [
+      ...ALL_SERVICES,
+      { type: "key-manager", name: "barbican" },
+      { type: "identity", name: "keystone" },
+    ]
+    const authorization = buildNavSections("proj-1", services).find((section) => section.section === "authorization")
+    expect(authorization?.services.map((service) => service.service)).toEqual(["key-manager", "role-assignments"])
+    expect(
+      buildNavSections("proj-1", services, undefined, undefined, ["role-assignments"])
+        .find((section) => section.section === "authorization")
+        ?.services.map((service) => service.service)
+    ).toEqual(["key-manager"])
+    expect(
+      buildNavSections("proj-1", services, ["images"]).some((section) => section.section === "authorization")
+    ).toBe(false)
+  })
   it("groups volumes under Storage and gates them by catalog, capability, and configuration", () => {
     const services = [...ALL_SERVICES, { type: "volumev3", name: "cinderv3" }]
     const navServices = (sections: ReturnType<typeof buildNavSections>) =>
