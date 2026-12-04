@@ -2742,9 +2742,6 @@ msgstr "Key must contain at least one alphanumeric character"
 msgid "Key Name"
 msgstr "Key Name"
 
-msgid "Keypairs"
-msgstr "Keypairs"
-
 msgid "Last modified"
 msgstr "Last modified"
 
@@ -2927,9 +2924,6 @@ msgstr "Loading Snapshot Details..."
 
 msgid "Loading Snapshots..."
 msgstr "Loading Snapshots..."
-
-msgid "Loading SSH Key Pair..."
-msgstr "Loading SSH Key Pair..."
 
 msgid "Loading SSH Key Pairs..."
 msgstr "Loading SSH Key Pairs..."

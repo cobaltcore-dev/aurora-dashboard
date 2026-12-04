@@ -23,7 +23,7 @@ export const KeypairTableRow = ({ keypair }: KeypairTableRowProps) => {
 
   const navigateToDetailsPage = () =>
     navigate({
-      to: "/projects/$projectId/compute/keypairs/$keypairName",
+      to: "/projects/$projectId/compute/ssh-key-pairs/$keypairName",
       params: { projectId, keypairName: keypair.name },
     })
 

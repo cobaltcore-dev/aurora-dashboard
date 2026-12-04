@@ -11,7 +11,7 @@ import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { KeypairsAccessDenied } from "./-components/KeypairsAccessDenied"
 import { Keypairs } from "./-components/List"
 
-export const Route = createFileRoute("/_auth/projects/$projectId/compute/keypairs/")({
+export const Route = createFileRoute("/_auth/projects/$projectId/compute/ssh-key-pairs/")({
   staticData: {
     section: "compute",
     service: "keypairs",

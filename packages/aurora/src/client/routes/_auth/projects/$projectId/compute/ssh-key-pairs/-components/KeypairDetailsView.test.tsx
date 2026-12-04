@@ -42,11 +42,13 @@ describe("KeypairDetailsView", () => {
     expect(screen.getByText("user-uuid-123")).toBeInTheDocument()
   })
 
-  it("renders the public key inside a <pre> code block", () => {
+  it("renders the public key as inline clipboard text without a code block", () => {
     renderView(fullKeypair)
 
-    const pre = screen.getByText(fullKeypair.public_key!).closest("pre")
-    expect(pre).toBeInTheDocument()
+    const publicKey = screen.getByText(fullKeypair.public_key!)
+    expect(publicKey).toHaveAttribute("data-testid", "clipboard")
+    expect(publicKey.closest("pre, code")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("clipboard-icon")).not.toBeInTheDocument()
   })
 
   it("renders copy affordances for fingerprint and user_id as inline clipboard spans", () => {
@@ -56,16 +58,6 @@ describe("KeypairDetailsView", () => {
     const texts = clipboards.map((el) => el.textContent)
     expect(texts).toContain("aa:bb:cc:dd")
     expect(texts).toContain("user-uuid-123")
-  })
-
-  it("renders a copy icon button for the public key (not inline text)", () => {
-    renderView(fullKeypair)
-
-    // public_key copy is iconOnly — no clipboard span for it, only the icon button
-    const clipboards = screen.getAllByTestId("clipboard")
-    const texts = clipboards.map((el) => el.textContent)
-    expect(texts).not.toContain("ssh-rsa AAAAB3NzaC1yc2E user@host")
-    expect(screen.getByTestId("clipboard-icon")).toBeInTheDocument()
   })
 
   it("renders '- -' for absent type, user_id, and created_at (microversion-gated)", () => {
@@ -85,8 +77,11 @@ describe("KeypairDetailsView", () => {
   })
 
   it("renders '- -' for absent public key with no copy affordance", () => {
-    renderView({ name: "my-key" })
+    renderView({ ...fullKeypair, public_key: undefined })
 
+    expect(screen.getByText("- -")).toBeInTheDocument()
+    expect(screen.queryByText(fullKeypair.public_key!)).not.toBeInTheDocument()
+    expect(screen.getAllByTestId("clipboard")).toHaveLength(2)
     expect(screen.queryByTestId("clipboard-icon")).not.toBeInTheDocument()
   })
 

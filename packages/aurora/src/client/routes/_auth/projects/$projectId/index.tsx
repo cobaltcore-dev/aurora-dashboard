@@ -75,7 +75,7 @@ function RouteComponent() {
   if (serviceIndex["compute"]?.["nova"] && isEnabled("instances"))
     cards.push({ group: t`Compute`, label: t`Instances`, to: `${base}/compute/instances`, service: "instances" })
   if (serviceIndex["compute"]?.["nova"] && isEnabled("keypairs"))
-    cards.push({ group: t`Compute`, label: t`Keypairs`, to: `${base}/compute/keypairs`, service: "keypairs" })
+    cards.push({ group: t`Compute`, label: t`SSH Key Pairs`, to: `${base}/compute/ssh-key-pairs`, service: "keypairs" })
   if (serviceIndex["network"]) {
     if (isEnabled("networks"))
       cards.push({

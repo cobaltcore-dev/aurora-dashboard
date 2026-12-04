@@ -4,7 +4,6 @@ import { Status } from "@cloudoperators/juno-ui-components"
 import { TRPCClientError } from "@trpc/client"
 import type { RouteInfo } from "@/client/routes/routeInfo"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
-import { trpcReact } from "@/client/trpcClient"
 import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
 import { KeypairDetailsView } from "./-components/KeypairDetailsView"
@@ -15,7 +14,7 @@ function KeypairErrorComponent() {
   return <RouteIdLevelDefaultError action={<BackToKeypairs />} />
 }
 
-export const Route = createFileRoute("/_auth/projects/$projectId/compute/keypairs/$keypairName")({
+export const Route = createFileRoute("/_auth/projects/$projectId/compute/ssh-key-pairs/$keypairName")({
   staticData: {
     section: "compute",
     service: "keypairs",
@@ -29,13 +28,17 @@ export const Route = createFileRoute("/_auth/projects/$projectId/compute/keypair
         project_id: params.projectId,
         keypairName: params.keypairName,
       })
-      return { keypairName: keypair?.name ?? null }
-    } catch {
-      return { keypairName: null }
+      return { keypair: keypair ?? null, errorCode: null as string | null, errorMessage: null as string | null }
+    } catch (e) {
+      return {
+        keypair: null,
+        errorCode: e instanceof TRPCClientError ? (e.data?.code ?? null) : null,
+        errorMessage: e instanceof Error ? e.message : null,
+      }
     }
   },
   head: ({ loaderData, params }) => ({
-    meta: [{ title: loaderData?.keypairName ?? params.keypairName }],
+    meta: [{ title: loaderData?.keypair?.name ?? params.keypairName }],
   }),
   errorComponent: KeypairErrorComponent,
   component: RouteComponent,
@@ -44,56 +47,42 @@ export const Route = createFileRoute("/_auth/projects/$projectId/compute/keypair
 function RouteComponent() {
   const { t } = useLingui()
   const { projectId, keypairName } = Route.useParams()
-
-  const {
-    data: keypair,
-    status,
-    error,
-  } = trpcReact.compute.keypairs.getByName.useQuery({ project_id: projectId, keypairName })
+  const { keypair, errorCode, errorMessage } = Route.useLoaderData()
 
   useSetBreadcrumb(Route.id, keypair?.name)
 
-  if (status === "pending") {
+  if (errorCode === "FORBIDDEN") {
     return (
       <>
         <ContentHeader title={keypairName} projectId={projectId} />
-        <Status status="progress" title={t`Loading SSH Key Pair...`} />
+        <KeypairsAccessDenied />
       </>
     )
   }
 
-  if (status === "error") {
-    if (error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") {
-      return (
-        <>
-          <ContentHeader title={keypairName} projectId={projectId} />
-          <KeypairsAccessDenied />
-        </>
-      )
-    }
+  if (errorCode === "NOT_FOUND") {
+    return (
+      <>
+        <ContentHeader title={keypairName} projectId={projectId} />
+        <Status
+          status="error"
+          code={404}
+          title={t`SSH Key Pair Not Found`}
+          body={t`The SSH key pair "${keypairName}" could not be found. It may have been deleted.`}
+          action={<BackToKeypairs />}
+        />
+      </>
+    )
+  }
 
-    if (error instanceof TRPCClientError && error.data?.code === "NOT_FOUND") {
-      return (
-        <>
-          <ContentHeader title={keypairName} projectId={projectId} />
-          <Status
-            status="error"
-            code={404}
-            title={t`SSH Key Pair Not Found`}
-            body={t`The SSH key pair "${keypairName}" could not be found. It may have been deleted.`}
-            action={<BackToKeypairs />}
-          />
-        </>
-      )
-    }
-
+  if (errorCode || !keypair) {
     return (
       <>
         <ContentHeader title={keypairName} projectId={projectId} />
         <Status
           status="error"
           title={t`Failed to Load SSH Key Pair`}
-          body={error instanceof Error ? error.message : t`An unexpected error occurred.`}
+          body={errorMessage ?? t`An unexpected error occurred.`}
           action={<BackToKeypairs />}
         />
       </>

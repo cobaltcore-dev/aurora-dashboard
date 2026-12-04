@@ -49,7 +49,7 @@ describe("KeypairTableRow", () => {
     fireEvent.click(screen.getByTestId("keypair-row-my-key"))
 
     expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/compute/keypairs/$keypairName",
+      to: "/projects/$projectId/compute/ssh-key-pairs/$keypairName",
       params: { projectId: "test-project", keypairName: "my-key" },
     })
   })

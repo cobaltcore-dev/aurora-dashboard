@@ -28,12 +28,7 @@ export const KeypairDetailsView = ({ keypair }: KeypairDetailsViewProps) => {
       id: "public_key",
       label: t`Public Key`,
       value: keypair.public_key ? (
-        <Stack direction="vertical" gap="1">
-          <ClipboardText text={keypair.public_key} iconOnly iconVisible="always" />
-          <pre className="overflow-auto rounded p-3 font-mono text-xs break-all whitespace-pre-wrap">
-            {keypair.public_key}
-          </pre>
-        </Stack>
+        <ClipboardText text={keypair.public_key} selectable iconVisible="always" />
       ) : (
         EMPTY_VALUE
       ),
