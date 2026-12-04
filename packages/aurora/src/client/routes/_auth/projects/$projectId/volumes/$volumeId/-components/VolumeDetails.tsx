@@ -97,27 +97,30 @@ export function VolumeDetails({ projectId, volumeId }: { projectId: string; volu
   return (
     <Stack direction="vertical" gap="6" data-testid="volume-detail">
       <ContentHeader title={volume.name || volume.id} projectId={projectId} />
-      <TwoColumnDescriptionList
-        items={[
-          { label: t`Name`, value: volume.name },
-          { label: t`ID`, value: <ClipboardText text={volume.id} /> },
-          { label: t`Status`, value: <StatusLabel value={volume.status} /> },
-          { label: t`Size (GiB)`, value: volume.size },
-          { label: t`Availability Zone`, value: volume.availability_zone },
-          { label: t`Volume type`, value: volume.volume_type },
-          { label: t`Bootable`, value: boolean(volume.bootable) },
-          { label: t`Encrypted`, value: boolean(volume.encrypted) },
-          { label: t`Multiattach`, value: boolean(volume.multiattach) },
-          {
-            label: t`Description`,
-            value: volume.description ? (
-              <span className="break-words whitespace-normal">{volume.description}</span>
-            ) : undefined,
-          },
-          { label: t`Created`, value: formatCinderDate(volume.created_at, i18n.locale) },
-          { label: t`Updated`, value: formatCinderDate(volume.updated_at, i18n.locale) },
-        ]}
-      />
+      <Stack direction="vertical" gap="2">
+        <h2>{t`General Volume Data`}</h2>
+        <TwoColumnDescriptionList
+          items={[
+            { label: t`Name`, value: volume.name },
+            { label: t`ID`, value: <ClipboardText text={volume.id} /> },
+            { label: t`Status`, value: <StatusLabel value={volume.status} /> },
+            { label: t`Size (GiB)`, value: volume.size },
+            { label: t`Availability Zone`, value: volume.availability_zone },
+            { label: t`Volume type`, value: volume.volume_type },
+            { label: t`Bootable`, value: boolean(volume.bootable) },
+            { label: t`Encrypted`, value: boolean(volume.encrypted) },
+            { label: t`Multiattach`, value: boolean(volume.multiattach) },
+            {
+              label: t`Description`,
+              value: volume.description ? (
+                <span className="break-words whitespace-normal">{volume.description}</span>
+              ) : undefined,
+            },
+            { label: t`Created`, value: formatCinderDate(volume.created_at, i18n.locale) },
+            { label: t`Updated`, value: formatCinderDate(volume.updated_at, i18n.locale) },
+          ]}
+        />
+      </Stack>
       {Object.keys(volume.metadata ?? {}).length > 0 && (
         <Stack direction="vertical" gap="2">
           <h2>{t`Metadata`}</h2>

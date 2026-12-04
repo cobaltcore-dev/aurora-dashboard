@@ -151,7 +151,7 @@ export const InstanceListView = ({
                 <DataGridCell onClick={(e) => e.stopPropagation()}>
                   <PopupMenu>
                     <PopupMenuOptions>
-                      <PopupMenuItem label={t`View details`} onClick={() => goToDetail(instance.id)} />
+                      <PopupMenuItem label={t`Show Details`} onClick={() => goToDetail(instance.id)} />
                     </PopupMenuOptions>
                   </PopupMenu>
                 </DataGridCell>

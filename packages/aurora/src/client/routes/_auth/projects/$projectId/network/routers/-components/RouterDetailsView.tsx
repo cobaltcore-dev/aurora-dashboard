@@ -2,7 +2,7 @@ import { ReactNode } from "react"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
-import { ContentHeading, Stack, Status, TabNavigation, TabNavigationItem } from "@cloudoperators/juno-ui-components"
+import { Stack, Status, TabNavigation, TabNavigationItem } from "@cloudoperators/juno-ui-components"
 import type { RouterDetails } from "@/server/Network/types/router"
 import { useProjectId } from "@/client/hooks"
 import ClipboardText from "@/client/components/ClipboardText"
@@ -58,9 +58,9 @@ export function RouterDetailsView({ router, activeTab, onTabChange }: RouterDeta
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
       <Stack direction="vertical" gap="2">
-        <ContentHeading>
-          <Trans>Basic Info</Trans>
-        </ContentHeading>
+        <h2>
+          <Trans>General Router Data</Trans>
+        </h2>
         <TwoColumnDescriptionList items={basicInfoItems} />
       </Stack>
 

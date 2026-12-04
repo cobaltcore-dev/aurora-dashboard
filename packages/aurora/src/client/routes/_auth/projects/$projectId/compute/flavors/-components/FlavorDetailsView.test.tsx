@@ -58,7 +58,7 @@ describe("FlavorDetailsView", () => {
       </TestingProvider>
     )
 
-    expect(screen.getByText("Flavor Information")).toBeInTheDocument()
+    expect(screen.getByText("General Flavor Data")).toBeInTheDocument()
     expect(screen.getByText("ID")).toBeInTheDocument()
     expect(screen.getByText("flavor-123")).toBeInTheDocument()
     expect(screen.getByText("Name")).toBeInTheDocument()

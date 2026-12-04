@@ -83,7 +83,7 @@ export function FlavorDetailsView({ flavor, canListSpecs = false }: FlavorDetail
       <Stack direction="horizontal" gap="6" className="grid grid-cols-2">
         <Stack direction="vertical" gap="2">
           <h2>
-            <Trans>Flavor Information</Trans>
+            <Trans>General Flavor Data</Trans>
           </h2>
           <DescriptionList alignTerms="right">
             {basicInfoItems.map(({ label, value }, index) => (

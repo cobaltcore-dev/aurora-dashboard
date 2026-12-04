@@ -44,6 +44,7 @@ interface EditContainerMetadataModalProps {
   onClose: () => void
   onSuccess?: (containerName: string) => void
   onError?: (containerName: string, errorMessage: string) => void
+  readOnly?: boolean
 }
 
 export const EditContainerMetadataModal = ({
@@ -52,6 +53,7 @@ export const EditContainerMetadataModal = ({
   onClose,
   onSuccess,
   onError,
+  readOnly = false,
 }: EditContainerMetadataModalProps) => {
   const { t } = useLingui()
   const projectId = useProjectId()
@@ -324,12 +326,12 @@ export const EditContainerMetadataModal = ({
 
   return (
     <Modal
-      title={t`Edit/Preview Container Metadata`}
+      title={readOnly ? t`Preview Container Metadata` : t`Edit/Preview Container Metadata`}
       open={isOpen}
       onCancel={handleClose}
-      confirmButtonLabel={updateMutation.isPending ? t`Saving...` : t`Save`}
-      onConfirm={handleSubmit}
-      cancelButtonLabel={t`Cancel`}
+      confirmButtonLabel={readOnly ? undefined : updateMutation.isPending ? t`Saving...` : t`Save`}
+      onConfirm={readOnly ? undefined : handleSubmit}
+      cancelButtonLabel={readOnly ? undefined : t`Cancel`}
       size="xl"
       disableConfirmButton={
         isBusy || isAddingNew || hasEditing || isUnchanged || isMetaFailed || !!quotaBytesError || !!quotaCountError
@@ -388,67 +390,86 @@ export const EditContainerMetadataModal = ({
             )}
 
             {/* ── Quotas ──────────────────────────────────────────────────── */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <TextInput
-                  label={t`Object count quota`}
-                  value={quotaCount}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setQuotaCount(e.target.value)
-                    if (quotaCountError) setQuotaCountError(null)
-                  }}
-                  onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
-                    setQuotaCountError(validateQuotaValue(e.target.value))
-                  }
-                  placeholder={t`e.g. 1000`}
-                  invalid={!!quotaCountError}
-                  errortext={quotaCountError ?? undefined}
-                  disabled={isBusy}
-                  helptext={t`Maximum number of objects. Leave empty for no limit.`}
-                />
+            {readOnly ? (
+              <DescriptionList>
+                <DescriptionTerm>
+                  <Trans>Object count quota</Trans>
+                </DescriptionTerm>
+                <DescriptionDefinition>{quotaCount !== "" ? quotaCount : "- -"}</DescriptionDefinition>
+                <DescriptionTerm>
+                  <Trans>Total size quota</Trans>
+                </DescriptionTerm>
+                <DescriptionDefinition>{quotaBytes !== "" ? `${quotaBytes} B` : "- -"}</DescriptionDefinition>
+              </DescriptionList>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <TextInput
+                    label={t`Object count quota`}
+                    value={quotaCount}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      setQuotaCount(e.target.value)
+                      if (quotaCountError) setQuotaCountError(null)
+                    }}
+                    onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
+                      setQuotaCountError(validateQuotaValue(e.target.value))
+                    }
+                    placeholder={t`e.g. 1000`}
+                    invalid={!!quotaCountError}
+                    errortext={quotaCountError ?? undefined}
+                    disabled={isBusy}
+                    helptext={t`Maximum number of objects. Leave empty for no limit.`}
+                  />
+                </div>
+                <div>
+                  <TextInput
+                    label={t`Total size quota`}
+                    value={quotaBytes}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      setQuotaBytes(e.target.value)
+                      if (quotaBytesError) setQuotaBytesError(null)
+                    }}
+                    onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
+                      setQuotaBytesError(validateQuotaValue(e.target.value))
+                    }
+                    placeholder={t`e.g. 10737418240`}
+                    invalid={!!quotaBytesError}
+                    errortext={quotaBytesError ?? undefined}
+                    disabled={isBusy}
+                    helptext={
+                      quotaBytes && displayedQuotaBytes
+                        ? displayedQuotaBytes
+                        : t`Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit.`
+                    }
+                  />
+                </div>
               </div>
-              <div>
-                <TextInput
-                  label={t`Total size quota`}
-                  value={quotaBytes}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setQuotaBytes(e.target.value)
-                    if (quotaBytesError) setQuotaBytesError(null)
-                  }}
-                  onBlur={(e: React.FocusEvent<HTMLInputElement>) =>
-                    setQuotaBytesError(validateQuotaValue(e.target.value))
-                  }
-                  placeholder={t`e.g. 10737418240`}
-                  invalid={!!quotaBytesError}
-                  errortext={quotaBytesError ?? undefined}
-                  disabled={isBusy}
-                  helptext={
-                    quotaBytes && displayedQuotaBytes
-                      ? displayedQuotaBytes
-                      : t`Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit.`
-                  }
-                />
-              </div>
-            </div>
+            )}
 
             {/* ── Custom Metadata ──────────────────────────────────────────── */}
             <div>
               <div className="mb-2 flex justify-end">
-                <Button
-                  label={t`Add Property`}
-                  onClick={() => setIsAddingNew(true)}
-                  disabled={isAddingNew || hasEditing || isBusy}
-                />
+                {!readOnly && (
+                  <Button
+                    label={t`Add Property`}
+                    onClick={() => setIsAddingNew(true)}
+                    disabled={isAddingNew || hasEditing || isBusy}
+                  />
+                )}
               </div>
 
               {metadata.length === 0 && !isAddingNew ? (
                 <p className="text-theme-light py-8 text-center">
-                  <Trans>No custom metadata. Click "Add Property" to create one.</Trans>
+                  {readOnly ? (
+                    <Trans>No custom metadata.</Trans>
+                  ) : (
+                    <Trans>No custom metadata. Click "Add Property" to create one.</Trans>
+                  )}
                 </p>
               ) : (
-                <DescriptionList className="mb-6" alignTerms="left">
+                <DescriptionList className="mb-6" alignTerms={readOnly ? undefined : "left"}>
                   <>
-                    {isAddingNew && (
+                    {!readOnly && isAddingNew && (
                       <>
                         <DescriptionTerm>
                           <TextInput
@@ -518,7 +539,9 @@ export const EditContainerMetadataModal = ({
                             </span>
                           )}
                         </DescriptionTerm>
-                        <DescriptionDefinition className="flex items-center justify-between gap-2">
+                        <DescriptionDefinition
+                          className={readOnly ? undefined : "flex items-center justify-between gap-2"}
+                        >
                           {entry.isEditing ? (
                             <>
                               <div className="flex-1">
@@ -551,23 +574,25 @@ export const EditContainerMetadataModal = ({
                               <span className="text-theme-default block max-w-md truncate" title={entry.value}>
                                 {entry.value}
                               </span>
-                              <Stack direction="horizontal" gap="2">
-                                <Button
-                                  size="small"
-                                  variant="subdued"
-                                  onClick={() => handleEdit(index)}
-                                  icon="edit"
-                                  title={t`Edit`}
-                                  disabled={isAddingNew || hasEditing || isBusy}
-                                />
-                                <Button
-                                  size="small"
-                                  onClick={() => handleDeleteMeta(index)}
-                                  icon="deleteForever"
-                                  title={t`Delete`}
-                                  disabled={isAddingNew || hasEditing || isBusy}
-                                />
-                              </Stack>
+                              {!readOnly && (
+                                <Stack direction="horizontal" gap="2">
+                                  <Button
+                                    size="small"
+                                    variant="subdued"
+                                    onClick={() => handleEdit(index)}
+                                    icon="edit"
+                                    title={t`Edit`}
+                                    disabled={isAddingNew || hasEditing || isBusy}
+                                  />
+                                  <Button
+                                    size="small"
+                                    onClick={() => handleDeleteMeta(index)}
+                                    icon="deleteForever"
+                                    title={t`Delete`}
+                                    disabled={isAddingNew || hasEditing || isBusy}
+                                  />
+                                </Stack>
+                              )}
                             </>
                           )}
                         </DescriptionDefinition>

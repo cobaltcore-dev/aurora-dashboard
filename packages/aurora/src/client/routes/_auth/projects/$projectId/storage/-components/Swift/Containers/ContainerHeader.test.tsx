@@ -64,6 +64,13 @@ const useContainerMetadataQuery = vi.fn(() => ({ data: mockContainerMetadata }))
 vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
     storage: {
+      canUser: {
+        useQuery: (_args: unknown, opts: { select?: (data: boolean[]) => unknown }) => {
+          const raw = Array(13).fill(true)
+          const data = opts?.select ? opts.select(raw) : raw
+          return { data, isLoading: false, isError: false }
+        },
+      },
       swift: {
         getContainerMetadata: {
           useQuery: (...args: unknown[]) => useContainerMetadataQuery(...(args as [])),
