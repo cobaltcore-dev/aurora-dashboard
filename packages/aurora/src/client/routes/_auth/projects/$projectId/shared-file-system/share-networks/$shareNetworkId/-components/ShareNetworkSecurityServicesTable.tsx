@@ -6,6 +6,7 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
+  Message,
   PopupMenu,
   PopupMenuItem,
   PopupMenuOptions,
@@ -160,11 +161,9 @@ export const ShareNetworkSecurityServicesTable = ({
         {!canListSecurityServices || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status
-                status="error"
-                title={t`Access Denied`}
-                body={t`You don't have permission to view the security services of this share network.`}
-              />
+              <Message variant="info" title={t`Insufficient Permissions`}>
+                {t`You do not have the required permissions to view the security services of this share network.`}
+              </Message>
             </DataGridCell>
           </DataGridRow>
         ) : isLoading ? (

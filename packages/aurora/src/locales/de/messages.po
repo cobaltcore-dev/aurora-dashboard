@@ -5775,6 +5775,21 @@ msgstr ""
 msgid "You do not have the required permissions to view shares in this project."
 msgstr ""
 
+msgid "You do not have the required permissions to view the export locations of this share."
+msgstr ""
+
+msgid "You do not have the required permissions to view the replicas of this share."
+msgstr ""
+
+msgid "You do not have the required permissions to view the security services of this share network."
+msgstr ""
+
+msgid "You do not have the required permissions to view the snapshots of this share."
+msgstr ""
+
+msgid "You do not have the required permissions to view this share."
+msgstr ""
+
 msgid "You don't have permission to access flavor access information for this flavor."
 msgstr "Sie haben keine Berechtigung, auf die Zugriffsinformationen für diesen Flavor zuzugreifen."
 
@@ -5841,18 +5856,6 @@ msgstr ""
 msgid "You don't have permission to view snapshots in this project."
 msgstr ""
 
-msgid "You don't have permission to view the export locations of this share."
-msgstr ""
-
-msgid "You don't have permission to view the replicas of this share."
-msgstr ""
-
-msgid "You don't have permission to view the security services of this share network."
-msgstr ""
-
-msgid "You don't have permission to view the snapshots of this share."
-msgstr ""
-
 msgid "You don't have permission to view this flavor's details."
 msgstr "Sie haben keine Berechtigung, die Details dieses Flavors anzuzeigen."
 
@@ -5863,9 +5866,6 @@ msgid "You don't have permission to view this share network."
 msgstr ""
 
 msgid "You don't have permission to view this share snapshot."
-msgstr ""
-
-msgid "You don't have permission to view this share."
 msgstr ""
 
 msgid "You don't have permission to view volumes in this project."

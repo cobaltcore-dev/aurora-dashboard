@@ -5,6 +5,7 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
+  Message,
   Stack,
   Status,
 } from "@cloudoperators/juno-ui-components"
@@ -60,11 +61,9 @@ export const ShareReplicasTable = ({
         {!canListReplicas || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Status
-                status="error"
-                title={t`Access Denied`}
-                body={t`You don't have permission to view the replicas of this share.`}
-              />
+              <Message variant="info" title={t`Insufficient Permissions`}>
+                {t`You do not have the required permissions to view the replicas of this share.`}
+              </Message>
             </DataGridCell>
           </DataGridRow>
         ) : isLoading ? (

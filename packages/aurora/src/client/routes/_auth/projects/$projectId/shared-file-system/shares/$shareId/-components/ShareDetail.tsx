@@ -23,7 +23,7 @@ export function ShareLoadError({ error, onRetry }: ShareLoadErrorProps) {
       onRetry={onRetry}
       notFoundTitle={t`Share Not Found`}
       notFoundDescription={t`This share does not exist or is not accessible in this project.`}
-      forbiddenDescription={t`You don't have permission to view this share.`}
+      forbiddenDescription={t`You do not have the required permissions to view this share.`}
       errorTitle={t`Error Loading Share`}
       errorDescription={t`The share could not be loaded. Try again.`}
     />
