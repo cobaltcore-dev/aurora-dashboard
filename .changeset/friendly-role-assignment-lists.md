@@ -9,3 +9,4 @@
 - Support unversioned Identity catalog endpoints and retain safe HTTP status information for failed reads.
 - Add advisory Identity permission checks while retaining Keystone authorization for every read.
 - Stop verbose policy traces during routine permission checks.
+- Preserve search focus and typed spaces while list state changes, and keep role filters and count headers readable.

@@ -13,6 +13,9 @@ describe("shareable role assignment URL state", () => {
   it("restores tabs, search, filters and pagination from the URL", () => {
     expect(
       roleAssignmentSearchSchema.parse({ tab: "groups", search: " Team ", roleIds: ["reader"], page: "2" })
-    ).toEqual({ tab: "groups", search: "Team", roleIds: ["reader"], page: 2 })
+    ).toEqual({ tab: "groups", search: " Team ", roleIds: ["reader"], page: 2 })
+  })
+  it("preserves a trailing space for multiword search editing", () => {
+    expect(roleAssignmentSearchSchema.parse({ search: "Alice " }).search).toBe("Alice ")
   })
 })
