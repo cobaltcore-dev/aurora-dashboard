@@ -8,7 +8,7 @@ export const KeypairsAccessDenied = () => {
     <Status
       status="error"
       title={t`Access Denied`}
-      body={t`You don't have permission to view keypairs in this project. Contact your administrator to grant you the necessary permissions.`}
+      body={t`You don't have permission to view SSH key pairs in this project. Contact your administrator to grant you the necessary permissions.`}
     />
   )
 }

@@ -83,7 +83,7 @@ describe("Keypairs suspense queries", () => {
     await renderRoute()
 
     expect(await screen.findByText("test-keypair")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Keypairs" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "SSH Key Pairs" })).toBeInTheDocument()
     expect(h.keypairs).toHaveBeenCalledWith({ project_id: "test-project-id" })
     expect(h.permissions).toHaveBeenCalledWith({
       project_id: "test-project-id",
@@ -104,7 +104,7 @@ describe("Keypairs suspense queries", () => {
 
     expect(h.keypairs).toHaveBeenCalledTimes(1)
     expect(h.permissions).toHaveBeenCalledTimes(1)
-    expect(screen.getByText("Loading Keypairs...")).toBeInTheDocument()
+    expect(screen.getByText("Loading SSH Key Pairs...")).toBeInTheDocument()
     expect(screen.queryByText("test-keypair")).not.toBeInTheDocument()
 
     await act(async () => resolvePermissions([true, true]))
@@ -136,7 +136,7 @@ describe("Keypairs suspense queries", () => {
     await renderRoute()
 
     expect(await screen.findByText("Access Denied")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Keypairs" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "SSH Key Pairs" })).toBeInTheDocument()
     expect(screen.queryByText("test-keypair")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
   })
@@ -160,7 +160,7 @@ describe("Keypairs suspense queries", () => {
 
       expect(await screen.findByRole("alert")).toHaveTextContent("Nova is unavailable")
       expect(h[request]).toHaveBeenCalledTimes(1)
-      expect(screen.getByRole("heading", { name: "Keypairs" })).toBeInTheDocument()
+      expect(screen.getByRole("heading", { name: "SSH Key Pairs" })).toBeInTheDocument()
 
       h.keypairs.mockResolvedValue([{ name: "test-keypair" }])
       h.permissions.mockResolvedValue([true, true])

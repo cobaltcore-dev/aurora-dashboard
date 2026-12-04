@@ -32,8 +32,8 @@ export const KeypairListContainer = ({ keypairs }: KeypairListContainerProps) =>
           <DataGridCell colSpan={TABLE_COLUMNS.length}>
             <Status
               status="empty"
-              title={t`No Keypairs Found`}
-              body={t`There are no keypairs available for this project. Keypairs allow you to securely access instances using SSH.`}
+              title={t`No SSH Key Pairs Found`}
+              body={t`There are no SSH key pairs available for this project. SSH key pairs allow you to securely access instances using SSH.`}
             />
           </DataGridCell>
         </DataGridRow>

@@ -29,7 +29,7 @@ export const Keypairs = () => {
     <>
       <DataGridToolbar>
         <Stack distribution="end" alignment="center" className="text-theme-light text-sm">
-          <span>{t`Showing ${keypairCount} keypairs`}</span>
+          <span>{t`Showing ${keypairCount} SSH key pairs`}</span>
         </Stack>
       </DataGridToolbar>
       <KeypairListContainer keypairs={keypairs} />

@@ -699,9 +699,6 @@ msgstr "Zurück zu Images"
 msgid "Back to Key Manager"
 msgstr ""
 
-msgid "Back to Keypairs"
-msgstr ""
-
 msgid "Back to Networks"
 msgstr ""
 
@@ -713,6 +710,9 @@ msgstr ""
 
 msgid "Back to Security Groups"
 msgstr "Zurück zu Security Groups"
+
+msgid "Back to SSH Key Pairs"
+msgstr ""
 
 msgid "Basic Info"
 msgstr "Grundlegende Informationen"
@@ -2142,12 +2142,6 @@ msgstr ""
 msgid "Failed to Load Internal Networks"
 msgstr ""
 
-msgid "Failed to Load Keypair"
-msgstr ""
-
-msgid "Failed to Load Keypairs"
-msgstr ""
-
 msgid "Failed to Load Lifecycle Configuration"
 msgstr ""
 
@@ -2200,6 +2194,12 @@ msgid "Failed to Load Snapshot"
 msgstr ""
 
 msgid "Failed to Load Snapshots"
+msgstr ""
+
+msgid "Failed to Load SSH Key Pair"
+msgstr ""
+
+msgid "Failed to Load SSH Key Pairs"
 msgstr ""
 
 msgid "Failed to Load Subnets"
@@ -2742,9 +2742,6 @@ msgstr "Schlüssel muss mindestens ein alphanumerisches Zeichen enthalten"
 msgid "Key Name"
 msgstr ""
 
-msgid "Keypair Not Found"
-msgstr ""
-
 msgid "Keypairs"
 msgstr ""
 
@@ -2856,12 +2853,6 @@ msgstr ""
 msgid "Loading Internal Networks..."
 msgstr ""
 
-msgid "Loading Keypair..."
-msgstr ""
-
-msgid "Loading Keypairs..."
-msgstr ""
-
 msgid "Loading Lifecycle Configuration..."
 msgstr ""
 
@@ -2935,6 +2926,12 @@ msgid "Loading Snapshot Details..."
 msgstr ""
 
 msgid "Loading Snapshots..."
+msgstr ""
+
+msgid "Loading SSH Key Pair..."
+msgstr ""
+
+msgid "Loading SSH Key Pairs..."
 msgstr ""
 
 msgid "Loading Subnets..."
@@ -3240,9 +3237,6 @@ msgstr ""
 msgid "No Internal Networks"
 msgstr ""
 
-msgid "No Keypairs Found"
-msgstr ""
-
 msgid "No Lifecycle Rules Matching the Current Search Criteria."
 msgstr ""
 
@@ -3370,6 +3364,9 @@ msgid "No Snapshots in This Project"
 msgstr ""
 
 msgid "No Snapshots Match Your Filters"
+msgstr ""
+
+msgid "No SSH Key Pairs Found"
 msgstr ""
 
 msgid "No Subnets"
@@ -4326,7 +4323,7 @@ msgstr ""
 msgid "Showing {floatingIpCount} floating IPs"
 msgstr ""
 
-msgid "Showing {keypairCount} keypairs"
+msgid "Showing {keypairCount} SSH key pairs"
 msgstr ""
 
 msgid "Showing {matchingCount} instances"
@@ -4448,6 +4445,12 @@ msgstr ""
 
 msgid "Specific referrer: {host}"
 msgstr "Spezifischer Referrer: {host}"
+
+msgid "SSH Key Pair Not Found"
+msgstr ""
+
+msgid "SSH Key Pairs"
+msgstr ""
 
 msgid "Start typing to search for a bucket"
 msgstr ""
@@ -4674,9 +4677,6 @@ msgstr ""
 msgid "The image upload was cancelled."
 msgstr ""
 
-msgid "The keypair \"{keypairName}\" could not be found. It may have been deleted."
-msgstr ""
-
 msgid "The lifecycle configuration has changed. Please refresh and try again."
 msgstr ""
 
@@ -4767,6 +4767,9 @@ msgstr "Das angegebene Projekt existiert nicht oder Sie haben keine Berechtigung
 msgid "The specified user has access. A token for the user (scoped to any project) must be included in the request."
 msgstr "Der angegebene Benutzer hat Zugriff. Ein Token für den Benutzer (auf ein beliebiges Projekt bezogen) muss in der Anfrage enthalten sein."
 
+msgid "The SSH key pair \"{keypairName}\" could not be found. It may have been deleted."
+msgstr ""
+
 msgid "The storage backend rejected the request signed with your access key. Check your keys in Manage Credentials, or contact your administrator if the problem persists."
 msgstr ""
 
@@ -4815,9 +4818,6 @@ msgstr ""
 msgid "There are no items to display."
 msgstr "Es gibt keine Elemente zum Anzeigen."
 
-msgid "There are no keypairs available for this project. Keypairs allow you to securely access instances using SSH."
-msgstr ""
-
 msgid "There Are No Lifecycle Rules for This Bucket"
 msgstr ""
 
@@ -4850,6 +4850,9 @@ msgstr ""
 
 msgid "There are no security groups in this project."
 msgstr "In diesem Projekt sind keine Sicherheitsgruppen vorhanden."
+
+msgid "There are no SSH key pairs available for this project. SSH key pairs allow you to securely access instances using SSH."
+msgstr ""
 
 msgid "These images are already active or you do not have permission to activate them."
 msgstr ""
@@ -5505,10 +5508,10 @@ msgstr ""
 msgid "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 msgstr ""
 
-msgid "You don't have permission to view keypairs in this project. Contact your administrator to grant you the necessary permissions."
+msgid "You don't have permission to view snapshots in this project."
 msgstr ""
 
-msgid "You don't have permission to view snapshots in this project."
+msgid "You don't have permission to view SSH key pairs in this project. Contact your administrator to grant you the necessary permissions."
 msgstr ""
 
 msgid "You don't have permission to view this flavor's details."

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_auth/projects/$projectId/compute/keypair
       name: "compute.keypairs.list",
     },
   } satisfies RouteInfo,
-  head: () => ({ meta: [{ title: t`Keypairs` }] }),
+  head: () => ({ meta: [{ title: t`SSH Key Pairs` }] }),
   component: RouteComponent,
 })
 
@@ -29,7 +29,7 @@ function RouteComponent() {
 
   return (
     <>
-      <ContentHeader title={t`Keypairs`} projectId={projectId} />
+      <ContentHeader title={t`SSH Key Pairs`} projectId={projectId} />
       <QueryErrorResetBoundary>
         {({ reset }) => (
           <ErrorBoundary
@@ -42,14 +42,14 @@ function RouteComponent() {
                   status="error"
                   role="alert"
                   aria-live="assertive"
-                  title={t`Failed to Load Keypairs`}
+                  title={t`Failed to Load SSH Key Pairs`}
                   body={error instanceof Error ? error.message : t`An unexpected error occurred.`}
                   action={<Button variant="primary" label={t`Retry`} onClick={resetErrorBoundary} />}
                 />
               )
             }
           >
-            <Suspense fallback={<Status status="progress" title={t`Loading Keypairs...`} />}>
+            <Suspense fallback={<Status status="progress" title={t`Loading SSH Key Pairs...`} />}>
               <Keypairs />
             </Suspense>
           </ErrorBoundary>

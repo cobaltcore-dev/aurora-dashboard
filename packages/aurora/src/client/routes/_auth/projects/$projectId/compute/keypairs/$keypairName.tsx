@@ -57,7 +57,7 @@ function RouteComponent() {
     return (
       <>
         <ContentHeader title={keypairName} projectId={projectId} />
-        <Status status="progress" title={t`Loading Keypair...`} />
+        <Status status="progress" title={t`Loading SSH Key Pair...`} />
       </>
     )
   }
@@ -79,8 +79,8 @@ function RouteComponent() {
           <Status
             status="error"
             code={404}
-            title={t`Keypair Not Found`}
-            body={t`The keypair "${keypairName}" could not be found. It may have been deleted.`}
+            title={t`SSH Key Pair Not Found`}
+            body={t`The SSH key pair "${keypairName}" could not be found. It may have been deleted.`}
             action={<BackToKeypairs />}
           />
         </>
@@ -92,7 +92,7 @@ function RouteComponent() {
         <ContentHeader title={keypairName} projectId={projectId} />
         <Status
           status="error"
-          title={t`Failed to Load Keypair`}
+          title={t`Failed to Load SSH Key Pair`}
           body={error instanceof Error ? error.message : t`An unexpected error occurred.`}
           action={<BackToKeypairs />}
         />

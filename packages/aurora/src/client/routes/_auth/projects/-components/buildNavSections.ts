@@ -69,7 +69,7 @@ export function buildNavSections(
       ? [
           {
             service: "keypairs",
-            label: t`Keypairs`,
+            label: t`SSH Key Pairs`,
             navigate: (nav: NavigateFn) => nav({ to: "/projects/$projectId/compute/keypairs", params: { projectId } }),
             params: { projectId },
           },

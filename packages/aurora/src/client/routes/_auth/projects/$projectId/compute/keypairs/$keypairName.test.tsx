@@ -25,7 +25,7 @@ vi.mock("./-components/KeypairDetailsView", () => ({
   KeypairDetailsView: ({ keypair }: { keypair: Keypair }) => <p data-testid="details">{keypair.name}</p>,
 }))
 vi.mock("./-components/BackToKeypairs", () => ({
-  BackToKeypairs: () => <button>Back to Keypairs</button>,
+  BackToKeypairs: () => <button>Back to SSH Key Pairs</button>,
 }))
 vi.mock("@/client/hooks/useSetBreadcrumb", () => ({ useSetBreadcrumb: vi.fn() }))
 
@@ -83,7 +83,7 @@ describe("Keypair detail route", () => {
     await renderRoute("my-key")
 
     expect(screen.getByRole("heading", { name: "my-key" })).toBeInTheDocument()
-    expect(screen.getByText("Loading Keypair...")).toBeInTheDocument()
+    expect(screen.getByText("Loading SSH Key Pair...")).toBeInTheDocument()
     expect(screen.queryByTestId("details")).not.toBeInTheDocument()
   })
 
@@ -111,7 +111,7 @@ describe("Keypair detail route", () => {
     expect(screen.queryByTestId("details")).not.toBeInTheDocument()
   })
 
-  it("shows Keypair Not Found with the header and back button on 404", async () => {
+  it("shows SSH Key Pair Not Found with the header and back button on 404", async () => {
     h.getByName.mockRejectedValue(
       new TRPCClientError<AuroraRouter>("Not found", {
         result: {
@@ -123,8 +123,8 @@ describe("Keypair detail route", () => {
     await renderRoute("my-key")
 
     expect(await screen.findByRole("heading", { name: "my-key" })).toBeInTheDocument()
-    expect(screen.getByText("Keypair Not Found")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Back to Keypairs" })).toBeInTheDocument()
+    expect(screen.getByText("SSH Key Pair Not Found")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Back to SSH Key Pairs" })).toBeInTheDocument()
     expect(screen.queryByTestId("details")).not.toBeInTheDocument()
   })
 
@@ -144,8 +144,8 @@ describe("Keypair detail route", () => {
     await renderRoute("my-key")
 
     expect(await screen.findByRole("heading", { name: "my-key" })).toBeInTheDocument()
-    expect(screen.getByText("Failed to Load Keypair")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Back to Keypairs" })).toBeInTheDocument()
+    expect(screen.getByText("Failed to Load SSH Key Pair")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Back to SSH Key Pairs" })).toBeInTheDocument()
     expect(screen.queryByTestId("details")).not.toBeInTheDocument()
   })
 })

@@ -13,7 +13,7 @@ export const BackToKeypairs = () => {
       variant="primary"
       onClick={() => navigate({ to: "/projects/$projectId/compute/keypairs", params: { projectId } })}
     >
-      {t`Back to Keypairs`}
+      {t`Back to SSH Key Pairs`}
     </Button>
   )
 }
