@@ -99,6 +99,7 @@ export type AssignmentSource = {
   originProjectId?: string
   originDomainId?: string
   priorRoleId?: string
+  priorRoleName?: string
   canLinkPriorRole?: boolean
   incomplete: boolean
 }

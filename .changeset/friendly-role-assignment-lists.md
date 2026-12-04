@@ -10,3 +10,4 @@
 - Add advisory Identity permission checks while retaining Keystone authorization for every read.
 - Stop verbose policy traces during routine permission checks.
 - Preserve search focus and typed spaces while list state changes, and keep role filters and count headers readable.
+- Show readable linked role names for implied sources without redundant labels or generic implication-chain warnings.

@@ -83,13 +83,15 @@ async function resolvePriorRoleLinks(
       (data) => data.roles,
       signal
     )
-    const visible = new Set(
-      catalog.items.filter((role) => !role.domain_id || role.domain_id === domainId).map((role) => role.id)
+    const visible = new Map(
+      catalog.items.filter((role) => !role.domain_id || role.domain_id === domainId).map((role) => [role.id, role])
     )
     for (const role of roles)
       for (const source of role.sources) {
-        if (source.priorRoleId)
+        if (source.priorRoleId) {
           source.canLinkPriorRole = candidates.has(source.priorRoleId) && visible.has(source.priorRoleId)
+          if (source.canLinkPriorRole) source.priorRoleName = visible.get(source.priorRoleId)?.name || undefined
+        }
       }
   } catch (error) {
     if (clientSignal.aborted || (error instanceof TRPCError && error.code === "UNAUTHORIZED")) throw error

@@ -87,7 +87,8 @@ describe("read-only user role assignment details", () => {
     expect(screen.getByText("Via Group team")).toBeInTheDocument()
     expect(screen.getByText("From Domain domain")).toBeInTheDocument()
     expect(screen.getByText("Implied by Role member")).toBeInTheDocument()
-    expect(screen.getByText("Source Information Incomplete")).toBeInTheDocument()
+    expect(screen.queryByText("Implied", { exact: true })).not.toBeInTheDocument()
+    expect(screen.queryByText("Source Information Incomplete")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /back|edit|delete|grant|revoke/i })).not.toBeInTheDocument()
     expect(detailQuery).toHaveBeenCalledWith(
       expect.objectContaining({ user_id: "alice", project_id: "p" }),
@@ -123,9 +124,13 @@ describe("read-only user role assignment details", () => {
   it("links a verified prior role to the current project's filtered Roles catalog without copy controls", () => {
     const result = data()
     result.roles[0].sources[3].canLinkPriorRole = true
+    result.roles[0].sources[3].priorRoleName = "Member"
     detailQuery.mockReturnValue([result, { isError: false }])
     setup()
-    const link = screen.getByRole("link", { name: "Implied by Role member" })
+    const link = screen.getByRole("link", { name: "Member" })
+    expect(link.parentElement).toHaveTextContent("Implied by Role Member")
+    expect(screen.queryByText("Implied", { exact: true })).not.toBeInTheDocument()
+    expect(screen.queryByText("Source Information Incomplete")).not.toBeInTheDocument()
     const url = new URL(link.getAttribute("href")!, "http://localhost")
     expect(url.pathname).toBe("/projects/p/authorization/role-assignments")
     expect(url.searchParams.get("tab")).toBe("roles")
@@ -135,6 +140,21 @@ describe("read-only user role assignment details", () => {
   it("does not invent a navigation link for an unresolved prior role", () => {
     setup()
     expect(screen.getByText("Implied by Role member")).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: "Implied by Role member" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+  it("links the ID as a fallback when a readable role has no name", () => {
+    const result = data()
+    result.roles[0].sources[3].canLinkPriorRole = true
+    detailQuery.mockReturnValue([result, { isError: false }])
+    setup()
+    expect(screen.getByRole("link", { name: "member" }).parentElement).toHaveTextContent("Implied by Role member")
+  })
+  it("retains incomplete-source feedback when the implying role is unknown", () => {
+    const result = data()
+    delete result.roles[0].sources[3].priorRoleId
+    detailQuery.mockReturnValue([result, { isError: false }])
+    setup()
+    expect(screen.getByText("Implied", { exact: true })).toBeInTheDocument()
+    expect(screen.getByText("Source Information Incomplete")).toBeInTheDocument()
   })
 })

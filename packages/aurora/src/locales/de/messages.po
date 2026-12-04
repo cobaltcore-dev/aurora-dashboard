@@ -2712,8 +2712,11 @@ msgstr "Images gelöscht"
 msgid "Implied"
 msgstr "Impliziert"
 
-msgid "Implied by Role {priorRoleId}"
-msgstr "Durch Rolle {priorRoleId} impliziert"
+msgid "Implied by Role {priorRoleLabel}"
+msgstr "Impliziert durch Rolle {priorRoleLabel}"
+
+msgid "Implied by Role <0>{priorRoleLabel}</0>"
+msgstr "Impliziert durch Rolle <0>{priorRoleLabel}</0>"
 
 msgid "Index document"
 msgstr ""

@@ -355,6 +355,7 @@ describe("project-bound user details", () => {
       groupId: "team",
       originDomainId: "d",
       priorRoleId: "member",
+      priorRoleName: "Member",
       incomplete: true,
       canLinkPriorRole: true,
     })
@@ -369,7 +370,7 @@ describe("project-bound user details", () => {
     const { caller, get } = setup((url) => {
       if (url.pathname === "/v3/users/alice") return responseForUser(url)
       if (url.pathname === "/v3/roles")
-        return response({ roles: [{ id: "member", domain_id: domainId }], links: { next: null } })
+        return response({ roles: [{ id: "member", name: "Member", domain_id: domainId }], links: { next: null } })
       return response({
         role_assignments: [
           { ...grant("alice"), links: { assignment: "https://identity.test/v3/projects/p/users/alice/roles/member" } },
@@ -379,6 +380,7 @@ describe("project-bound user details", () => {
     })
     const result = await caller.getUserDetails({ project_id: "p", user_id: "alice" })
     expect(result.roles[0].sources[0].canLinkPriorRole).toBe(linkable)
+    expect(result.roles[0].sources[0].priorRoleName).toBe(linkable ? "Member" : undefined)
     expect(get.mock.calls.filter(([url]) => new URL(url).pathname === "/v3/roles")).toHaveLength(1)
   })
   it.each([403, 404, 500])("keeps prior-role IDs as text when catalog reads return HTTP %s", async (status) => {
@@ -396,6 +398,7 @@ describe("project-bound user details", () => {
     expect(result.user.id).toBe("alice")
     expect(result.roles[0].sources[0].priorRoleId).toBe("member")
     expect(result.roles[0].sources[0].canLinkPriorRole).toBeFalsy()
+    expect(result.roles[0].sources[0].priorRoleName).toBeUndefined()
     expect(JSON.stringify(result)).not.toContain("Private catalog error")
   })
   it("does not discard loaded details when optional role-link resolution reaches its deadline", async () => {

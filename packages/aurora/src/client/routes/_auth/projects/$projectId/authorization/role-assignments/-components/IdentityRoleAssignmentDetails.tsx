@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useQueryErrorResetBoundary } from "@tanstack/react-query"
 import { ErrorBoundary } from "react-error-boundary"
 import { TRPCClientError } from "@trpc/client"
-import { useLingui } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import {
   Button,
@@ -301,6 +301,7 @@ function IdentityLookupState({
 function RoleSource({ source, projectId }: { source: AssignmentSource; projectId: string }) {
   const { t } = useLingui()
   const { originProjectId, originDomainId, priorRoleId } = source
+  const priorRoleLabel = source.priorRoleName || priorRoleId
   const group = source.groupName || source.groupId
   const labels: Record<AssignmentSource["kind"], string> = {
     direct: t`Direct Project Grant`,
@@ -311,22 +312,31 @@ function RoleSource({ source, projectId }: { source: AssignmentSource; projectId
   }
   return (
     <Stack direction="vertical" gap="1">
-      <span>{labels[source.kind]}</span>
+      {!(source.kind === "implied" && priorRoleId) && <span>{labels[source.kind]}</span>}
       {source.groupId && <span>{t`Via Group ${group}`}</span>}
       {originProjectId && <span>{t`From Project ${originProjectId}`}</span>}
       {originDomainId && <span>{t`From Domain ${originDomainId}`}</span>}
       {priorRoleId &&
         (source.canLinkPriorRole ? (
-          <Link
-            to="/projects/$projectId/authorization/role-assignments"
-            params={{ projectId }}
-            search={{ tab: "roles", search: priorRoleId, roleIds: [], page: 1 }}
-            className="text-inherit no-underline hover:underline"
-          >{t`Implied by Role ${priorRoleId}`}</Link>
+          <span>
+            <Trans>
+              Implied by Role{" "}
+              <Link
+                to="/projects/$projectId/authorization/role-assignments"
+                params={{ projectId }}
+                search={{ tab: "roles", search: priorRoleId, roleIds: [], page: 1 }}
+                className="text-inherit no-underline hover:underline"
+              >
+                {priorRoleLabel}
+              </Link>
+            </Trans>
+          </span>
         ) : (
-          <span>{t`Implied by Role ${priorRoleId}`}</span>
+          <span>{t`Implied by Role ${priorRoleLabel}`}</span>
         ))}
-      {source.incomplete && <span className="text-theme-light text-sm">{t`Source Information Incomplete`}</span>}
+      {source.incomplete && !(source.kind === "implied" && priorRoleId) && (
+        <span className="text-theme-light text-sm">{t`Source Information Incomplete`}</span>
+      )}
     </Stack>
   )
 }
