@@ -11,8 +11,11 @@ export const buildComputeRouters = (policyDir: string) => ({
     ...serverRouter,
     ...flavorRouter,
     ...imageRouter,
-    ...keypairRouter,
     ...serverGroupRouter,
+    // Nested so procedures read as `compute.keypairs.list`. Leaning on tRPC's
+    // built-in nesting will keep each procedure name short and avoids awkward flattened
+    // names like `listKeypairs` or `getKeypairsBy…`.
+    keypairs: keypairRouter,
     ...buildPermissionRouter(policyDir),
   }),
 })

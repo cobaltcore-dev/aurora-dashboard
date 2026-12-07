@@ -723,6 +723,9 @@ msgstr ""
 msgid "Back to Shares"
 msgstr ""
 
+msgid "Back to SSH Key Pairs"
+msgstr ""
+
 msgid "Bit Length"
 msgstr ""
 
@@ -2241,6 +2244,12 @@ msgstr ""
 msgid "Failed to Load Snapshots"
 msgstr ""
 
+msgid "Failed to Load SSH Key Pair"
+msgstr ""
+
+msgid "Failed to Load SSH Key Pairs"
+msgstr ""
+
 msgid "Failed to Load Subnets"
 msgstr ""
 
@@ -2348,6 +2357,9 @@ msgstr "False"
 
 msgid "Filter By"
 msgstr "Filtern nach"
+
+msgid "Fingerprint"
+msgstr ""
 
 msgid "Fixed IP Address"
 msgstr "Feste IP-Adresse"
@@ -3042,6 +3054,9 @@ msgstr ""
 msgid "Loading Snapshots…"
 msgstr ""
 
+msgid "Loading SSH Key Pairs..."
+msgstr ""
+
 msgid "Loading Subnet Details…"
 msgstr ""
 
@@ -3538,6 +3553,9 @@ msgid "No Snapshots in This Project"
 msgstr ""
 
 msgid "No Snapshots Match Your Filters"
+msgstr ""
+
+msgid "No SSH Key Pairs Found"
 msgstr ""
 
 msgid "No Subnets"
@@ -4581,6 +4599,9 @@ msgstr ""
 msgid "Showing {floatingIpCount} floating IPs"
 msgstr ""
 
+msgid "Showing {keypairCount} SSH key pairs"
+msgstr ""
+
 msgid "Showing {matchingCount} instances"
 msgstr ""
 
@@ -4727,6 +4748,12 @@ msgstr ""
 
 msgid "Specific referrer: {host}"
 msgstr "Spezifischer Referrer: {host}"
+
+msgid "SSH Key Pair Not Found"
+msgstr ""
+
+msgid "SSH Key Pairs"
+msgstr ""
 
 msgid "Start typing to search for a bucket"
 msgstr ""
@@ -5076,6 +5103,9 @@ msgstr "Das angegebene Projekt existiert nicht oder Sie haben keine Berechtigung
 msgid "The specified user has access. A token for the user (scoped to any project) must be included in the request."
 msgstr "Der angegebene Benutzer hat Zugriff. Ein Token für den Benutzer (auf ein beliebiges Projekt bezogen) muss in der Anfrage enthalten sein."
 
+msgid "The SSH key pair \"{keypairName}\" could not be found. It may have been deleted."
+msgstr ""
+
 msgid "The storage backend rejected the request signed with your access key. Check your keys in Manage Credentials, or contact your administrator if the problem persists."
 msgstr ""
 
@@ -5156,6 +5186,9 @@ msgstr ""
 
 msgid "There are no security groups in this project."
 msgstr "In diesem Projekt sind keine Sicherheitsgruppen vorhanden."
+
+msgid "There are no SSH key pairs available for this project. SSH key pairs allow you to securely access instances using SSH."
+msgstr ""
 
 msgid "These images are already active or you do not have permission to activate them."
 msgstr ""
@@ -5568,6 +5601,9 @@ msgstr "Benutzer {userId} (beliebiges Projekt)"
 msgid "User {userId} from project {projectId}"
 msgstr "Benutzer {userId} aus Projekt {projectId}"
 
+msgid "User ID"
+msgstr ""
+
 msgid "Valid bit length is required."
 msgstr ""
 
@@ -5881,6 +5917,9 @@ msgid "You don't have permission to view shares in this project."
 msgstr ""
 
 msgid "You don't have permission to view snapshots in this project."
+msgstr ""
+
+msgid "You don't have permission to view SSH key pairs in this project. Contact your administrator to grant you the necessary permissions."
 msgstr ""
 
 msgid "You don't have permission to view this flavor's details."

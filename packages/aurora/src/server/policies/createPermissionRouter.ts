@@ -48,7 +48,10 @@ const getPolicy = (ctx: AuroraPortalContext, engine: PolicyEngine) => {
 
   return engine.policy(token.tokenData, {
     debug: true,
-    defaultParams: { project_id: token.tokenData.project?.id },
+    defaultParams: {
+      project_id: token.tokenData.project?.id,
+      user_id: token.tokenData.user?.id,
+    },
   })
 }
 
