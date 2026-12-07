@@ -147,7 +147,9 @@ export const InstanceListView = ({
                   <FlavorLink instance={instance} projectId={projectId} />
                 </DataGridCell>
                 <DataGridCell>{instance["OS-EXT-AZ:availability_zone"] || EMPTY_VALUE}</DataGridCell>
-                <DataGridCell>{instance.created || EMPTY_VALUE}</DataGridCell>
+                <DataGridCell>
+                  {instance.created ? new Date(instance.created).toLocaleDateString() : EMPTY_VALUE}
+                </DataGridCell>
                 <DataGridCell onClick={(e) => e.stopPropagation()}>
                   <PopupMenu>
                     <PopupMenuOptions>
@@ -163,7 +165,7 @@ export const InstanceListView = ({
             <DataGridCell colSpan={COLUMN_COUNT}>
               <Status
                 status="empty"
-                title={t`No instances found`}
+                title={t`No Instances Found`}
                 body={t`There are no instances in this project with the current filters applied. Try adjusting your search or filter criteria.`}
               />
             </DataGridCell>
@@ -173,7 +175,7 @@ export const InstanceListView = ({
       {totalPages > 1 && (
         <div className="flex justify-center py-4">
           <Pagination
-            variant="input"
+            variant={totalPages <= 8 ? "select" : "input"}
             currentPage={currentPage}
             pages={totalPages}
             onPressPrevious={() => updateCurrentPage(Math.max(currentPage - 1, 1))}

@@ -5,6 +5,7 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { getServiceIndex } from "@/server/Authentication/helpers"
 import { trpcReact } from "@/client/trpcClient"
 import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
+import { useErrorTranslation } from "@/client/utils/useErrorTranslation"
 import { InstanceDetailsView } from "./-components/InstanceDetailsView"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
@@ -69,6 +70,7 @@ function RouteComponent() {
   })
   const navigate = useNavigate()
   const { t } = useLingui()
+  const { translateError } = useErrorTranslation()
   const handleBack = useInstanceBack()
 
   // Detail reuses the list payload (one call, no per-instance lookup).
@@ -90,7 +92,7 @@ function RouteComponent() {
   const handleHome = () => navigate({ to: "/projects/$projectId", params: { projectId } })
 
   if (status === "pending") {
-    return <Status status="progress" title={t`Loading Instance Details...`} />
+    return <Status status="progress" title={t`Loading Instance Details…`} />
   }
 
   if (status === "error") {
@@ -99,7 +101,7 @@ function RouteComponent() {
         <Status
           status="error"
           title={t`Error Loading Instance`}
-          body={error instanceof Error ? error.message : t`An unexpected error occurred.`}
+          body={error instanceof Error ? error.message : translateError("")}
           action={
             <ButtonRow>
               <Button variant="primary" onClick={handleBack}>

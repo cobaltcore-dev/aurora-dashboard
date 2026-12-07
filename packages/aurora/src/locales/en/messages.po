@@ -2940,11 +2940,11 @@ msgstr "Loading Image Details..."
 msgid "Loading Images..."
 msgstr "Loading Images..."
 
-msgid "Loading Instance Details..."
-msgstr "Loading Instance Details..."
+msgid "Loading Instance Details…"
+msgstr "Loading Instance Details…"
 
-msgid "Loading Instances..."
-msgstr "Loading Instances..."
+msgid "Loading Instances…"
+msgstr "Loading Instances…"
 
 msgid "Loading Internal Networks..."
 msgstr "Loading Internal Networks..."
@@ -3321,8 +3321,8 @@ msgstr "No Accepted Images Found"
 msgid "No Access Keys"
 msgstr "No Access Keys"
 
-msgid "No addresses"
-msgstr "No addresses"
+msgid "No Addresses"
+msgstr "No Addresses"
 
 msgid "No buckets found"
 msgstr "No buckets found"
@@ -3375,8 +3375,8 @@ msgstr "No Floating IPs Found"
 msgid "No Images Found"
 msgstr "No Images Found"
 
-msgid "No instances found"
-msgstr "No instances found"
+msgid "No Instances Found"
+msgstr "No Instances Found"
 
 msgid "No Internal Networks"
 msgstr "No Internal Networks"

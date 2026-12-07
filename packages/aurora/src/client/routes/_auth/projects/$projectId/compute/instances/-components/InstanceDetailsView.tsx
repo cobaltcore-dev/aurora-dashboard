@@ -25,6 +25,13 @@ interface InstanceDetailsViewProps {
   projectId: string
 }
 
+/** Localized date-time for created/updated; undefined falls back to the "- -" placeholder. */
+function formatDateTime(value?: string | null): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  return isNaN(date.getTime()) ? undefined : date.toLocaleString()
+}
+
 /**
  * Error banner for an instance in the ERROR state. Nova reports the reason in `fault`;
  * show its message (and code when present). The optional, often lengthy `details`
@@ -98,8 +105,8 @@ function OverviewSection({ instance, projectId }: { instance: Server; projectId:
     },
     { label: t`Flavor`, value: <FlavorLink instance={instance} projectId={projectId} /> },
     { label: t`Key Name`, value: instance.key_name },
-    { label: t`Created`, value: instance.created },
-    { label: t`Updated`, value: instance.updated },
+    { label: t`Created`, value: formatDateTime(instance.created) },
+    { label: t`Updated`, value: formatDateTime(instance.updated) },
     { label: t`Description`, value: instance.description },
     {
       label: t`Tags`,
@@ -208,7 +215,7 @@ function AddressesSection({ instance }: { instance: Server }) {
           ))}
         </Stack>
       ) : (
-        <Status status="empty" title={t`No addresses`} body={t`This instance has no network addresses.`} />
+        <Status status="empty" title={t`No Addresses`} body={t`This instance has no network addresses.`} />
       )}
     </Container>
   )

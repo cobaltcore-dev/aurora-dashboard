@@ -211,7 +211,7 @@ describe("InstanceDetailsView", () => {
         <InstanceDetailsView instance={makeServer({ addresses: {} })} projectId={PROJECT_ID} />
       </TestingProvider>
     )
-    expect(screen.getByText("No addresses")).toBeInTheDocument()
+    expect(screen.getByText("No Addresses")).toBeInTheDocument()
   })
 
   it("omits host-level attributes when absent", () => {

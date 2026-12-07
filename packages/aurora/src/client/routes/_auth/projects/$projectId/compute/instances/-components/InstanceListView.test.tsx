@@ -126,7 +126,7 @@ describe("InstanceListView", () => {
     await act(async () => {
       render(<InstanceListView instances={[]} currentPage={1} totalPages={1} />, { wrapper: TestingProvider })
     })
-    expect(screen.getByText("No instances found")).toBeInTheDocument()
+    expect(screen.getByText("No Instances Found")).toBeInTheDocument()
   })
 
   it("navigates to the detail route on row click and from the 'Show Details' menu item", async () => {

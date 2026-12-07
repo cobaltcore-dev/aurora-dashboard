@@ -2940,10 +2940,10 @@ msgstr "Image-Details werden geladen..."
 msgid "Loading Images..."
 msgstr "Lädt Images..."
 
-msgid "Loading Instance Details..."
+msgid "Loading Instance Details…"
 msgstr ""
 
-msgid "Loading Instances..."
+msgid "Loading Instances…"
 msgstr ""
 
 msgid "Loading Internal Networks..."
@@ -3321,7 +3321,7 @@ msgstr ""
 msgid "No Access Keys"
 msgstr ""
 
-msgid "No addresses"
+msgid "No Addresses"
 msgstr ""
 
 msgid "No buckets found"
@@ -3375,7 +3375,7 @@ msgstr ""
 msgid "No Images Found"
 msgstr ""
 
-msgid "No instances found"
+msgid "No Instances Found"
 msgstr ""
 
 msgid "No Internal Networks"

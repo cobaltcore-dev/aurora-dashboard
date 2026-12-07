@@ -11,12 +11,13 @@ import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters
 import { SortSettings, SelectedFilter, Filter } from "@/client/components/ListToolbar/types"
 import { InstanceListView } from "./InstanceListView"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
+import { useErrorTranslation } from "@/client/utils/useErrorTranslation"
 import { availabilityZones, powerStateFacet } from "../-utils/instanceDisplay"
 import { createInstancesPromise, createPermissionsPromise, type InstancesResult } from "../apiHelpers"
 import { parseFiltersFromUrl, buildFilterParams, buildUrlFilterParams, applyFilterSelection } from "../urlHelpers"
 import type { InstancesSearchParams } from "@/client/routes/_auth/projects/$projectId/compute/instances"
 
-const PAGE_SIZE = 50
+const PAGE_SIZE = 30
 
 interface InstancesProps {
   client: TrpcClient
@@ -200,6 +201,7 @@ function InstancesContent({
 
 export const Instances = ({ client, project }: InstancesProps) => {
   const { t } = useLingui()
+  const { translateError } = useErrorTranslation()
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as InstancesSearchParams
 
@@ -320,7 +322,7 @@ export const Instances = ({ client, project }: InstancesProps) => {
           <Status
             status="error"
             title={t`Failed to Load Instances`}
-            body={error instanceof Error ? error.message : t`An unexpected error occurred.`}
+            body={error instanceof Error ? error.message : translateError("")}
             action={
               <Button variant="primary" onClick={() => startTransition(() => resetErrorBoundary())}>
                 {t`Retry`}
@@ -329,7 +331,7 @@ export const Instances = ({ client, project }: InstancesProps) => {
           />
         )}
       >
-        <Suspense fallback={<Status status="progress" title={t`Loading Instances...`} />}>
+        <Suspense fallback={<Status status="progress" title={t`Loading Instances…`} />}>
           <InstancesContent
             instancesPromise={instancesPromise}
             permissionsPromise={permissionsPromise}
