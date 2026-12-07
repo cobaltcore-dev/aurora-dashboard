@@ -11,7 +11,7 @@ Rules for which component to use. IDs are stable; the `[scope: …]` tag is migr
   | Toolbar above a table         | `DataGridToolbar`                                                              |
   | Key-value detail views        | `DescriptionList`, `DescriptionTerm`, `DescriptionDefinition`                  |
   | Two-column key-value (modal)  | `TwoColumnDescriptionList` from `@/client/components/TwoColumnDescriptionList` |
-  | Section headings in detail    | `ContentHeading`                                                               |
+  | Page / view title (`h1`)      | `ContentHeading` (page headers wrap it via `ContentHeader`)                    |
   | Loading / empty / error state | `Status`                                                                       |
   | Inline banner messages        | `Message`                                                                      |
   | Pagination                    | `Pagination`                                                                   |
@@ -28,3 +28,5 @@ Rules for which component to use. IDs are stable; the `[scope: …]` tag is migr
   | Toast notifications           | `toast` imperative API (`toast.success`, `toast.error`, `toast.warning`)       |
   | Copyable text                 | `ClipboardText` from `@/client/components/ClipboardText`                       |
   | Sort control                  | `SortInput` from `@/client/components/ListToolbar/SortInput`                   |
+
+  **Headings:** `ContentHeading` renders an `<h1>` and is the page/view title only — it has no level prop and is not a section-heading component. Section headings below the title (`h2`–`h6`) have no Juno equivalent; use semantic raw `<h2>`–`<h6>` elements, following GEN-4 / GEN-5 for the outline. Raw heading tags are therefore expected here and are not a COMP-1 violation.
