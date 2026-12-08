@@ -1953,6 +1953,12 @@ msgstr ""
 msgid "External Gateway"
 msgstr ""
 
+msgid "External IP (IPv4)"
+msgstr ""
+
+msgid "External IP (IPv6)"
+msgstr ""
+
 msgid "External IPs"
 msgstr ""
 
@@ -3477,10 +3483,7 @@ msgstr ""
 msgid "No Routers Found"
 msgstr ""
 
-msgid "No routers match the selected status. Clear the status filter to view all routers."
-msgstr ""
-
-msgid "No routers match your search. Clear the search to view all routers."
+msgid "No routers match your filters. Clear your search or filters to view all routers."
 msgstr ""
 
 msgid "No Rules Found"
@@ -4617,6 +4620,9 @@ msgstr ""
 msgid "Showing {matchingCount} of {totalCount} ports"
 msgstr ""
 
+msgid "Showing {matchingCount} of {totalCount} routers"
+msgstr ""
+
 msgid "Showing {matchingCount} of {totalCount} security services"
 msgstr ""
 
@@ -4635,6 +4641,9 @@ msgstr ""
 msgid "Showing {matchingCount} ports"
 msgstr ""
 
+msgid "Showing {matchingCount} routers"
+msgstr ""
+
 msgid "Showing {matchingCount} security services"
 msgstr ""
 
@@ -4648,9 +4657,6 @@ msgid "Showing {matchingCount} snapshots"
 msgstr ""
 
 msgid "Showing {matchingCount} volumes"
-msgstr ""
-
-msgid "Showing {routerCount} routers"
 msgstr ""
 
 msgid "Showing {securityGroupCount} security groups"

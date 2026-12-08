@@ -5,11 +5,11 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { TRPCClientError } from "@trpc/client"
 import { trpcClient, TrpcClient } from "@/client/trpcClient"
 import { Button, Message, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
-import type { RouterListItem, RouterQueryParameters } from "@/server/Network/types/router"
+import type { RouterListItem } from "@/server/Network/types/router"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
 import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters"
-import { Filter, SortSettings } from "@/client/components/ListToolbar/types"
+import { Filter, SelectedFilter, SortSettings } from "@/client/components/ListToolbar/types"
 import type { RoutersSearchParams } from "@/client/routes/_auth/projects/$projectId/network/routers/index"
 import { RouterListContainer } from "./RouterListContainer"
 
@@ -18,7 +18,7 @@ const PAGE_SIZE = 50
 /** Neutron router statuses offered in the status filter. */
 const ROUTER_STATUS_VALUES = ["ACTIVE", "DOWN", "ERROR"]
 
-type RouterSortKey = NonNullable<RouterQueryParameters["sort_key"]>
+type RouterSortKey = "name" | "status" | "external_network_name" | "external_ip_v4" | "external_ip_v6"
 
 interface RoutersProps {
   client: TrpcClient
@@ -33,30 +33,112 @@ type RequiredSortSettings = {
 
 type RoutersResult = { routers: RouterListItem[]; forbidden?: boolean; unauthorized?: boolean }
 
-const createRoutersPromise = (
-  client: TrpcClient,
-  project: string,
+/** Returns the external network display string (name, then id, then "") for a router. */
+const getExternalNetworkDisplay = (router: RouterListItem): string => {
+  const info = router.external_gateway_info
+  if (!info) return ""
+  return info.network_name ?? info.network_id ?? ""
+}
+
+/** Returns the first IPv4 external fixed IP, or "". */
+const getFirstExternalIpV4 = (router: RouterListItem): string => {
+  const ips = router.external_gateway_info?.external_fixed_ips
+  if (!ips) return ""
+  return ips.find((ip) => ip.ip_address?.includes("."))?.ip_address ?? ""
+}
+
+/** Returns the first IPv6 external fixed IP, or "". */
+const getFirstExternalIpV6 = (router: RouterListItem): string => {
+  const ips = router.external_gateway_info?.external_fixed_ips
+  if (!ips) return ""
+  return ips.find((ip) => ip.ip_address?.includes(":"))?.ip_address ?? ""
+}
+
+/** Attention-first status order: ERROR → DOWN → ACTIVE. Unknown statuses sort last. */
+const STATUS_ORDER: Record<string, number> = { ERROR: 0, DOWN: 1, ACTIVE: 2 }
+
+/** Client-side sort for routers. Empty string values sort last in ascending order. */
+function applyClientSort(
+  routers: RouterListItem[],
   sortBy: RouterSortKey,
-  sortDirection: "asc" | "desc",
-  searchTerm: string,
-  statusFilter: string
-): Promise<RoutersResult> => {
-  return client.network.routers.list
-    .query({
-      project_id: project,
-      sort_key: sortBy,
-      sort_dir: sortDirection,
-      searchTerm: searchTerm || undefined,
-      ...(statusFilter ? { status: statusFilter } : {}),
+  sortDirection: "asc" | "desc"
+): RouterListItem[] {
+  const direction = sortDirection === "desc" ? -1 : 1
+
+  if (sortBy === "status") {
+    return [...routers].sort((a, b) => {
+      const ao = STATUS_ORDER[a.status] ?? 3
+      const bo = STATUS_ORDER[b.status] ?? 3
+      return direction * (ao - bo)
     })
-    .then((routers) => ({ routers, forbidden: false }))
+  }
+
+  const getKey = (router: RouterListItem): string => {
+    switch (sortBy) {
+      case "external_network_name":
+        return getExternalNetworkDisplay(router)
+      case "external_ip_v4":
+        return getFirstExternalIpV4(router)
+      case "external_ip_v6":
+        return getFirstExternalIpV6(router)
+      default:
+        return router.name
+    }
+  }
+
+  return [...routers].sort((a, b) => {
+    const av = getKey(a)
+    const bv = getKey(b)
+    // Empty values sort last in ascending (after everything that has a value)
+    if (!av && bv) return 1
+    if (av && !bv) return -1
+    return direction * av.localeCompare(bv)
+  })
+}
+
+/** Client-side search: matches id, name, description, external network name/id, all external IPs, and private network names/ids. */
+function matchesSearch(router: RouterListItem, searchTerm: string): boolean {
+  const term = searchTerm.trim().toLowerCase()
+  if (!term) return true
+
+  const info = router.external_gateway_info
+  const fields: (string | undefined)[] = [
+    router.id,
+    router.name,
+    router.description,
+    info?.network_name,
+    info?.network_id,
+    ...(info?.external_fixed_ips?.map((ip) => ip.ip_address) ?? []),
+    ...(router.private_networks?.map((pn) => pn.network_name) ?? []),
+    ...(router.private_networks?.map((pn) => pn.network_id) ?? []),
+  ]
+  return fields.some((field) => (field ?? "").toLowerCase().includes(term))
+}
+
+/** Client-side filter: search + status + external network. */
+function filterRouters(
+  routers: RouterListItem[],
+  searchTerm: string,
+  statusFilter: string,
+  externalNetworkFilter: string
+): RouterListItem[] {
+  return routers.filter((router) => {
+    if (!matchesSearch(router, searchTerm)) return false
+    if (statusFilter && router.status !== statusFilter) return false
+    if (externalNetworkFilter && getExternalNetworkDisplay(router) !== externalNetworkFilter) return false
+    return true
+  })
+}
+
+/** Fetches every router visible to the project once. Search/filter/sort are applied client-side. */
+const createRoutersPromise = (client: TrpcClient, project: string): Promise<RoutersResult> => {
+  return client.network.routers.list
+    .query({ project_id: project })
+    .then((routers) => ({ routers }))
     .catch((err: unknown) => {
-      // 403 is an expected "no access" state, not a failure: render it as a page-level info message
-      // rather than letting it reach the error boundary.
       if (err instanceof TRPCClientError && err.data?.code === "FORBIDDEN") {
         return { routers: [], forbidden: true }
       }
-      // 401: session is gone. Signal unauthorized so the component can redirect to sign-in.
       if (err instanceof TRPCClientError && err.data?.code === "UNAUTHORIZED") {
         return { routers: [], unauthorized: true }
       }
@@ -66,8 +148,7 @@ const createRoutersPromise = (
 
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
  *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
- *  Terminates the server session first (matching AuthProvider's expiry handler) so the landing route
- *  does not immediately send the user back on a still-valid BFF token. */
+ *  Terminates the server session first so the landing route does not immediately send the user back. */
 function UnauthorizedRedirect() {
   useEffect(() => {
     const { pathname, search, hash } = window.location
@@ -87,9 +168,12 @@ function RoutersContent({
   searchTerm,
   setSearchTerm,
   statusFilter,
-  onStatusChange,
+  externalNetworkFilter,
   sortSettings,
   handleSortChange,
+  onFilterSelect,
+  onFilterRemove,
+  onFiltersClear,
   currentPage,
   onPageChange,
   isStale,
@@ -98,9 +182,12 @@ function RoutersContent({
   searchTerm: string
   setSearchTerm: (term: string) => void
   statusFilter: string
-  onStatusChange: (status: string | undefined) => void
+  externalNetworkFilter: string
   sortSettings: RequiredSortSettings
   handleSortChange: (settings: SortSettings) => void
+  onFilterSelect: (filter: SelectedFilter) => void
+  onFilterRemove: (filter: SelectedFilter) => void
+  onFiltersClear: () => void
   currentPage: number
   onPageChange: (page: number) => void
   /** True while the shown routers are from the previous query and the next one is still loading */
@@ -119,11 +206,6 @@ function RoutersContent({
     setSearchTerm(term)
   }
 
-  const totalPages = Math.max(1, Math.ceil(routers.length / PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
-  const paginatedRouters = routers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-  const routerCount = routers.length
-
   useEffect(() => () => clearTimeout(debounceTimer.current), [])
 
   useEffect(() => {
@@ -133,8 +215,29 @@ function RoutersContent({
     setLocalSearchTerm(searchTerm)
   }, [searchTerm])
 
-  // Validate the page only against the current query's result: while the previous result is still shown,
-  // its page count says nothing about the URL's page (e.g. back/forward from a filtered to an unfiltered list).
+  // Compute dynamic external network filter values from loaded data
+  const externalNetworkValues = useMemo(
+    () => [...new Set(routers.map(getExternalNetworkDisplay).filter(Boolean))].sort(),
+    [routers]
+  )
+
+  // Search, filters and sort all run client-side over the single list response, with no refetch.
+  const visibleRouters = useMemo(
+    () =>
+      applyClientSort(
+        filterRouters(routers, searchTerm, statusFilter, externalNetworkFilter),
+        sortSettings.sortBy,
+        sortSettings.sortDirection
+      ),
+    [routers, searchTerm, statusFilter, externalNetworkFilter, sortSettings.sortBy, sortSettings.sortDirection]
+  )
+
+  const totalPages = Math.max(1, Math.ceil(visibleRouters.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedRouters = visibleRouters.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const matchingCount = visibleRouters.length
+  const totalCount = routers.length
+
   useEffect(() => {
     if (!isStale && currentPage > totalPages) onPageChange(1)
   }, [isStale, totalPages, currentPage, onPageChange])
@@ -149,10 +252,15 @@ function RoutersContent({
     )
   }
 
-  const statusFilters: Filter[] = [
-    { displayName: t`Status`, filterName: "status", values: ROUTER_STATUS_VALUES, supportsMultiValue: false },
+  const filterDefinitions: Filter[] = [
+    { displayName: t`Status`, filterName: "status", values: ROUTER_STATUS_VALUES },
+    { displayName: t`External Network`, filterName: "externalNetwork", values: externalNetworkValues },
   ]
-  const selectedFilters = statusFilter ? [{ name: "status", value: statusFilter }] : []
+  const selectedFilters: SelectedFilter[] = [
+    ...(statusFilter ? [{ name: "status", value: statusFilter }] : []),
+    ...(externalNetworkFilter ? [{ name: "externalNetwork", value: externalNetworkFilter }] : []),
+  ]
+  const isFiltered = Boolean(searchTerm.trim()) || selectedFilters.length > 0
 
   return (
     <>
@@ -169,15 +277,15 @@ function RoutersContent({
         />
       </Stack>
 
-      {/* Zone 2 — status filter, search, active filter pills */}
+      {/* Zone 2 — filters, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
             <FiltersInput
-              filters={statusFilters}
+              filters={filterDefinitions}
               selectClassName="sm:min-w-40"
               comboboxClassName="sm:min-w-40"
-              onChange={(selected) => onStatusChange(selected.value || undefined)}
+              onChange={onFilterSelect}
             />
             <SearchInput
               placeholder={t`Search...`}
@@ -199,28 +307,32 @@ function RoutersContent({
           {selectedFilters.length > 0 && (
             <SelectedFilters
               selectedFilters={selectedFilters}
-              filters={statusFilters}
-              onDelete={() => onStatusChange(undefined)}
-              onClear={() => onStatusChange(undefined)}
+              filters={filterDefinitions}
+              onDelete={onFilterRemove}
+              onClear={onFiltersClear}
             />
           )}
         </Stack>
       </DataGridToolbar>
 
-      {/* Zone 3 — item count; the list is server-paginated/filtered, so only the current
-          result size is known (no reliable unfiltered total), hence "Showing N routers". */}
+      {/* Zone 3 — item count */}
       <DataGridToolbar>
         <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
           <span>
-            <Trans>Showing {routerCount} routers</Trans>
+            {isFiltered ? (
+              <Trans>
+                Showing {matchingCount} of {totalCount} routers
+              </Trans>
+            ) : (
+              <Trans>Showing {matchingCount} routers</Trans>
+            )}
           </span>
         </Stack>
       </DataGridToolbar>
 
       <RouterListContainer
         routers={paginatedRouters}
-        hasSearch={Boolean(searchTerm.trim())}
-        hasStatusFilter={Boolean(statusFilter)}
+        isFiltered={isFiltered}
         currentPage={safePage}
         totalPages={totalPages}
         onPageChange={onPageChange}
@@ -234,11 +346,12 @@ export const Routers = ({ client, project }: RoutersProps) => {
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as RoutersSearchParams
 
-  // The URL is the single source of truth for search, sort and page, so back/forward navigation
-  // and links with different search params update the controls and the query.
+  // The URL is the single source of truth for search, filters and sort, so back/forward navigation
+  // and links with different search params update the controls and the client-side view.
   const searchTerm = searchParams.search ?? ""
   const statusFilter = searchParams.status ?? ""
-  const sortBy: RouterSortKey = searchParams.sortBy || "name"
+  const externalNetworkFilter = searchParams.externalNetwork ?? ""
+  const sortBy: RouterSortKey = (searchParams.sortBy as RouterSortKey) || "name"
   const sortDirection = searchParams.sortDirection || "asc"
   const currentPage = searchParams.page ?? 1
 
@@ -246,6 +359,9 @@ export const Routers = ({ client, project }: RoutersProps) => {
     options: [
       { label: t`Name`, value: "name" },
       { label: t`Status`, value: "status" },
+      { label: t`External Network`, value: "external_network_name" },
+      { label: t`External IP (IPv4)`, value: "external_ip_v4" },
+      { label: t`External IP (IPv6)`, value: "external_ip_v6" },
     ],
     sortBy,
     sortDirection,
@@ -254,48 +370,48 @@ export const Routers = ({ client, project }: RoutersProps) => {
   // Bumped by "Try Again" to create a fresh query with the same parameters
   const [retryCount, setRetryCount] = useState(0)
 
+  // The list is fetched once per project; search, filter and sort changes do NOT refetch.
   const routersPromise = useMemo(
-    () => createRoutersPromise(client, project, sortBy, sortDirection, searchTerm, statusFilter),
+    () => createRoutersPromise(client, project),
     // retryCount is not used in the factory, it only forces a new promise on "Try Again"
-    [client, project, sortBy, sortDirection, searchTerm, statusFilter, retryCount]
+    [client, project, retryCount]
   )
-  // Keeps the current list (and the search input) on screen while the next query loads,
-  // instead of falling back to the Suspense loading state on every search or sort change
+  // Keeps the current list (and the search input) on screen while a fresh query loads (retry / project change),
+  // instead of falling back to the Suspense loading state
   const deferredRoutersPromise = useDeferredValue(routersPromise)
   const isStale = deferredRoutersPromise !== routersPromise
 
-  const handleSortChange = (newSortSettings: SortSettings) => {
+  const updateSearch = (update: Partial<RoutersSearchParams>) => {
     navigate({
-      search: ((prev: RoutersSearchParams) => ({
-        ...prev,
-        sortBy: (newSortSettings.sortBy?.toString() || "name") as RouterSortKey,
-        sortDirection: newSortSettings.sortDirection || "asc",
-        page: undefined,
-      })) as unknown as true,
+      search: ((prev: RoutersSearchParams) => ({ ...prev, ...update })) as unknown as true,
       replace: true,
+    })
+  }
+
+  const handleSortChange = (newSortSettings: SortSettings) => {
+    updateSearch({
+      sortBy: (newSortSettings.sortBy?.toString() || "name") as RouterSortKey,
+      sortDirection: newSortSettings.sortDirection || "asc",
+      page: undefined,
     })
   }
 
   const handleSearchChange = (term: string) => {
-    navigate({
-      search: ((prev: RoutersSearchParams) => ({
-        ...prev,
-        search: term || undefined,
-        page: undefined,
-      })) as unknown as true,
-      replace: true,
-    })
+    updateSearch({ search: term || undefined, page: undefined })
   }
 
-  const handleStatusChange = (status: string | undefined) => {
-    navigate({
-      search: ((prev: RoutersSearchParams) => ({
-        ...prev,
-        status: status || undefined,
-        page: undefined,
-      })) as unknown as true,
-      replace: true,
-    })
+  const handleFilterSelect = ({ name, value }: SelectedFilter) => {
+    if (name === "status") updateSearch({ status: value || undefined, page: undefined })
+    if (name === "externalNetwork") updateSearch({ externalNetwork: value || undefined, page: undefined })
+  }
+
+  const handleFilterRemove = ({ name }: SelectedFilter) => {
+    if (name === "status") updateSearch({ status: undefined, page: undefined })
+    if (name === "externalNetwork") updateSearch({ externalNetwork: undefined, page: undefined })
+  }
+
+  const handleFiltersClear = () => {
+    updateSearch({ status: undefined, externalNetwork: undefined, page: undefined })
   }
 
   const handlePageChange = useCallback(
@@ -313,9 +429,8 @@ export const Routers = ({ client, project }: RoutersProps) => {
   return (
     <div className="relative">
       <ErrorBoundary
-        // Resets the boundary whenever the query changes: on "Try Again" and when the URL
-        // (project, search, sort) changes. Keyed on the deferred promise, so the reset happens
-        // together with the render that uses the new query instead of re-throwing the failed one.
+        // Resets the boundary whenever the query changes: on "Try Again" and when the project changes.
+        // Keyed on the deferred promise, so the reset happens together with the render that uses the new query.
         resetKeys={[deferredRoutersPromise]}
         fallbackRender={() => (
           <Status
@@ -336,9 +451,12 @@ export const Routers = ({ client, project }: RoutersProps) => {
             searchTerm={searchTerm}
             setSearchTerm={handleSearchChange}
             statusFilter={statusFilter}
-            onStatusChange={handleStatusChange}
+            externalNetworkFilter={externalNetworkFilter}
             sortSettings={sortSettings}
             handleSortChange={handleSortChange}
+            onFilterSelect={handleFilterSelect}
+            onFilterRemove={handleFilterRemove}
+            onFiltersClear={handleFiltersClear}
             currentPage={currentPage}
             onPageChange={handlePageChange}
             isStale={isStale}
