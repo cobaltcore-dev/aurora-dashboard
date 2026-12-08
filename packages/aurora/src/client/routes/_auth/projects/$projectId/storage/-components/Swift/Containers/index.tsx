@@ -23,6 +23,7 @@ import { parseSwiftDate } from "@/client/utils/formatSwiftDate"
 import { ContainerTableView } from "./ContainerTableView"
 import {
   getContainerCreatedToast,
+  getContainerCreateErrorToast,
   getContainerCreatedWithWarningToast,
   getContainerEmptiedToast,
   getContainerEmptyErrorToast,
@@ -32,6 +33,10 @@ import {
   getContainerUpdateErrorToast,
   getContainerAclUpdatedToast,
   getContainerAclUpdateErrorToast,
+  getContainerVersioningUpdatedToast,
+  getContainerVersioningUpdateErrorToast,
+  getContainerStaticWebsiteUpdatedToast,
+  getContainerStaticWebsiteUpdateErrorToast,
   getContainersEmptyCompleteToast,
 } from "./ContainerToastNotifications"
 import { ContainerLimitsTooltip } from "./ContainerLimitsTooltip"
@@ -39,6 +44,7 @@ import { EmptyContainersModal } from "./EmptyContainersModal"
 import { useNavigate } from "@tanstack/react-router"
 import { Route } from "../../../$provider/$storageType/"
 import { useProjectId } from "@/client/hooks/useProjectId"
+import { useSwiftPermissions } from "../hooks/useSwiftPermissions"
 
 export const SwiftContainers = () => {
   const { t, i18n } = useLingui()
@@ -49,14 +55,10 @@ export const SwiftContainers = () => {
   // browser back/forward, and deep links.
   const { sortBy, sortDirection, search: searchParam = "" } = Route.useSearch()
 
-  // Whether the list exposes any bulk action — drives the selection column in
-  // ContainerTableView and the Zone 3 bulk-action controls. Hardcoded to true
-  // for now; the only bulk action today is the destructive Empty.
-  //
-  // TODO(perms): wire this to the real Swift container permission source
-  // (e.g. a usePermissions hook or a tRPC permissions query) instead of
-  // hardcoding it.
-  const hasAnyBulkAction = true
+  const { permissions } = useSwiftPermissions(projectId)
+  // The only bulk action today is the destructive Empty — show the selection
+  // column and Zone 3 controls only when the user has that permission.
+  const hasAnyBulkAction = permissions.canEmptyContainer
 
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [emptyAllModalOpen, setEmptyAllModalOpen] = useState(false)
@@ -85,6 +87,11 @@ export const SwiftContainers = () => {
   const handleCreatePartialSuccess = (containerName: string, reason: string) => {
     const { message, ...options } = getContainerCreatedWithWarningToast(containerName, reason)
     toast.warning(message, options)
+  }
+
+  const handleCreateContainerError = (containerName: string, errorMessage: string) => {
+    const { message, ...options } = getContainerCreateErrorToast(containerName, errorMessage)
+    toast.error(message, options)
   }
 
   const handleEmptySuccess = (containerName: string, deletedCount: number) => {
@@ -124,6 +131,26 @@ export const SwiftContainers = () => {
 
   const handleAclError = (containerName: string, errorMessage: string) => {
     const { message, ...options } = getContainerAclUpdateErrorToast(containerName, errorMessage)
+    toast.error(message, options)
+  }
+
+  const handleVersioningSuccess = (containerName: string) => {
+    const { message, ...options } = getContainerVersioningUpdatedToast(containerName)
+    toast.success(message, options)
+  }
+
+  const handleVersioningError = (containerName: string, errorMessage: string) => {
+    const { message, ...options } = getContainerVersioningUpdateErrorToast(containerName, errorMessage)
+    toast.error(message, options)
+  }
+
+  const handleStaticWebsiteSuccess = (containerName: string) => {
+    const { message, ...options } = getContainerStaticWebsiteUpdatedToast(containerName)
+    toast.success(message, options)
+  }
+
+  const handleStaticWebsiteError = (containerName: string, errorMessage: string) => {
+    const { message, ...options } = getContainerStaticWebsiteUpdateErrorToast(containerName, errorMessage)
     toast.error(message, options)
   }
 
@@ -299,16 +326,18 @@ export const SwiftContainers = () => {
               options={sortSettings.options}
               sortBy={sortSettings.sortBy}
               sortDirection={sortSettings.sortDirection ?? "asc"}
-              selectClassName="min-w-40"
+              selectClassName="min-w-45"
               onSortByChange={(v) =>
                 handleSortChange({ ...sortSettings, sortBy: v, sortDirection: sortSettings.sortDirection })
               }
               onSortDirectionChange={(dir) => handleSortChange({ ...sortSettings, sortDirection: dir })}
             />
           </Stack>
-          <Button variant="primary" className="whitespace-nowrap" onClick={() => setCreateModalOpen(true)}>
-            <Trans>Create Container</Trans>
-          </Button>
+          {permissions.canCreateContainer && (
+            <Button variant="primary" className="whitespace-nowrap" onClick={() => setCreateModalOpen(true)}>
+              <Trans>Create Container</Trans>
+            </Button>
+          )}
         </Stack>
 
         {/* Zone 2 — search (+ filter pills). DataGridToolbar provides the background.
@@ -321,7 +350,7 @@ export const SwiftContainers = () => {
           <Stack direction="vertical" gap="2">
             <Stack distribution="end" alignment="center">
               <SearchInput
-                placeholder={t`Search containers...`}
+                placeholder={t`Search...`}
                 data-testid="searchbar"
                 value={localSearchTerm}
                 onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -417,6 +446,7 @@ export const SwiftContainers = () => {
         existingContainers={containers}
         onCreateSuccess={handleCreateSuccess}
         onCreatePartialSuccess={handleCreatePartialSuccess}
+        onCreateContainerError={handleCreateContainerError}
         onEmptySuccess={handleEmptySuccess}
         onEmptyError={handleEmptyError}
         onDeleteSuccess={handleDeleteSuccess}
@@ -425,8 +455,13 @@ export const SwiftContainers = () => {
         onPropertiesError={handlePropertiesError}
         onAclSuccess={handleAclSuccess}
         onAclError={handleAclError}
+        onVersioningSuccess={handleVersioningSuccess}
+        onVersioningError={handleVersioningError}
+        onStaticWebsiteSuccess={handleStaticWebsiteSuccess}
+        onStaticWebsiteError={handleStaticWebsiteError}
         selectedContainers={selectedContainers}
         setSelectedContainers={setSelectedContainers}
+        permissions={permissions}
         hasAnyBulkAction={hasAnyBulkAction}
       />
 

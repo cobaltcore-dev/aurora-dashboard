@@ -1,7 +1,7 @@
 {
   "name": "@cobaltcore-dev/dashboard",
   "private": true,
-  "version": "1.2.20",
+  "version": "1.2.21",
   "scripts": {
     "build": "vite build --mode=production",
     "clean": "rm -rf dist && rm -rf node_modules && rm -rf .turbo",
@@ -46,7 +46,7 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "dotenv": "^17.4.2",
-    "eslint": "^10.8.0",
+    "eslint": "^10.15.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
     "vite": "^8.2.4",

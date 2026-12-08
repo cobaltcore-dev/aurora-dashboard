@@ -21,6 +21,7 @@ import {
   type NetworkStatusFilter,
 } from "./networkListFilters"
 import { NetworkListContainer } from "./NetworkListContainer"
+import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 
 type NetworkSortKey = "name" | "status" | "subnet_count"
 
@@ -92,26 +93,17 @@ function filterNetworks(
   })
 }
 
-/** Locale-aware relative "last updated" label via Intl.RelativeTimeFormat (I16). */
-function formatRelativeTime(timestamp: number, locale: string): string {
-  const diffSeconds = Math.floor((Date.now() - timestamp) / 1000)
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
-  if (diffSeconds < 60) return rtf.format(-diffSeconds, "second")
-  if (diffSeconds < 3600) return rtf.format(-Math.floor(diffSeconds / 60), "minute")
-  return rtf.format(-Math.floor(diffSeconds / 3600), "hour")
-}
-
 /** Fetches every network visible to the project once (own + shared). Search/filter/sort are applied client-side. */
 const createNetworksPromise = (client: TrpcClient, project: string): Promise<NetworksResult> => {
   return client.network.networks.list
     .query({ project_id: project })
     .then((networks) => ({ networks, resolvedAt: Date.now() }))
     .catch((err: unknown) => {
-      // 403: no access — render as an info message, not an error boundary (B.6)
+      // 403: no access — render as an info message, not an error boundary
       if (err instanceof TRPCClientError && err.data?.code === "FORBIDDEN") {
         return { networks: [], forbidden: true }
       }
-      // 401: session expired — redirect to sign-in (B.6)
+      // 401: session expired — redirect to sign-in
       if (err instanceof TRPCClientError && err.data?.code === "UNAUTHORIZED") {
         return { networks: [], unauthorized: true }
       }
@@ -129,7 +121,7 @@ const isExternalFilter = (value: string): value is NetworkExternalFilter =>
   (NETWORK_EXTERNAL_FILTER_VALUES as readonly string[]).includes(value)
 
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
- *  reload; a client navigate keeps its stale cached user and bounces straight back to this list (B.6).
+ *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
  *  Terminates the server session first so the landing route does not immediately send the user back. */
 function UnauthorizedRedirect() {
   useEffect(() => {
@@ -232,7 +224,7 @@ function NetworksContent({
         />
       </Stack>
 
-      {/* Zone 2 — filters, search bar and active filter pills */}
+      {/* Zone 2 — filters, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
@@ -243,7 +235,7 @@ function NetworksContent({
               onChange={onFilterSelect}
             />
             <SearchInput
-              placeholder={t`Search by name or ID...`}
+              placeholder={t`Search...`}
               data-testid="searchbar"
               value={localSearchTerm}
               onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -271,22 +263,24 @@ function NetworksContent({
       </DataGridToolbar>
 
       {/* Zone 3 — item count + last-updated; no refresh button (E1) */}
-      <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
-        <span>
-          {isFiltered ? (
-            <Trans>
-              {matchingCount} of {totalCount} networks
-            </Trans>
-          ) : (
-            <Trans>{matchingCount} networks</Trans>
-          )}
-        </span>
-        {lastUpdatedText && (
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
           <span>
-            <Trans>Last updated: {lastUpdatedText}</Trans>
+            {isFiltered ? (
+              <Trans>
+                Showing {matchingCount} of {totalCount} networks
+              </Trans>
+            ) : (
+              <Trans>Showing {matchingCount} networks</Trans>
+            )}
           </span>
-        )}
-      </Stack>
+          {lastUpdatedText && (
+            <span>
+              <Trans>Last updated: {lastUpdatedText}</Trans>
+            </span>
+          )}
+        </Stack>
+      </DataGridToolbar>
 
       <NetworkListContainer networks={visibleNetworks} isFiltered={isFiltered} />
     </>

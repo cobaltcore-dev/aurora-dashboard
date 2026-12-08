@@ -8,7 +8,7 @@ import { createPermissionRouter } from "../../policies/createPermissionRouter"
  */
 const COMPUTE_IMAGE_MAPPINGS = {
   // Servers
-  "servers:list": { engine: "compute", rule: "os_compute_api:servers:index" },
+  "servers:list": { engine: "compute", rule: "os_compute_api:servers:detail" },
   "servers:create": { engine: "compute", rule: "os_compute_api:servers:create" },
   "servers:delete": { engine: "compute", rule: "os_compute_api:servers:delete" },
   "servers:update": { engine: "compute", rule: "os_compute_api:servers:update" },
@@ -35,6 +35,10 @@ const COMPUTE_IMAGE_MAPPINGS = {
   "images:create_member": { engine: "image", rule: "add_member" },
   "images:delete_member": { engine: "image", rule: "delete_member" },
   "images:update_member": { engine: "image", rule: "modify_member" },
+
+  // Keypairs
+  "keypairs:list": { engine: "compute", rule: "os_compute_api:os-keypairs:index" },
+  "keypairs:show": { engine: "compute", rule: "os_compute_api:os-keypairs:show" },
 } as const
 
 /**

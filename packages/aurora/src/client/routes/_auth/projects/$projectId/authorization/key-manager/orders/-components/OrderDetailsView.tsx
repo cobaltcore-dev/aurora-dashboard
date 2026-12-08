@@ -93,7 +93,7 @@ export function OrderDetailsView({ projectId, orderId }: OrderDetailsViewProps) 
 
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
-          <h2>{t`Order Details`}</h2>
+          <h2>{t`General Order Data`}</h2>
           <TwoColumnDescriptionList items={detailItems} />
         </Stack>
 

@@ -9,6 +9,8 @@ import {
   PopupMenu,
   PopupMenuItem,
   PopupMenuOptions,
+  PopupMenuSectionSeparator,
+  ProgressBar,
   Spinner,
   toast,
   Tooltip,
@@ -30,7 +32,9 @@ import { CopyObjectModal } from "./CopyObjectModal"
 import { MoveRenameObjectModal } from "./MoveRenameObjectModal"
 import { GenerateTempUrlModal } from "./GenerateTempUrlModal"
 import { EditObjectMetadataModal } from "./EditObjectMetadataModal"
+import { ScheduleObjectDeletionModal } from "./ScheduleObjectDeletionModal"
 import { getObjectDownloadCancelledToast } from "./ObjectToastNotifications"
+import type { SwiftPermissions } from "../hooks/useSwiftPermissions"
 import {
   startObjectDownload,
   cancelObjectDownload,
@@ -51,6 +55,7 @@ import {
 // transfer never disrupts the first's progress. Swift's watchDownloadProgress
 // scopes to the project via the token server-side, so only downloadId is passed.
 function RowTransferProgress({ downloadId, isPreviewing }: { downloadId: string; isPreviewing: boolean }) {
+  const { t } = useLingui()
   const { data: progress } = trpcReact.storage.swift.watchDownloadProgress.useSubscription(
     { downloadId },
     { enabled: !!downloadId }
@@ -69,14 +74,7 @@ function RowTransferProgress({ downloadId, isPreviewing }: { downloadId: string;
           <Trans>Downloading...</Trans>
         )}
       </span>
-      {percent != null && (
-        <div className="bg-theme-background-lvl-2 h-1 w-full overflow-hidden rounded-full">
-          <div
-            className="bg-theme-accent h-1 rounded-full transition-all duration-150"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      )}
+      {percent != null && <ProgressBar value={percent} aria-label={t`Download progress`} />}
     </span>
   )
 }
@@ -104,8 +102,11 @@ interface ObjectsTableViewProps {
   onTempUrlCopySuccess: (objectName: string) => void
   onEditMetadataSuccess: (objectName: string) => void
   onEditMetadataError: (objectName: string, errorMessage: string) => void
+  onScheduleDeletionSuccess: (objectName: string) => void
+  onScheduleDeletionError: (objectName: string, errorMessage: string) => void
   selectedObjects: string[]
   setSelectedObjects: (objects: string[]) => void
+  permissions: SwiftPermissions
   // When false, the selection column (header select-all + per-row checkboxes) is
   // dropped and the grid renders one fewer column. Defaults to true so existing
   // callers keep the selectable layout.
@@ -130,8 +131,11 @@ export const ObjectsTableView = ({
   onTempUrlCopySuccess,
   onEditMetadataSuccess,
   onEditMetadataError,
+  onScheduleDeletionSuccess,
+  onScheduleDeletionError,
   selectedObjects,
   setSelectedObjects,
+  permissions,
   hasAnyBulkAction = true,
 }: ObjectsTableViewProps) => {
   const { t } = useLingui()
@@ -147,6 +151,7 @@ export const ObjectsTableView = ({
   const [moveRenameObjectTarget, setMoveRenameObjectTarget] = useState<ObjectRow | null>(null)
   const [tempUrlTarget, setTempUrlTarget] = useState<ObjectRow | null>(null)
   const [editMetadataTarget, setEditMetadataTarget] = useState<ObjectRow | null>(null)
+  const [scheduleDeletionTarget, setScheduleDeletionTarget] = useState<ObjectRow | null>(null)
 
   // The "Downloading..." notification is raised by the store (one toast for all
   // in-flight transfers, dismissed when the last finishes), so starting a
@@ -407,69 +412,94 @@ export const ObjectsTableView = ({
                         </button>
                       </div>
                     ) : !isFolder && row.last_modified ? (
-                      (formatSwiftDate(row.last_modified) ?? "—")
+                      (formatSwiftDate(row.last_modified) ?? "- -")
                     ) : (
-                      "—"
+                      "- -"
                     )}
                   </DataGridCell>
 
                   {/* Size */}
-                  <DataGridCell>{!isFolder ? formatBytesBinary(row.bytes) : "—"}</DataGridCell>
+                  <DataGridCell>{!isFolder ? formatBytesBinary(row.bytes) : "- -"}</DataGridCell>
 
                   {/* Actions */}
                   <DataGridCell onClick={(e) => e.stopPropagation()}>
-                    <PopupMenu>
-                      <PopupMenuOptions>
-                        {isFolder ? (
-                          // Folder actions
-                          <PopupMenuItem
-                            label={t`Delete Recursively`}
-                            onClick={() => setDeleteFolderTarget(row as FolderRow)}
-                            data-testid={`delete-recursively-action-${row.name}`}
-                          />
-                        ) : (
-                          // File actions
-                          <>
-                            <PopupMenuItem
-                              label={isDownloading ? t`Downloading...` : t`Download Object`}
-                              disabled={isStreaming}
-                              onClick={() => handleDownload(row as ObjectRow)}
-                              data-testid={`download-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Edit Object Metadata`}
-                              disabled={isStreaming}
-                              onClick={() => setEditMetadataTarget(row as ObjectRow)}
-                              data-testid={`edit-metadata-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Copy Object`}
-                              disabled={isStreaming}
-                              onClick={() => setCopyObjectTarget(row as ObjectRow)}
-                              data-testid={`copy-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Move/Rename Object`}
-                              disabled={isStreaming}
-                              onClick={() => setMoveRenameObjectTarget(row as ObjectRow)}
-                              data-testid={`move-rename-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Share Object URL`}
-                              disabled={isStreaming}
-                              onClick={() => setTempUrlTarget(row as ObjectRow)}
-                              data-testid={`temp-url-action-${row.name}`}
-                            />
-                            <PopupMenuItem
-                              label={t`Delete Object`}
-                              disabled={isStreaming}
-                              onClick={() => setDeleteObjectTarget(row as ObjectRow)}
-                              data-testid={`delete-action-${row.name}`}
-                            />
-                          </>
-                        )}
-                      </PopupMenuOptions>
-                    </PopupMenu>
+                    {(!isFolder || permissions.canDeleteFolder) && (
+                      <PopupMenu>
+                        <PopupMenuOptions>
+                          {isFolder ? (
+                            // Folder actions
+                            permissions.canDeleteFolder && (
+                              <PopupMenuItem
+                                label={t`Delete Recursively`}
+                                onClick={() => setDeleteFolderTarget(row as FolderRow)}
+                                data-testid={`delete-recursively-action-${row.name}`}
+                              />
+                            )
+                          ) : (
+                            // File actions
+                            <>
+                              <PopupMenuItem
+                                label={isDownloading ? t`Downloading...` : t`Download Object`}
+                                disabled={isStreaming}
+                                onClick={() => handleDownload(row as ObjectRow)}
+                                data-testid={`download-action-${row.name}`}
+                              />
+                              {permissions.canShareObject && (
+                                <PopupMenuItem
+                                  label={t`Share Object URL`}
+                                  disabled={isStreaming}
+                                  onClick={() => setTempUrlTarget(row as ObjectRow)}
+                                  data-testid={`temp-url-action-${row.name}`}
+                                />
+                              )}
+                              <PopupMenuItem
+                                label={
+                                  permissions.canUpdateObjectMetadata ? t`Edit/Preview Metadata` : t`Preview Metadata`
+                                }
+                                disabled={isStreaming}
+                                onClick={() => setEditMetadataTarget(row as ObjectRow)}
+                                data-testid={`edit-metadata-action-${row.name}`}
+                              />
+                              {permissions.canCopyObject && (
+                                <PopupMenuItem
+                                  label={t`Copy Object`}
+                                  disabled={isStreaming}
+                                  onClick={() => setCopyObjectTarget(row as ObjectRow)}
+                                  data-testid={`copy-action-${row.name}`}
+                                />
+                              )}
+                              {permissions.canMoveObject && (
+                                <PopupMenuItem
+                                  label={t`Move/Rename Object`}
+                                  disabled={isStreaming}
+                                  onClick={() => setMoveRenameObjectTarget(row as ObjectRow)}
+                                  data-testid={`move-rename-action-${row.name}`}
+                                />
+                              )}
+                              {permissions.canDeleteObject && (
+                                <PopupMenuItem
+                                  label={t`Schedule Deletion`}
+                                  disabled={isStreaming}
+                                  onClick={() => setScheduleDeletionTarget(row as ObjectRow)}
+                                  data-testid={`schedule-deletion-action-${row.name}`}
+                                />
+                              )}
+                              {permissions.canDeleteObject && (
+                                <>
+                                  <PopupMenuSectionSeparator />
+                                  <PopupMenuItem
+                                    label={t`Delete Object`}
+                                    disabled={isStreaming}
+                                    onClick={() => setDeleteObjectTarget(row as ObjectRow)}
+                                    data-testid={`delete-action-${row.name}`}
+                                  />
+                                </>
+                              )}
+                            </>
+                          )}
+                        </PopupMenuOptions>
+                      </PopupMenu>
+                    )}
                   </DataGridCell>
                 </DataGridRow>
               )
@@ -524,6 +554,15 @@ export const ObjectsTableView = ({
         onClose={() => setEditMetadataTarget(null)}
         onSuccess={onEditMetadataSuccess}
         onError={onEditMetadataError}
+        readOnly={!permissions.canUpdateObjectMetadata}
+      />
+
+      <ScheduleObjectDeletionModal
+        isOpen={scheduleDeletionTarget !== null}
+        object={scheduleDeletionTarget}
+        onClose={() => setScheduleDeletionTarget(null)}
+        onSuccess={onScheduleDeletionSuccess}
+        onError={onScheduleDeletionError}
       />
     </>
   )

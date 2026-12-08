@@ -16,9 +16,6 @@ msgstr ""
 msgid "-- None --"
 msgstr ""
 
-msgid "—"
-msgstr "—"
-
 #. placeholder {0}: hiddenUnownedCount + hiddenProtectedCount
 msgid "… and {0} more"
 msgstr ""
@@ -185,12 +182,6 @@ msgstr ""
 
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} von {totalCount} Container} other {{filteredCount} von {totalCount} Containern}}"
-
-msgid "{matchingCount} networks"
-msgstr ""
-
-msgid "{matchingCount} of {totalCount} networks"
-msgstr ""
 
 msgid "{name} (this group)"
 msgstr ""
@@ -360,9 +351,6 @@ msgstr "Akzeptierte Images"
 msgid "Access Added"
 msgstr ""
 
-msgid "Access Control for Container:"
-msgstr "Zugriffskontrolle für Container:"
-
 msgid "Access Control Updated"
 msgstr "Zugriffskontrolle aktualisiert"
 
@@ -450,6 +438,9 @@ msgstr "Aktion"
 msgid "Actions"
 msgstr "Aktionen"
 
+msgid "Actions for {name}"
+msgstr ""
+
 msgid "Activate"
 msgstr "Aktivieren"
 
@@ -473,6 +464,9 @@ msgstr ""
 
 msgid "Activating this image will allow it to be used to launch new instances again."
 msgstr "Durch die Aktivierung dieses Images kann es wieder zum Starten neuer Instances verwendet werden."
+
+msgid "Active"
+msgstr ""
 
 msgid "Add"
 msgstr "Hinzufügen"
@@ -542,6 +536,9 @@ msgstr "Alle Container"
 
 msgid "All Images"
 msgstr "Alle Images"
+
+msgid "All objects in <0>{containerName}</0> will be permanently deleted and this cannot be undone."
+msgstr ""
 
 msgid "All objects in the selected containers will be permanently deleted. This cannot be undone."
 msgstr "Alle Objekte in den ausgewählten Containern werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden."
@@ -651,10 +648,22 @@ msgstr "Anhängen"
 msgid "Attach Floating IP {floating_ip_address} to the Port"
 msgstr ""
 
+msgid "Attached at"
+msgstr ""
+
 msgid "Attached Device"
 msgstr ""
 
+msgid "Attached To"
+msgstr ""
+
 msgid "Attaching Floating IP..."
+msgstr ""
+
+msgid "Attachment ID"
+msgstr ""
+
+msgid "Attachments"
 msgstr ""
 
 msgid "Aurora Dashboard is more than just a tool—it's your partner in navigating the cloud. Whether you're a small startup or a global enterprise, Aurora provides the flexibility, power, and simplicity you need to achieve your goals."
@@ -696,9 +705,6 @@ msgstr "Zurück zu Floating IPs"
 msgid "Back to Images"
 msgstr "Zurück zu Images"
 
-msgid "Back to Instances"
-msgstr ""
-
 msgid "Back to Key Manager"
 msgstr ""
 
@@ -714,8 +720,17 @@ msgstr ""
 msgid "Back to Security Groups"
 msgstr "Zurück zu Security Groups"
 
-msgid "Basic Info"
-msgstr "Grundlegende Informationen"
+msgid "Back to Security Services"
+msgstr ""
+
+msgid "Back to Share Networks"
+msgstr ""
+
+msgid "Back to Shares"
+msgstr ""
+
+msgid "Back to SSH Key Pairs"
+msgstr ""
 
 msgid "Bit Length"
 msgstr ""
@@ -723,11 +738,17 @@ msgstr ""
 msgid "Bit length must be a positive integer"
 msgstr ""
 
+msgid "Block storage resources"
+msgstr ""
+
 msgid "Boot RAM"
 msgstr "Boot-RAM"
 
 msgid "Boot size"
 msgstr "Boot-Größe"
+
+msgid "Bootable"
+msgstr ""
 
 msgid "Booted from volume"
 msgstr ""
@@ -855,8 +876,8 @@ msgstr ""
 msgid "Certificate is required for certificate containers"
 msgstr ""
 
-msgid "Change the name, destination container, or folder to move this object."
-msgstr "Ändern Sie den Namen, den Ziel-Container oder den Ordner, um dieses Objekt zu verschieben."
+msgid "Change your search or filters to see more results."
+msgstr ""
 
 msgid "Changes take effect immediately after saving."
 msgstr "Änderungen werden sofort nach dem Speichern wirksam."
@@ -904,6 +925,12 @@ msgid "Compute & State"
 msgstr ""
 
 msgid "Configuration Unavailable"
+msgstr ""
+
+msgid "Configure Static Website"
+msgstr ""
+
+msgid "Configure Versioning"
 msgstr ""
 
 msgid "Confirm deletion of {displayName}. All objects inside this folder will be marked as deleted but can be restored from version history."
@@ -954,6 +981,12 @@ msgstr ""
 msgid "Container \"{name}\" was successfully deleted."
 msgstr ""
 
+msgid "Container <0>{containerName}</0> cannot be deleted as it contains objects. Empty the container first."
+msgstr ""
+
+msgid "Container <0>{containerName}</0> will be deleted. This action is permanent and cannot be undone."
+msgstr ""
+
 msgid "Container actions"
 msgstr ""
 
@@ -965,9 +998,6 @@ msgstr ""
 
 msgid "Container Deleted"
 msgstr "Container gelöscht"
-
-msgid "Container Details"
-msgstr ""
 
 msgid "Container Emptied"
 msgstr "Container geleert"
@@ -1008,8 +1038,8 @@ msgstr "Container-Synchronisierung"
 msgid "Container Updated"
 msgstr "Container aktualisiert"
 
-msgid "Container:"
-msgstr "Container:"
+msgid "Container: <0>{containerName}</0>"
+msgstr ""
 
 msgid "Containers"
 msgstr ""
@@ -1047,11 +1077,11 @@ msgstr ""
 msgid "Copy object:"
 msgstr "Objekt kopieren:"
 
-msgid "Copy Object:"
-msgstr "Objekt kopieren:"
-
 msgid "Copy URL"
 msgstr "URL kopieren"
+
+msgid "Copying <0>{displayName}</0> — a new copy will be created at the selected destination. The original remains in place."
+msgstr ""
 
 msgid "Copying Object..."
 msgstr ""
@@ -1087,6 +1117,9 @@ msgid "Could not copy \"{objectName}\": {errorMessage}"
 msgstr "\"{objectName}\" konnte nicht kopiert werden: {errorMessage}"
 
 msgid "Could not create bucket \"{bucketName}\": {errorMessage}"
+msgstr ""
+
+msgid "Could not create container \"{containerName}\": {errorMessage}"
 msgstr ""
 
 msgid "Could not create folder \"{folderName}\": {errorMessage}"
@@ -1152,6 +1185,9 @@ msgstr "Container \"{containerName}\" konnte nicht geleert werden: {errorMessage
 msgid "Could not enable versioning for bucket \"{bucketName}\": {errorMessage}"
 msgstr ""
 
+msgid "Could not generate temporary URL for \"{objectName}\": {errorMessage}"
+msgstr ""
+
 msgid "Could Not Load Access Keys"
 msgstr ""
 
@@ -1197,6 +1233,15 @@ msgstr "ACLs für Container \"{containerName}\" konnten nicht aktualisiert werde
 msgid "Could not update container \"{containerName}\": {errorMessage}"
 msgstr "Container \"{containerName}\" konnte nicht aktualisiert werden: {errorMessage}"
 
+msgid "Could not update deletion schedule for \"{objectName}\": {errorMessage}"
+msgstr ""
+
+msgid "Could not update static website settings for container \"{containerName}\": {errorMessage}"
+msgstr ""
+
+msgid "Could not update versioning for container \"{containerName}\": {errorMessage}"
+msgstr ""
+
 msgid "Could not upload \"{objectName}\": {errorMessage}"
 msgstr "\"{objectName}\" konnte nicht hochgeladen werden: {errorMessage}"
 
@@ -1236,9 +1281,6 @@ msgstr "Flavor erstellen"
 msgid "Create Folder"
 msgstr "Ordner erstellen"
 
-msgid "Create folder below:"
-msgstr "Ordner erstellen unter:"
-
 msgid "Create Image"
 msgstr "Image erstellen"
 
@@ -1266,13 +1308,22 @@ msgstr ""
 msgid "Create Security Group"
 msgstr "Security Group erstellen"
 
+msgid "Create Share From Snapshot Support"
+msgstr ""
+
 msgid "Created"
 msgstr "Erstellt"
 
 msgid "Created At"
 msgstr "Erstellt am"
 
+msgid "Creating Container..."
+msgstr ""
+
 msgid "Creating Flavor..."
+msgstr ""
+
+msgid "Creating Folder..."
 msgstr ""
 
 msgid "Creating Image..."
@@ -1298,6 +1349,12 @@ msgstr "Benutzerdefiniert"
 
 msgid "Custom duration (minutes)"
 msgstr "Benutzerdefinierte Dauer (Minuten)"
+
+msgid "Custom metadata lets you attach arbitrary key-value pairs to this container. Each entry is stored as a Swift container header (<0>X-Container-Meta-*</0>) and returned with every request. Keys are case-insensitive. The following keys are reserved and managed through dedicated form fields: <1>web-index, web-listings, quota-count, quota-bytes</1>."
+msgstr ""
+
+msgid "Custom metadata lets you attach arbitrary key-value pairs to this object. Each entry is stored as a Swift object header (<0>X-Object-Meta-*</0>) and returned with every request. Keys are case-insensitive."
+msgstr ""
 
 msgid "Date:"
 msgstr ""
@@ -1368,9 +1425,6 @@ msgstr ""
 msgid "Delete Container"
 msgstr ""
 
-msgid "Delete container:"
-msgstr "Container löschen:"
-
 msgid "Delete CORS Rule"
 msgstr ""
 
@@ -1388,9 +1442,6 @@ msgstr ""
 
 msgid "Delete Folder \"{displayName}\""
 msgstr ""
-
-msgid "Delete folder:"
-msgstr "Ordner löschen:"
 
 msgid "Delete Group"
 msgstr ""
@@ -1415,9 +1466,6 @@ msgstr ""
 
 msgid "Delete Object"
 msgstr ""
-
-msgid "Delete object:"
-msgstr "Objekt löschen:"
 
 msgid "Delete Objects"
 msgstr ""
@@ -1473,6 +1521,12 @@ msgstr ""
 msgid "Deleting..."
 msgstr "Wird gelöscht..."
 
+msgid "Deletion schedule for \"{objectName}\" was successfully updated."
+msgstr ""
+
+msgid "Deletion Scheduled"
+msgstr ""
+
 msgid "Denied referrer: {host}"
 msgstr "Abgelehnter Referrer: {host}"
 
@@ -1491,6 +1545,9 @@ msgstr "Die Beschreibung darf höchstens 255 Zeichen lang sein."
 msgid "Description must be less than 65535 characters."
 msgstr "Die Beschreibung muss weniger als 65535 Zeichen haben."
 
+msgid "Destination:"
+msgstr ""
+
 msgid "Detach"
 msgstr "Trennen"
 
@@ -1501,6 +1558,9 @@ msgid "Detaching this Floating IP will remove its association with the current p
 msgstr "Das Trennen dieser Floating IP hebt die Zuordnung zum aktuellen Port auf. Die Instance ist über diese Adresse nicht mehr erreichbar."
 
 msgid "Detaching..."
+msgstr ""
+
+msgid "Device"
 msgstr ""
 
 msgid "Device ID"
@@ -1542,6 +1602,9 @@ msgstr "DNS-Domain"
 msgid "DNS domain is required when a DNS name is entered."
 msgstr ""
 
+msgid "DNS IP"
+msgstr ""
+
 msgid "DNS Name"
 msgstr "DNS-Name"
 
@@ -1555,6 +1618,9 @@ msgid "DNS name must use only letters, digits, and hyphens, and must start and e
 msgstr ""
 
 msgid "DNS Nameservers"
+msgstr ""
+
+msgid "Domain"
 msgstr ""
 
 msgid "Done"
@@ -1584,6 +1650,9 @@ msgstr ""
 msgid "Download of \"{displayName}\" was cancelled."
 msgstr "Download von \"{displayName}\" wurde abgebrochen."
 
+msgid "Download progress"
+msgstr ""
+
 msgid "Downloading larger files may take a while. You can keep browsing buckets and folders — downloads continue in the background, and this message disappears once they finish."
 msgstr "Das Herunterladen größerer Dateien kann eine Weile dauern. Sie können weiterhin Buckets und Ordner durchsuchen — Downloads werden im Hintergrund fortgesetzt, und diese Meldung verschwindet, sobald sie abgeschlossen sind."
 
@@ -1601,6 +1670,12 @@ msgstr "Legen Sie Ihre Image-Datei hier ab"
 
 msgid "e.g. .r:*,.rlistings"
 msgstr "z. B. .r:*,.rlistings"
+
+msgid "e.g. 1000"
+msgstr ""
+
+msgid "e.g. 10737418240"
+msgstr ""
 
 msgid "e.g. 3600 (1 hour) or 604800 (7 days)"
 msgstr ""
@@ -1621,6 +1696,9 @@ msgid "e.g. Etag, Content-Length"
 msgstr ""
 
 msgid "e.g. https://example.com or *"
+msgstr ""
+
+msgid "e.g. my-container"
 msgstr ""
 
 msgid "e.g. my-lifecycle-rule"
@@ -1665,6 +1743,15 @@ msgstr ""
 msgid "Edit Security Group"
 msgstr "Security Group bearbeiten"
 
+msgid "Edit/Preview Container Metadata"
+msgstr ""
+
+msgid "Edit/Preview Metadata"
+msgstr ""
+
+msgid "Edit/Preview Object Metadata"
+msgstr ""
+
 msgid "Edit/View Bucket Policy"
 msgstr ""
 
@@ -1692,9 +1779,6 @@ msgstr ""
 msgid "Empty the bucket"
 msgstr ""
 
-msgid "Empty:"
-msgstr "Leeren:"
-
 msgid "Emptying Bucket {progressCurrent} of {progressTotal}, Please Wait..."
 msgstr ""
 
@@ -1720,6 +1804,9 @@ msgid "Enabled"
 msgstr ""
 
 msgid "Encode the payload according to the content encoding below."
+msgstr ""
+
+msgid "Encrypted"
 msgstr ""
 
 msgid "End of the range. Leave empty for a single port."
@@ -1749,9 +1836,6 @@ msgstr ""
 msgid "Enter a tag and press Enter or click Add"
 msgstr "Geben Sie ein Tag ein und drücken Sie Enter oder klicken Sie auf Hinzufügen"
 
-msgid "Enter a timestamp like \"YYYY-MM-DD HH:mm:ss\" to schedule automatic deletion."
-msgstr "Geben Sie einen Zeitstempel wie \"YYYY-MM-DD HH:mm:ss\" ein, um die automatische Löschung zu planen."
-
 msgid "Enter a URL and press Enter. Use * to allow all origins."
 msgstr ""
 
@@ -1766,9 +1850,6 @@ msgstr ""
 
 msgid "Enter bucket policy JSON..."
 msgstr ""
-
-msgid "Enter container name"
-msgstr "Container-Name eingeben"
 
 msgid "Enter DNS name"
 msgstr "DNS-Name eingeben"
@@ -1800,6 +1881,12 @@ msgstr "Ephemeral Disk (GiB)"
 msgid "Ephemeral Disk must be an integer ≥ 0."
 msgstr "Ephemeral Disk muss eine ganze Zahl ≥ 0 sein."
 
+msgid "Error"
+msgstr ""
+
+msgid "Error {code}"
+msgstr ""
+
 msgid "Error loading component"
 msgstr "Fehler beim Laden der Komponente"
 
@@ -1827,7 +1914,22 @@ msgstr ""
 msgid "Error Loading Security Group"
 msgstr ""
 
+msgid "Error Loading Security Service"
+msgstr ""
+
+msgid "Error Loading Share"
+msgstr ""
+
+msgid "Error Loading Share Network"
+msgstr ""
+
+msgid "Error Loading Share Snapshot"
+msgstr ""
+
 msgid "Error:"
+msgstr ""
+
+msgid "Error: {faultMessage}"
 msgstr ""
 
 msgid "ETag"
@@ -1838,9 +1940,6 @@ msgstr "Ethertype"
 
 msgid "Existing versions remain accessible"
 msgstr ""
-
-msgid "Expected format: YYYY-MM-DD HH:mm:ss"
-msgstr "Erwartetes Format: JJJJ-MM-TT HH:mm:ss"
 
 msgid "Expiration"
 msgstr ""
@@ -1857,14 +1956,17 @@ msgstr ""
 msgid "Expire objects"
 msgstr ""
 
-msgid "Expires at (UTC)"
-msgstr "Läuft ab um (UTC)"
+msgid "Expires at"
+msgstr ""
 
 msgid "Expires in"
 msgstr "Läuft ab in"
 
 msgid "Expires in {selectedPresetLabel} — at {expiresAtFormatted}"
 msgstr "Läuft ab in {selectedPresetLabel} — um {expiresAtFormatted}"
+
+msgid "Export Locations"
+msgstr ""
 
 msgid "Expose Headers"
 msgstr ""
@@ -1873,6 +1975,9 @@ msgid "External"
 msgstr ""
 
 msgid "External Fixed IPs"
+msgstr ""
+
+msgid "External Gateway"
 msgstr ""
 
 msgid "External IPs"
@@ -1917,10 +2022,10 @@ msgstr "Fehler beim Kopieren des Objekts: {errorMessage}"
 msgid "Failed to copy the pre-signed URL to the clipboard"
 msgstr "Fehler beim Kopieren der vorsignierten URL in die Zwischenablage"
 
-msgid "Failed to copy the temporary URL to the clipboard"
-msgstr "Fehler beim Kopieren der temporären URL in die Zwischenablage"
-
 msgid "Failed to Create Bucket"
+msgstr ""
+
+msgid "Failed to Create Container"
 msgstr ""
 
 msgid "Failed to create extra specs. Please try again."
@@ -2034,6 +2139,9 @@ msgstr "Fehler beim Abrufen der Flavors vom Server."
 msgid "Failed to generate pre-signed URL: {generalError}"
 msgstr "Fehler beim Generieren der vorsignierten URL: {generalError}"
 
+msgid "Failed to Generate Temporary URL"
+msgstr ""
+
 msgid "Failed to generate temporary URL: {generalError}"
 msgstr "Fehler beim Generieren der temporären URL: {generalError}"
 
@@ -2052,13 +2160,10 @@ msgstr ""
 msgid "Failed to Load Container Information"
 msgstr ""
 
-msgid "Failed to Load Container Objects: {errorMessage}"
+msgid "Failed to Load Container Objects"
 msgstr ""
 
 msgid "Failed to Load Container Properties"
-msgstr ""
-
-msgid "Failed to Load Container Properties: {errorMessage}"
 msgstr ""
 
 msgid "Failed to Load Containers"
@@ -2068,6 +2173,9 @@ msgid "Failed to Load CORS Configuration"
 msgstr ""
 
 msgid "Failed to Load CORS Rules"
+msgstr ""
+
+msgid "Failed to Load Export Locations"
 msgstr ""
 
 msgid "Failed to load extra specs. Please try again."
@@ -2121,10 +2229,16 @@ msgstr ""
 msgid "Failed to load payload."
 msgstr ""
 
+msgid "Failed to Load Permissions"
+msgstr ""
+
 msgid "Failed to Load Policy"
 msgstr ""
 
 msgid "Failed to Load Ports"
+msgstr ""
+
+msgid "Failed to Load Replicas"
 msgstr ""
 
 msgid "Failed to Load Routers"
@@ -2139,10 +2253,40 @@ msgstr ""
 msgid "Failed to Load Security Groups"
 msgstr ""
 
+msgid "Failed to Load Security Services"
+msgstr ""
+
+msgid "Failed to Load Share Networks"
+msgstr ""
+
+msgid "Failed to Load Shared File System"
+msgstr ""
+
+msgid "Failed to Load Shares"
+msgstr ""
+
+msgid "Failed to Load Snapshot"
+msgstr ""
+
+msgid "Failed to Load Snapshots"
+msgstr ""
+
+msgid "Failed to Load SSH Key Pair"
+msgstr ""
+
+msgid "Failed to Load SSH Key Pairs"
+msgstr ""
+
 msgid "Failed to Load Subnets"
 msgstr ""
 
 msgid "Failed to Load Versions"
+msgstr ""
+
+msgid "Failed to Load Volume"
+msgstr ""
+
+msgid "Failed to Load Volumes"
 msgstr ""
 
 msgid "Failed to Move Object"
@@ -2187,6 +2331,9 @@ msgstr ""
 msgid "Failed to Save Policy"
 msgstr ""
 
+msgid "Failed to Schedule Deletion"
+msgstr ""
+
 msgid "Failed to Suspend Versioning"
 msgstr ""
 
@@ -2196,14 +2343,8 @@ msgstr "Fehler beim Aktualisieren der Zugriffskontrolle"
 msgid "Failed to update access status"
 msgstr "Fehler beim Aktualisieren des Zugriffsstatus"
 
-msgid "Failed to update ACLs: {errorMessage}"
-msgstr "Fehler beim Aktualisieren der ACLs: {errorMessage}"
-
 msgid "Failed to Update Container"
 msgstr "Fehler beim Aktualisieren des Containers"
-
-msgid "Failed to update container: {errorMessage}"
-msgstr "Fehler beim Aktualisieren des Containers: {errorMessage}"
 
 msgid "Failed to Update Object"
 msgstr "Fehler beim Aktualisieren des Objekts"
@@ -2213,6 +2354,12 @@ msgstr "Fehler beim Aktualisieren des Objekts: {mutationErrorMessage}"
 
 msgid "Failed to update security group"
 msgstr "Security Group konnte nicht aktualisiert werden"
+
+msgid "Failed to Update Static Website"
+msgstr ""
+
+msgid "Failed to Update Versioning"
+msgstr ""
 
 msgid "Failed to update visibility for \"{imageName}\": {errorMessage}"
 msgstr ""
@@ -2235,13 +2382,19 @@ msgstr "Fehlgeschlagen: {errorDetails}"
 msgid "False"
 msgstr "False"
 
-msgid "Filter by"
+msgid "Filter By"
 msgstr "Filtern nach"
+
+msgid "Fingerprint"
+msgstr ""
 
 msgid "Fixed IP Address"
 msgstr "Feste IP-Adresse"
 
 msgid "Fixed IPs"
+msgstr ""
+
+msgid "Fixed IPs / Ports"
 msgstr ""
 
 msgid "Flavor"
@@ -2391,19 +2544,64 @@ msgstr ""
 msgid "Full path:"
 msgstr ""
 
+msgid "Gateway"
+msgstr ""
+
 msgid "Gateway IP"
 msgstr ""
 
-msgid "General"
+msgid "General Container Data"
+msgstr ""
+
+msgid "General Flavor Data"
+msgstr ""
+
+msgid "General Floating IP Data"
 msgstr ""
 
 msgid "General Image Data"
 msgstr "Allgemeine Image-Daten"
 
-msgid "General Information"
+msgid "General Instance Data"
 msgstr ""
 
-msgid "General Instance Data"
+msgid "General Network Data"
+msgstr ""
+
+msgid "General Order Data"
+msgstr ""
+
+msgid "General Port Data"
+msgstr ""
+
+msgid "General Router Data"
+msgstr ""
+
+msgid "General Secret Data"
+msgstr ""
+
+msgid "General Security Group Data"
+msgstr ""
+
+msgid "General Security Service Data"
+msgstr ""
+
+msgid "General Share Data"
+msgstr ""
+
+msgid "General Share Network Data"
+msgstr ""
+
+msgid "General Snapshot Data"
+msgstr ""
+
+msgid "General Subnet Data"
+msgstr ""
+
+msgid "General Volume Data"
+msgstr ""
+
+msgid "Generate Temporary URL"
 msgstr ""
 
 msgid "Generate URL"
@@ -2439,6 +2637,9 @@ msgstr "Zugriff für alle Benutzer aus diesem Projekt gewähren."
 msgid "Hardware Specifications"
 msgstr "Hardware-Spezifikationen"
 
+msgid "Has Replicas"
+msgstr ""
+
 msgid "Hi"
 msgstr "Hallo"
 
@@ -2447,6 +2648,9 @@ msgstr ""
 
 msgid "Hide ACLs Preview"
 msgstr "ACLs-Vorschau ausblenden"
+
+msgid "Hide Details"
+msgstr ""
 
 msgid "Hide info about secret types"
 msgstr ""
@@ -2553,6 +2757,12 @@ msgstr "Images deaktiviert"
 msgid "Images Deleted"
 msgstr "Images gelöscht"
 
+msgid "In Sync"
+msgstr ""
+
+msgid "Index document"
+msgstr ""
+
 msgid "Ingress"
 msgstr "Ingress"
 
@@ -2613,9 +2823,6 @@ msgstr ""
 msgid "IP Version"
 msgstr "IP-Version"
 
-msgid "IP:"
-msgstr ""
-
 msgid "IPs"
 msgstr ""
 
@@ -2672,9 +2879,6 @@ msgstr ""
 
 msgid "Last Modified"
 msgstr "Zuletzt geändert"
-
-msgid "Last modified (UTC)"
-msgstr "Zuletzt geändert (UTC)"
 
 msgid "Last update: {lastUpdated}"
 msgstr ""
@@ -2760,6 +2964,9 @@ msgstr ""
 msgid "Loading CORS Rules..."
 msgstr ""
 
+msgid "Loading Export Locations…"
+msgstr ""
+
 msgid "Loading Flavor Details..."
 msgstr "Flavor-Details werden geladen..."
 
@@ -2841,6 +3048,9 @@ msgstr "Vorschau wird geladen..."
 msgid "Loading Preview..."
 msgstr ""
 
+msgid "Loading Replicas…"
+msgstr ""
+
 msgid "Loading Router Details..."
 msgstr ""
 
@@ -2856,16 +3066,64 @@ msgstr ""
 msgid "Loading Security Group Details..."
 msgstr "Security Group-Details werden geladen..."
 
+msgid "Loading Security Service Details…"
+msgstr ""
+
+msgid "Loading Security Services…"
+msgstr ""
+
+msgid "Loading Share Details…"
+msgstr ""
+
+msgid "Loading Share Network Details…"
+msgstr ""
+
+msgid "Loading Share Networks…"
+msgstr ""
+
+msgid "Loading Share Snapshot Details…"
+msgstr ""
+
+msgid "Loading Shared File System…"
+msgstr ""
+
+msgid "Loading Shares…"
+msgstr ""
+
+msgid "Loading Snapshot Details..."
+msgstr ""
+
+msgid "Loading Snapshots..."
+msgstr ""
+
+msgid "Loading Snapshots…"
+msgstr ""
+
+msgid "Loading SSH Key Pairs..."
+msgstr ""
+
+msgid "Loading Subnet Details…"
+msgstr ""
+
 msgid "Loading Subnets..."
 msgstr ""
 
 msgid "Loading Versions..."
 msgstr ""
 
+msgid "Loading Volume Details..."
+msgstr ""
+
+msgid "Loading Volumes..."
+msgstr ""
+
 msgid "Loading..."
 msgstr "Lädt..."
 
 msgid "Loading…"
+msgstr ""
+
+msgid "Location:"
 msgstr ""
 
 msgid "MAC"
@@ -2882,6 +3140,9 @@ msgstr "Zugriff verwalten - {flavorName}"
 
 msgid "Manage Access for Image - {imageName}"
 msgstr "Zugriff für Image verwalten - {imageName}"
+
+msgid "Manage Container Access"
+msgstr ""
 
 msgid "Manage Credentials"
 msgstr ""
@@ -2927,6 +3188,12 @@ msgstr "Maximale Objekt-Namenslänge"
 
 msgid "Max SLO segments"
 msgstr "Maximale SLO-Segmente"
+
+msgid "Maximum number of objects. Leave empty for no limit."
+msgstr ""
+
+msgid "Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit."
+msgstr ""
 
 msgid "MD5 checksum"
 msgstr "MD5-Prüfsumme"
@@ -2988,14 +3255,17 @@ msgstr ""
 msgid "More Actions"
 msgstr "Weitere Aktionen"
 
+msgid "Mount Snapshot Support"
+msgstr ""
+
 msgid "Move/Rename Object"
 msgstr ""
 
 msgid "Move/Rename object:"
 msgstr "Objekt verschieben/umbenennen:"
 
-msgid "Move/Rename Object:"
-msgstr "Objekt verschieben/umbenennen:"
+msgid "Moving <0>{displayName}</0> — the object will be copied to the new location and the original deleted. Use the fields below to change the name, container, or folder."
+msgstr ""
 
 msgid "Moving Object..."
 msgstr ""
@@ -3004,6 +3274,9 @@ msgid "Moving..."
 msgstr "Wird verschoben..."
 
 msgid "MTU"
+msgstr ""
+
+msgid "Multiattach"
 msgstr ""
 
 msgid "Must be a valid IPv4 or IPv6 address (for example: 172.24.4.228 or 2001:db8::1)."
@@ -3045,14 +3318,14 @@ msgstr "Netzwerk"
 msgid "Network & Routing"
 msgstr "Netzwerk & Routing"
 
+msgid "Network Change"
+msgstr ""
+
 msgid "Network detail sections"
 msgstr ""
 
 msgid "Network ID"
 msgstr "Netzwerk-ID"
-
-msgid "Network Name"
-msgstr ""
 
 msgid "Network Not Found"
 msgstr ""
@@ -3061,6 +3334,12 @@ msgid "Network Type"
 msgstr ""
 
 msgid "Networks"
+msgstr ""
+
+msgid "Neutron Network"
+msgstr ""
+
+msgid "Neutron Subnet"
 msgstr ""
 
 msgid "Never"
@@ -3114,11 +3393,17 @@ msgstr ""
 msgid "No custom metadata properties found. Click \"Add Property\" to create one."
 msgstr "Keine benutzerdefinierten Metadaten-Eigenschaften gefunden. Klicken Sie auf \"Eigenschaft hinzufügen\", um eine zu erstellen."
 
+msgid "No custom metadata."
+msgstr ""
+
 msgid "No custom metadata. Click \"Add Property\" to create one."
 msgstr "Keine benutzerdefinierten Metadaten. Klicken Sie auf \"Eigenschaft hinzufügen\", um eine zu erstellen."
 
 msgid "No custom properties defined"
 msgstr "Keine benutzerdefinierten Eigenschaften definiert"
+
+msgid "No Export Locations"
+msgstr ""
 
 msgid "No External Gateway"
 msgstr ""
@@ -3144,8 +3429,14 @@ msgstr ""
 msgid "No Lifecycle Rules Matching the Current Search Criteria."
 msgstr ""
 
-msgid "No limit"
-msgstr "Kein Limit"
+msgid "No Matching Security Services"
+msgstr ""
+
+msgid "No Matching Share Networks"
+msgstr ""
+
+msgid "No Matching Shares"
+msgstr ""
 
 msgid "No Metadata Properties Found"
 msgstr ""
@@ -3219,6 +3510,9 @@ msgstr "Keine RBAC-Richtlinien gefunden"
 msgid "No RBAC policies match your search. Clear the search to view all RBAC policies."
 msgstr "Keine RBAC-Richtlinien entsprechen Ihrer Suche. Löschen Sie die Suche, um alle RBAC-Richtlinien anzuzeigen."
 
+msgid "No Replicas for This Share"
+msgstr ""
+
 msgid "No routers are attached to this network."
 msgstr ""
 
@@ -3255,6 +3549,18 @@ msgstr "Keine Sicherheitsgruppen gefunden"
 msgid "No security groups match the current search or filters. Clear the search or filters to view all security groups."
 msgstr "Keine Sicherheitsgruppen entsprechen der aktuellen Suche oder den Filtern. Löschen Sie Suche oder Filter, um alle Sicherheitsgruppen anzuzeigen."
 
+msgid "No Security Services"
+msgstr ""
+
+msgid "No Security Services Found"
+msgstr ""
+
+msgid "No security services in this project"
+msgstr ""
+
+msgid "No security services match your filters"
+msgstr ""
+
 msgid "No Segmentation Data"
 msgstr ""
 
@@ -3263,6 +3569,39 @@ msgstr ""
 
 msgid "No services available for this project."
 msgstr "Keine Dienste für dieses Projekt verfügbar."
+
+msgid "No Share Networks Found"
+msgstr ""
+
+msgid "No share networks in this project"
+msgstr ""
+
+msgid "No share networks match your search"
+msgstr ""
+
+msgid "No Shares Found"
+msgstr ""
+
+msgid "No shares in this project"
+msgstr ""
+
+msgid "No shares match your filters"
+msgstr ""
+
+msgid "No slashes or leading/trailing spaces allowed."
+msgstr ""
+
+msgid "No Snapshots for This Share"
+msgstr ""
+
+msgid "No Snapshots in This Project"
+msgstr ""
+
+msgid "No Snapshots Match Your Filters"
+msgstr ""
+
+msgid "No SSH Key Pairs Found"
+msgstr ""
 
 msgid "No Subnets"
 msgstr ""
@@ -3282,6 +3621,12 @@ msgstr ""
 msgid "No versions were deleted: {errorMessage}"
 msgstr ""
 
+msgid "No Volumes in This Project"
+msgstr ""
+
+msgid "No Volumes Match Your Filters"
+msgstr ""
+
 msgid "Noncurrent Version Transitions (Read-Only)"
 msgstr ""
 
@@ -3299,9 +3644,6 @@ msgstr ""
 
 msgid "Object \"{objectName}\" was permanently deleted."
 msgstr "Objekt \"{objectName}\" wurde dauerhaft gelöscht."
-
-msgid "Object <0>\"{displayName}\"</0> will be permanently deleted. This cannot be undone."
-msgstr "Objekt <0>\"{displayName}\"</0> wird dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden."
 
 msgid "Object Copied"
 msgstr "Objekt kopiert"
@@ -3354,9 +3696,6 @@ msgstr "Objekt aktualisiert"
 msgid "Object Uploaded"
 msgstr "Objekt hochgeladen"
 
-msgid "Object versioning"
-msgstr "Objekt-Versionierung"
-
 msgid "Object was copied but could not be deleted from the source: {deleteErrorMessage}"
 msgstr "Objekt wurde kopiert, konnte aber nicht von der Quelle gelöscht werden: {deleteErrorMessage}"
 
@@ -3402,9 +3741,6 @@ msgstr ""
 msgid "Open {displayName}"
 msgstr "{displayName} öffnen"
 
-msgid "Open in new tab"
-msgstr "In neuem Tab öffnen"
-
 msgid "optional"
 msgstr ""
 
@@ -3441,13 +3777,16 @@ msgstr ""
 msgid "Order Deleted"
 msgstr ""
 
-msgid "Order Details"
-msgstr ""
-
 msgid "Order Not Found"
 msgstr ""
 
 msgid "Orders"
+msgstr ""
+
+msgid "Organizational Unit"
+msgstr ""
+
+msgid "Other"
 msgstr ""
 
 msgid "Other Actions"
@@ -3455,6 +3794,9 @@ msgstr ""
 
 msgid "Our Mission"
 msgstr "Unsere Mission"
+
+msgid "Out of Sync"
+msgstr ""
 
 msgid "Overview"
 msgstr ""
@@ -3481,6 +3823,9 @@ msgid "Partial Delete Success"
 msgstr "Teilweise erfolgreich gelöscht"
 
 msgid "passphrase — Used for storing plain text passphrases"
+msgstr ""
+
+msgid "Path"
 msgstr ""
 
 msgid "Payload"
@@ -3561,7 +3906,13 @@ msgstr ""
 msgid "Ports"
 msgstr ""
 
+msgid "Positive whole number of minutes (e.g. 60 for 1 hour)."
+msgstr ""
+
 msgid "Power State"
+msgstr ""
+
+msgid "Power State: {powerState}"
 msgstr ""
 
 msgid "Pre-signed URL"
@@ -3569,6 +3920,9 @@ msgstr "Vorsignierte URL"
 
 msgid "Pre-signed URL for \"{displayName}\" was copied to clipboard."
 msgstr "Vorsignierte URL für \"{displayName}\" wurde in die Zwischenablage kopiert."
+
+msgid "Preferred"
+msgstr ""
 
 msgid "Prefix and tag filters define which objects a rule applies to. Without them, this rule will be applied to all objects in the bucket."
 msgstr ""
@@ -3588,8 +3942,14 @@ msgstr "{rowDisplayName} vorschauen"
 msgid "Preview and download aren't available for older versions yet"
 msgstr "Vorschau und Download sind für ältere Versionen noch nicht verfügbar"
 
-msgid "Preview and Edit metadata"
-msgstr "Vorschau und Metadaten bearbeiten"
+msgid "Preview Container Metadata"
+msgstr ""
+
+msgid "Preview Metadata"
+msgstr ""
+
+msgid "Preview Object Metadata"
+msgstr ""
 
 msgid "Private"
 msgstr "Privat"
@@ -3681,10 +4041,16 @@ msgstr "Protokoll"
 msgid "Protocol name (e.g. tcp, udp, icmp, gre) or IP protocol number 0-255."
 msgstr ""
 
+msgid "Provider Location"
+msgstr ""
+
 msgid "Public"
 msgstr "Öffentlich"
 
 msgid "public — Used for storing the public key of an asymmetric keypair"
+msgstr ""
+
+msgid "Public Access URL"
 msgstr ""
 
 msgid "Public Flavor"
@@ -3731,6 +4097,9 @@ msgstr "Lese-ACLs"
 
 msgid "Read ACLs — Preview"
 msgstr "Lese-ACLs — Vorschau"
+
+msgid "Redirecting to Sign-in…"
+msgstr ""
 
 msgid "Reference"
 msgstr ""
@@ -3786,8 +4155,17 @@ msgstr "RBAC-Richtlinie entfernen"
 msgid "Removing..."
 msgstr "Wird entfernt..."
 
-msgid "Reserved keys: web-index, web-listings, quota-count, quota-bytes"
-msgstr "Reservierte Schlüssel: web-index, web-listings, quota-count, quota-bytes"
+msgid "Replica State"
+msgstr ""
+
+msgid "Replicas"
+msgstr ""
+
+msgid "Replication Type"
+msgstr ""
+
+msgid "Resource Not Accessible"
+msgstr ""
 
 msgid "Resource Not Found"
 msgstr ""
@@ -3805,6 +4183,9 @@ msgid "Reveal"
 msgstr ""
 
 msgid "Reveal Payload"
+msgstr ""
+
+msgid "Revert to Snapshot Support"
 msgstr ""
 
 msgid "Root"
@@ -3906,6 +4287,12 @@ msgstr ""
 msgid "Saving..."
 msgstr "Wird gespeichert..."
 
+msgid "Schedule automatic deletion of this object by setting an expiry date and time."
+msgstr ""
+
+msgid "Schedule Deletion"
+msgstr ""
+
 msgid "Scope"
 msgstr ""
 
@@ -3918,19 +4305,7 @@ msgstr ""
 msgid "Search by name or ID"
 msgstr ""
 
-msgid "Search by name or ID..."
-msgstr ""
-
-msgid "Search containers..."
-msgstr "Container suchen..."
-
 msgid "Search CORS rules..."
-msgstr ""
-
-msgid "Search flavors..."
-msgstr "Flavors suchen..."
-
-msgid "Search instances..."
 msgstr ""
 
 msgid "Search lifecycle rules..."
@@ -3938,12 +4313,6 @@ msgstr ""
 
 msgid "Search objects..."
 msgstr "Objekte suchen..."
-
-msgid "Search ports..."
-msgstr ""
-
-msgid "Search routers..."
-msgstr ""
 
 msgid "Search..."
 msgstr "Suchen..."
@@ -3973,9 +4342,6 @@ msgid "Secret Created"
 msgstr ""
 
 msgid "Secret Deleted"
-msgstr ""
-
-msgid "Secret Details"
 msgstr ""
 
 msgid "Secret Not Found"
@@ -4032,6 +4398,15 @@ msgstr ""
 msgid "Security Groups"
 msgstr "Security Groups"
 
+msgid "Security Service"
+msgstr ""
+
+msgid "Security Service Not Found"
+msgstr ""
+
+msgid "Security Services"
+msgstr ""
+
 msgid "Segment Count"
 msgstr ""
 
@@ -4086,10 +4461,10 @@ msgstr "Externes Netzwerk auswählen"
 msgid "Select at least one lifecycle action"
 msgstr ""
 
-msgid "Select destination folder"
-msgstr "Zielordner auswählen"
-
 msgid "Select destination folder within target bucket"
+msgstr ""
+
+msgid "Select destination folder within target container"
 msgstr ""
 
 msgid "Select disk format first"
@@ -4109,6 +4484,12 @@ msgstr ""
 
 msgid "Serve objects as index when file name is:"
 msgstr "Objekte als Index bereitstellen, wenn Dateiname ist:"
+
+msgid "Serve objects in container <0>{containerName}</0> as a static website."
+msgstr ""
+
+msgid "Server"
+msgstr ""
 
 msgid "Server error occurred while adding tenant access. Please try again later."
 msgstr "Ein Serverfehler ist aufgetreten, während der Projektzugriff hinzugefügt wurde. Bitte versuchen Sie es später noch einmal."
@@ -4137,6 +4518,9 @@ msgstr "Serverfehler beim Abrufen der Flavor-Details. Bitte versuchen Sie es sp�
 msgid "Server error occurred while removing tenant access. Please try again later."
 msgstr "Ein Serverfehler ist aufgetreten, während der Projektzugriff entfernt wurde. Bitte versuchen Sie es später noch einmal."
 
+msgid "Server ID"
+msgstr ""
+
 msgid "Server is experiencing issues. Please try again later."
 msgstr "Der Server hat Probleme. Bitte versuchen Sie es später erneut."
 
@@ -4161,6 +4545,9 @@ msgstr "Services"
 msgid "Session Changed"
 msgstr ""
 
+msgid "Session Expired"
+msgstr ""
+
 msgid "Session expires in"
 msgstr "Sitzung läuft ab in"
 
@@ -4173,8 +4560,32 @@ msgstr ""
 msgid "Set to \"Shared\""
 msgstr "Auf \"Geteilt\" setzen"
 
+msgid "Share detail sections"
+msgstr ""
+
+msgid "Share Details"
+msgstr ""
+
 msgid "Share Group"
 msgstr "Teilen"
+
+msgid "Share Network"
+msgstr ""
+
+msgid "Share network detail sections"
+msgstr ""
+
+msgid "Share Network Not Found"
+msgstr ""
+
+msgid "Share Network Subnet"
+msgstr ""
+
+msgid "Share Networks"
+msgstr ""
+
+msgid "Share Not Found"
+msgstr ""
 
 msgid "Share Object URL"
 msgstr ""
@@ -4182,8 +4593,17 @@ msgstr ""
 msgid "Share Security Group"
 msgstr "Sicherheitsgruppe teilen"
 
+msgid "Share Snapshot"
+msgstr ""
+
+msgid "Share Snapshot Not Found"
+msgstr ""
+
 msgid "Share this security group with another project. The target project will be able to view and use this security group, but will not be able to modify or delete it."
 msgstr "Teilen Sie diese Sicherheitsgruppe mit einem anderen Projekt. Das Zielprojekt kann diese Sicherheitsgruppe ansehen und verwenden, aber nicht ändern oder löschen."
+
+msgid "Share Type"
+msgstr ""
 
 msgid "Share URL:"
 msgstr "URL teilen:"
@@ -4194,8 +4614,17 @@ msgstr "Geteilt"
 msgid "Shared by Project"
 msgstr "Vom Projekt geteilt"
 
+msgid "Shared File System"
+msgstr ""
+
+msgid "Shared file system resources"
+msgstr ""
+
 msgid "Shared:"
 msgstr "Geteilt:"
+
+msgid "Shares"
+msgstr ""
 
 msgid "Sharing Security Group..."
 msgstr ""
@@ -4212,8 +4641,74 @@ msgstr ""
 msgid "Show more info about secret types"
 msgstr ""
 
+msgid "Showing {displayCount} images"
+msgstr ""
+
 msgid "Showing {filteredCount} of {totalCount} {itemName}"
 msgstr "Zeige {filteredCount} von {totalCount} {itemName}"
+
+msgid "Showing {flavorCount} flavors"
+msgstr ""
+
+msgid "Showing {floatingIpCount} floating IPs"
+msgstr ""
+
+msgid "Showing {keypairCount} SSH key pairs"
+msgstr ""
+
+msgid "Showing {matchingCount} instances"
+msgstr ""
+
+msgid "Showing {matchingCount} networks"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} instances"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} networks"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} ports"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} security services"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} share networks"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} shares"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} snapshots"
+msgstr ""
+
+msgid "Showing {matchingCount} of {totalCount} volumes"
+msgstr ""
+
+msgid "Showing {matchingCount} ports"
+msgstr ""
+
+msgid "Showing {matchingCount} security services"
+msgstr ""
+
+msgid "Showing {matchingCount} share networks"
+msgstr ""
+
+msgid "Showing {matchingCount} shares"
+msgstr ""
+
+msgid "Showing {matchingCount} snapshots"
+msgstr ""
+
+msgid "Showing {matchingCount} volumes"
+msgstr ""
+
+msgid "Showing {routerCount} routers"
+msgstr ""
+
+msgid "Showing {securityGroupCount} security groups"
+msgstr ""
 
 msgid "Showing {totalCount} containers"
 msgstr ""
@@ -4248,6 +4743,9 @@ msgstr ""
 msgid "Size"
 msgstr "Größe"
 
+msgid "Size (GiB)"
+msgstr ""
+
 msgid "Size:"
 msgstr ""
 
@@ -4255,6 +4753,21 @@ msgid "Size: {policySize} / {MAX_POLICY_SIZE} bytes"
 msgstr ""
 
 msgid "Snapshot"
+msgstr ""
+
+msgid "Snapshot Details"
+msgstr ""
+
+msgid "Snapshot Pagination"
+msgstr ""
+
+msgid "Snapshot Support"
+msgstr ""
+
+msgid "Snapshots"
+msgstr ""
+
+msgid "Snapshots of this volume"
 msgstr ""
 
 msgid "SNAT"
@@ -4269,14 +4782,32 @@ msgstr ""
 msgid "Something went wrong:"
 msgstr "Etwas ist schiefgelaufen."
 
-msgid "Sort by"
+msgid "Sort By"
 msgstr "Sortieren nach"
 
 msgid "Source"
 msgstr ""
 
+msgid "Source Share"
+msgstr ""
+
+msgid "Source snapshot"
+msgstr ""
+
+msgid "Source Snapshot"
+msgstr ""
+
+msgid "Source volume"
+msgstr ""
+
 msgid "Specific referrer: {host}"
 msgstr "Spezifischer Referrer: {host}"
+
+msgid "SSH Key Pair Not Found"
+msgstr ""
+
+msgid "SSH Key Pairs"
+msgstr ""
 
 msgid "Start typing to search for a bucket"
 msgstr ""
@@ -4293,8 +4824,11 @@ msgstr ""
 msgid "Static large object support"
 msgstr "Unterstützung für statische große Objekte"
 
-msgid "Static website serving"
-msgstr "Statisches Website-Serving"
+msgid "Static website settings for container \"{containerName}\" were successfully updated."
+msgstr ""
+
+msgid "Static Website Updated"
+msgstr ""
 
 msgid "Status"
 msgstr "Status"
@@ -4317,11 +4851,11 @@ msgstr "Alte Objekt-Versionen speichern"
 msgid "Store old object versions in container:"
 msgstr "Alte Objekt-Versionen in Container speichern:"
 
-msgid "Stored as x-amz-meta-* headers. Keys are case-insensitive."
+msgid "Store previous versions of objects in container <0>{containerName}</0> when they are overwritten or deleted."
 msgstr ""
 
-msgid "Stored as X-Object-Meta-* headers. Keys are case-insensitive."
-msgstr "Gespeichert als X-Object-Meta-*-Header. Schlüssel sind nicht zwischen Groß- und Kleinschreibung unterscheidend."
+msgid "Stored as x-amz-meta-* headers. Keys are case-insensitive."
+msgstr ""
 
 msgid "Sub Status"
 msgstr ""
@@ -4332,7 +4866,10 @@ msgstr "Subnet"
 msgid "Subnet Count"
 msgstr ""
 
-msgid "Subnet ID:"
+msgid "Subnet ID"
+msgstr ""
+
+msgid "Subnet Not Found"
 msgstr ""
 
 msgid "Subnets"
@@ -4434,20 +4971,11 @@ msgstr "Der Compute-Dienst ist für dieses Projekt derzeit nicht verfügbar. Bit
 msgid "The container \"{containerName}\" will be permanently deleted. This action cannot be undone."
 msgstr ""
 
-msgid "The container cannot be deleted as it contains objects. Empty the container first."
-msgstr "Der Container kann nicht gelöscht werden, da er Objekte enthält. Leeren Sie den Container zuerst."
-
-msgid "The container could not be created. Try again or choose a different name."
-msgstr ""
-
 msgid "The container metadata reports objects but none were listed. This may be a temporary synchronization delay — please wait a moment and try again."
 msgstr "Die Container-Metadaten melden Objekte, aber keine wurden aufgelistet. Dies kann eine vorübergehende Synchronisierungsverzögerung sein — bitte warten Sie einen Moment und versuchen Sie es erneut."
 
 msgid "The container was successfully created."
 msgstr ""
-
-msgid "The container will be deleted. This action is permanent and cannot be undone."
-msgstr "Der Container wird gelöscht. Diese Aktion ist dauerhaft und kann nicht rückgängig gemacht werden."
 
 msgid "The container's settings could not be applied."
 msgstr ""
@@ -4456,6 +4984,9 @@ msgid "The CORS configuration has changed. Please refresh and try again."
 msgstr ""
 
 msgid "The encoding used for the payload. Currently only base64 is supported."
+msgstr ""
+
+msgid "The export locations could not be loaded."
 msgstr ""
 
 msgid "The extra spec could not be found. It may have already been deleted."
@@ -4524,11 +5055,8 @@ msgstr ""
 msgid "The network could not be loaded. Try again."
 msgstr ""
 
-msgid "The object will be copied to this path. Navigate folders above to change the destination."
-msgstr "Das Objekt wird zu diesem Pfad kopiert. Navigieren Sie oben durch die Ordner, um das Ziel zu ändern."
-
-msgid "The object will be moved to this path. Navigate folders above to change the destination."
-msgstr "Das Objekt wird zu diesem Pfad verschoben. Navigieren Sie oben durch die Ordner, um das Ziel zu ändern."
+msgid "The object will be permanently deleted. This action cannot be undone."
+msgstr ""
 
 msgid "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 msgstr ""
@@ -4552,6 +5080,9 @@ msgid "The port could not be loaded. Try again."
 msgstr ""
 
 msgid "The project you are looking for doesn't exist or you don't have access to it."
+msgstr ""
+
+msgid "The replicas could not be loaded."
 msgstr ""
 
 msgid "The requested flavor could not be found. It may have been deleted or you may not have access to it."
@@ -4581,6 +5112,12 @@ msgstr ""
 msgid "The security group \"{securityGroupName}\" will be permanently deleted. This action cannot be undone."
 msgstr "Die Sicherheitsgruppe \"{securityGroupName}\" wird dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
 
+msgid "The security service could not be loaded. Try again."
+msgstr ""
+
+msgid "The security services could not be loaded."
+msgstr ""
+
 msgid "The selected images will be permanently deleted. This action cannot be undone."
 msgstr ""
 
@@ -4599,11 +5136,29 @@ msgstr ""
 msgid "The session has expired. Sign in again to continue."
 msgstr ""
 
+msgid "The share could not be loaded. Try again."
+msgstr ""
+
+msgid "The share network could not be loaded. Try again."
+msgstr ""
+
+msgid "The share networks could not be loaded."
+msgstr ""
+
+msgid "The share snapshot could not be loaded. Try again."
+msgstr ""
+
+msgid "The snapshots could not be loaded."
+msgstr ""
+
 msgid "The specified project does not exist or you don't have permission to share with it."
 msgstr "Das angegebene Projekt existiert nicht oder Sie haben keine Berechtigung, es zu teilen."
 
 msgid "The specified user has access. A token for the user (scoped to any project) must be included in the request."
 msgstr "Der angegebene Benutzer hat Zugriff. Ein Token für den Benutzer (auf ein beliebiges Projekt bezogen) muss in der Anfrage enthalten sein."
+
+msgid "The SSH key pair \"{keypairName}\" could not be found. It may have been deleted."
+msgstr ""
 
 msgid "The storage backend rejected the request signed with your access key. Check your keys in Manage Credentials, or contact your administrator if the problem persists."
 msgstr ""
@@ -4671,6 +5226,9 @@ msgstr ""
 msgid "There are no RBAC Policy items to display for this Security Group."
 msgstr "Für diese Security Group sind keine RBAC-Richtlinien zum Anzeigen vorhanden."
 
+msgid "There are no resources to display."
+msgstr ""
+
 msgid "There are no routers in this project."
 msgstr ""
 
@@ -4682,6 +5240,9 @@ msgstr ""
 
 msgid "There are no security groups in this project."
 msgstr "In diesem Projekt sind keine Sicherheitsgruppen vorhanden."
+
+msgid "There are no SSH key pairs available for this project. SSH key pairs allow you to securely access instances using SSH."
+msgstr ""
 
 msgid "These images are already active or you do not have permission to activate them."
 msgstr ""
@@ -4712,9 +5273,6 @@ msgstr "Diese Aktion kann nicht rückgängig gemacht werden. Das Zielprojekt ver
 
 msgid "This action is irreversible. Deleting a bucket permanently removes it and cannot be undone. The bucket must be empty before deletion."
 msgstr ""
-
-msgid "This action is permanent. All objects in the container will be deleted and this cannot be undone."
-msgstr "Diese Aktion ist dauerhaft. Alle Objekte im Container werden gelöscht und dies kann nicht rückgängig gemacht werden."
 
 msgid "This action is permanent. The address will be removed from your project and returned to the public pool. This action cannot be undone."
 msgstr "Diese Aktion ist dauerhaft. Die Adresse wird aus Ihrem Projekt entfernt und dem öffentlichen Pool zurückgegeben. Dies kann nicht rückgängig gemacht werden."
@@ -4872,6 +5430,36 @@ msgstr ""
 msgid "This security group is already shared with the specified project."
 msgstr "Diese Sicherheitsgruppe ist bereits mit dem angegebenen Projekt geteilt."
 
+msgid "This security service does not exist or is not accessible in this project."
+msgstr ""
+
+msgid "This share does not exist or is not accessible in this project."
+msgstr ""
+
+msgid "This share has no export locations."
+msgstr ""
+
+msgid "This share has no replicas."
+msgstr ""
+
+msgid "This share has no snapshots."
+msgstr ""
+
+msgid "This share network does not exist or is not accessible in this project."
+msgstr ""
+
+msgid "This share network has no security services."
+msgstr ""
+
+msgid "This share network has no subnets."
+msgstr ""
+
+msgid "This share snapshot does not exist or is not accessible in this project."
+msgstr ""
+
+msgid "This subnet does not exist in this share network."
+msgstr ""
+
 msgid "This tenant already has access to the flavor."
 msgstr "Dieses Projekt hat bereits Zugriff auf den Flavor."
 
@@ -4912,6 +5500,9 @@ msgid "Try adjusting your filter criteria or check the Suggested Images tab."
 msgstr ""
 
 msgid "Try adjusting your filter criteria or create a new image."
+msgstr ""
+
+msgid "Try again"
 msgstr ""
 
 msgid "Try Again"
@@ -4992,6 +5583,9 @@ msgstr ""
 msgid "UP"
 msgstr ""
 
+msgid "Up to {maxContainerNameLength} characters. Slashes are not allowed."
+msgstr ""
+
 msgid "Update"
 msgstr ""
 
@@ -5052,17 +5646,20 @@ msgstr "Wird hochgeladen... {progressPct}%"
 msgid "URL Copied"
 msgstr "URL kopiert"
 
-msgid "URL for public access"
-msgstr "URL für öffentlichen Zugriff"
-
 msgid "Used"
 msgstr "Belegt"
+
+msgid "User"
+msgstr ""
 
 msgid "User {userId} (any project)"
 msgstr "Benutzer {userId} (beliebiges Projekt)"
 
 msgid "User {userId} from project {projectId}"
 msgstr "Benutzer {userId} aus Projekt {projectId}"
+
+msgid "User ID"
+msgstr ""
 
 msgid "Valid bit length is required."
 msgstr ""
@@ -5124,16 +5721,25 @@ msgstr "Versionierte Schreibvorgänge"
 msgid "Versioning Enabled"
 msgstr ""
 
+msgid "Versioning for container \"{containerName}\" was successfully updated."
+msgstr ""
+
 msgid "Versioning is enabled"
 msgstr "Versionierung ist aktiviert"
 
 msgid "Versioning Suspended"
 msgstr ""
 
+msgid "Versioning Updated"
+msgstr ""
+
 msgid "Versioning was successfully enabled for bucket \"{bucketName}\"."
 msgstr ""
 
 msgid "Versioning was successfully suspended for bucket \"{bucketName}\"."
+msgstr ""
+
+msgid "Versions container"
 msgstr ""
 
 msgid "Versions Deleted"
@@ -5148,12 +5754,6 @@ msgstr ""
 msgid "Versions to delete:"
 msgstr ""
 
-msgid "View details"
-msgstr ""
-
-msgid "View Details"
-msgstr ""
-
 msgid "View Versions"
 msgstr ""
 
@@ -5161,6 +5761,21 @@ msgid "Visibility"
 msgstr "Sichtbarkeit"
 
 msgid "VM State"
+msgstr ""
+
+msgid "Volume Details"
+msgstr ""
+
+msgid "Volume Pagination"
+msgstr ""
+
+msgid "Volume type"
+msgstr ""
+
+msgid "Volumes"
+msgstr ""
+
+msgid "Volumes & Snapshots"
 msgstr ""
 
 msgid "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."
@@ -5173,6 +5788,9 @@ msgid "What happens when suspended:"
 msgstr ""
 
 msgid "When checked, all tenants can use this flavor. Otherwise, grant access explicitly."
+msgstr ""
+
+msgid "When set, the object is automatically deleted at this date and time. Clear the field to remove an existing expiry."
 msgstr ""
 
 msgid "Whether the rule applies to IPv4 or IPv6 traffic."
@@ -5259,6 +5877,39 @@ msgstr ""
 msgid "You do not have the required permissions to view routers in this project."
 msgstr ""
 
+msgid "You do not have the required permissions to view security services in this project."
+msgstr ""
+
+msgid "You do not have the required permissions to view share networks in this project."
+msgstr ""
+
+msgid "You do not have the required permissions to view shares in this project."
+msgstr ""
+
+msgid "You do not have the required permissions to view the export locations of this share."
+msgstr ""
+
+msgid "You do not have the required permissions to view the replicas of this share."
+msgstr ""
+
+msgid "You do not have the required permissions to view the security services of this share network."
+msgstr ""
+
+msgid "You do not have the required permissions to view the snapshots of this share."
+msgstr ""
+
+msgid "You do not have the required permissions to view this security service."
+msgstr ""
+
+msgid "You do not have the required permissions to view this share network."
+msgstr ""
+
+msgid "You do not have the required permissions to view this share snapshot."
+msgstr ""
+
+msgid "You do not have the required permissions to view this share."
+msgstr ""
+
 msgid "You don't have permission to access flavor access information for this flavor."
 msgstr "Sie haben keine Berechtigung, auf die Zugriffsinformationen für diesen Flavor zuzugreifen."
 
@@ -5298,6 +5949,9 @@ msgstr "Sie haben keine Berechtigung, Projektzugriffe von diesem Flavor zu entfe
 msgid "You don't have permission to share this security group."
 msgstr "Sie haben keine Berechtigung, diese Sicherheitsgruppe zu teilen."
 
+msgid "You don't have permission to view block storage in this project."
+msgstr ""
+
 msgid "You don't have permission to view extra specs for this flavor."
 msgstr "Sie haben keine Berechtigung, Metadata für diesen Flavor anzusehen."
 
@@ -5307,8 +5961,29 @@ msgstr ""
 msgid "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 msgstr ""
 
+msgid "You don't have permission to view security services in this project."
+msgstr ""
+
+msgid "You don't have permission to view share networks in this project."
+msgstr ""
+
+msgid "You don't have permission to view shared file systems in this project."
+msgstr ""
+
+msgid "You don't have permission to view shares in this project."
+msgstr ""
+
+msgid "You don't have permission to view snapshots in this project."
+msgstr ""
+
+msgid "You don't have permission to view SSH key pairs in this project. Contact your administrator to grant you the necessary permissions."
+msgstr ""
+
 msgid "You don't have permission to view this flavor's details."
 msgstr "Sie haben keine Berechtigung, die Details dieses Flavors anzuzeigen."
+
+msgid "You don't have permission to view volumes in this project."
+msgstr ""
 
 msgid "Your action is required"
 msgstr "Ihre Aktion ist erforderlich"
@@ -5321,6 +5996,3 @@ msgstr "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an."
 
 msgid "Your session was changed or ended in another browser tab. This can happen if you logged out or switched to a different account or domain elsewhere. Log in again to continue."
 msgstr ""
-
-msgid "YYYY-MM-DD HH:mm:ss"
-msgstr "YYYY-MM-DD HH:mm:ss"

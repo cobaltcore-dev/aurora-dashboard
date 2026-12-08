@@ -9,6 +9,10 @@ import { TRPCClientError } from "@trpc/client"
 import { useLingui, Trans } from "@lingui/react/macro"
 import { BreadcrumbExtensionProvider } from "@/client/context/BreadcrumbExtensionContext"
 import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
+import { useVolumePermissions } from "@/client/hooks/useVolumePermissions"
+import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
+import { findCinderService } from "@/types/volume"
+import { hasManilaService } from "@/types/sharedFileSystem"
 
 // Type for scope error that we catch and handle gracefully
 type ScopeError = {
@@ -101,6 +105,16 @@ function RouteComponent() {
   const loaderData = useLoaderData({ from: Route.id })
   const navigate = Route.useNavigate()
   const { enabledServices, deniedServices, serviceExtensions } = useRouteContext({ strict: false })
+  const volumePermissions = useVolumePermissions(
+    loaderData.projectId,
+    !loaderData.scopeError && Boolean(findCinderService(loaderData.availableServices ?? []))
+  )
+  const canListBlockStorage = volumePermissions.canListVolumes || volumePermissions.canListSnapshots
+  const sharedFileSystemPermissions = useSharedFileSystemPermissions(
+    loaderData.projectId,
+    !loaderData.scopeError && hasManilaService(loaderData.availableServices ?? [])
+  )
+  const canListSharedFileSystem = sharedFileSystemPermissions.canListAny
 
   const projectName = loaderData.crumbProject?.name || loaderData.projectId
   const projectLabel = loaderData.crumbDomain?.name ? `${loaderData.crumbDomain.name}/${projectName}` : projectName
@@ -175,8 +189,25 @@ function RouteComponent() {
   const { availableServices, projectId, crumbProject, crumbDomain } = loaderData
 
   const sections = useMemo(
-    () => buildNavSections(projectId, availableServices!, enabledServices, serviceExtensions, deniedServices),
-    [projectId, availableServices, enabledServices, serviceExtensions, deniedServices]
+    () =>
+      buildNavSections(
+        projectId,
+        availableServices!,
+        enabledServices,
+        serviceExtensions,
+        deniedServices,
+        canListBlockStorage,
+        canListSharedFileSystem
+      ),
+    [
+      projectId,
+      availableServices,
+      enabledServices,
+      serviceExtensions,
+      deniedServices,
+      canListBlockStorage,
+      canListSharedFileSystem,
+    ]
   )
 
   return (

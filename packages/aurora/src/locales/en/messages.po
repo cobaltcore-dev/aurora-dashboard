@@ -16,9 +16,6 @@ msgstr ""
 msgid "-- None --"
 msgstr "-- None --"
 
-msgid "—"
-msgstr "—"
-
 #. placeholder {0}: hiddenUnownedCount + hiddenProtectedCount
 msgid "… and {0} more"
 msgstr "… and {0} more"
@@ -185,12 +182,6 @@ msgstr "{errorCount} item(s) could not be deleted"
 
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
-
-msgid "{matchingCount} networks"
-msgstr "{matchingCount} networks"
-
-msgid "{matchingCount} of {totalCount} networks"
-msgstr "{matchingCount} of {totalCount} networks"
 
 msgid "{name} (this group)"
 msgstr "{name} (this group)"
@@ -360,9 +351,6 @@ msgstr "Accepted Images"
 msgid "Access Added"
 msgstr "Access Added"
 
-msgid "Access Control for Container:"
-msgstr "Access Control for Container:"
-
 msgid "Access Control Updated"
 msgstr "Access Control Updated"
 
@@ -450,6 +438,9 @@ msgstr "Action"
 msgid "Actions"
 msgstr "Actions"
 
+msgid "Actions for {name}"
+msgstr "Actions for {name}"
+
 msgid "Activate"
 msgstr "Activate"
 
@@ -473,6 +464,9 @@ msgstr "Activating Images..."
 
 msgid "Activating this image will allow it to be used to launch new instances again."
 msgstr "Activating this image will allow it to be used to launch new instances again."
+
+msgid "Active"
+msgstr "Active"
 
 msgid "Add"
 msgstr "Add"
@@ -542,6 +536,9 @@ msgstr "All containers"
 
 msgid "All Images"
 msgstr "All Images"
+
+msgid "All objects in <0>{containerName}</0> will be permanently deleted and this cannot be undone."
+msgstr "All objects in <0>{containerName}</0> will be permanently deleted and this cannot be undone."
 
 msgid "All objects in the selected containers will be permanently deleted. This cannot be undone."
 msgstr "All objects in the selected containers will be permanently deleted. This cannot be undone."
@@ -651,11 +648,23 @@ msgstr "Attach"
 msgid "Attach Floating IP {floating_ip_address} to the Port"
 msgstr "Attach Floating IP {floating_ip_address} to the Port"
 
+msgid "Attached at"
+msgstr "Attached at"
+
 msgid "Attached Device"
 msgstr "Attached Device"
 
+msgid "Attached To"
+msgstr "Attached To"
+
 msgid "Attaching Floating IP..."
 msgstr "Attaching Floating IP..."
+
+msgid "Attachment ID"
+msgstr "Attachment ID"
+
+msgid "Attachments"
+msgstr "Attachments"
 
 msgid "Aurora Dashboard is more than just a tool—it's your partner in navigating the cloud. Whether you're a small startup or a global enterprise, Aurora provides the flexibility, power, and simplicity you need to achieve your goals."
 msgstr "Aurora Dashboard is more than just a tool—it's your partner in navigating the cloud. Whether you're a small startup or a global enterprise, Aurora provides the flexibility, power, and simplicity you need to achieve your goals."
@@ -696,9 +705,6 @@ msgstr "Back to Floating IPs"
 msgid "Back to Images"
 msgstr "Back to Images"
 
-msgid "Back to Instances"
-msgstr "Back to Instances"
-
 msgid "Back to Key Manager"
 msgstr "Back to Key Manager"
 
@@ -714,8 +720,17 @@ msgstr "Back to Routers"
 msgid "Back to Security Groups"
 msgstr "Back to Security Groups"
 
-msgid "Basic Info"
-msgstr "Basic Info"
+msgid "Back to Security Services"
+msgstr "Back to Security Services"
+
+msgid "Back to Share Networks"
+msgstr "Back to Share Networks"
+
+msgid "Back to Shares"
+msgstr "Back to Shares"
+
+msgid "Back to SSH Key Pairs"
+msgstr "Back to SSH Key Pairs"
 
 msgid "Bit Length"
 msgstr "Bit Length"
@@ -723,11 +738,17 @@ msgstr "Bit Length"
 msgid "Bit length must be a positive integer"
 msgstr "Bit length must be a positive integer"
 
+msgid "Block storage resources"
+msgstr "Block storage resources"
+
 msgid "Boot RAM"
 msgstr "Boot RAM"
 
 msgid "Boot size"
 msgstr "Boot size"
+
+msgid "Bootable"
+msgstr "Bootable"
 
 msgid "Booted from volume"
 msgstr "Booted from volume"
@@ -855,8 +876,8 @@ msgstr "certificate — Used for storing cryptographic certificates such as X.50
 msgid "Certificate is required for certificate containers"
 msgstr "Certificate is required for certificate containers"
 
-msgid "Change the name, destination container, or folder to move this object."
-msgstr "Change the name, destination container, or folder to move this object."
+msgid "Change your search or filters to see more results."
+msgstr "Change your search or filters to see more results."
 
 msgid "Changes take effect immediately after saving."
 msgstr "Changes take effect immediately after saving."
@@ -906,6 +927,12 @@ msgstr "Compute & State"
 msgid "Configuration Unavailable"
 msgstr "Configuration Unavailable"
 
+msgid "Configure Static Website"
+msgstr "Configure Static Website"
+
+msgid "Configure Versioning"
+msgstr "Configure Versioning"
+
 msgid "Confirm deletion of {displayName}. All objects inside this folder will be marked as deleted but can be restored from version history."
 msgstr "Confirm deletion of {displayName}. All objects inside this folder will be marked as deleted but can be restored from version history."
 
@@ -954,6 +981,12 @@ msgstr "Container \"{name}\" was successfully created."
 msgid "Container \"{name}\" was successfully deleted."
 msgstr "Container \"{name}\" was successfully deleted."
 
+msgid "Container <0>{containerName}</0> cannot be deleted as it contains objects. Empty the container first."
+msgstr "Container <0>{containerName}</0> cannot be deleted as it contains objects. Empty the container first."
+
+msgid "Container <0>{containerName}</0> will be deleted. This action is permanent and cannot be undone."
+msgstr "Container <0>{containerName}</0> will be deleted. This action is permanent and cannot be undone."
+
 msgid "Container actions"
 msgstr "Container actions"
 
@@ -965,9 +998,6 @@ msgstr "Container Created with Warnings"
 
 msgid "Container Deleted"
 msgstr "Container Deleted"
-
-msgid "Container Details"
-msgstr "Container Details"
 
 msgid "Container Emptied"
 msgstr "Container Emptied"
@@ -1008,8 +1038,8 @@ msgstr "Container syncing"
 msgid "Container Updated"
 msgstr "Container Updated"
 
-msgid "Container:"
-msgstr "Container:"
+msgid "Container: <0>{containerName}</0>"
+msgstr "Container: <0>{containerName}</0>"
 
 msgid "Containers"
 msgstr "Containers"
@@ -1047,11 +1077,11 @@ msgstr "Copy Object"
 msgid "Copy object:"
 msgstr "Copy object:"
 
-msgid "Copy Object:"
-msgstr "Copy Object:"
-
 msgid "Copy URL"
 msgstr "Copy URL"
+
+msgid "Copying <0>{displayName}</0> — a new copy will be created at the selected destination. The original remains in place."
+msgstr "Copying <0>{displayName}</0> — a new copy will be created at the selected destination. The original remains in place."
 
 msgid "Copying Object..."
 msgstr "Copying Object..."
@@ -1088,6 +1118,9 @@ msgstr "Could not copy \"{objectName}\": {errorMessage}"
 
 msgid "Could not create bucket \"{bucketName}\": {errorMessage}"
 msgstr "Could not create bucket \"{bucketName}\": {errorMessage}"
+
+msgid "Could not create container \"{containerName}\": {errorMessage}"
+msgstr "Could not create container \"{containerName}\": {errorMessage}"
 
 msgid "Could not create folder \"{folderName}\": {errorMessage}"
 msgstr "Could not create folder \"{folderName}\": {errorMessage}"
@@ -1152,6 +1185,9 @@ msgstr "Could not empty container \"{containerName}\": {errorMessage}"
 msgid "Could not enable versioning for bucket \"{bucketName}\": {errorMessage}"
 msgstr "Could not enable versioning for bucket \"{bucketName}\": {errorMessage}"
 
+msgid "Could not generate temporary URL for \"{objectName}\": {errorMessage}"
+msgstr "Could not generate temporary URL for \"{objectName}\": {errorMessage}"
+
 msgid "Could Not Load Access Keys"
 msgstr "Could Not Load Access Keys"
 
@@ -1197,6 +1233,15 @@ msgstr "Could not update ACLs for container \"{containerName}\": {errorMessage}"
 msgid "Could not update container \"{containerName}\": {errorMessage}"
 msgstr "Could not update container \"{containerName}\": {errorMessage}"
 
+msgid "Could not update deletion schedule for \"{objectName}\": {errorMessage}"
+msgstr "Could not update deletion schedule for \"{objectName}\": {errorMessage}"
+
+msgid "Could not update static website settings for container \"{containerName}\": {errorMessage}"
+msgstr "Could not update static website settings for container \"{containerName}\": {errorMessage}"
+
+msgid "Could not update versioning for container \"{containerName}\": {errorMessage}"
+msgstr "Could not update versioning for container \"{containerName}\": {errorMessage}"
+
 msgid "Could not upload \"{objectName}\": {errorMessage}"
 msgstr "Could not upload \"{objectName}\": {errorMessage}"
 
@@ -1236,9 +1281,6 @@ msgstr "Create Flavor"
 msgid "Create Folder"
 msgstr "Create Folder"
 
-msgid "Create folder below:"
-msgstr "Create folder below:"
-
 msgid "Create Image"
 msgstr "Create Image"
 
@@ -1266,14 +1308,23 @@ msgstr "Create Secret"
 msgid "Create Security Group"
 msgstr "Create Security Group"
 
+msgid "Create Share From Snapshot Support"
+msgstr "Create Share From Snapshot Support"
+
 msgid "Created"
 msgstr "Created"
 
 msgid "Created At"
 msgstr "Created At"
 
+msgid "Creating Container..."
+msgstr "Creating Container..."
+
 msgid "Creating Flavor..."
 msgstr "Creating Flavor..."
+
+msgid "Creating Folder..."
+msgstr "Creating Folder..."
 
 msgid "Creating Image..."
 msgstr "Creating Image..."
@@ -1298,6 +1349,12 @@ msgstr "Custom"
 
 msgid "Custom duration (minutes)"
 msgstr "Custom duration (minutes)"
+
+msgid "Custom metadata lets you attach arbitrary key-value pairs to this container. Each entry is stored as a Swift container header (<0>X-Container-Meta-*</0>) and returned with every request. Keys are case-insensitive. The following keys are reserved and managed through dedicated form fields: <1>web-index, web-listings, quota-count, quota-bytes</1>."
+msgstr "Custom metadata lets you attach arbitrary key-value pairs to this container. Each entry is stored as a Swift container header (<0>X-Container-Meta-*</0>) and returned with every request. Keys are case-insensitive. The following keys are reserved and managed through dedicated form fields: <1>web-index, web-listings, quota-count, quota-bytes</1>."
+
+msgid "Custom metadata lets you attach arbitrary key-value pairs to this object. Each entry is stored as a Swift object header (<0>X-Object-Meta-*</0>) and returned with every request. Keys are case-insensitive."
+msgstr "Custom metadata lets you attach arbitrary key-value pairs to this object. Each entry is stored as a Swift object header (<0>X-Object-Meta-*</0>) and returned with every request. Keys are case-insensitive."
 
 msgid "Date:"
 msgstr "Date:"
@@ -1368,9 +1425,6 @@ msgstr "Delete Bucket Policy"
 msgid "Delete Container"
 msgstr "Delete Container"
 
-msgid "Delete container:"
-msgstr "Delete container:"
-
 msgid "Delete CORS Rule"
 msgstr "Delete CORS Rule"
 
@@ -1388,9 +1442,6 @@ msgstr "Delete Folder"
 
 msgid "Delete Folder \"{displayName}\""
 msgstr "Delete Folder \"{displayName}\""
-
-msgid "Delete folder:"
-msgstr "Delete folder:"
 
 msgid "Delete Group"
 msgstr "Delete Group"
@@ -1415,9 +1466,6 @@ msgstr "Delete Marker"
 
 msgid "Delete Object"
 msgstr "Delete Object"
-
-msgid "Delete object:"
-msgstr "Delete object:"
 
 msgid "Delete Objects"
 msgstr "Delete Objects"
@@ -1473,6 +1521,12 @@ msgstr "Deleting the policy will remove all access restrictions defined by it. T
 msgid "Deleting..."
 msgstr "Deleting..."
 
+msgid "Deletion schedule for \"{objectName}\" was successfully updated."
+msgstr "Deletion schedule for \"{objectName}\" was successfully updated."
+
+msgid "Deletion Scheduled"
+msgstr "Deletion Scheduled"
+
 msgid "Denied referrer: {host}"
 msgstr "Denied referrer: {host}"
 
@@ -1491,6 +1545,9 @@ msgstr "Description must be at most 255 characters."
 msgid "Description must be less than 65535 characters."
 msgstr "Description must be less than 65535 characters."
 
+msgid "Destination:"
+msgstr "Destination:"
+
 msgid "Detach"
 msgstr "Detach"
 
@@ -1502,6 +1559,9 @@ msgstr "Detaching this Floating IP will remove its association with the current 
 
 msgid "Detaching..."
 msgstr "Detaching..."
+
+msgid "Device"
+msgstr "Device"
 
 msgid "Device ID"
 msgstr "Device ID"
@@ -1542,6 +1602,9 @@ msgstr "DNS Domain"
 msgid "DNS domain is required when a DNS name is entered."
 msgstr "DNS domain is required when a DNS name is entered."
 
+msgid "DNS IP"
+msgstr "DNS IP"
+
 msgid "DNS Name"
 msgstr "DNS Name"
 
@@ -1556,6 +1619,9 @@ msgstr "DNS name must use only letters, digits, and hyphens, and must start and 
 
 msgid "DNS Nameservers"
 msgstr "DNS Nameservers"
+
+msgid "Domain"
+msgstr "Domain"
 
 msgid "Done"
 msgstr "Done"
@@ -1584,6 +1650,9 @@ msgstr "Download Object"
 msgid "Download of \"{displayName}\" was cancelled."
 msgstr "Download of \"{displayName}\" was cancelled."
 
+msgid "Download progress"
+msgstr "Download progress"
+
 msgid "Downloading larger files may take a while. You can keep browsing buckets and folders — downloads continue in the background, and this message disappears once they finish."
 msgstr "Downloading larger files may take a while. You can keep browsing buckets and folders — downloads continue in the background, and this message disappears once they finish."
 
@@ -1601,6 +1670,12 @@ msgstr "Drop your image file here"
 
 msgid "e.g. .r:*,.rlistings"
 msgstr "e.g. .r:*,.rlistings"
+
+msgid "e.g. 1000"
+msgstr "e.g. 1000"
+
+msgid "e.g. 10737418240"
+msgstr "e.g. 10737418240"
 
 msgid "e.g. 3600 (1 hour) or 604800 (7 days)"
 msgstr "e.g. 3600 (1 hour) or 604800 (7 days)"
@@ -1622,6 +1697,9 @@ msgstr "e.g. Etag, Content-Length"
 
 msgid "e.g. https://example.com or *"
 msgstr "e.g. https://example.com or *"
+
+msgid "e.g. my-container"
+msgstr "e.g. my-container"
 
 msgid "e.g. my-lifecycle-rule"
 msgstr "e.g. my-lifecycle-rule"
@@ -1665,6 +1743,15 @@ msgstr "Edit Policy"
 msgid "Edit Security Group"
 msgstr "Edit Security Group"
 
+msgid "Edit/Preview Container Metadata"
+msgstr "Edit/Preview Container Metadata"
+
+msgid "Edit/Preview Metadata"
+msgstr "Edit/Preview Metadata"
+
+msgid "Edit/Preview Object Metadata"
+msgstr "Edit/Preview Object Metadata"
+
 msgid "Edit/View Bucket Policy"
 msgstr "Edit/View Bucket Policy"
 
@@ -1691,9 +1778,6 @@ msgstr "Empty Container"
 
 msgid "Empty the bucket"
 msgstr "Empty the bucket"
-
-msgid "Empty:"
-msgstr "Empty:"
 
 msgid "Emptying Bucket {progressCurrent} of {progressTotal}, Please Wait..."
 msgstr "Emptying Bucket {progressCurrent} of {progressTotal}, Please Wait..."
@@ -1722,6 +1806,9 @@ msgstr "Enabled"
 msgid "Encode the payload according to the content encoding below."
 msgstr "Encode the payload according to the content encoding below."
 
+msgid "Encrypted"
+msgstr "Encrypted"
+
 msgid "End of the range. Leave empty for a single port."
 msgstr "End of the range. Leave empty for a single port."
 
@@ -1749,9 +1836,6 @@ msgstr "Enter a name for the new folder."
 msgid "Enter a tag and press Enter or click Add"
 msgstr "Enter a tag and press Enter or click Add"
 
-msgid "Enter a timestamp like \"YYYY-MM-DD HH:mm:ss\" to schedule automatic deletion."
-msgstr "Enter a timestamp like \"YYYY-MM-DD HH:mm:ss\" to schedule automatic deletion."
-
 msgid "Enter a URL and press Enter. Use * to allow all origins."
 msgstr "Enter a URL and press Enter. Use * to allow all origins."
 
@@ -1766,9 +1850,6 @@ msgstr "Enter an optional description for the floating IP (max 255 characters)."
 
 msgid "Enter bucket policy JSON..."
 msgstr "Enter bucket policy JSON..."
-
-msgid "Enter container name"
-msgstr "Enter container name"
 
 msgid "Enter DNS name"
 msgstr "Enter DNS name"
@@ -1800,6 +1881,12 @@ msgstr "Ephemeral Disk (GiB)"
 msgid "Ephemeral Disk must be an integer ≥ 0."
 msgstr "Ephemeral Disk must be an integer ≥ 0."
 
+msgid "Error"
+msgstr "Error"
+
+msgid "Error {code}"
+msgstr "Error {code}"
+
 msgid "Error loading component"
 msgstr "Error loading component"
 
@@ -1827,8 +1914,23 @@ msgstr "Error Loading Router"
 msgid "Error Loading Security Group"
 msgstr "Error Loading Security Group"
 
+msgid "Error Loading Security Service"
+msgstr "Error Loading Security Service"
+
+msgid "Error Loading Share"
+msgstr "Error Loading Share"
+
+msgid "Error Loading Share Network"
+msgstr "Error Loading Share Network"
+
+msgid "Error Loading Share Snapshot"
+msgstr "Error Loading Share Snapshot"
+
 msgid "Error:"
 msgstr "Error:"
+
+msgid "Error: {faultMessage}"
+msgstr "Error: {faultMessage}"
 
 msgid "ETag"
 msgstr "ETag"
@@ -1838,9 +1940,6 @@ msgstr "Ethertype"
 
 msgid "Existing versions remain accessible"
 msgstr "Existing versions remain accessible"
-
-msgid "Expected format: YYYY-MM-DD HH:mm:ss"
-msgstr "Expected format: YYYY-MM-DD HH:mm:ss"
 
 msgid "Expiration"
 msgstr "Expiration"
@@ -1857,14 +1956,17 @@ msgstr "Expire non-current versions"
 msgid "Expire objects"
 msgstr "Expire objects"
 
-msgid "Expires at (UTC)"
-msgstr "Expires at (UTC)"
+msgid "Expires at"
+msgstr "Expires at"
 
 msgid "Expires in"
 msgstr "Expires in"
 
 msgid "Expires in {selectedPresetLabel} — at {expiresAtFormatted}"
 msgstr "Expires in {selectedPresetLabel} — at {expiresAtFormatted}"
+
+msgid "Export Locations"
+msgstr "Export Locations"
 
 msgid "Expose Headers"
 msgstr "Expose Headers"
@@ -1874,6 +1976,9 @@ msgstr "External"
 
 msgid "External Fixed IPs"
 msgstr "External Fixed IPs"
+
+msgid "External Gateway"
+msgstr "External Gateway"
 
 msgid "External IPs"
 msgstr "External IPs"
@@ -1917,11 +2022,11 @@ msgstr "Failed to copy object: {errorMessage}"
 msgid "Failed to copy the pre-signed URL to the clipboard"
 msgstr "Failed to copy the pre-signed URL to the clipboard"
 
-msgid "Failed to copy the temporary URL to the clipboard"
-msgstr "Failed to copy the temporary URL to the clipboard"
-
 msgid "Failed to Create Bucket"
 msgstr "Failed to Create Bucket"
+
+msgid "Failed to Create Container"
+msgstr "Failed to Create Container"
 
 msgid "Failed to create extra specs. Please try again."
 msgstr "Failed to create extra specs. Please try again."
@@ -2034,6 +2139,9 @@ msgstr "Failed to fetch flavors from server."
 msgid "Failed to generate pre-signed URL: {generalError}"
 msgstr "Failed to generate pre-signed URL: {generalError}"
 
+msgid "Failed to Generate Temporary URL"
+msgstr "Failed to Generate Temporary URL"
+
 msgid "Failed to generate temporary URL: {generalError}"
 msgstr "Failed to generate temporary URL: {generalError}"
 
@@ -2052,14 +2160,11 @@ msgstr "Failed to Load Container ACLs"
 msgid "Failed to Load Container Information"
 msgstr "Failed to Load Container Information"
 
-msgid "Failed to Load Container Objects: {errorMessage}"
-msgstr "Failed to Load Container Objects: {errorMessage}"
+msgid "Failed to Load Container Objects"
+msgstr "Failed to Load Container Objects"
 
 msgid "Failed to Load Container Properties"
 msgstr "Failed to Load Container Properties"
-
-msgid "Failed to Load Container Properties: {errorMessage}"
-msgstr "Failed to Load Container Properties: {errorMessage}"
 
 msgid "Failed to Load Containers"
 msgstr "Failed to Load Containers"
@@ -2069,6 +2174,9 @@ msgstr "Failed to Load CORS Configuration"
 
 msgid "Failed to Load CORS Rules"
 msgstr "Failed to Load CORS Rules"
+
+msgid "Failed to Load Export Locations"
+msgstr "Failed to Load Export Locations"
 
 msgid "Failed to load extra specs. Please try again."
 msgstr "Failed to load extra specs. Please try again."
@@ -2121,11 +2229,17 @@ msgstr "Failed to Load Orders"
 msgid "Failed to load payload."
 msgstr "Failed to load payload."
 
+msgid "Failed to Load Permissions"
+msgstr "Failed to Load Permissions"
+
 msgid "Failed to Load Policy"
 msgstr "Failed to Load Policy"
 
 msgid "Failed to Load Ports"
 msgstr "Failed to Load Ports"
+
+msgid "Failed to Load Replicas"
+msgstr "Failed to Load Replicas"
 
 msgid "Failed to Load Routers"
 msgstr "Failed to Load Routers"
@@ -2139,11 +2253,41 @@ msgstr "Failed to Load Secrets"
 msgid "Failed to Load Security Groups"
 msgstr "Failed to Load Security Groups"
 
+msgid "Failed to Load Security Services"
+msgstr "Failed to Load Security Services"
+
+msgid "Failed to Load Share Networks"
+msgstr "Failed to Load Share Networks"
+
+msgid "Failed to Load Shared File System"
+msgstr "Failed to Load Shared File System"
+
+msgid "Failed to Load Shares"
+msgstr "Failed to Load Shares"
+
+msgid "Failed to Load Snapshot"
+msgstr "Failed to Load Snapshot"
+
+msgid "Failed to Load Snapshots"
+msgstr "Failed to Load Snapshots"
+
+msgid "Failed to Load SSH Key Pair"
+msgstr "Failed to Load SSH Key Pair"
+
+msgid "Failed to Load SSH Key Pairs"
+msgstr "Failed to Load SSH Key Pairs"
+
 msgid "Failed to Load Subnets"
 msgstr "Failed to Load Subnets"
 
 msgid "Failed to Load Versions"
 msgstr "Failed to Load Versions"
+
+msgid "Failed to Load Volume"
+msgstr "Failed to Load Volume"
+
+msgid "Failed to Load Volumes"
+msgstr "Failed to Load Volumes"
 
 msgid "Failed to Move Object"
 msgstr "Failed to Move Object"
@@ -2187,6 +2331,9 @@ msgstr "Failed to Save Lifecycle Rule"
 msgid "Failed to Save Policy"
 msgstr "Failed to Save Policy"
 
+msgid "Failed to Schedule Deletion"
+msgstr "Failed to Schedule Deletion"
+
 msgid "Failed to Suspend Versioning"
 msgstr "Failed to Suspend Versioning"
 
@@ -2196,14 +2343,8 @@ msgstr "Failed to Update Access Control"
 msgid "Failed to update access status"
 msgstr "Failed to update access status"
 
-msgid "Failed to update ACLs: {errorMessage}"
-msgstr "Failed to update ACLs: {errorMessage}"
-
 msgid "Failed to Update Container"
 msgstr "Failed to Update Container"
-
-msgid "Failed to update container: {errorMessage}"
-msgstr "Failed to update container: {errorMessage}"
 
 msgid "Failed to Update Object"
 msgstr "Failed to Update Object"
@@ -2213,6 +2354,12 @@ msgstr "Failed to update object: {mutationErrorMessage}"
 
 msgid "Failed to update security group"
 msgstr "Failed to update security group"
+
+msgid "Failed to Update Static Website"
+msgstr "Failed to Update Static Website"
+
+msgid "Failed to Update Versioning"
+msgstr "Failed to Update Versioning"
 
 msgid "Failed to update visibility for \"{imageName}\": {errorMessage}"
 msgstr "Failed to update visibility for \"{imageName}\": {errorMessage}"
@@ -2235,14 +2382,20 @@ msgstr "Failed: {errorDetails}"
 msgid "False"
 msgstr "False"
 
-msgid "Filter by"
-msgstr "Filter by"
+msgid "Filter By"
+msgstr "Filter By"
+
+msgid "Fingerprint"
+msgstr "Fingerprint"
 
 msgid "Fixed IP Address"
 msgstr "Fixed IP Address"
 
 msgid "Fixed IPs"
 msgstr "Fixed IPs"
+
+msgid "Fixed IPs / Ports"
+msgstr "Fixed IPs / Ports"
 
 msgid "Flavor"
 msgstr "Flavor"
@@ -2391,20 +2544,65 @@ msgstr "Full Path"
 msgid "Full path:"
 msgstr "Full path:"
 
+msgid "Gateway"
+msgstr "Gateway"
+
 msgid "Gateway IP"
 msgstr "Gateway IP"
 
-msgid "General"
-msgstr "General"
+msgid "General Container Data"
+msgstr "General Container Data"
+
+msgid "General Flavor Data"
+msgstr "General Flavor Data"
+
+msgid "General Floating IP Data"
+msgstr "General Floating IP Data"
 
 msgid "General Image Data"
 msgstr "General Image Data"
 
-msgid "General Information"
-msgstr "General Information"
-
 msgid "General Instance Data"
 msgstr "General Instance Data"
+
+msgid "General Network Data"
+msgstr "General Network Data"
+
+msgid "General Order Data"
+msgstr "General Order Data"
+
+msgid "General Port Data"
+msgstr "General Port Data"
+
+msgid "General Router Data"
+msgstr "General Router Data"
+
+msgid "General Secret Data"
+msgstr "General Secret Data"
+
+msgid "General Security Group Data"
+msgstr "General Security Group Data"
+
+msgid "General Security Service Data"
+msgstr "General Security Service Data"
+
+msgid "General Share Data"
+msgstr "General Share Data"
+
+msgid "General Share Network Data"
+msgstr "General Share Network Data"
+
+msgid "General Snapshot Data"
+msgstr "General Snapshot Data"
+
+msgid "General Subnet Data"
+msgstr "General Subnet Data"
+
+msgid "General Volume Data"
+msgstr "General Volume Data"
+
+msgid "Generate Temporary URL"
+msgstr "Generate Temporary URL"
 
 msgid "Generate URL"
 msgstr "Generate URL"
@@ -2439,6 +2637,9 @@ msgstr "Grant access to all users from that project."
 msgid "Hardware Specifications"
 msgstr "Hardware Specifications"
 
+msgid "Has Replicas"
+msgstr "Has Replicas"
+
 msgid "Hi"
 msgstr "Hi"
 
@@ -2447,6 +2648,9 @@ msgstr "Hide"
 
 msgid "Hide ACLs Preview"
 msgstr "Hide ACLs Preview"
+
+msgid "Hide Details"
+msgstr "Hide Details"
 
 msgid "Hide info about secret types"
 msgstr "Hide info about secret types"
@@ -2553,6 +2757,12 @@ msgstr "Images Deactivated"
 msgid "Images Deleted"
 msgstr "Images Deleted"
 
+msgid "In Sync"
+msgstr "In Sync"
+
+msgid "Index document"
+msgstr "Index document"
+
 msgid "Ingress"
 msgstr "Ingress"
 
@@ -2613,9 +2823,6 @@ msgstr "IP Restricted"
 msgid "IP Version"
 msgstr "IP Version"
 
-msgid "IP:"
-msgstr "IP:"
-
 msgid "IPs"
 msgstr "IPs"
 
@@ -2672,9 +2879,6 @@ msgstr "Last modified"
 
 msgid "Last Modified"
 msgstr "Last Modified"
-
-msgid "Last modified (UTC)"
-msgstr "Last modified (UTC)"
 
 msgid "Last update: {lastUpdated}"
 msgstr "Last update: {lastUpdated}"
@@ -2760,6 +2964,9 @@ msgstr "Loading CORS Configuration..."
 msgid "Loading CORS Rules..."
 msgstr "Loading CORS Rules..."
 
+msgid "Loading Export Locations…"
+msgstr "Loading Export Locations…"
+
 msgid "Loading Flavor Details..."
 msgstr "Loading Flavor Details..."
 
@@ -2841,6 +3048,9 @@ msgstr "Loading preview..."
 msgid "Loading Preview..."
 msgstr "Loading Preview..."
 
+msgid "Loading Replicas…"
+msgstr "Loading Replicas…"
+
 msgid "Loading Router Details..."
 msgstr "Loading Router Details..."
 
@@ -2856,17 +3066,65 @@ msgstr "Loading Secrets..."
 msgid "Loading Security Group Details..."
 msgstr "Loading Security Group Details..."
 
+msgid "Loading Security Service Details…"
+msgstr "Loading Security Service Details…"
+
+msgid "Loading Security Services…"
+msgstr "Loading Security Services…"
+
+msgid "Loading Share Details…"
+msgstr "Loading Share Details…"
+
+msgid "Loading Share Network Details…"
+msgstr "Loading Share Network Details…"
+
+msgid "Loading Share Networks…"
+msgstr "Loading Share Networks…"
+
+msgid "Loading Share Snapshot Details…"
+msgstr "Loading Share Snapshot Details…"
+
+msgid "Loading Shared File System…"
+msgstr "Loading Shared File System…"
+
+msgid "Loading Shares…"
+msgstr "Loading Shares…"
+
+msgid "Loading Snapshot Details..."
+msgstr "Loading Snapshot Details..."
+
+msgid "Loading Snapshots..."
+msgstr "Loading Snapshots..."
+
+msgid "Loading Snapshots…"
+msgstr "Loading Snapshots…"
+
+msgid "Loading SSH Key Pairs..."
+msgstr "Loading SSH Key Pairs..."
+
+msgid "Loading Subnet Details…"
+msgstr "Loading Subnet Details…"
+
 msgid "Loading Subnets..."
 msgstr "Loading Subnets..."
 
 msgid "Loading Versions..."
 msgstr "Loading Versions..."
 
+msgid "Loading Volume Details..."
+msgstr "Loading Volume Details..."
+
+msgid "Loading Volumes..."
+msgstr "Loading Volumes..."
+
 msgid "Loading..."
 msgstr "Loading..."
 
 msgid "Loading…"
 msgstr "Loading…"
+
+msgid "Location:"
+msgstr "Location:"
 
 msgid "MAC"
 msgstr "MAC"
@@ -2882,6 +3140,9 @@ msgstr "Manage Access - {flavorName}"
 
 msgid "Manage Access for Image - {imageName}"
 msgstr "Manage Access for Image - {imageName}"
+
+msgid "Manage Container Access"
+msgstr "Manage Container Access"
 
 msgid "Manage Credentials"
 msgstr "Manage Credentials"
@@ -2927,6 +3188,12 @@ msgstr "Max object name length"
 
 msgid "Max SLO segments"
 msgstr "Max SLO segments"
+
+msgid "Maximum number of objects. Leave empty for no limit."
+msgstr "Maximum number of objects. Leave empty for no limit."
+
+msgid "Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit."
+msgstr "Maximum total storage in bytes (e.g. 10 GiB = 10737418240). Leave empty for no limit."
 
 msgid "MD5 checksum"
 msgstr "MD5 checksum"
@@ -2988,14 +3255,17 @@ msgstr "Mode must be at most 255 characters"
 msgid "More Actions"
 msgstr "More Actions"
 
+msgid "Mount Snapshot Support"
+msgstr "Mount Snapshot Support"
+
 msgid "Move/Rename Object"
 msgstr "Move/Rename Object"
 
 msgid "Move/Rename object:"
 msgstr "Move/Rename object:"
 
-msgid "Move/Rename Object:"
-msgstr "Move/Rename Object:"
+msgid "Moving <0>{displayName}</0> — the object will be copied to the new location and the original deleted. Use the fields below to change the name, container, or folder."
+msgstr "Moving <0>{displayName}</0> — the object will be copied to the new location and the original deleted. Use the fields below to change the name, container, or folder."
 
 msgid "Moving Object..."
 msgstr "Moving Object..."
@@ -3005,6 +3275,9 @@ msgstr "Moving..."
 
 msgid "MTU"
 msgstr "MTU"
+
+msgid "Multiattach"
+msgstr "Multiattach"
 
 msgid "Must be a valid IPv4 or IPv6 address (for example: 172.24.4.228 or 2001:db8::1)."
 msgstr "Must be a valid IPv4 or IPv6 address (for example: 172.24.4.228 or 2001:db8::1)."
@@ -3045,14 +3318,14 @@ msgstr "Network"
 msgid "Network & Routing"
 msgstr "Network & Routing"
 
+msgid "Network Change"
+msgstr "Network Change"
+
 msgid "Network detail sections"
 msgstr "Network detail sections"
 
 msgid "Network ID"
 msgstr "Network ID"
-
-msgid "Network Name"
-msgstr "Network Name"
 
 msgid "Network Not Found"
 msgstr "Network Not Found"
@@ -3062,6 +3335,12 @@ msgstr "Network Type"
 
 msgid "Networks"
 msgstr "Networks"
+
+msgid "Neutron Network"
+msgstr "Neutron Network"
+
+msgid "Neutron Subnet"
+msgstr "Neutron Subnet"
 
 msgid "Never"
 msgstr "Never"
@@ -3114,11 +3393,17 @@ msgstr "No custom metadata properties found."
 msgid "No custom metadata properties found. Click \"Add Property\" to create one."
 msgstr "No custom metadata properties found. Click \"Add Property\" to create one."
 
+msgid "No custom metadata."
+msgstr "No custom metadata."
+
 msgid "No custom metadata. Click \"Add Property\" to create one."
 msgstr "No custom metadata. Click \"Add Property\" to create one."
 
 msgid "No custom properties defined"
 msgstr "No custom properties defined"
+
+msgid "No Export Locations"
+msgstr "No Export Locations"
 
 msgid "No External Gateway"
 msgstr "No External Gateway"
@@ -3144,8 +3429,14 @@ msgstr "No Internal Networks"
 msgid "No Lifecycle Rules Matching the Current Search Criteria."
 msgstr "No Lifecycle Rules Matching the Current Search Criteria."
 
-msgid "No limit"
-msgstr "No limit"
+msgid "No Matching Security Services"
+msgstr "No Matching Security Services"
+
+msgid "No Matching Share Networks"
+msgstr "No Matching Share Networks"
+
+msgid "No Matching Shares"
+msgstr "No Matching Shares"
 
 msgid "No Metadata Properties Found"
 msgstr "No Metadata Properties Found"
@@ -3219,6 +3510,9 @@ msgstr "No RBAC Policies Found"
 msgid "No RBAC policies match your search. Clear the search to view all RBAC policies."
 msgstr "No RBAC policies match your search. Clear the search to view all RBAC policies."
 
+msgid "No Replicas for This Share"
+msgstr "No Replicas for This Share"
+
 msgid "No routers are attached to this network."
 msgstr "No routers are attached to this network."
 
@@ -3255,6 +3549,18 @@ msgstr "No Security Groups Found"
 msgid "No security groups match the current search or filters. Clear the search or filters to view all security groups."
 msgstr "No security groups match the current search or filters. Clear the search or filters to view all security groups."
 
+msgid "No Security Services"
+msgstr "No Security Services"
+
+msgid "No Security Services Found"
+msgstr "No Security Services Found"
+
+msgid "No security services in this project"
+msgstr "No security services in this project"
+
+msgid "No security services match your filters"
+msgstr "No security services match your filters"
+
 msgid "No Segmentation Data"
 msgstr "No Segmentation Data"
 
@@ -3263,6 +3569,39 @@ msgstr "No segmentation data available."
 
 msgid "No services available for this project."
 msgstr "No services available for this project."
+
+msgid "No Share Networks Found"
+msgstr "No Share Networks Found"
+
+msgid "No share networks in this project"
+msgstr "No share networks in this project"
+
+msgid "No share networks match your search"
+msgstr "No share networks match your search"
+
+msgid "No Shares Found"
+msgstr "No Shares Found"
+
+msgid "No shares in this project"
+msgstr "No shares in this project"
+
+msgid "No shares match your filters"
+msgstr "No shares match your filters"
+
+msgid "No slashes or leading/trailing spaces allowed."
+msgstr "No slashes or leading/trailing spaces allowed."
+
+msgid "No Snapshots for This Share"
+msgstr "No Snapshots for This Share"
+
+msgid "No Snapshots in This Project"
+msgstr "No Snapshots in This Project"
+
+msgid "No Snapshots Match Your Filters"
+msgstr "No Snapshots Match Your Filters"
+
+msgid "No SSH Key Pairs Found"
+msgstr "No SSH Key Pairs Found"
 
 msgid "No Subnets"
 msgstr "No Subnets"
@@ -3282,6 +3621,12 @@ msgstr "No versions to delete in bucket \"{bucketName}\"."
 msgid "No versions were deleted: {errorMessage}"
 msgstr "No versions were deleted: {errorMessage}"
 
+msgid "No Volumes in This Project"
+msgstr "No Volumes in This Project"
+
+msgid "No Volumes Match Your Filters"
+msgstr "No Volumes Match Your Filters"
+
 msgid "Noncurrent Version Transitions (Read-Only)"
 msgstr "Noncurrent Version Transitions (Read-Only)"
 
@@ -3299,9 +3644,6 @@ msgstr "Object \"{displayName}\" was permanently deleted."
 
 msgid "Object \"{objectName}\" was permanently deleted."
 msgstr "Object \"{objectName}\" was permanently deleted."
-
-msgid "Object <0>\"{displayName}\"</0> will be permanently deleted. This cannot be undone."
-msgstr "Object <0>\"{displayName}\"</0> will be permanently deleted. This cannot be undone."
 
 msgid "Object Copied"
 msgstr "Object Copied"
@@ -3354,9 +3696,6 @@ msgstr "Object Updated"
 msgid "Object Uploaded"
 msgstr "Object Uploaded"
 
-msgid "Object versioning"
-msgstr "Object versioning"
-
 msgid "Object was copied but could not be deleted from the source: {deleteErrorMessage}"
 msgstr "Object was copied but could not be deleted from the source: {deleteErrorMessage}"
 
@@ -3402,9 +3741,6 @@ msgstr "opaque — Used for backwards compatibility with previous versions of th
 msgid "Open {displayName}"
 msgstr "Open {displayName}"
 
-msgid "Open in new tab"
-msgstr "Open in new tab"
-
 msgid "optional"
 msgstr "optional"
 
@@ -3441,20 +3777,26 @@ msgstr "Order Created"
 msgid "Order Deleted"
 msgstr "Order Deleted"
 
-msgid "Order Details"
-msgstr "Order Details"
-
 msgid "Order Not Found"
 msgstr "Order Not Found"
 
 msgid "Orders"
 msgstr "Orders"
 
+msgid "Organizational Unit"
+msgstr "Organizational Unit"
+
+msgid "Other"
+msgstr "Other"
+
 msgid "Other Actions"
 msgstr "Other Actions"
 
 msgid "Our Mission"
 msgstr "Our Mission"
+
+msgid "Out of Sync"
+msgstr "Out of Sync"
 
 msgid "Overview"
 msgstr "Overview"
@@ -3482,6 +3824,9 @@ msgstr "Partial Delete Success"
 
 msgid "passphrase — Used for storing plain text passphrases"
 msgstr "passphrase — Used for storing plain text passphrases"
+
+msgid "Path"
+msgstr "Path"
 
 msgid "Payload"
 msgstr "Payload"
@@ -3561,14 +3906,23 @@ msgstr "Port Security"
 msgid "Ports"
 msgstr "Ports"
 
+msgid "Positive whole number of minutes (e.g. 60 for 1 hour)."
+msgstr "Positive whole number of minutes (e.g. 60 for 1 hour)."
+
 msgid "Power State"
 msgstr "Power State"
+
+msgid "Power State: {powerState}"
+msgstr "Power State: {powerState}"
 
 msgid "Pre-signed URL"
 msgstr "Pre-signed URL"
 
 msgid "Pre-signed URL for \"{displayName}\" was copied to clipboard."
 msgstr "Pre-signed URL for \"{displayName}\" was copied to clipboard."
+
+msgid "Preferred"
+msgstr "Preferred"
 
 msgid "Prefix and tag filters define which objects a rule applies to. Without them, this rule will be applied to all objects in the bucket."
 msgstr "Prefix and tag filters define which objects a rule applies to. Without them, this rule will be applied to all objects in the bucket."
@@ -3588,8 +3942,14 @@ msgstr "Preview {rowDisplayName}"
 msgid "Preview and download aren't available for older versions yet"
 msgstr "Preview and download aren't available for older versions yet"
 
-msgid "Preview and Edit metadata"
-msgstr "Preview and Edit metadata"
+msgid "Preview Container Metadata"
+msgstr "Preview Container Metadata"
+
+msgid "Preview Metadata"
+msgstr "Preview Metadata"
+
+msgid "Preview Object Metadata"
+msgstr "Preview Object Metadata"
 
 msgid "Private"
 msgstr "Private"
@@ -3681,11 +4041,17 @@ msgstr "Protocol"
 msgid "Protocol name (e.g. tcp, udp, icmp, gre) or IP protocol number 0-255."
 msgstr "Protocol name (e.g. tcp, udp, icmp, gre) or IP protocol number 0-255."
 
+msgid "Provider Location"
+msgstr "Provider Location"
+
 msgid "Public"
 msgstr "Public"
 
 msgid "public — Used for storing the public key of an asymmetric keypair"
 msgstr "public — Used for storing the public key of an asymmetric keypair"
+
+msgid "Public Access URL"
+msgstr "Public Access URL"
 
 msgid "Public Flavor"
 msgstr "Public Flavor"
@@ -3731,6 +4097,9 @@ msgstr "Read ACLs"
 
 msgid "Read ACLs — Preview"
 msgstr "Read ACLs — Preview"
+
+msgid "Redirecting to Sign-in…"
+msgstr "Redirecting to Sign-in…"
 
 msgid "Reference"
 msgstr "Reference"
@@ -3786,8 +4155,17 @@ msgstr "Remove RBAC Policy"
 msgid "Removing..."
 msgstr "Removing..."
 
-msgid "Reserved keys: web-index, web-listings, quota-count, quota-bytes"
-msgstr "Reserved keys: web-index, web-listings, quota-count, quota-bytes"
+msgid "Replica State"
+msgstr "Replica State"
+
+msgid "Replicas"
+msgstr "Replicas"
+
+msgid "Replication Type"
+msgstr "Replication Type"
+
+msgid "Resource Not Accessible"
+msgstr "Resource Not Accessible"
 
 msgid "Resource Not Found"
 msgstr "Resource Not Found"
@@ -3806,6 +4184,9 @@ msgstr "Reveal"
 
 msgid "Reveal Payload"
 msgstr "Reveal Payload"
+
+msgid "Revert to Snapshot Support"
+msgstr "Revert to Snapshot Support"
 
 msgid "Root"
 msgstr "Root"
@@ -3906,6 +4287,12 @@ msgstr "Saving Image Details..."
 msgid "Saving..."
 msgstr "Saving..."
 
+msgid "Schedule automatic deletion of this object by setting an expiry date and time."
+msgstr "Schedule automatic deletion of this object by setting an expiry date and time."
+
+msgid "Schedule Deletion"
+msgstr "Schedule Deletion"
+
 msgid "Scope"
 msgstr "Scope"
 
@@ -3918,32 +4305,14 @@ msgstr "Search by name"
 msgid "Search by name or ID"
 msgstr "Search by name or ID"
 
-msgid "Search by name or ID..."
-msgstr "Search by name or ID..."
-
-msgid "Search containers..."
-msgstr "Search containers..."
-
 msgid "Search CORS rules..."
 msgstr "Search CORS rules..."
-
-msgid "Search flavors..."
-msgstr "Search flavors..."
-
-msgid "Search instances..."
-msgstr "Search instances..."
 
 msgid "Search lifecycle rules..."
 msgstr "Search lifecycle rules..."
 
 msgid "Search objects..."
 msgstr "Search objects..."
-
-msgid "Search ports..."
-msgstr "Search ports..."
-
-msgid "Search routers..."
-msgstr "Search routers..."
 
 msgid "Search..."
 msgstr "Search..."
@@ -3974,9 +4343,6 @@ msgstr "Secret Created"
 
 msgid "Secret Deleted"
 msgstr "Secret Deleted"
-
-msgid "Secret Details"
-msgstr "Secret Details"
 
 msgid "Secret Not Found"
 msgstr "Secret Not Found"
@@ -4032,6 +4398,15 @@ msgstr "Security group was successfully shared with project \"{targetTenant}\"."
 msgid "Security Groups"
 msgstr "Security Groups"
 
+msgid "Security Service"
+msgstr "Security Service"
+
+msgid "Security Service Not Found"
+msgstr "Security Service Not Found"
+
+msgid "Security Services"
+msgstr "Security Services"
+
 msgid "Segment Count"
 msgstr "Segment Count"
 
@@ -4086,11 +4461,11 @@ msgstr "Select an external network"
 msgid "Select at least one lifecycle action"
 msgstr "Select at least one lifecycle action"
 
-msgid "Select destination folder"
-msgstr "Select destination folder"
-
 msgid "Select destination folder within target bucket"
 msgstr "Select destination folder within target bucket"
+
+msgid "Select destination folder within target container"
+msgstr "Select destination folder within target container"
 
 msgid "Select disk format first"
 msgstr "Select disk format first"
@@ -4109,6 +4484,12 @@ msgstr "Select..."
 
 msgid "Serve objects as index when file name is:"
 msgstr "Serve objects as index when file name is:"
+
+msgid "Serve objects in container <0>{containerName}</0> as a static website."
+msgstr "Serve objects in container <0>{containerName}</0> as a static website."
+
+msgid "Server"
+msgstr "Server"
 
 msgid "Server error occurred while adding tenant access. Please try again later."
 msgstr "Server error occurred while adding tenant access. Please try again later."
@@ -4137,6 +4518,9 @@ msgstr "Server error occurred while fetching flavor details. Please try again la
 msgid "Server error occurred while removing tenant access. Please try again later."
 msgstr "Server error occurred while removing tenant access. Please try again later."
 
+msgid "Server ID"
+msgstr "Server ID"
+
 msgid "Server is experiencing issues. Please try again later."
 msgstr "Server is experiencing issues. Please try again later."
 
@@ -4161,6 +4545,9 @@ msgstr "Services"
 msgid "Session Changed"
 msgstr "Session Changed"
 
+msgid "Session Expired"
+msgstr "Session Expired"
+
 msgid "Session expires in"
 msgstr "Session expires in"
 
@@ -4173,8 +4560,32 @@ msgstr "Set the region and path-style addressing for the profile."
 msgid "Set to \"Shared\""
 msgstr "Set to \"Shared\""
 
+msgid "Share detail sections"
+msgstr "Share detail sections"
+
+msgid "Share Details"
+msgstr "Share Details"
+
 msgid "Share Group"
 msgstr "Share Group"
+
+msgid "Share Network"
+msgstr "Share Network"
+
+msgid "Share network detail sections"
+msgstr "Share network detail sections"
+
+msgid "Share Network Not Found"
+msgstr "Share Network Not Found"
+
+msgid "Share Network Subnet"
+msgstr "Share Network Subnet"
+
+msgid "Share Networks"
+msgstr "Share Networks"
+
+msgid "Share Not Found"
+msgstr "Share Not Found"
 
 msgid "Share Object URL"
 msgstr "Share Object URL"
@@ -4182,8 +4593,17 @@ msgstr "Share Object URL"
 msgid "Share Security Group"
 msgstr "Share Security Group"
 
+msgid "Share Snapshot"
+msgstr "Share Snapshot"
+
+msgid "Share Snapshot Not Found"
+msgstr "Share Snapshot Not Found"
+
 msgid "Share this security group with another project. The target project will be able to view and use this security group, but will not be able to modify or delete it."
 msgstr "Share this security group with another project. The target project will be able to view and use this security group, but will not be able to modify or delete it."
+
+msgid "Share Type"
+msgstr "Share Type"
 
 msgid "Share URL:"
 msgstr "Share URL:"
@@ -4194,8 +4614,17 @@ msgstr "Shared"
 msgid "Shared by Project"
 msgstr "Shared by Project"
 
+msgid "Shared File System"
+msgstr "Shared File System"
+
+msgid "Shared file system resources"
+msgstr "Shared file system resources"
+
 msgid "Shared:"
 msgstr "Shared:"
+
+msgid "Shares"
+msgstr "Shares"
 
 msgid "Sharing Security Group..."
 msgstr "Sharing Security Group..."
@@ -4212,8 +4641,74 @@ msgstr "Show Metadata"
 msgid "Show more info about secret types"
 msgstr "Show more info about secret types"
 
+msgid "Showing {displayCount} images"
+msgstr "Showing {displayCount} images"
+
 msgid "Showing {filteredCount} of {totalCount} {itemName}"
 msgstr "Showing {filteredCount} of {totalCount} {itemName}"
+
+msgid "Showing {flavorCount} flavors"
+msgstr "Showing {flavorCount} flavors"
+
+msgid "Showing {floatingIpCount} floating IPs"
+msgstr "Showing {floatingIpCount} floating IPs"
+
+msgid "Showing {keypairCount} SSH key pairs"
+msgstr "Showing {keypairCount} SSH key pairs"
+
+msgid "Showing {matchingCount} instances"
+msgstr "Showing {matchingCount} instances"
+
+msgid "Showing {matchingCount} networks"
+msgstr "Showing {matchingCount} networks"
+
+msgid "Showing {matchingCount} of {totalCount} instances"
+msgstr "Showing {matchingCount} of {totalCount} instances"
+
+msgid "Showing {matchingCount} of {totalCount} networks"
+msgstr "Showing {matchingCount} of {totalCount} networks"
+
+msgid "Showing {matchingCount} of {totalCount} ports"
+msgstr "Showing {matchingCount} of {totalCount} ports"
+
+msgid "Showing {matchingCount} of {totalCount} security services"
+msgstr "Showing {matchingCount} of {totalCount} security services"
+
+msgid "Showing {matchingCount} of {totalCount} share networks"
+msgstr "Showing {matchingCount} of {totalCount} share networks"
+
+msgid "Showing {matchingCount} of {totalCount} shares"
+msgstr "Showing {matchingCount} of {totalCount} shares"
+
+msgid "Showing {matchingCount} of {totalCount} snapshots"
+msgstr "Showing {matchingCount} of {totalCount} snapshots"
+
+msgid "Showing {matchingCount} of {totalCount} volumes"
+msgstr "Showing {matchingCount} of {totalCount} volumes"
+
+msgid "Showing {matchingCount} ports"
+msgstr "Showing {matchingCount} ports"
+
+msgid "Showing {matchingCount} security services"
+msgstr "Showing {matchingCount} security services"
+
+msgid "Showing {matchingCount} share networks"
+msgstr "Showing {matchingCount} share networks"
+
+msgid "Showing {matchingCount} shares"
+msgstr "Showing {matchingCount} shares"
+
+msgid "Showing {matchingCount} snapshots"
+msgstr "Showing {matchingCount} snapshots"
+
+msgid "Showing {matchingCount} volumes"
+msgstr "Showing {matchingCount} volumes"
+
+msgid "Showing {routerCount} routers"
+msgstr "Showing {routerCount} routers"
+
+msgid "Showing {securityGroupCount} security groups"
+msgstr "Showing {securityGroupCount} security groups"
 
 msgid "Showing {totalCount} containers"
 msgstr "Showing {totalCount} containers"
@@ -4248,6 +4743,9 @@ msgstr "Single port or start of a range, 1-65535."
 msgid "Size"
 msgstr "Size"
 
+msgid "Size (GiB)"
+msgstr "Size (GiB)"
+
 msgid "Size:"
 msgstr "Size:"
 
@@ -4256,6 +4754,21 @@ msgstr "Size: {policySize} / {MAX_POLICY_SIZE} bytes"
 
 msgid "Snapshot"
 msgstr "Snapshot"
+
+msgid "Snapshot Details"
+msgstr "Snapshot Details"
+
+msgid "Snapshot Pagination"
+msgstr "Snapshot Pagination"
+
+msgid "Snapshot Support"
+msgstr "Snapshot Support"
+
+msgid "Snapshots"
+msgstr "Snapshots"
+
+msgid "Snapshots of this volume"
+msgstr "Snapshots of this volume"
 
 msgid "SNAT"
 msgstr "SNAT"
@@ -4269,14 +4782,32 @@ msgstr "Some Versions Could Not Be Deleted"
 msgid "Something went wrong:"
 msgstr "Something went wrong:"
 
-msgid "Sort by"
-msgstr "Sort by"
+msgid "Sort By"
+msgstr "Sort By"
 
 msgid "Source"
 msgstr "Source"
 
+msgid "Source Share"
+msgstr "Source Share"
+
+msgid "Source snapshot"
+msgstr "Source snapshot"
+
+msgid "Source Snapshot"
+msgstr "Source Snapshot"
+
+msgid "Source volume"
+msgstr "Source volume"
+
 msgid "Specific referrer: {host}"
 msgstr "Specific referrer: {host}"
+
+msgid "SSH Key Pair Not Found"
+msgstr "SSH Key Pair Not Found"
+
+msgid "SSH Key Pairs"
+msgstr "SSH Key Pairs"
 
 msgid "Start typing to search for a bucket"
 msgstr "Start typing to search for a bucket"
@@ -4293,8 +4824,11 @@ msgstr "Stateful groups track connections, so return traffic is allowed automati
 msgid "Static large object support"
 msgstr "Static large object support"
 
-msgid "Static website serving"
-msgstr "Static website serving"
+msgid "Static website settings for container \"{containerName}\" were successfully updated."
+msgstr "Static website settings for container \"{containerName}\" were successfully updated."
+
+msgid "Static Website Updated"
+msgstr "Static Website Updated"
 
 msgid "Status"
 msgstr "Status"
@@ -4317,11 +4851,11 @@ msgstr "Store old object versions"
 msgid "Store old object versions in container:"
 msgstr "Store old object versions in container:"
 
+msgid "Store previous versions of objects in container <0>{containerName}</0> when they are overwritten or deleted."
+msgstr "Store previous versions of objects in container <0>{containerName}</0> when they are overwritten or deleted."
+
 msgid "Stored as x-amz-meta-* headers. Keys are case-insensitive."
 msgstr "Stored as x-amz-meta-* headers. Keys are case-insensitive."
-
-msgid "Stored as X-Object-Meta-* headers. Keys are case-insensitive."
-msgstr "Stored as X-Object-Meta-* headers. Keys are case-insensitive."
 
 msgid "Sub Status"
 msgstr "Sub Status"
@@ -4332,8 +4866,11 @@ msgstr "Subnet"
 msgid "Subnet Count"
 msgstr "Subnet Count"
 
-msgid "Subnet ID:"
-msgstr "Subnet ID:"
+msgid "Subnet ID"
+msgstr "Subnet ID"
+
+msgid "Subnet Not Found"
+msgstr "Subnet Not Found"
 
 msgid "Subnets"
 msgstr "Subnets"
@@ -4434,20 +4971,11 @@ msgstr "The compute service is currently unavailable for this project. Please tr
 msgid "The container \"{containerName}\" will be permanently deleted. This action cannot be undone."
 msgstr "The container \"{containerName}\" will be permanently deleted. This action cannot be undone."
 
-msgid "The container cannot be deleted as it contains objects. Empty the container first."
-msgstr "The container cannot be deleted as it contains objects. Empty the container first."
-
-msgid "The container could not be created. Try again or choose a different name."
-msgstr "The container could not be created. Try again or choose a different name."
-
 msgid "The container metadata reports objects but none were listed. This may be a temporary synchronization delay — please wait a moment and try again."
 msgstr "The container metadata reports objects but none were listed. This may be a temporary synchronization delay — please wait a moment and try again."
 
 msgid "The container was successfully created."
 msgstr "The container was successfully created."
-
-msgid "The container will be deleted. This action is permanent and cannot be undone."
-msgstr "The container will be deleted. This action is permanent and cannot be undone."
 
 msgid "The container's settings could not be applied."
 msgstr "The container's settings could not be applied."
@@ -4457,6 +4985,9 @@ msgstr "The CORS configuration has changed. Please refresh and try again."
 
 msgid "The encoding used for the payload. Currently only base64 is supported."
 msgstr "The encoding used for the payload. Currently only base64 is supported."
+
+msgid "The export locations could not be loaded."
+msgstr "The export locations could not be loaded."
 
 msgid "The extra spec could not be found. It may have already been deleted."
 msgstr "The extra spec could not be found. It may have already been deleted."
@@ -4524,11 +5055,8 @@ msgstr "The network could not be loaded."
 msgid "The network could not be loaded. Try again."
 msgstr "The network could not be loaded. Try again."
 
-msgid "The object will be copied to this path. Navigate folders above to change the destination."
-msgstr "The object will be copied to this path. Navigate folders above to change the destination."
-
-msgid "The object will be moved to this path. Navigate folders above to change the destination."
-msgstr "The object will be moved to this path. Navigate folders above to change the destination."
+msgid "The object will be permanently deleted. This action cannot be undone."
+msgstr "The object will be permanently deleted. This action cannot be undone."
 
 msgid "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 msgstr "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
@@ -4553,6 +5081,9 @@ msgstr "The port could not be loaded. Try again."
 
 msgid "The project you are looking for doesn't exist or you don't have access to it."
 msgstr "The project you are looking for doesn't exist or you don't have access to it."
+
+msgid "The replicas could not be loaded."
+msgstr "The replicas could not be loaded."
 
 msgid "The requested flavor could not be found. It may have been deleted or you may not have access to it."
 msgstr "The requested flavor could not be found. It may have been deleted or you may not have access to it."
@@ -4581,6 +5112,12 @@ msgstr "The secret was successfully created."
 msgid "The security group \"{securityGroupName}\" will be permanently deleted. This action cannot be undone."
 msgstr "The security group \"{securityGroupName}\" will be permanently deleted. This action cannot be undone."
 
+msgid "The security service could not be loaded. Try again."
+msgstr "The security service could not be loaded. Try again."
+
+msgid "The security services could not be loaded."
+msgstr "The security services could not be loaded."
+
 msgid "The selected images will be permanently deleted. This action cannot be undone."
 msgstr "The selected images will be permanently deleted. This action cannot be undone."
 
@@ -4599,11 +5136,29 @@ msgstr "The service you're looking for doesn't exist or may have moved. Check th
 msgid "The session has expired. Sign in again to continue."
 msgstr "The session has expired. Sign in again to continue."
 
+msgid "The share could not be loaded. Try again."
+msgstr "The share could not be loaded. Try again."
+
+msgid "The share network could not be loaded. Try again."
+msgstr "The share network could not be loaded. Try again."
+
+msgid "The share networks could not be loaded."
+msgstr "The share networks could not be loaded."
+
+msgid "The share snapshot could not be loaded. Try again."
+msgstr "The share snapshot could not be loaded. Try again."
+
+msgid "The snapshots could not be loaded."
+msgstr "The snapshots could not be loaded."
+
 msgid "The specified project does not exist or you don't have permission to share with it."
 msgstr "The specified project does not exist or you don't have permission to share with it."
 
 msgid "The specified user has access. A token for the user (scoped to any project) must be included in the request."
 msgstr "The specified user has access. A token for the user (scoped to any project) must be included in the request."
+
+msgid "The SSH key pair \"{keypairName}\" could not be found. It may have been deleted."
+msgstr "The SSH key pair \"{keypairName}\" could not be found. It may have been deleted."
 
 msgid "The storage backend rejected the request signed with your access key. Check your keys in Manage Credentials, or contact your administrator if the problem persists."
 msgstr "The storage backend rejected the request signed with your access key. Check your keys in Manage Credentials, or contact your administrator if the problem persists."
@@ -4671,6 +5226,9 @@ msgstr "There are no ports on this network."
 msgid "There are no RBAC Policy items to display for this Security Group."
 msgstr "There are no RBAC Policy items to display for this Security Group."
 
+msgid "There are no resources to display."
+msgstr "There are no resources to display."
+
 msgid "There are no routers in this project."
 msgstr "There are no routers in this project."
 
@@ -4682,6 +5240,9 @@ msgstr "There are no secrets in this project. Create one to get started."
 
 msgid "There are no security groups in this project."
 msgstr "There are no security groups in this project."
+
+msgid "There are no SSH key pairs available for this project. SSH key pairs allow you to securely access instances using SSH."
+msgstr "There are no SSH key pairs available for this project. SSH key pairs allow you to securely access instances using SSH."
 
 msgid "These images are already active or you do not have permission to activate them."
 msgstr "These images are already active or you do not have permission to activate them."
@@ -4712,9 +5273,6 @@ msgstr "This action cannot be undone. The target project will lose access to thi
 
 msgid "This action is irreversible. Deleting a bucket permanently removes it and cannot be undone. The bucket must be empty before deletion."
 msgstr "This action is irreversible. Deleting a bucket permanently removes it and cannot be undone. The bucket must be empty before deletion."
-
-msgid "This action is permanent. All objects in the container will be deleted and this cannot be undone."
-msgstr "This action is permanent. All objects in the container will be deleted and this cannot be undone."
 
 msgid "This action is permanent. The address will be removed from your project and returned to the public pool. This action cannot be undone."
 msgstr "This action is permanent. The address will be removed from your project and returned to the public pool. This action cannot be undone."
@@ -4872,6 +5430,36 @@ msgstr "This rule uses Date or ExpiredObjectDeleteMarker expiration. Leave empty
 msgid "This security group is already shared with the specified project."
 msgstr "This security group is already shared with the specified project."
 
+msgid "This security service does not exist or is not accessible in this project."
+msgstr "This security service does not exist or is not accessible in this project."
+
+msgid "This share does not exist or is not accessible in this project."
+msgstr "This share does not exist or is not accessible in this project."
+
+msgid "This share has no export locations."
+msgstr "This share has no export locations."
+
+msgid "This share has no replicas."
+msgstr "This share has no replicas."
+
+msgid "This share has no snapshots."
+msgstr "This share has no snapshots."
+
+msgid "This share network does not exist or is not accessible in this project."
+msgstr "This share network does not exist or is not accessible in this project."
+
+msgid "This share network has no security services."
+msgstr "This share network has no security services."
+
+msgid "This share network has no subnets."
+msgstr "This share network has no subnets."
+
+msgid "This share snapshot does not exist or is not accessible in this project."
+msgstr "This share snapshot does not exist or is not accessible in this project."
+
+msgid "This subnet does not exist in this share network."
+msgstr "This subnet does not exist in this share network."
+
 msgid "This tenant already has access to the flavor."
 msgstr "This tenant already has access to the flavor."
 
@@ -4913,6 +5501,9 @@ msgstr "Try adjusting your filter criteria or check the Suggested Images tab."
 
 msgid "Try adjusting your filter criteria or create a new image."
 msgstr "Try adjusting your filter criteria or create a new image."
+
+msgid "Try again"
+msgstr "Try again"
 
 msgid "Try Again"
 msgstr "Try Again"
@@ -4992,6 +5583,9 @@ msgstr "Up"
 msgid "UP"
 msgstr "UP"
 
+msgid "Up to {maxContainerNameLength} characters. Slashes are not allowed."
+msgstr "Up to {maxContainerNameLength} characters. Slashes are not allowed."
+
 msgid "Update"
 msgstr "Update"
 
@@ -5052,17 +5646,20 @@ msgstr "Uploading... {progressPct}%"
 msgid "URL Copied"
 msgstr "URL Copied"
 
-msgid "URL for public access"
-msgstr "URL for public access"
-
 msgid "Used"
 msgstr "Used"
+
+msgid "User"
+msgstr "User"
 
 msgid "User {userId} (any project)"
 msgstr "User {userId} (any project)"
 
 msgid "User {userId} from project {projectId}"
 msgstr "User {userId} from project {projectId}"
+
+msgid "User ID"
+msgstr "User ID"
 
 msgid "Valid bit length is required."
 msgstr "Valid bit length is required."
@@ -5124,17 +5721,26 @@ msgstr "Versioned writes"
 msgid "Versioning Enabled"
 msgstr "Versioning Enabled"
 
+msgid "Versioning for container \"{containerName}\" was successfully updated."
+msgstr "Versioning for container \"{containerName}\" was successfully updated."
+
 msgid "Versioning is enabled"
 msgstr "Versioning is enabled"
 
 msgid "Versioning Suspended"
 msgstr "Versioning Suspended"
 
+msgid "Versioning Updated"
+msgstr "Versioning Updated"
+
 msgid "Versioning was successfully enabled for bucket \"{bucketName}\"."
 msgstr "Versioning was successfully enabled for bucket \"{bucketName}\"."
 
 msgid "Versioning was successfully suspended for bucket \"{bucketName}\"."
 msgstr "Versioning was successfully suspended for bucket \"{bucketName}\"."
+
+msgid "Versions container"
+msgstr "Versions container"
 
 msgid "Versions Deleted"
 msgstr "Versions Deleted"
@@ -5148,12 +5754,6 @@ msgstr "Versions Partially Deleted"
 msgid "Versions to delete:"
 msgstr "Versions to delete:"
 
-msgid "View details"
-msgstr "View details"
-
-msgid "View Details"
-msgstr "View Details"
-
 msgid "View Versions"
 msgstr "View Versions"
 
@@ -5162,6 +5762,21 @@ msgstr "Visibility"
 
 msgid "VM State"
 msgstr "VM State"
+
+msgid "Volume Details"
+msgstr "Volume Details"
+
+msgid "Volume Pagination"
+msgstr "Volume Pagination"
+
+msgid "Volume type"
+msgstr "Volume type"
+
+msgid "Volumes"
+msgstr "Volumes"
+
+msgid "Volumes & Snapshots"
+msgstr "Volumes & Snapshots"
 
 msgid "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."
 msgstr "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."
@@ -5174,6 +5789,9 @@ msgstr "What happens when suspended:"
 
 msgid "When checked, all tenants can use this flavor. Otherwise, grant access explicitly."
 msgstr "When checked, all tenants can use this flavor. Otherwise, grant access explicitly."
+
+msgid "When set, the object is automatically deleted at this date and time. Clear the field to remove an existing expiry."
+msgstr "When set, the object is automatically deleted at this date and time. Clear the field to remove an existing expiry."
 
 msgid "Whether the rule applies to IPv4 or IPv6 traffic."
 msgstr "Whether the rule applies to IPv4 or IPv6 traffic."
@@ -5259,6 +5877,39 @@ msgstr "You do not have the required permissions to view ports in this project."
 msgid "You do not have the required permissions to view routers in this project."
 msgstr "You do not have the required permissions to view routers in this project."
 
+msgid "You do not have the required permissions to view security services in this project."
+msgstr "You do not have the required permissions to view security services in this project."
+
+msgid "You do not have the required permissions to view share networks in this project."
+msgstr "You do not have the required permissions to view share networks in this project."
+
+msgid "You do not have the required permissions to view shares in this project."
+msgstr "You do not have the required permissions to view shares in this project."
+
+msgid "You do not have the required permissions to view the export locations of this share."
+msgstr "You do not have the required permissions to view the export locations of this share."
+
+msgid "You do not have the required permissions to view the replicas of this share."
+msgstr "You do not have the required permissions to view the replicas of this share."
+
+msgid "You do not have the required permissions to view the security services of this share network."
+msgstr "You do not have the required permissions to view the security services of this share network."
+
+msgid "You do not have the required permissions to view the snapshots of this share."
+msgstr "You do not have the required permissions to view the snapshots of this share."
+
+msgid "You do not have the required permissions to view this security service."
+msgstr "You do not have the required permissions to view this security service."
+
+msgid "You do not have the required permissions to view this share network."
+msgstr "You do not have the required permissions to view this share network."
+
+msgid "You do not have the required permissions to view this share snapshot."
+msgstr "You do not have the required permissions to view this share snapshot."
+
+msgid "You do not have the required permissions to view this share."
+msgstr "You do not have the required permissions to view this share."
+
 msgid "You don't have permission to access flavor access information for this flavor."
 msgstr "You don't have permission to access flavor access information for this flavor."
 
@@ -5298,6 +5949,9 @@ msgstr "You don't have permission to remove tenant access from this flavor."
 msgid "You don't have permission to share this security group."
 msgstr "You don't have permission to share this security group."
 
+msgid "You don't have permission to view block storage in this project."
+msgstr "You don't have permission to view block storage in this project."
+
 msgid "You don't have permission to view extra specs for this flavor."
 msgstr "You don't have permission to view extra specs for this flavor."
 
@@ -5307,8 +5961,29 @@ msgstr "You don't have permission to view images in this project. Contact your a
 msgid "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 msgstr "You don't have permission to view instances in this project. Contact your administrator to grant you the necessary permissions."
 
+msgid "You don't have permission to view security services in this project."
+msgstr "You don't have permission to view security services in this project."
+
+msgid "You don't have permission to view share networks in this project."
+msgstr "You don't have permission to view share networks in this project."
+
+msgid "You don't have permission to view shared file systems in this project."
+msgstr "You don't have permission to view shared file systems in this project."
+
+msgid "You don't have permission to view shares in this project."
+msgstr "You don't have permission to view shares in this project."
+
+msgid "You don't have permission to view snapshots in this project."
+msgstr "You don't have permission to view snapshots in this project."
+
+msgid "You don't have permission to view SSH key pairs in this project. Contact your administrator to grant you the necessary permissions."
+msgstr "You don't have permission to view SSH key pairs in this project. Contact your administrator to grant you the necessary permissions."
+
 msgid "You don't have permission to view this flavor's details."
 msgstr "You don't have permission to view this flavor's details."
+
+msgid "You don't have permission to view volumes in this project."
+msgstr "You don't have permission to view volumes in this project."
 
 msgid "Your action is required"
 msgstr "Your action is required"
@@ -5321,6 +5996,3 @@ msgstr "Your session has expired. Please log in again."
 
 msgid "Your session was changed or ended in another browser tab. This can happen if you logged out or switched to a different account or domain elsewhere. Log in again to continue."
 msgstr "Your session was changed or ended in another browser tab. This can happen if you logged out or switched to a different account or domain elsewhere. Log in again to continue."
-
-msgid "YYYY-MM-DD HH:mm:ss"
-msgstr "YYYY-MM-DD HH:mm:ss"

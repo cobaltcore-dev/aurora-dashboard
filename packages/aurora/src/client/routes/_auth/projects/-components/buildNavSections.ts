@@ -4,6 +4,8 @@ import type { NavigateFn } from "@tanstack/react-router"
 import type { ServiceExtension } from "@/client/AuroraApp"
 import { hasServiceByName } from "@/client/utils/serviceCatalog"
 import { STORAGE_PROVIDER, STORAGE_TYPE_BY_PROVIDER } from "@/client/utils/storageProviders"
+import { findCinderService } from "@/types/volume"
+import { hasManilaService } from "@/types/sharedFileSystem"
 
 export type NavItem = {
   service: string
@@ -23,7 +25,9 @@ export function buildNavSections(
   availableServices: { type: string; name: string }[],
   enabledServices?: string[],
   serviceExtensions?: ServiceExtension[],
-  deniedServices?: string[]
+  deniedServices?: string[],
+  canListBlockStorage = false,
+  canListSharedFileSystem = false
 ): NavSection[] {
   const serviceIndex = getServiceIndex(availableServices)
   // Deny always wins and applies even without an allow/enabled list, so a service can be hidden
@@ -63,6 +67,17 @@ export function buildNavSections(
           },
         ]
       : []),
+    ...(serviceIndex?.["compute"]?.["nova"] && isEnabled("keypairs")
+      ? [
+          {
+            service: "keypairs",
+            label: t`SSH Key Pairs`,
+            navigate: (nav: NavigateFn) =>
+              nav({ to: "/projects/$projectId/compute/ssh-key-pairs", params: { projectId } }),
+            params: { projectId },
+          },
+        ]
+      : []),
   ]
 
   const networkServices: NavItem[] = serviceIndex["network"]
@@ -74,28 +89,6 @@ export function buildNavSections(
                 label: t`Networks`,
                 navigate: (nav: NavigateFn) =>
                   nav({ to: "/projects/$projectId/network/networks", params: { projectId } }),
-                params: { projectId },
-              },
-            ]
-          : []),
-        ...(isEnabled("securitygroups")
-          ? [
-              {
-                service: "securitygroups",
-                label: t`Security Groups`,
-                navigate: (nav: NavigateFn) =>
-                  nav({ to: "/projects/$projectId/network/securitygroups", params: { projectId } }),
-                params: { projectId },
-              },
-            ]
-          : []),
-        ...(isEnabled("floatingips")
-          ? [
-              {
-                service: "floatingips",
-                label: t`Floating IPs`,
-                navigate: (nav: NavigateFn) =>
-                  nav({ to: "/projects/$projectId/network/floatingips", params: { projectId } }),
                 params: { projectId },
               },
             ]
@@ -115,8 +108,30 @@ export function buildNavSections(
           ? [
               {
                 service: "ports",
-                label: t`Ports`,
+                label: t`Fixed IPs / Ports`,
                 navigate: (nav: NavigateFn) => nav({ to: "/projects/$projectId/network/ports", params: { projectId } }),
+                params: { projectId },
+              },
+            ]
+          : []),
+        ...(isEnabled("floatingips")
+          ? [
+              {
+                service: "floatingips",
+                label: t`Floating IPs`,
+                navigate: (nav: NavigateFn) =>
+                  nav({ to: "/projects/$projectId/network/floatingips", params: { projectId } }),
+                params: { projectId },
+              },
+            ]
+          : []),
+        ...(isEnabled("securitygroups")
+          ? [
+              {
+                service: "securitygroups",
+                label: t`Security Groups`,
+                navigate: (nav: NavigateFn) =>
+                  nav({ to: "/projects/$projectId/network/securitygroups", params: { projectId } }),
                 params: { projectId },
               },
             ]
@@ -166,6 +181,27 @@ export function buildNavSections(
               provider: STORAGE_PROVIDER.CEPH,
               storageType: STORAGE_TYPE_BY_PROVIDER[STORAGE_PROVIDER.CEPH],
             },
+          },
+        ]
+      : []),
+    ...(findCinderService(availableServices) && isEnabled("volumes") && canListBlockStorage
+      ? [
+          {
+            service: "volumes",
+            label: t`Volumes & Snapshots`,
+            navigate: (nav: NavigateFn) => nav({ to: "/projects/$projectId/volumes", params: { projectId } }),
+            params: { projectId },
+          },
+        ]
+      : []),
+    ...(hasManilaService(availableServices) && isEnabled("shared-file-system") && canListSharedFileSystem
+      ? [
+          {
+            service: "shared-file-system",
+            label: t`Shared File System`,
+            navigate: (nav: NavigateFn) =>
+              nav({ to: "/projects/$projectId/shared-file-system", params: { projectId } }),
+            params: { projectId },
           },
         ]
       : []),

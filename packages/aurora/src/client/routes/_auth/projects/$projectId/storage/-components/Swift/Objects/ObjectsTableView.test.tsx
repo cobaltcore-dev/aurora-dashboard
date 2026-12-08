@@ -7,6 +7,23 @@ import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { ObjectsTableView } from "./ObjectsTableView"
 import type { BrowserRow } from "./"
+import type { SwiftPermissions } from "../hooks/useSwiftPermissions"
+
+const ALL_PERMISSIONS: SwiftPermissions = {
+  canCreateContainer: true,
+  canDeleteContainer: true,
+  canEmptyContainer: true,
+  canUpdateContainer: true,
+  canUpdateAcls: true,
+  canCreateObject: true,
+  canDeleteObject: true,
+  canCopyObject: true,
+  canMoveObject: true,
+  canShareObject: true,
+  canUpdateObjectMetadata: true,
+  canCreateFolder: true,
+  canDeleteFolder: true,
+}
 
 // ─── Mock virtualizer ─────────────────────────────────────────────────────────
 // useVirtualizer doesn't work in jsdom (no layout engine), so we render all
@@ -165,6 +182,16 @@ vi.mock("./EditObjectMetadataModal", () => ({
   ),
 }))
 
+vi.mock("./ScheduleObjectDeletionModal", () => ({
+  ScheduleObjectDeletionModal: vi.fn(({ isOpen, onClose, object }) =>
+    isOpen ? (
+      <div data-testid="schedule-deletion-modal" data-object={object?.name}>
+        <button onClick={onClose}>Cancel</button>
+      </div>
+    ) : null
+  ),
+}))
+
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 const makeFolder = (name: string): BrowserRow => ({
@@ -224,9 +251,12 @@ const renderView = ({
   account = undefined as string | undefined,
   onEditMetadataSuccess = vi.fn(),
   onEditMetadataError = vi.fn(),
+  onScheduleDeletionSuccess = vi.fn(),
+  onScheduleDeletionError = vi.fn(),
   selectedObjects = [] as string[],
   setSelectedObjects = vi.fn(),
   hasAnyBulkAction = true,
+  permissions = ALL_PERMISSIONS,
 }: {
   rows?: BrowserRow[]
   searchTerm?: string
@@ -245,9 +275,12 @@ const renderView = ({
   onTempUrlCopySuccess?: (objectName: string) => void
   onEditMetadataSuccess?: (objectName: string) => void
   onEditMetadataError?: (objectName: string, errorMessage: string) => void
+  onScheduleDeletionSuccess?: (objectName: string) => void
+  onScheduleDeletionError?: (objectName: string, errorMessage: string) => void
   selectedObjects?: string[]
   setSelectedObjects?: (objects: string[]) => void
   hasAnyBulkAction?: boolean
+  permissions?: SwiftPermissions
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -270,9 +303,12 @@ const renderView = ({
           onTempUrlCopySuccess={onTempUrlCopySuccess}
           onEditMetadataSuccess={onEditMetadataSuccess}
           onEditMetadataError={onEditMetadataError}
+          onScheduleDeletionSuccess={onScheduleDeletionSuccess}
+          onScheduleDeletionError={onScheduleDeletionError}
           selectedObjects={selectedObjects}
           setSelectedObjects={setSelectedObjects}
           hasAnyBulkAction={hasAnyBulkAction}
+          permissions={permissions}
         />
       </PortalProvider>
     </I18nProvider>
@@ -368,13 +404,13 @@ describe("ObjectsTableView", () => {
     test("renders — for last modified on folder rows", () => {
       renderView({ rows: [makeFolder("docs")] })
       const row = screen.getByTestId("object-row-docs/")
-      expect(row).toHaveTextContent("—")
+      expect(row).toHaveTextContent("- -")
     })
 
     test("renders — for size on folder rows", () => {
       renderView({ rows: [makeFolder("docs")] })
       const row = screen.getByTestId("object-row-docs/")
-      expect(row.textContent?.match(/—/g)?.length).toBeGreaterThanOrEqual(2)
+      expect(row.textContent?.match(/- -/g)?.length).toBeGreaterThanOrEqual(2)
     })
 
     test("renders formatted size for object rows", () => {
@@ -385,7 +421,7 @@ describe("ObjectsTableView", () => {
     test("renders — for missing last_modified on objects", () => {
       renderView({ rows: [makeObject("file.txt", { last_modified: undefined })] })
       const row = screen.getByTestId("object-row-file.txt")
-      expect(row).toHaveTextContent("—")
+      expect(row).toHaveTextContent("- -")
     })
   })
 

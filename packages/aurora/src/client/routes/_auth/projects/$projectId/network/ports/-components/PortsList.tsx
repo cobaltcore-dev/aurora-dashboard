@@ -12,6 +12,8 @@ import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters
 import { Filter, SortSettings } from "@/client/components/ListToolbar/types"
 import type { PortsSearchParams } from "@/client/routes/_auth/projects/$projectId/network/ports/index"
 import { PortListContainer } from "./PortListContainer"
+import { i18n } from "@lingui/core"
+import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 
 const PAGE_SIZE = 50
 
@@ -37,7 +39,7 @@ type RequiredSortSettings = {
   sortDirection: "asc" | "desc"
 }
 
-type PortsResult = { ports: PortListItem[]; forbidden?: boolean; unauthorized?: boolean }
+type PortsResult = { ports: PortListItem[]; forbidden?: boolean; unauthorized?: boolean; resolvedAt?: number }
 
 /**
  * Fetches the full port list once per (project, network). Sorting, search and pagination are done
@@ -50,14 +52,14 @@ const createPortsPromise = (
 ): Promise<PortsResult> => {
   return client.network.ports.list
     .query({ project_id: project, network_id: networkId })
-    .then((ports) => ({ ports, forbidden: false }))
+    .then((ports) => ({ ports, forbidden: false, resolvedAt: Date.now() }))
     .catch((err: unknown) => {
       // 403 is an expected "no access" state, not a failure: render it as a page-level info message
-      // (B.6) rather than letting it reach the error boundary.
+      // rather than letting it reach the error boundary.
       if (err instanceof TRPCClientError && err.data?.code === "FORBIDDEN") {
         return { ports: [], forbidden: true }
       }
-      // 401: session is gone. Signal unauthorized so the component can redirect to sign-in (B.6).
+      // 401: session is gone. Signal unauthorized so the component can redirect to sign-in.
       if (err instanceof TRPCClientError && err.data?.code === "UNAUTHORIZED") {
         return { ports: [], unauthorized: true }
       }
@@ -111,7 +113,7 @@ const sortPorts = (ports: PortListItem[], sortBy: PortSortKey, sortDirection: "a
 }
 
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
- *  reload; a client navigate keeps its stale cached user and bounces straight back to this list (B.6).
+ *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
  *  Terminates the server session first (matching AuthProvider's expiry handler) so the landing route
  *  does not immediately send the user back on a still-valid BFF token. */
 function UnauthorizedRedirect() {
@@ -152,7 +154,7 @@ function PortsContent({
   isNetworkScoped: boolean
 }) {
   const { t } = useLingui()
-  const { ports, forbidden, unauthorized } = use(portsPromise)
+  const { ports, forbidden, unauthorized, resolvedAt } = use(portsPromise)
 
   // Local input value for instant typing. The URL (searchTerm) stays the source of truth and is updated
   // debounced for shareable links; filtering uses the local value so results update on every keystroke.
@@ -190,6 +192,11 @@ function PortsContent({
   const safePage = Math.min(currentPage, totalPages)
   const paginatedPorts = visiblePorts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
+  const isFiltered = Boolean(localSearchTerm.trim()) || Boolean(statusFilter)
+  const matchingCount = visiblePorts.length
+  const totalCount = ports.length
+  const lastUpdatedText = resolvedAt ? formatRelativeTime(resolvedAt, i18n.locale) : null
+
   // Reset to page 1 when the URL's page is past the end of the current (filtered) result
   useEffect(() => {
     if (currentPage > totalPages) onPageChange(1)
@@ -225,7 +232,7 @@ function PortsContent({
         />
       </Stack>
 
-      {/* Zone 2 — status filter + search + active filter pills */}
+      {/* Zone 2 — status filter, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
@@ -236,7 +243,7 @@ function PortsContent({
               onChange={(selected) => onStatusChange(selected.value || undefined)}
             />
             <SearchInput
-              placeholder={t`Search ports...`}
+              placeholder={t`Search...`}
               data-testid="searchbar"
               value={localSearchTerm}
               onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -259,6 +266,26 @@ function PortsContent({
               onDelete={() => onStatusChange(undefined)}
               onClear={() => onStatusChange(undefined)}
             />
+          )}
+        </Stack>
+      </DataGridToolbar>
+
+      {/* Zone 3 — item count + last-updated */}
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+          <span>
+            {isFiltered ? (
+              <Trans>
+                Showing {matchingCount} of {totalCount} ports
+              </Trans>
+            ) : (
+              <Trans>Showing {matchingCount} ports</Trans>
+            )}
+          </span>
+          {lastUpdatedText && (
+            <span>
+              <Trans>Last updated: {lastUpdatedText}</Trans>
+            </span>
           )}
         </Stack>
       </DataGridToolbar>

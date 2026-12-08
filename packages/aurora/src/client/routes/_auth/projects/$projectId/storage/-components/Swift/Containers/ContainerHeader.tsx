@@ -6,19 +6,27 @@ import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { trpcReact } from "@/client/trpcClient"
 import type { ContainerSummary } from "@/server/Storage/types/swift"
 import type { ContainerProbe } from "../../utils/containerExistence"
+import { useSwiftPermissions } from "../hooks/useSwiftPermissions"
 import { ContainerHeaderActions, type ContainerModalType } from "./ContainerHeaderActions"
 import { ManageContainerAccessModal } from "./ManageContainerAccessModal"
 import { EditContainerMetadataModal } from "./EditContainerMetadataModal"
+import { ConfigureVersioningModal } from "./ConfigureVersioningModal"
+import { ConfigureStaticWebsiteModal } from "./ConfigureStaticWebsiteModal"
 import { EmptyContainerModal } from "./EmptyContainerModal"
 import { DeleteContainerModal } from "./DeleteContainerModal"
 import {
   getContainerAclUpdatedToast,
   getContainerAclUpdateErrorToast,
   getContainerUpdatedToast,
+  getContainerUpdateErrorToast,
   getContainerEmptiedToast,
   getContainerEmptyErrorToast,
   getContainerDeletedToast,
   getContainerDeleteErrorToast,
+  getContainerVersioningUpdatedToast,
+  getContainerVersioningUpdateErrorToast,
+  getContainerStaticWebsiteUpdatedToast,
+  getContainerStaticWebsiteUpdateErrorToast,
 } from "./ContainerToastNotifications"
 
 interface ContainerHeaderProps {
@@ -30,7 +38,7 @@ interface ContainerHeaderProps {
  *
  * Mirrors Ceph's BucketHeader position/shape: a ContentHeader with the
  * container name and an overflow actions menu. Unlike BucketHeader, there
- * are no badges (Swift has no versioning/policy analog here) and no tabs.
+ * are no badges and no tabs.
  */
 export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
   const { projectId, provider, storageType } = useParams({
@@ -41,6 +49,8 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
 
   const [activeModal, setActiveModal] = useState<ContainerModalType | null>(null)
   const closeModal = () => setActiveModal(null)
+
+  const { permissions } = useSwiftPermissions(projectId)
 
   const { containerInfo: seededContainerInfo, fetchedAt } = (useLoaderData({ strict: false }) ??
     {}) as Partial<ContainerProbe>
@@ -80,9 +90,11 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
     const { message, ...options } = getContainerUpdatedToast(containerName)
     toast.success(message, options)
   }
-  // No onError handler wired for EditContainerMetadataModal: the modal declares
-  // the prop for API compatibility but never calls it - update errors are shown
-  // inline in the modal (see #1162 / #1191), not via toast.
+
+  const handlePropertiesError = (containerName: string, errorMessage: string) => {
+    const { message, ...options } = getContainerUpdateErrorToast(containerName, errorMessage)
+    toast.error(message, options)
+  }
 
   const handleEmptySuccess = (containerName: string, deletedCount: number) => {
     const { message, ...options } = getContainerEmptiedToast(containerName, deletedCount)
@@ -110,12 +122,32 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
     toast.error(message, options)
   }
 
+  const handleVersioningSuccess = (containerName: string) => {
+    const { message, ...options } = getContainerVersioningUpdatedToast(containerName)
+    toast.success(message, options)
+  }
+
+  const handleVersioningError = (containerName: string, errorMessage: string) => {
+    const { message, ...options } = getContainerVersioningUpdateErrorToast(containerName, errorMessage)
+    toast.error(message, options)
+  }
+
+  const handleStaticWebsiteSuccess = (containerName: string) => {
+    const { message, ...options } = getContainerStaticWebsiteUpdatedToast(containerName)
+    toast.success(message, options)
+  }
+
+  const handleStaticWebsiteError = (containerName: string, errorMessage: string) => {
+    const { message, ...options } = getContainerStaticWebsiteUpdateErrorToast(containerName, errorMessage)
+    toast.error(message, options)
+  }
+
   return (
     <>
       <ContentHeader
         title={containerName}
         projectId={projectId}
-        actions={container ? <ContainerHeaderActions onOpenModal={setActiveModal} /> : null}
+        actions={container ? <ContainerHeaderActions permissions={permissions} onOpenModal={setActiveModal} /> : null}
       />
 
       {containerInfoError && (
@@ -140,6 +172,24 @@ export const ContainerHeader = ({ containerName }: ContainerHeaderProps) => {
         container={container}
         onClose={closeModal}
         onSuccess={handlePropertiesSuccess}
+        onError={handlePropertiesError}
+        readOnly={!permissions.canUpdateContainer}
+      />
+
+      <ConfigureVersioningModal
+        isOpen={activeModal === "configureVersioning"}
+        container={container}
+        onClose={closeModal}
+        onSuccess={handleVersioningSuccess}
+        onError={handleVersioningError}
+      />
+
+      <ConfigureStaticWebsiteModal
+        isOpen={activeModal === "configureStaticWebsite"}
+        container={container}
+        onClose={closeModal}
+        onSuccess={handleStaticWebsiteSuccess}
+        onError={handleStaticWebsiteError}
       />
 
       <EmptyContainerModal

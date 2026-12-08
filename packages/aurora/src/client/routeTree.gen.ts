@@ -19,11 +19,14 @@ import { Route as AuthProjectsProjectIdRouteImport } from "./routes/_auth/projec
 import { Route as AuthProjectsProjectIdIndexRouteImport } from "./routes/_auth/projects/$projectId/index"
 import { Route as AuthProjectsProjectIdNetworkRouteImport } from "./routes/_auth/projects/$projectId/network"
 import { Route as AuthProjectsProjectIdServicesRouteImport } from "./routes/_auth/projects/$projectId/services"
+import { Route as AuthProjectsProjectIdSharedFileSystemRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system"
+import { Route as AuthProjectsProjectIdVolumesRouteImport } from "./routes/_auth/projects/$projectId/volumes"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager"
 import { Route as AuthProjectsProjectIdComputeIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/index"
 import { Route as AuthProjectsProjectIdComputeFlavorsRouteImport } from "./routes/_auth/projects/$projectId/compute/flavors"
 import { Route as AuthProjectsProjectIdComputeImagesRouteImport } from "./routes/_auth/projects/$projectId/compute/images"
 import { Route as AuthProjectsProjectIdComputeInstancesRouteImport } from "./routes/_auth/projects/$projectId/compute/instances"
+import { Route as AuthProjectsProjectIdComputeSshKeyPairsRouteImport } from "./routes/_auth/projects/$projectId/compute/ssh-key-pairs"
 import { Route as AuthProjectsProjectIdNetworkIndexRouteImport } from "./routes/_auth/projects/$projectId/network/index"
 import { Route as AuthProjectsProjectIdNetworkFloatingipsRouteImport } from "./routes/_auth/projects/$projectId/network/floatingips"
 import { Route as AuthProjectsProjectIdNetworkNetworksRouteImport } from "./routes/_auth/projects/$projectId/network/networks"
@@ -32,7 +35,12 @@ import { Route as AuthProjectsProjectIdNetworkRoutersRouteImport } from "./route
 import { Route as AuthProjectsProjectIdNetworkSecuritygroupsRouteImport } from "./routes/_auth/projects/$projectId/network/securitygroups"
 import { Route as AuthProjectsProjectIdServicesIndexRouteImport } from "./routes/_auth/projects/$projectId/services/index"
 import { Route as AuthProjectsProjectIdServicesServiceTypeRouteImport } from "./routes/_auth/projects/$projectId/services/$serviceType"
+import { Route as AuthProjectsProjectIdSharedFileSystemIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/security-services"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares"
 import { Route as AuthProjectsProjectIdStorageIndexRouteImport } from "./routes/_auth/projects/$projectId/storage/index"
+import { Route as AuthProjectsProjectIdVolumesIndexRouteImport } from "./routes/_auth/projects/$projectId/volumes/index"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerIndexRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/index"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerContainersRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/containers"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerOrdersRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/orders"
@@ -43,6 +51,8 @@ import { Route as AuthProjectsProjectIdComputeImagesIndexRouteImport } from "./r
 import { Route as AuthProjectsProjectIdComputeImagesImageIdRouteImport } from "./routes/_auth/projects/$projectId/compute/images/$imageId"
 import { Route as AuthProjectsProjectIdComputeInstancesIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/instances/index"
 import { Route as AuthProjectsProjectIdComputeInstancesInstanceIdRouteImport } from "./routes/_auth/projects/$projectId/compute/instances/$instanceId"
+import { Route as AuthProjectsProjectIdComputeSshKeyPairsIndexRouteImport } from "./routes/_auth/projects/$projectId/compute/ssh-key-pairs/index"
+import { Route as AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRouteImport } from "./routes/_auth/projects/$projectId/compute/ssh-key-pairs/$keypairName"
 import { Route as AuthProjectsProjectIdNetworkFloatingipsIndexRouteImport } from "./routes/_auth/projects/$projectId/network/floatingips/index"
 import { Route as AuthProjectsProjectIdNetworkNetworksIndexRouteImport } from "./routes/_auth/projects/$projectId/network/networks/index"
 import { Route as AuthProjectsProjectIdNetworkPortsIndexRouteImport } from "./routes/_auth/projects/$projectId/network/ports/index"
@@ -52,7 +62,16 @@ import { Route as AuthProjectsProjectIdNetworkRoutersRouterIdRouteImport } from 
 import { Route as AuthProjectsProjectIdNetworkSecuritygroupsIndexRouteImport } from "./routes/_auth/projects/$projectId/network/securitygroups/index"
 import { Route as AuthProjectsProjectIdServicesServiceTypeIndexRouteImport } from "./routes/_auth/projects/$projectId/services/$serviceType/index"
 import { Route as AuthProjectsProjectIdServicesServiceTypeSplatRouteImport } from "./routes/_auth/projects/$projectId/services/$serviceType/$"
+import { Route as AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/security-services/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId"
 import { Route as AuthProjectsProjectIdStorageProviderStorageTypeRouteImport } from "./routes/_auth/projects/$projectId/storage/$provider/$storageType"
+import { Route as AuthProjectsProjectIdVolumesVolumeIdIndexRouteImport } from "./routes/_auth/projects/$projectId/volumes/$volumeId/index"
+import { Route as AuthProjectsProjectIdVolumesSnapshotsIndexRouteImport } from "./routes/_auth/projects/$projectId/volumes/snapshots/index"
+import { Route as AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRouteImport } from "./routes/_auth/projects/$projectId/volumes/snapshots/$snapshotId"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/containers/index"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/containers/$containerId"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerOrdersIndexRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/orders/index"
@@ -62,8 +81,25 @@ import { Route as AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRou
 import { Route as AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRouteImport } from "./routes/_auth/projects/$projectId/network/floatingips/$floatingIpId/index"
 import { Route as AuthProjectsProjectIdNetworkNetworksNetworkIdIndexRouteImport } from "./routes/_auth/projects/$projectId/network/networks/$networkId/index"
 import { Route as AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRouteImport } from "./routes/_auth/projects/$projectId/network/securitygroups/$securityGroupId/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/index"
 import { Route as AuthProjectsProjectIdStorageProviderStorageTypeIndexRouteImport } from "./routes/_auth/projects/$projectId/storage/$provider/$storageType/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/index"
 import { Route as AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRouteImport } from "./routes/_auth/projects/$projectId/storage/$provider/$storageType/$containerName/objects/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/index"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
+import { Route as AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -117,6 +153,18 @@ const AuthProjectsProjectIdServicesRoute =
     path: "/services",
     getParentRoute: () => AuthProjectsProjectIdRoute,
   } as any)
+const AuthProjectsProjectIdSharedFileSystemRoute =
+  AuthProjectsProjectIdSharedFileSystemRouteImport.update({
+    id: "/shared-file-system",
+    path: "/shared-file-system",
+    getParentRoute: () => AuthProjectsProjectIdRoute,
+  } as any)
+const AuthProjectsProjectIdVolumesRoute =
+  AuthProjectsProjectIdVolumesRouteImport.update({
+    id: "/volumes",
+    path: "/volumes",
+    getParentRoute: () => AuthProjectsProjectIdRoute,
+  } as any)
 const AuthProjectsProjectIdAuthorizationKeyManagerRoute =
   AuthProjectsProjectIdAuthorizationKeyManagerRouteImport.update({
     id: "/authorization/key-manager",
@@ -145,6 +193,12 @@ const AuthProjectsProjectIdComputeInstancesRoute =
   AuthProjectsProjectIdComputeInstancesRouteImport.update({
     id: "/compute/instances",
     path: "/compute/instances",
+    getParentRoute: () => AuthProjectsProjectIdRoute,
+  } as any)
+const AuthProjectsProjectIdComputeSshKeyPairsRoute =
+  AuthProjectsProjectIdComputeSshKeyPairsRouteImport.update({
+    id: "/compute/ssh-key-pairs",
+    path: "/compute/ssh-key-pairs",
     getParentRoute: () => AuthProjectsProjectIdRoute,
   } as any)
 const AuthProjectsProjectIdNetworkIndexRoute =
@@ -195,11 +249,41 @@ const AuthProjectsProjectIdServicesServiceTypeRoute =
     path: "/$serviceType",
     getParentRoute: () => AuthProjectsProjectIdServicesRoute,
   } as any)
+const AuthProjectsProjectIdSharedFileSystemIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => AuthProjectsProjectIdSharedFileSystemRoute,
+  } as any)
+const AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute =
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteImport.update({
+    id: "/security-services",
+    path: "/security-services",
+    getParentRoute: () => AuthProjectsProjectIdSharedFileSystemRoute,
+  } as any)
+const AuthProjectsProjectIdSharedFileSystemShareNetworksRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksRouteImport.update({
+    id: "/share-networks",
+    path: "/share-networks",
+    getParentRoute: () => AuthProjectsProjectIdSharedFileSystemRoute,
+  } as any)
+const AuthProjectsProjectIdSharedFileSystemSharesRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesRouteImport.update({
+    id: "/shares",
+    path: "/shares",
+    getParentRoute: () => AuthProjectsProjectIdSharedFileSystemRoute,
+  } as any)
 const AuthProjectsProjectIdStorageIndexRoute =
   AuthProjectsProjectIdStorageIndexRouteImport.update({
     id: "/storage/",
     path: "/storage/",
     getParentRoute: () => AuthProjectsProjectIdRoute,
+  } as any)
+const AuthProjectsProjectIdVolumesIndexRoute =
+  AuthProjectsProjectIdVolumesIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
   } as any)
 const AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute =
   AuthProjectsProjectIdAuthorizationKeyManagerIndexRouteImport.update({
@@ -261,6 +345,18 @@ const AuthProjectsProjectIdComputeInstancesInstanceIdRoute =
     path: "/$instanceId",
     getParentRoute: () => AuthProjectsProjectIdComputeInstancesRoute,
   } as any)
+const AuthProjectsProjectIdComputeSshKeyPairsIndexRoute =
+  AuthProjectsProjectIdComputeSshKeyPairsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => AuthProjectsProjectIdComputeSshKeyPairsRoute,
+  } as any)
+const AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute =
+  AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRouteImport.update({
+    id: "/$keypairName",
+    path: "/$keypairName",
+    getParentRoute: () => AuthProjectsProjectIdComputeSshKeyPairsRoute,
+  } as any)
 const AuthProjectsProjectIdNetworkFloatingipsIndexRoute =
   AuthProjectsProjectIdNetworkFloatingipsIndexRouteImport.update({
     id: "/",
@@ -315,11 +411,73 @@ const AuthProjectsProjectIdServicesServiceTypeSplatRoute =
     path: "/$",
     getParentRoute: () => AuthProjectsProjectIdServicesServiceTypeRoute,
   } as any)
+const AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute,
+  } as any)
+const AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRouteImport.update(
+    {
+      id: "/$securityServiceId",
+      path: "/$securityServiceId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      AuthProjectsProjectIdSharedFileSystemShareNetworksRoute,
+  } as any)
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteImport.update(
+    {
+      id: "/$shareNetworkId",
+      path: "/$shareNetworkId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemShareNetworksRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => AuthProjectsProjectIdSharedFileSystemSharesRoute,
+  } as any)
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteImport.update({
+    id: "/$shareId",
+    path: "/$shareId",
+    getParentRoute: () => AuthProjectsProjectIdSharedFileSystemSharesRoute,
+  } as any)
 const AuthProjectsProjectIdStorageProviderStorageTypeRoute =
   AuthProjectsProjectIdStorageProviderStorageTypeRouteImport.update({
     id: "/storage/$provider/$storageType",
     path: "/storage/$provider/$storageType",
     getParentRoute: () => AuthProjectsProjectIdRoute,
+  } as any)
+const AuthProjectsProjectIdVolumesVolumeIdIndexRoute =
+  AuthProjectsProjectIdVolumesVolumeIdIndexRouteImport.update({
+    id: "/$volumeId/",
+    path: "/$volumeId/",
+    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
+  } as any)
+const AuthProjectsProjectIdVolumesSnapshotsIndexRoute =
+  AuthProjectsProjectIdVolumesSnapshotsIndexRouteImport.update({
+    id: "/snapshots/",
+    path: "/snapshots/",
+    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
+  } as any)
+const AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute =
+  AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRouteImport.update({
+    id: "/snapshots/$snapshotId",
+    path: "/snapshots/$snapshotId",
+    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
   } as any)
 const AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute =
   AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRouteImport.update(
@@ -389,12 +547,118 @@ const AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRoute =
       getParentRoute: () => AuthProjectsProjectIdNetworkSecuritygroupsRoute,
     } as any,
   )
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRouteImport.update(
+    {
+      id: "/",
+      path: "/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute,
+  } as any)
 const AuthProjectsProjectIdStorageProviderStorageTypeIndexRoute =
   AuthProjectsProjectIdStorageProviderStorageTypeIndexRouteImport.update({
     id: "/",
     path: "/",
     getParentRoute: () => AuthProjectsProjectIdStorageProviderStorageTypeRoute,
   } as any)
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRouteImport.update(
+    {
+      id: "/security-services/",
+      path: "/security-services/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRouteImport.update(
+    {
+      id: "/security-services/$securityServiceId",
+      path: "/security-services/$securityServiceId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRouteImport.update(
+    {
+      id: "/subnets/$subnetId",
+      path: "/subnets/$subnetId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteImport.update(
+    {
+      id: "/share-network/$shareNetworkId",
+      path: "/share-network/$shareNetworkId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRouteImport.update(
+    {
+      id: "/snapshots/",
+      path: "/snapshots/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteImport.update(
+    {
+      id: "/snapshots/$snapshotId",
+      path: "/snapshots/$snapshotId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteImport.update(
+    {
+      id: "/source-snapshot/$snapshotId",
+      path: "/source-snapshot/$snapshotId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRouteImport.update(
+    {
+      id: "/",
+      path: "/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRouteImport.update(
+    {
+      id: "/",
+      path: "/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRouteImport.update(
+    {
+      id: "/",
+      path: "/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute,
+    } as any,
+  )
 const AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRoute =
   AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRouteImport.update(
     {
@@ -402,6 +666,51 @@ const AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRo
       path: "/$containerName/objects/",
       getParentRoute: () =>
         AuthProjectsProjectIdStorageProviderStorageTypeRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRouteImport.update(
+    {
+      id: "/security-services/",
+      path: "/security-services/",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRouteImport.update(
+    {
+      id: "/security-services/$securityServiceId",
+      path: "/security-services/$securityServiceId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRouteImport.update(
+    {
+      id: "/subnets/$subnetId",
+      path: "/subnets/$subnetId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRouteImport.update(
+    {
+      id: "/source-share/$sourceShareId",
+      path: "/source-share/$sourceShareId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute,
+    } as any,
+  )
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRouteImport.update(
+    {
+      id: "/source-share/$sourceShareId",
+      path: "/source-share/$sourceShareId",
+      getParentRoute: () =>
+        AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute,
     } as any,
   )
 
@@ -414,41 +723,60 @@ export interface FileRoutesByFullPath {
   "/projects/": typeof AuthProjectsIndexRoute
   "/projects/$projectId/network": typeof AuthProjectsProjectIdNetworkRouteWithChildren
   "/projects/$projectId/services": typeof AuthProjectsProjectIdServicesRouteWithChildren
+  "/projects/$projectId/shared-file-system": typeof AuthProjectsProjectIdSharedFileSystemRouteWithChildren
+  "/projects/$projectId/volumes": typeof AuthProjectsProjectIdVolumesRouteWithChildren
   "/projects/$projectId/": typeof AuthProjectsProjectIdIndexRoute
   "/projects/$projectId/authorization/key-manager": typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren
   "/projects/$projectId/compute/flavors": typeof AuthProjectsProjectIdComputeFlavorsRouteWithChildren
   "/projects/$projectId/compute/images": typeof AuthProjectsProjectIdComputeImagesRouteWithChildren
   "/projects/$projectId/compute/instances": typeof AuthProjectsProjectIdComputeInstancesRouteWithChildren
+  "/projects/$projectId/compute/ssh-key-pairs": typeof AuthProjectsProjectIdComputeSshKeyPairsRouteWithChildren
   "/projects/$projectId/network/floatingips": typeof AuthProjectsProjectIdNetworkFloatingipsRouteWithChildren
   "/projects/$projectId/network/networks": typeof AuthProjectsProjectIdNetworkNetworksRouteWithChildren
   "/projects/$projectId/network/ports": typeof AuthProjectsProjectIdNetworkPortsRouteWithChildren
   "/projects/$projectId/network/routers": typeof AuthProjectsProjectIdNetworkRoutersRouteWithChildren
   "/projects/$projectId/network/securitygroups": typeof AuthProjectsProjectIdNetworkSecuritygroupsRouteWithChildren
   "/projects/$projectId/services/$serviceType": typeof AuthProjectsProjectIdServicesServiceTypeRouteWithChildren
+  "/projects/$projectId/shared-file-system/security-services": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren
+  "/projects/$projectId/shared-file-system/share-networks": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren
+  "/projects/$projectId/shared-file-system/shares": typeof AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren
   "/projects/$projectId/compute/": typeof AuthProjectsProjectIdComputeIndexRoute
   "/projects/$projectId/network/": typeof AuthProjectsProjectIdNetworkIndexRoute
   "/projects/$projectId/services/": typeof AuthProjectsProjectIdServicesIndexRoute
+  "/projects/$projectId/shared-file-system/": typeof AuthProjectsProjectIdSharedFileSystemIndexRoute
   "/projects/$projectId/storage/": typeof AuthProjectsProjectIdStorageIndexRoute
+  "/projects/$projectId/volumes/": typeof AuthProjectsProjectIdVolumesIndexRoute
   "/projects/$projectId/authorization/key-manager/containers": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersRouteWithChildren
   "/projects/$projectId/authorization/key-manager/orders": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersRouteWithChildren
   "/projects/$projectId/authorization/key-manager/secrets": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsRouteWithChildren
   "/projects/$projectId/compute/flavors/$flavorId": typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   "/projects/$projectId/compute/images/$imageId": typeof AuthProjectsProjectIdComputeImagesImageIdRoute
   "/projects/$projectId/compute/instances/$instanceId": typeof AuthProjectsProjectIdComputeInstancesInstanceIdRoute
+  "/projects/$projectId/compute/ssh-key-pairs/$keypairName": typeof AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute
   "/projects/$projectId/network/ports/$portId": typeof AuthProjectsProjectIdNetworkPortsPortIdRoute
   "/projects/$projectId/network/routers/$routerId": typeof AuthProjectsProjectIdNetworkRoutersRouterIdRoute
   "/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
+  "/projects/$projectId/shared-file-system/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteWithChildren
+  "/projects/$projectId/shared-file-system/shares/$shareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteWithChildren
   "/projects/$projectId/storage/$provider/$storageType": typeof AuthProjectsProjectIdStorageProviderStorageTypeRouteWithChildren
+  "/projects/$projectId/volumes/snapshots/$snapshotId": typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
   "/projects/$projectId/authorization/key-manager/": typeof AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute
   "/projects/$projectId/compute/flavors/": typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
   "/projects/$projectId/compute/images/": typeof AuthProjectsProjectIdComputeImagesIndexRoute
   "/projects/$projectId/compute/instances/": typeof AuthProjectsProjectIdComputeInstancesIndexRoute
+  "/projects/$projectId/compute/ssh-key-pairs/": typeof AuthProjectsProjectIdComputeSshKeyPairsIndexRoute
   "/projects/$projectId/network/floatingips/": typeof AuthProjectsProjectIdNetworkFloatingipsIndexRoute
   "/projects/$projectId/network/networks/": typeof AuthProjectsProjectIdNetworkNetworksIndexRoute
   "/projects/$projectId/network/ports/": typeof AuthProjectsProjectIdNetworkPortsIndexRoute
   "/projects/$projectId/network/routers/": typeof AuthProjectsProjectIdNetworkRoutersIndexRoute
   "/projects/$projectId/network/securitygroups/": typeof AuthProjectsProjectIdNetworkSecuritygroupsIndexRoute
   "/projects/$projectId/services/$serviceType/": typeof AuthProjectsProjectIdServicesServiceTypeIndexRoute
+  "/projects/$projectId/shared-file-system/security-services/": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute
+  "/projects/$projectId/shared-file-system/share-networks/": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute
+  "/projects/$projectId/shared-file-system/shares/": typeof AuthProjectsProjectIdSharedFileSystemSharesIndexRoute
+  "/projects/$projectId/volumes/$volumeId/": typeof AuthProjectsProjectIdVolumesVolumeIdIndexRoute
+  "/projects/$projectId/volumes/snapshots/": typeof AuthProjectsProjectIdVolumesSnapshotsIndexRoute
   "/projects/$projectId/authorization/key-manager/containers/$containerId": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   "/projects/$projectId/authorization/key-manager/orders/$orderId": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRoute
   "/projects/$projectId/authorization/key-manager/secrets/$secretId": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute
@@ -458,8 +786,25 @@ export interface FileRoutesByFullPath {
   "/projects/$projectId/network/floatingips/$floatingIpId/": typeof AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRoute
   "/projects/$projectId/network/networks/$networkId/": typeof AuthProjectsProjectIdNetworkNetworksNetworkIdIndexRoute
   "/projects/$projectId/network/securitygroups/$securityGroupId/": typeof AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute
   "/projects/$projectId/storage/$provider/$storageType/": typeof AuthProjectsProjectIdStorageProviderStorageTypeIndexRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteWithChildren
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteWithChildren
+  "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteWithChildren
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute
   "/projects/$projectId/storage/$provider/$storageType/$containerName/objects/": typeof AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
@@ -471,23 +816,34 @@ export interface FileRoutesByTo {
   "/projects/$projectId/compute": typeof AuthProjectsProjectIdComputeIndexRoute
   "/projects/$projectId/network": typeof AuthProjectsProjectIdNetworkIndexRoute
   "/projects/$projectId/services": typeof AuthProjectsProjectIdServicesIndexRoute
+  "/projects/$projectId/shared-file-system": typeof AuthProjectsProjectIdSharedFileSystemIndexRoute
   "/projects/$projectId/storage": typeof AuthProjectsProjectIdStorageIndexRoute
+  "/projects/$projectId/volumes": typeof AuthProjectsProjectIdVolumesIndexRoute
   "/projects/$projectId/compute/flavors/$flavorId": typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   "/projects/$projectId/compute/images/$imageId": typeof AuthProjectsProjectIdComputeImagesImageIdRoute
   "/projects/$projectId/compute/instances/$instanceId": typeof AuthProjectsProjectIdComputeInstancesInstanceIdRoute
+  "/projects/$projectId/compute/ssh-key-pairs/$keypairName": typeof AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute
   "/projects/$projectId/network/ports/$portId": typeof AuthProjectsProjectIdNetworkPortsPortIdRoute
   "/projects/$projectId/network/routers/$routerId": typeof AuthProjectsProjectIdNetworkRoutersRouterIdRoute
   "/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
+  "/projects/$projectId/shared-file-system/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute
+  "/projects/$projectId/volumes/snapshots/$snapshotId": typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
   "/projects/$projectId/authorization/key-manager": typeof AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute
   "/projects/$projectId/compute/flavors": typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
   "/projects/$projectId/compute/images": typeof AuthProjectsProjectIdComputeImagesIndexRoute
   "/projects/$projectId/compute/instances": typeof AuthProjectsProjectIdComputeInstancesIndexRoute
+  "/projects/$projectId/compute/ssh-key-pairs": typeof AuthProjectsProjectIdComputeSshKeyPairsIndexRoute
   "/projects/$projectId/network/floatingips": typeof AuthProjectsProjectIdNetworkFloatingipsIndexRoute
   "/projects/$projectId/network/networks": typeof AuthProjectsProjectIdNetworkNetworksIndexRoute
   "/projects/$projectId/network/ports": typeof AuthProjectsProjectIdNetworkPortsIndexRoute
   "/projects/$projectId/network/routers": typeof AuthProjectsProjectIdNetworkRoutersIndexRoute
   "/projects/$projectId/network/securitygroups": typeof AuthProjectsProjectIdNetworkSecuritygroupsIndexRoute
   "/projects/$projectId/services/$serviceType": typeof AuthProjectsProjectIdServicesServiceTypeIndexRoute
+  "/projects/$projectId/shared-file-system/security-services": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute
+  "/projects/$projectId/shared-file-system/share-networks": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute
+  "/projects/$projectId/shared-file-system/shares": typeof AuthProjectsProjectIdSharedFileSystemSharesIndexRoute
+  "/projects/$projectId/volumes/$volumeId": typeof AuthProjectsProjectIdVolumesVolumeIdIndexRoute
+  "/projects/$projectId/volumes/snapshots": typeof AuthProjectsProjectIdVolumesSnapshotsIndexRoute
   "/projects/$projectId/authorization/key-manager/containers/$containerId": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   "/projects/$projectId/authorization/key-manager/orders/$orderId": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRoute
   "/projects/$projectId/authorization/key-manager/secrets/$secretId": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute
@@ -497,8 +853,22 @@ export interface FileRoutesByTo {
   "/projects/$projectId/network/floatingips/$floatingIpId": typeof AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRoute
   "/projects/$projectId/network/networks/$networkId": typeof AuthProjectsProjectIdNetworkNetworksNetworkIdIndexRoute
   "/projects/$projectId/network/securitygroups/$securityGroupId": typeof AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute
   "/projects/$projectId/storage/$provider/$storageType": typeof AuthProjectsProjectIdStorageProviderStorageTypeIndexRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute
+  "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute
   "/projects/$projectId/storage/$provider/$storageType/$containerName/objects": typeof AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute
+  "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -511,41 +881,60 @@ export interface FileRoutesById {
   "/_auth/projects/": typeof AuthProjectsIndexRoute
   "/_auth/projects/$projectId/network": typeof AuthProjectsProjectIdNetworkRouteWithChildren
   "/_auth/projects/$projectId/services": typeof AuthProjectsProjectIdServicesRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system": typeof AuthProjectsProjectIdSharedFileSystemRouteWithChildren
+  "/_auth/projects/$projectId/volumes": typeof AuthProjectsProjectIdVolumesRouteWithChildren
   "/_auth/projects/$projectId/": typeof AuthProjectsProjectIdIndexRoute
   "/_auth/projects/$projectId/authorization/key-manager": typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren
   "/_auth/projects/$projectId/compute/flavors": typeof AuthProjectsProjectIdComputeFlavorsRouteWithChildren
   "/_auth/projects/$projectId/compute/images": typeof AuthProjectsProjectIdComputeImagesRouteWithChildren
   "/_auth/projects/$projectId/compute/instances": typeof AuthProjectsProjectIdComputeInstancesRouteWithChildren
+  "/_auth/projects/$projectId/compute/ssh-key-pairs": typeof AuthProjectsProjectIdComputeSshKeyPairsRouteWithChildren
   "/_auth/projects/$projectId/network/floatingips": typeof AuthProjectsProjectIdNetworkFloatingipsRouteWithChildren
   "/_auth/projects/$projectId/network/networks": typeof AuthProjectsProjectIdNetworkNetworksRouteWithChildren
   "/_auth/projects/$projectId/network/ports": typeof AuthProjectsProjectIdNetworkPortsRouteWithChildren
   "/_auth/projects/$projectId/network/routers": typeof AuthProjectsProjectIdNetworkRoutersRouteWithChildren
   "/_auth/projects/$projectId/network/securitygroups": typeof AuthProjectsProjectIdNetworkSecuritygroupsRouteWithChildren
   "/_auth/projects/$projectId/services/$serviceType": typeof AuthProjectsProjectIdServicesServiceTypeRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/security-services": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/share-networks": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/shares": typeof AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren
   "/_auth/projects/$projectId/compute/": typeof AuthProjectsProjectIdComputeIndexRoute
   "/_auth/projects/$projectId/network/": typeof AuthProjectsProjectIdNetworkIndexRoute
   "/_auth/projects/$projectId/services/": typeof AuthProjectsProjectIdServicesIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/": typeof AuthProjectsProjectIdSharedFileSystemIndexRoute
   "/_auth/projects/$projectId/storage/": typeof AuthProjectsProjectIdStorageIndexRoute
+  "/_auth/projects/$projectId/volumes/": typeof AuthProjectsProjectIdVolumesIndexRoute
   "/_auth/projects/$projectId/authorization/key-manager/containers": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersRouteWithChildren
   "/_auth/projects/$projectId/authorization/key-manager/orders": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersRouteWithChildren
   "/_auth/projects/$projectId/authorization/key-manager/secrets": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsRouteWithChildren
   "/_auth/projects/$projectId/compute/flavors/$flavorId": typeof AuthProjectsProjectIdComputeFlavorsFlavorIdRoute
   "/_auth/projects/$projectId/compute/images/$imageId": typeof AuthProjectsProjectIdComputeImagesImageIdRoute
   "/_auth/projects/$projectId/compute/instances/$instanceId": typeof AuthProjectsProjectIdComputeInstancesInstanceIdRoute
+  "/_auth/projects/$projectId/compute/ssh-key-pairs/$keypairName": typeof AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute
   "/_auth/projects/$projectId/network/ports/$portId": typeof AuthProjectsProjectIdNetworkPortsPortIdRoute
   "/_auth/projects/$projectId/network/routers/$routerId": typeof AuthProjectsProjectIdNetworkRoutersRouterIdRoute
   "/_auth/projects/$projectId/services/$serviceType/$": typeof AuthProjectsProjectIdServicesServiceTypeSplatRoute
+  "/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute
+  "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteWithChildren
   "/_auth/projects/$projectId/storage/$provider/$storageType": typeof AuthProjectsProjectIdStorageProviderStorageTypeRouteWithChildren
+  "/_auth/projects/$projectId/volumes/snapshots/$snapshotId": typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/": typeof AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute
   "/_auth/projects/$projectId/compute/flavors/": typeof AuthProjectsProjectIdComputeFlavorsIndexRoute
   "/_auth/projects/$projectId/compute/images/": typeof AuthProjectsProjectIdComputeImagesIndexRoute
   "/_auth/projects/$projectId/compute/instances/": typeof AuthProjectsProjectIdComputeInstancesIndexRoute
+  "/_auth/projects/$projectId/compute/ssh-key-pairs/": typeof AuthProjectsProjectIdComputeSshKeyPairsIndexRoute
   "/_auth/projects/$projectId/network/floatingips/": typeof AuthProjectsProjectIdNetworkFloatingipsIndexRoute
   "/_auth/projects/$projectId/network/networks/": typeof AuthProjectsProjectIdNetworkNetworksIndexRoute
   "/_auth/projects/$projectId/network/ports/": typeof AuthProjectsProjectIdNetworkPortsIndexRoute
   "/_auth/projects/$projectId/network/routers/": typeof AuthProjectsProjectIdNetworkRoutersIndexRoute
   "/_auth/projects/$projectId/network/securitygroups/": typeof AuthProjectsProjectIdNetworkSecuritygroupsIndexRoute
   "/_auth/projects/$projectId/services/$serviceType/": typeof AuthProjectsProjectIdServicesServiceTypeIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/security-services/": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/share-networks/": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/": typeof AuthProjectsProjectIdSharedFileSystemSharesIndexRoute
+  "/_auth/projects/$projectId/volumes/$volumeId/": typeof AuthProjectsProjectIdVolumesVolumeIdIndexRoute
+  "/_auth/projects/$projectId/volumes/snapshots/": typeof AuthProjectsProjectIdVolumesSnapshotsIndexRoute
   "/_auth/projects/$projectId/authorization/key-manager/containers/$containerId": typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/orders/$orderId": typeof AuthProjectsProjectIdAuthorizationKeyManagerOrdersOrderIdRoute
   "/_auth/projects/$projectId/authorization/key-manager/secrets/$secretId": typeof AuthProjectsProjectIdAuthorizationKeyManagerSecretsSecretIdRoute
@@ -555,8 +944,25 @@ export interface FileRoutesById {
   "/_auth/projects/$projectId/network/floatingips/$floatingIpId/": typeof AuthProjectsProjectIdNetworkFloatingipsFloatingIpIdIndexRoute
   "/_auth/projects/$projectId/network/networks/$networkId/": typeof AuthProjectsProjectIdNetworkNetworksNetworkIdIndexRoute
   "/_auth/projects/$projectId/network/securitygroups/$securityGroupId/": typeof AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute
   "/_auth/projects/$projectId/storage/$provider/$storageType/": typeof AuthProjectsProjectIdStorageProviderStorageTypeIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteWithChildren
+  "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute
   "/_auth/projects/$projectId/storage/$provider/$storageType/$containerName/objects/": typeof AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute
+  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/": typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -569,41 +975,60 @@ export interface FileRouteTypes {
     | "/projects/"
     | "/projects/$projectId/network"
     | "/projects/$projectId/services"
+    | "/projects/$projectId/shared-file-system"
+    | "/projects/$projectId/volumes"
     | "/projects/$projectId/"
     | "/projects/$projectId/authorization/key-manager"
     | "/projects/$projectId/compute/flavors"
     | "/projects/$projectId/compute/images"
     | "/projects/$projectId/compute/instances"
+    | "/projects/$projectId/compute/ssh-key-pairs"
     | "/projects/$projectId/network/floatingips"
     | "/projects/$projectId/network/networks"
     | "/projects/$projectId/network/ports"
     | "/projects/$projectId/network/routers"
     | "/projects/$projectId/network/securitygroups"
     | "/projects/$projectId/services/$serviceType"
+    | "/projects/$projectId/shared-file-system/security-services"
+    | "/projects/$projectId/shared-file-system/share-networks"
+    | "/projects/$projectId/shared-file-system/shares"
     | "/projects/$projectId/compute/"
     | "/projects/$projectId/network/"
     | "/projects/$projectId/services/"
+    | "/projects/$projectId/shared-file-system/"
     | "/projects/$projectId/storage/"
+    | "/projects/$projectId/volumes/"
     | "/projects/$projectId/authorization/key-manager/containers"
     | "/projects/$projectId/authorization/key-manager/orders"
     | "/projects/$projectId/authorization/key-manager/secrets"
     | "/projects/$projectId/compute/flavors/$flavorId"
     | "/projects/$projectId/compute/images/$imageId"
     | "/projects/$projectId/compute/instances/$instanceId"
+    | "/projects/$projectId/compute/ssh-key-pairs/$keypairName"
     | "/projects/$projectId/network/ports/$portId"
     | "/projects/$projectId/network/routers/$routerId"
     | "/projects/$projectId/services/$serviceType/$"
+    | "/projects/$projectId/shared-file-system/security-services/$securityServiceId"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId"
     | "/projects/$projectId/storage/$provider/$storageType"
+    | "/projects/$projectId/volumes/snapshots/$snapshotId"
     | "/projects/$projectId/authorization/key-manager/"
     | "/projects/$projectId/compute/flavors/"
     | "/projects/$projectId/compute/images/"
     | "/projects/$projectId/compute/instances/"
+    | "/projects/$projectId/compute/ssh-key-pairs/"
     | "/projects/$projectId/network/floatingips/"
     | "/projects/$projectId/network/networks/"
     | "/projects/$projectId/network/ports/"
     | "/projects/$projectId/network/routers/"
     | "/projects/$projectId/network/securitygroups/"
     | "/projects/$projectId/services/$serviceType/"
+    | "/projects/$projectId/shared-file-system/security-services/"
+    | "/projects/$projectId/shared-file-system/share-networks/"
+    | "/projects/$projectId/shared-file-system/shares/"
+    | "/projects/$projectId/volumes/$volumeId/"
+    | "/projects/$projectId/volumes/snapshots/"
     | "/projects/$projectId/authorization/key-manager/containers/$containerId"
     | "/projects/$projectId/authorization/key-manager/orders/$orderId"
     | "/projects/$projectId/authorization/key-manager/secrets/$secretId"
@@ -613,8 +1038,25 @@ export interface FileRouteTypes {
     | "/projects/$projectId/network/floatingips/$floatingIpId/"
     | "/projects/$projectId/network/networks/$networkId/"
     | "/projects/$projectId/network/securitygroups/$securityGroupId/"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/"
     | "/projects/$projectId/storage/$provider/$storageType/"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/"
     | "/projects/$projectId/storage/$provider/$storageType/$containerName/objects/"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
@@ -626,23 +1068,34 @@ export interface FileRouteTypes {
     | "/projects/$projectId/compute"
     | "/projects/$projectId/network"
     | "/projects/$projectId/services"
+    | "/projects/$projectId/shared-file-system"
     | "/projects/$projectId/storage"
+    | "/projects/$projectId/volumes"
     | "/projects/$projectId/compute/flavors/$flavorId"
     | "/projects/$projectId/compute/images/$imageId"
     | "/projects/$projectId/compute/instances/$instanceId"
+    | "/projects/$projectId/compute/ssh-key-pairs/$keypairName"
     | "/projects/$projectId/network/ports/$portId"
     | "/projects/$projectId/network/routers/$routerId"
     | "/projects/$projectId/services/$serviceType/$"
+    | "/projects/$projectId/shared-file-system/security-services/$securityServiceId"
+    | "/projects/$projectId/volumes/snapshots/$snapshotId"
     | "/projects/$projectId/authorization/key-manager"
     | "/projects/$projectId/compute/flavors"
     | "/projects/$projectId/compute/images"
     | "/projects/$projectId/compute/instances"
+    | "/projects/$projectId/compute/ssh-key-pairs"
     | "/projects/$projectId/network/floatingips"
     | "/projects/$projectId/network/networks"
     | "/projects/$projectId/network/ports"
     | "/projects/$projectId/network/routers"
     | "/projects/$projectId/network/securitygroups"
     | "/projects/$projectId/services/$serviceType"
+    | "/projects/$projectId/shared-file-system/security-services"
+    | "/projects/$projectId/shared-file-system/share-networks"
+    | "/projects/$projectId/shared-file-system/shares"
+    | "/projects/$projectId/volumes/$volumeId"
+    | "/projects/$projectId/volumes/snapshots"
     | "/projects/$projectId/authorization/key-manager/containers/$containerId"
     | "/projects/$projectId/authorization/key-manager/orders/$orderId"
     | "/projects/$projectId/authorization/key-manager/secrets/$secretId"
@@ -652,8 +1105,22 @@ export interface FileRouteTypes {
     | "/projects/$projectId/network/floatingips/$floatingIpId"
     | "/projects/$projectId/network/networks/$networkId"
     | "/projects/$projectId/network/securitygroups/$securityGroupId"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId"
     | "/projects/$projectId/storage/$provider/$storageType"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId"
+    | "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
     | "/projects/$projectId/storage/$provider/$storageType/$containerName/objects"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
+    | "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services"
   id:
     | "__root__"
     | "/"
@@ -665,41 +1132,60 @@ export interface FileRouteTypes {
     | "/_auth/projects/"
     | "/_auth/projects/$projectId/network"
     | "/_auth/projects/$projectId/services"
+    | "/_auth/projects/$projectId/shared-file-system"
+    | "/_auth/projects/$projectId/volumes"
     | "/_auth/projects/$projectId/"
     | "/_auth/projects/$projectId/authorization/key-manager"
     | "/_auth/projects/$projectId/compute/flavors"
     | "/_auth/projects/$projectId/compute/images"
     | "/_auth/projects/$projectId/compute/instances"
+    | "/_auth/projects/$projectId/compute/ssh-key-pairs"
     | "/_auth/projects/$projectId/network/floatingips"
     | "/_auth/projects/$projectId/network/networks"
     | "/_auth/projects/$projectId/network/ports"
     | "/_auth/projects/$projectId/network/routers"
     | "/_auth/projects/$projectId/network/securitygroups"
     | "/_auth/projects/$projectId/services/$serviceType"
+    | "/_auth/projects/$projectId/shared-file-system/security-services"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks"
+    | "/_auth/projects/$projectId/shared-file-system/shares"
     | "/_auth/projects/$projectId/compute/"
     | "/_auth/projects/$projectId/network/"
     | "/_auth/projects/$projectId/services/"
+    | "/_auth/projects/$projectId/shared-file-system/"
     | "/_auth/projects/$projectId/storage/"
+    | "/_auth/projects/$projectId/volumes/"
     | "/_auth/projects/$projectId/authorization/key-manager/containers"
     | "/_auth/projects/$projectId/authorization/key-manager/orders"
     | "/_auth/projects/$projectId/authorization/key-manager/secrets"
     | "/_auth/projects/$projectId/compute/flavors/$flavorId"
     | "/_auth/projects/$projectId/compute/images/$imageId"
     | "/_auth/projects/$projectId/compute/instances/$instanceId"
+    | "/_auth/projects/$projectId/compute/ssh-key-pairs/$keypairName"
     | "/_auth/projects/$projectId/network/ports/$portId"
     | "/_auth/projects/$projectId/network/routers/$routerId"
     | "/_auth/projects/$projectId/services/$serviceType/$"
+    | "/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId"
     | "/_auth/projects/$projectId/storage/$provider/$storageType"
+    | "/_auth/projects/$projectId/volumes/snapshots/$snapshotId"
     | "/_auth/projects/$projectId/authorization/key-manager/"
     | "/_auth/projects/$projectId/compute/flavors/"
     | "/_auth/projects/$projectId/compute/images/"
     | "/_auth/projects/$projectId/compute/instances/"
+    | "/_auth/projects/$projectId/compute/ssh-key-pairs/"
     | "/_auth/projects/$projectId/network/floatingips/"
     | "/_auth/projects/$projectId/network/networks/"
     | "/_auth/projects/$projectId/network/ports/"
     | "/_auth/projects/$projectId/network/routers/"
     | "/_auth/projects/$projectId/network/securitygroups/"
     | "/_auth/projects/$projectId/services/$serviceType/"
+    | "/_auth/projects/$projectId/shared-file-system/security-services/"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/"
+    | "/_auth/projects/$projectId/volumes/$volumeId/"
+    | "/_auth/projects/$projectId/volumes/snapshots/"
     | "/_auth/projects/$projectId/authorization/key-manager/containers/$containerId"
     | "/_auth/projects/$projectId/authorization/key-manager/orders/$orderId"
     | "/_auth/projects/$projectId/authorization/key-manager/secrets/$secretId"
@@ -709,8 +1195,25 @@ export interface FileRouteTypes {
     | "/_auth/projects/$projectId/network/floatingips/$floatingIpId/"
     | "/_auth/projects/$projectId/network/networks/$networkId/"
     | "/_auth/projects/$projectId/network/securitygroups/$securityGroupId/"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/"
     | "/_auth/projects/$projectId/storage/$provider/$storageType/"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
+    | "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/"
     | "/_auth/projects/$projectId/storage/$provider/$storageType/$containerName/objects/"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
+    | "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -791,6 +1294,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdServicesRouteImport
       parentRoute: typeof AuthProjectsProjectIdRoute
     }
+    "/_auth/projects/$projectId/shared-file-system": {
+      id: "/_auth/projects/$projectId/shared-file-system"
+      path: "/shared-file-system"
+      fullPath: "/projects/$projectId/shared-file-system"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemRouteImport
+      parentRoute: typeof AuthProjectsProjectIdRoute
+    }
+    "/_auth/projects/$projectId/volumes": {
+      id: "/_auth/projects/$projectId/volumes"
+      path: "/volumes"
+      fullPath: "/projects/$projectId/volumes"
+      preLoaderRoute: typeof AuthProjectsProjectIdVolumesRouteImport
+      parentRoute: typeof AuthProjectsProjectIdRoute
+    }
     "/_auth/projects/$projectId/authorization/key-manager": {
       id: "/_auth/projects/$projectId/authorization/key-manager"
       path: "/authorization/key-manager"
@@ -824,6 +1341,13 @@ declare module "@tanstack/react-router" {
       path: "/compute/instances"
       fullPath: "/projects/$projectId/compute/instances"
       preLoaderRoute: typeof AuthProjectsProjectIdComputeInstancesRouteImport
+      parentRoute: typeof AuthProjectsProjectIdRoute
+    }
+    "/_auth/projects/$projectId/compute/ssh-key-pairs": {
+      id: "/_auth/projects/$projectId/compute/ssh-key-pairs"
+      path: "/compute/ssh-key-pairs"
+      fullPath: "/projects/$projectId/compute/ssh-key-pairs"
+      preLoaderRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsRouteImport
       parentRoute: typeof AuthProjectsProjectIdRoute
     }
     "/_auth/projects/$projectId/network/": {
@@ -882,12 +1406,47 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdServicesServiceTypeRouteImport
       parentRoute: typeof AuthProjectsProjectIdServicesRoute
     }
+    "/_auth/projects/$projectId/shared-file-system/": {
+      id: "/_auth/projects/$projectId/shared-file-system/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/security-services": {
+      id: "/_auth/projects/$projectId/shared-file-system/security-services"
+      path: "/security-services"
+      fullPath: "/projects/$projectId/shared-file-system/security-services"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/share-networks": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks"
+      path: "/share-networks"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares"
+      path: "/shares"
+      fullPath: "/projects/$projectId/shared-file-system/shares"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemRoute
+    }
     "/_auth/projects/$projectId/storage/": {
       id: "/_auth/projects/$projectId/storage/"
       path: "/storage"
       fullPath: "/projects/$projectId/storage/"
       preLoaderRoute: typeof AuthProjectsProjectIdStorageIndexRouteImport
       parentRoute: typeof AuthProjectsProjectIdRoute
+    }
+    "/_auth/projects/$projectId/volumes/": {
+      id: "/_auth/projects/$projectId/volumes/"
+      path: "/"
+      fullPath: "/projects/$projectId/volumes/"
+      preLoaderRoute: typeof AuthProjectsProjectIdVolumesIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
     }
     "/_auth/projects/$projectId/authorization/key-manager/": {
       id: "/_auth/projects/$projectId/authorization/key-manager/"
@@ -959,6 +1518,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdComputeInstancesInstanceIdRouteImport
       parentRoute: typeof AuthProjectsProjectIdComputeInstancesRoute
     }
+    "/_auth/projects/$projectId/compute/ssh-key-pairs/": {
+      id: "/_auth/projects/$projectId/compute/ssh-key-pairs/"
+      path: "/"
+      fullPath: "/projects/$projectId/compute/ssh-key-pairs/"
+      preLoaderRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsRoute
+    }
+    "/_auth/projects/$projectId/compute/ssh-key-pairs/$keypairName": {
+      id: "/_auth/projects/$projectId/compute/ssh-key-pairs/$keypairName"
+      path: "/$keypairName"
+      fullPath: "/projects/$projectId/compute/ssh-key-pairs/$keypairName"
+      preLoaderRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRouteImport
+      parentRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsRoute
+    }
     "/_auth/projects/$projectId/network/floatingips/": {
       id: "/_auth/projects/$projectId/network/floatingips/"
       path: "/"
@@ -1022,12 +1595,75 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdServicesServiceTypeSplatRouteImport
       parentRoute: typeof AuthProjectsProjectIdServicesServiceTypeRoute
     }
+    "/_auth/projects/$projectId/shared-file-system/security-services/": {
+      id: "/_auth/projects/$projectId/shared-file-system/security-services/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/security-services/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId": {
+      id: "/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId"
+      path: "/$securityServiceId"
+      fullPath: "/projects/$projectId/shared-file-system/security-services/$securityServiceId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/share-networks/": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+      path: "/$shareNetworkId"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/shares/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId"
+      path: "/$shareId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesRoute
+    }
     "/_auth/projects/$projectId/storage/$provider/$storageType": {
       id: "/_auth/projects/$projectId/storage/$provider/$storageType"
       path: "/storage/$provider/$storageType"
       fullPath: "/projects/$projectId/storage/$provider/$storageType"
       preLoaderRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeRouteImport
       parentRoute: typeof AuthProjectsProjectIdRoute
+    }
+    "/_auth/projects/$projectId/volumes/$volumeId/": {
+      id: "/_auth/projects/$projectId/volumes/$volumeId/"
+      path: "/$volumeId"
+      fullPath: "/projects/$projectId/volumes/$volumeId/"
+      preLoaderRoute: typeof AuthProjectsProjectIdVolumesVolumeIdIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
+    }
+    "/_auth/projects/$projectId/volumes/snapshots/": {
+      id: "/_auth/projects/$projectId/volumes/snapshots/"
+      path: "/snapshots"
+      fullPath: "/projects/$projectId/volumes/snapshots/"
+      preLoaderRoute: typeof AuthProjectsProjectIdVolumesSnapshotsIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
+    }
+    "/_auth/projects/$projectId/volumes/snapshots/$snapshotId": {
+      id: "/_auth/projects/$projectId/volumes/snapshots/$snapshotId"
+      path: "/snapshots/$snapshotId"
+      fullPath: "/projects/$projectId/volumes/snapshots/$snapshotId"
+      preLoaderRoute: typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
     }
     "/_auth/projects/$projectId/authorization/key-manager/containers/": {
       id: "/_auth/projects/$projectId/authorization/key-manager/containers/"
@@ -1092,6 +1728,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdNetworkSecuritygroupsSecurityGroupIdIndexRouteImport
       parentRoute: typeof AuthProjectsProjectIdNetworkSecuritygroupsRoute
     }
+    "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute
+    }
     "/_auth/projects/$projectId/storage/$provider/$storageType/": {
       id: "/_auth/projects/$projectId/storage/$provider/$storageType/"
       path: "/"
@@ -1099,12 +1749,117 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeIndexRouteImport
       parentRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeRoute
     }
+    "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/"
+      path: "/security-services"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+      path: "/security-services/$securityServiceId"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId": {
+      id: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId"
+      path: "/subnets/$subnetId"
+      fullPath: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
+      path: "/share-network/$shareNetworkId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/"
+      path: "/snapshots"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
+      path: "/snapshots/$snapshotId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
+      path: "/source-snapshot/$snapshotId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/"
+      path: "/"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute
+    }
     "/_auth/projects/$projectId/storage/$provider/$storageType/$containerName/objects/": {
       id: "/_auth/projects/$projectId/storage/$provider/$storageType/$containerName/objects/"
       path: "/$containerName/objects"
       fullPath: "/projects/$projectId/storage/$provider/$storageType/$containerName/objects/"
       preLoaderRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRouteImport
       parentRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/"
+      path: "/security-services"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+      path: "/security-services/$securityServiceId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId"
+      path: "/subnets/$subnetId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
+      path: "/source-share/$sourceShareId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute
+    }
+    "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId": {
+      id: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
+      path: "/source-share/$sourceShareId"
+      fullPath: "/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
+      preLoaderRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRouteImport
+      parentRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute
     }
   }
 }
@@ -1265,6 +2020,219 @@ const AuthProjectsProjectIdServicesRouteWithChildren =
     AuthProjectsProjectIdServicesRouteChildren,
   )
 
+interface AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteChildren: AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSecurityServicesSecurityServiceIdRoute,
+    AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSecurityServicesIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteChildren: AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdIndexRoute,
+    AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesSecurityServiceIdRoute,
+    AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSubnetsSubnetIdRoute,
+    AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdSecurityServicesIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemShareNetworksRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemShareNetworksRouteChildren: AuthProjectsProjectIdSharedFileSystemShareNetworksRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksShareNetworkIdRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemShareNetworksRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemShareNetworksRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteChildren: AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdIndexRoute,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesSecurityServiceIdRoute,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSubnetsSubnetIdRoute,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdSecurityServicesIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteChildren: AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdIndexRoute,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdSourceShareSourceShareIdRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteChildren: AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdIndexRoute,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdSourceShareSourceShareIdRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteChildren: AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdIndexRoute,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdShareNetworkShareNetworkIdRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsSnapshotIdRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSourceSnapshotSnapshotIdRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdSnapshotsIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemSharesRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemSharesIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemSharesRouteChildren: AuthProjectsProjectIdSharedFileSystemSharesRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSharesShareIdRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesShareIdRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemSharesIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemSharesRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemSharesRouteChildren,
+  )
+
+interface AuthProjectsProjectIdSharedFileSystemRouteChildren {
+  AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute: typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemShareNetworksRoute: typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemSharesRoute: typeof AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemIndexRoute: typeof AuthProjectsProjectIdSharedFileSystemIndexRoute
+}
+
+const AuthProjectsProjectIdSharedFileSystemRouteChildren: AuthProjectsProjectIdSharedFileSystemRouteChildren =
+  {
+    AuthProjectsProjectIdSharedFileSystemSecurityServicesRoute:
+      AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemShareNetworksRoute:
+      AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemSharesRoute:
+      AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren,
+    AuthProjectsProjectIdSharedFileSystemIndexRoute:
+      AuthProjectsProjectIdSharedFileSystemIndexRoute,
+  }
+
+const AuthProjectsProjectIdSharedFileSystemRouteWithChildren =
+  AuthProjectsProjectIdSharedFileSystemRoute._addFileChildren(
+    AuthProjectsProjectIdSharedFileSystemRouteChildren,
+  )
+
+interface AuthProjectsProjectIdVolumesRouteChildren {
+  AuthProjectsProjectIdVolumesIndexRoute: typeof AuthProjectsProjectIdVolumesIndexRoute
+  AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute: typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
+  AuthProjectsProjectIdVolumesVolumeIdIndexRoute: typeof AuthProjectsProjectIdVolumesVolumeIdIndexRoute
+  AuthProjectsProjectIdVolumesSnapshotsIndexRoute: typeof AuthProjectsProjectIdVolumesSnapshotsIndexRoute
+}
+
+const AuthProjectsProjectIdVolumesRouteChildren: AuthProjectsProjectIdVolumesRouteChildren =
+  {
+    AuthProjectsProjectIdVolumesIndexRoute:
+      AuthProjectsProjectIdVolumesIndexRoute,
+    AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute:
+      AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute,
+    AuthProjectsProjectIdVolumesVolumeIdIndexRoute:
+      AuthProjectsProjectIdVolumesVolumeIdIndexRoute,
+    AuthProjectsProjectIdVolumesSnapshotsIndexRoute:
+      AuthProjectsProjectIdVolumesSnapshotsIndexRoute,
+  }
+
+const AuthProjectsProjectIdVolumesRouteWithChildren =
+  AuthProjectsProjectIdVolumesRoute._addFileChildren(
+    AuthProjectsProjectIdVolumesRouteChildren,
+  )
+
 interface AuthProjectsProjectIdAuthorizationKeyManagerContainersRouteChildren {
   AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersContainerIdRoute
   AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute
@@ -1397,6 +2365,24 @@ const AuthProjectsProjectIdComputeInstancesRouteWithChildren =
     AuthProjectsProjectIdComputeInstancesRouteChildren,
   )
 
+interface AuthProjectsProjectIdComputeSshKeyPairsRouteChildren {
+  AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute
+  AuthProjectsProjectIdComputeSshKeyPairsIndexRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsIndexRoute
+}
+
+const AuthProjectsProjectIdComputeSshKeyPairsRouteChildren: AuthProjectsProjectIdComputeSshKeyPairsRouteChildren =
+  {
+    AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute:
+      AuthProjectsProjectIdComputeSshKeyPairsKeypairNameRoute,
+    AuthProjectsProjectIdComputeSshKeyPairsIndexRoute:
+      AuthProjectsProjectIdComputeSshKeyPairsIndexRoute,
+  }
+
+const AuthProjectsProjectIdComputeSshKeyPairsRouteWithChildren =
+  AuthProjectsProjectIdComputeSshKeyPairsRoute._addFileChildren(
+    AuthProjectsProjectIdComputeSshKeyPairsRouteChildren,
+  )
+
 interface AuthProjectsProjectIdStorageProviderStorageTypeRouteChildren {
   AuthProjectsProjectIdStorageProviderStorageTypeIndexRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeIndexRoute
   AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeContainerNameObjectsIndexRoute
@@ -1418,11 +2404,14 @@ const AuthProjectsProjectIdStorageProviderStorageTypeRouteWithChildren =
 interface AuthProjectsProjectIdRouteChildren {
   AuthProjectsProjectIdNetworkRoute: typeof AuthProjectsProjectIdNetworkRouteWithChildren
   AuthProjectsProjectIdServicesRoute: typeof AuthProjectsProjectIdServicesRouteWithChildren
+  AuthProjectsProjectIdSharedFileSystemRoute: typeof AuthProjectsProjectIdSharedFileSystemRouteWithChildren
+  AuthProjectsProjectIdVolumesRoute: typeof AuthProjectsProjectIdVolumesRouteWithChildren
   AuthProjectsProjectIdIndexRoute: typeof AuthProjectsProjectIdIndexRoute
   AuthProjectsProjectIdAuthorizationKeyManagerRoute: typeof AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren
   AuthProjectsProjectIdComputeFlavorsRoute: typeof AuthProjectsProjectIdComputeFlavorsRouteWithChildren
   AuthProjectsProjectIdComputeImagesRoute: typeof AuthProjectsProjectIdComputeImagesRouteWithChildren
   AuthProjectsProjectIdComputeInstancesRoute: typeof AuthProjectsProjectIdComputeInstancesRouteWithChildren
+  AuthProjectsProjectIdComputeSshKeyPairsRoute: typeof AuthProjectsProjectIdComputeSshKeyPairsRouteWithChildren
   AuthProjectsProjectIdComputeIndexRoute: typeof AuthProjectsProjectIdComputeIndexRoute
   AuthProjectsProjectIdStorageIndexRoute: typeof AuthProjectsProjectIdStorageIndexRoute
   AuthProjectsProjectIdStorageProviderStorageTypeRoute: typeof AuthProjectsProjectIdStorageProviderStorageTypeRouteWithChildren
@@ -1433,6 +2422,10 @@ const AuthProjectsProjectIdRouteChildren: AuthProjectsProjectIdRouteChildren = {
     AuthProjectsProjectIdNetworkRouteWithChildren,
   AuthProjectsProjectIdServicesRoute:
     AuthProjectsProjectIdServicesRouteWithChildren,
+  AuthProjectsProjectIdSharedFileSystemRoute:
+    AuthProjectsProjectIdSharedFileSystemRouteWithChildren,
+  AuthProjectsProjectIdVolumesRoute:
+    AuthProjectsProjectIdVolumesRouteWithChildren,
   AuthProjectsProjectIdIndexRoute: AuthProjectsProjectIdIndexRoute,
   AuthProjectsProjectIdAuthorizationKeyManagerRoute:
     AuthProjectsProjectIdAuthorizationKeyManagerRouteWithChildren,
@@ -1442,6 +2435,8 @@ const AuthProjectsProjectIdRouteChildren: AuthProjectsProjectIdRouteChildren = {
     AuthProjectsProjectIdComputeImagesRouteWithChildren,
   AuthProjectsProjectIdComputeInstancesRoute:
     AuthProjectsProjectIdComputeInstancesRouteWithChildren,
+  AuthProjectsProjectIdComputeSshKeyPairsRoute:
+    AuthProjectsProjectIdComputeSshKeyPairsRouteWithChildren,
   AuthProjectsProjectIdComputeIndexRoute:
     AuthProjectsProjectIdComputeIndexRoute,
   AuthProjectsProjectIdStorageIndexRoute:

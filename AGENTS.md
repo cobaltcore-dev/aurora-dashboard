@@ -12,4 +12,4 @@ Before editing files for a substantial task:
 
 ## Guardrails
 
-For project-specific guardrails not yet covered by a skill or other reference, see docs/guardrails/guardrails.md
+Before building or reviewing any Aurora UI, follow the Aurora guardrails — they are mandatory. Load the `guardrails` skill, which owns the rules; use `guardrails-validate` to audit existing UI.
