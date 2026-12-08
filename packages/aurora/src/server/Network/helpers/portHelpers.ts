@@ -11,6 +11,7 @@ import type {
   PortCreateRequest,
   PortUpdateRequest,
   PortFixedIpItem,
+  DeviceSecurityGroup,
 } from "../types/port"
 
 type ErrorResponse = { status?: number; statusText?: string }
@@ -139,6 +140,32 @@ export const applySecurityGroupNames = (
     ...port,
     security_groups: port.security_groups.map((id) => ({ id, name: securityGroupNames.get(id) })),
   }
+}
+
+/**
+ * Groups the security groups of a device's ports: one entry per security group (in first-seen order),
+ * listing the ports it applies to. Names are undefined where they can't be resolved.
+ */
+export const collectDeviceSecurityGroups = (
+  ports: Port[],
+  securityGroups: SecurityGroupSummary[] = []
+): DeviceSecurityGroup[] => {
+  const securityGroupNames = new Map(securityGroups.map((group) => [group.id, group.name || undefined]))
+  const byId = new Map<string, DeviceSecurityGroup>()
+
+  for (const port of ports) {
+    for (const id of new Set(port.security_groups)) {
+      const entry = byId.get(id) ?? { id, name: securityGroupNames.get(id), ports: [] }
+      entry.ports.push({
+        id: port.id,
+        name: port.name,
+        ip_addresses: port.fixed_ips.map((fixedIp) => fixedIp.ip_address),
+      })
+      byId.set(id, entry)
+    }
+  }
+
+  return [...byId.values()]
 }
 
 /**

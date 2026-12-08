@@ -171,6 +171,10 @@ export const PortUpdateRequestSchema = projectScopedInputSchema.extend({
   ...portWritableFields,
 })
 
+export const PortDeviceInputSchema = projectScopedInputSchema.extend({
+  device_id: resourceIdSchema,
+})
+
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
 /* -------------------------------------------------------------------------- */
@@ -212,4 +216,9 @@ export type PortListItem = Omit<Port, "fixed_ips"> & {
 /** Port as returned by `getById`: like `PortListItem`, with security group IDs resolved to references with names. */
 export type PortDetails = Omit<PortListItem, "security_groups"> & {
   security_groups: SecurityGroupRef[]
+}
+
+/** A security group applied to a device (e.g. an instance), with the device's ports it applies to. */
+export interface DeviceSecurityGroup extends SecurityGroupRef {
+  ports: Array<{ id: string; name: string; ip_addresses: string[] }>
 }

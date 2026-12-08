@@ -1,12 +1,35 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, it, expect, beforeAll, vi } from "vitest"
-import { ReactNode } from "react"
+import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest"
+import { ComponentProps, ReactNode } from "react"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { Server } from "@/server/Compute/types/server"
-import { InstanceDetailsView } from "./InstanceDetailsView"
+import { InstanceDetailsView as View } from "./InstanceDetailsView"
+
+type ViewProps = ComponentProps<typeof View>
+/** The route owns the tab; default to the Addresses tab with a no-op handler unless a test overrides it. */
+const InstanceDetailsView = (props: Omit<ViewProps, "activeTab" | "onTabChange"> & Partial<ViewProps>) => (
+  <View activeTab="addresses" onTabChange={() => {}} {...props} />
+)
+
+const defaultSecurityGroupsResult = {
+  data: [
+    {
+      id: "sg-1",
+      name: "default",
+      ports: [
+        { id: "port-a", name: "", ip_addresses: ["10.0.0.5"] },
+        { id: "port-b", name: "eth1", ip_addresses: ["10.0.1.7", "fd00::7"] },
+        { id: "port-c", name: "", ip_addresses: [] },
+      ],
+    },
+  ],
+  status: "success",
+}
+let securityGroupsResult: Record<string, unknown> = defaultSecurityGroupsResult
+const securityGroupsQuery = vi.fn(() => securityGroupsResult)
 
 // ImageNameLink resolves the image name lazily; FlavorLink resolves the flavor
 // id from the project flavor list. Stub both queries + Link here.
@@ -16,7 +39,24 @@ vi.mock("@/client/trpcClient", () => ({
       getImageById: { useQuery: () => ({ data: undefined, status: "pending", error: null }) },
       getFlavorsByProjectId: { useQuery: () => ({ data: { flavors: [] } }) },
     },
+    network: {
+      ports: {
+        listSecurityGroupsByDevice: { useQuery: (...args: unknown[]) => securityGroupsQuery(...(args as [])) },
+      },
+    },
+    volume: {
+      getVolumeById: {
+        useQuery: ({ volumeId }: { volumeId: string }) =>
+          volumeId === "vol-resolved"
+            ? { data: { id: volumeId, name: "data-disk" }, status: "success" }
+            : { data: undefined, status: "error" },
+      },
+    },
   },
+}))
+
+vi.mock("@/client/hooks/useVolumePermissions", () => ({
+  useVolumePermissions: () => ({ canReadVolumes: true }),
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -28,6 +68,11 @@ const PROJECT_ID = "test-project-id"
 beforeAll(() => {
   i18n.load({ en: {} })
   i18n.activate("en")
+})
+
+beforeEach(() => {
+  securityGroupsResult = defaultSecurityGroupsResult
+  securityGroupsQuery.mockClear()
 })
 
 const TestingProvider = ({ children }: { children: ReactNode }) => (
@@ -188,32 +233,6 @@ describe("InstanceDetailsView", () => {
     expect(screen.queryByTestId("instance-tags")).not.toBeInTheDocument()
   })
 
-  it("groups addresses by network and shows MAC/type", () => {
-    const server = makeServer({
-      addresses: {
-        private: [{ addr: "10.0.0.5", version: 4, mac_addr: "fa:16:3e:00:00:01", type: "fixed" }],
-      },
-    })
-    render(
-      <TestingProvider>
-        <InstanceDetailsView instance={server} projectId={PROJECT_ID} />
-      </TestingProvider>
-    )
-    expect(screen.getByTestId("instance-addresses-private")).toBeInTheDocument()
-    expect(screen.getByText("fa:16:3e:00:00:01")).toBeInTheDocument()
-    expect(screen.getByText("fixed")).toBeInTheDocument()
-    expect(screen.getByText("IPv4")).toBeInTheDocument()
-  })
-
-  it("shows the No addresses empty state when there are none", () => {
-    render(
-      <TestingProvider>
-        <InstanceDetailsView instance={makeServer({ addresses: {} })} projectId={PROJECT_ID} />
-      </TestingProvider>
-    )
-    expect(screen.getByText("No addresses")).toBeInTheDocument()
-  })
-
   it("omits host-level attributes when absent", () => {
     render(
       <TestingProvider>
@@ -232,5 +251,134 @@ describe("InstanceDetailsView", () => {
     )
     expect(screen.getByRole("heading", { name: "Host" })).toBeInTheDocument()
     expect(screen.getByText("compute-01")).toBeInTheDocument()
+  })
+
+  describe("tabs", () => {
+    it("shows the Addresses tab by default and only mounts the active tab", () => {
+      render(<InstanceDetailsView instance={makeServer()} projectId={PROJECT_ID} />, { wrapper: TestingProvider })
+      expect(screen.getByText("Addresses")).toBeInTheDocument()
+      expect(screen.getByText("Security Groups")).toBeInTheDocument()
+      expect(screen.getByText("Attached Volumes")).toBeInTheDocument()
+      expect(screen.getByTestId("instance-addresses")).toBeInTheDocument()
+      // Neutron is only queried once the Security Groups tab is open.
+      expect(securityGroupsQuery).not.toHaveBeenCalled()
+      expect(screen.queryByTestId("instance-attached-volumes")).not.toBeInTheDocument()
+    })
+
+    it("reports tab changes to the route", async () => {
+      const user = userEvent.setup()
+      const onTabChange = vi.fn()
+      render(<InstanceDetailsView instance={makeServer()} projectId={PROJECT_ID} onTabChange={onTabChange} />, {
+        wrapper: TestingProvider,
+      })
+      await user.click(screen.getByText("Security Groups"))
+      expect(onTabChange).toHaveBeenCalledWith("security-groups")
+    })
+  })
+
+  describe("Addresses tab", () => {
+    it("renders one row per network with type, IP and MAC, nesting floating IPs under their fixed IP", () => {
+      const server = makeServer({
+        addresses: {
+          "cc-demo_private": [
+            { addr: "10.180.0.61", version: 4, mac_addr: "fa:16:3e:04:fd:6f", type: "fixed" },
+            { addr: "fd00::61", version: 6, mac_addr: "fa:16:3e:04:fd:6f", type: "fixed" },
+            { addr: "10.236.37.30", version: 4, mac_addr: "fa:16:3e:04:fd:6f", type: "floating" },
+          ],
+        },
+      })
+      render(<InstanceDetailsView instance={server} projectId={PROJECT_ID} />, { wrapper: TestingProvider })
+
+      const row = screen.getByTestId("instance-addresses-cc-demo_private")
+      expect(row).toHaveTextContent("cc-demo_private")
+      // Floating IP is rendered directly after the IPv4 fixed IP it belongs to, before the IPv6 one.
+      expect(row.textContent).toMatch(/10\.180\.0\.61.*10\.236\.37\.30.*fd00::61/)
+      expect(screen.getAllByText("Fixed")).toHaveLength(2)
+      expect(screen.getByText("Floating")).toBeInTheDocument()
+      expect(screen.getAllByText("(MAC: fa:16:3e:04:fd:6f)")).toHaveLength(3)
+      expect(screen.getByRole("button", { name: /Copy 10\.236\.37\.30 to clipboard/i })).toBeInTheDocument()
+    })
+
+    it("shows the No addresses empty state when there are none", () => {
+      render(<InstanceDetailsView instance={makeServer({ addresses: {} })} projectId={PROJECT_ID} />, {
+        wrapper: TestingProvider,
+      })
+      expect(screen.getByText("No addresses")).toBeInTheDocument()
+    })
+  })
+
+  describe("Security Groups tab", () => {
+    const renderTab = () =>
+      render(<InstanceDetailsView instance={makeServer()} projectId={PROJECT_ID} activeTab="security-groups" />, {
+        wrapper: TestingProvider,
+      })
+
+    it("shows the security groups with the IPs and ID of each port they apply to", () => {
+      renderTab()
+      const grid = screen.getByTestId("instance-security-groups")
+      expect(screen.getByText("Ports (IP / ID)")).toBeInTheDocument()
+      expect(grid).toHaveTextContent("default")
+      expect(grid).toHaveTextContent("sg-1")
+      // IPs on top, the copyable port ID beneath.
+      expect(screen.getByText("10.0.0.5")).toBeInTheDocument()
+      expect(screen.getByText("10.0.1.7, fd00::7")).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /Copy port-a to clipboard/i })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /Copy port-b to clipboard/i })).toBeInTheDocument()
+      // A port without IPs shows the placeholder, with its ID as the link.
+      expect(grid).toHaveTextContent("port-c")
+      expect(grid).toHaveTextContent("- -")
+      expect(securityGroupsQuery).toHaveBeenCalledWith(
+        { project_id: PROJECT_ID, device_id: "srv-1" },
+        expect.anything()
+      )
+    })
+
+    it("shows the No security groups empty state", () => {
+      securityGroupsResult = { data: [], status: "success" }
+      renderTab()
+      expect(screen.getByText("No security groups")).toBeInTheDocument()
+    })
+
+    it("scopes a load failure to the tab", () => {
+      securityGroupsResult = {
+        data: undefined,
+        status: "error",
+        error: { message: "boom", data: { code: "FORBIDDEN" } },
+        refetch: vi.fn(),
+      }
+      renderTab()
+      expect(screen.getByText("Failed to Load Security Groups")).toBeInTheDocument()
+      expect(screen.getByText("You do not have the required permissions to access this resource.")).toBeInTheDocument()
+      // The rest of the page still renders.
+      expect(screen.getByText("General Instance Data")).toBeInTheDocument()
+    })
+  })
+
+  describe("Attached Volumes tab", () => {
+    it("lists attached volumes with resolved names, ids and delete-on-termination", () => {
+      const server = makeServer({
+        "os-extended-volumes:volumes_attached": [
+          { id: "vol-resolved", delete_on_termination: true },
+          { id: "vol-hidden", delete_on_termination: false },
+        ],
+      })
+      render(<InstanceDetailsView instance={server} projectId={PROJECT_ID} activeTab="volumes" />, {
+        wrapper: TestingProvider,
+      })
+      const grid = screen.getByTestId("instance-attached-volumes")
+      expect(grid).toHaveTextContent("data-disk")
+      expect(grid).toHaveTextContent("vol-resolved")
+      // Unresolvable volume still shows its id.
+      expect(grid).toHaveTextContent("vol-hidden")
+      expect(grid).toHaveTextContent("Yes")
+      expect(grid).toHaveTextContent("No")
+    })
+
+    it("shows the No attached volumes empty state when there are none", () => {
+      render(<InstanceDetailsView instance={makeServer()} projectId={PROJECT_ID} activeTab="volumes" />, {
+        wrapper: TestingProvider,
+      })
+      expect(screen.getByText("No attached volumes")).toBeInTheDocument()
+    })
   })
 })

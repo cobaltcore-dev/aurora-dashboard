@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import type { Server } from "@/server/Compute/types/server"
 import {
   powerStateLabel,
+  nestFloatingAddresses,
   flavorName,
   imageId,
   rawImageId,
@@ -100,5 +101,42 @@ describe("facet collection", () => {
 
   it("powerStateFacet returns a unique sorted list of labels", () => {
     expect(powerStateFacet(servers)).toEqual(["RUNNING", "SHUTDOWN"])
+  })
+})
+
+describe("nestFloatingAddresses", () => {
+  const mac = "fa:16:3e:04:fd:6f"
+
+  it("nests a floating IP under the fixed IP of the same port and IP version", () => {
+    const fixedV6 = { addr: "fd00::61", version: 6, mac_addr: mac, type: "fixed" }
+    const fixedV4 = { addr: "10.180.0.61", version: 4, mac_addr: mac, type: "fixed" }
+    const floating = { addr: "10.236.37.30", version: 4, mac_addr: mac, type: "floating" }
+
+    expect(nestFloatingAddresses([fixedV6, fixedV4, floating])).toEqual([
+      { address: fixedV6, floating: [] },
+      { address: fixedV4, floating: [floating] },
+    ])
+  })
+
+  it("falls back to any fixed IP of the same port", () => {
+    const fixed = { addr: "fd00::61", version: 6, mac_addr: mac, type: "fixed" }
+    const floating = { addr: "10.236.37.30", version: 4, mac_addr: mac, type: "floating" }
+
+    expect(nestFloatingAddresses([fixed, floating])).toEqual([{ address: fixed, floating: [floating] }])
+  })
+
+  it("keeps a floating IP without a matching fixed IP top-level", () => {
+    const fixed = { addr: "10.0.0.5", version: 4, mac_addr: "fa:16:3e:00:00:01", type: "fixed" }
+    const floating = { addr: "10.236.37.30", version: 4, mac_addr: mac, type: "floating" }
+
+    expect(nestFloatingAddresses([fixed, floating])).toEqual([
+      { address: fixed, floating: [] },
+      { address: floating, floating: [] },
+    ])
+  })
+
+  it("treats untyped addresses like fixed ones", () => {
+    const untyped = { addr: "10.0.0.5", version: 4 }
+    expect(nestFloatingAddresses([untyped])).toEqual([{ address: untyped, floating: [] }])
   })
 })
