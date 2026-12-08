@@ -249,6 +249,69 @@ describe("Ports", () => {
 
       expect(renderedPortIds()).toEqual(["port-port-a", "port-port-b"])
     })
+
+    it("sorts by network name", async () => {
+      const ports = [
+        { ...makePort("port-a"), network_name: "zeta-net" },
+        { ...makePort("port-b"), network_name: "alpha-net" },
+        { ...makePort("port-c"), network_name: "beta-net" },
+      ]
+      renderList({ data: ports })
+
+      await act(async () => {
+        setUrlSearch({ sortBy: "network", sortDirection: "asc" })
+      })
+
+      expect(renderedPortIds()).toEqual(["port-port-b", "port-port-c", "port-port-a"])
+    })
+
+    it("sorts by first IPv6 fixed IP address", async () => {
+      const ports = [
+        {
+          ...makePort("port-a"),
+          fixed_ips: [{ subnet_id: "sub-1", ip_address: "2001:db8::3", ip_version: 6 as const }],
+        },
+        {
+          ...makePort("port-b"),
+          fixed_ips: [{ subnet_id: "sub-2", ip_address: "2001:db8::1", ip_version: 6 as const }],
+        },
+        { ...makePort("port-c"), fixed_ips: [] },
+      ]
+      renderList({ data: ports })
+
+      await act(async () => {
+        setUrlSearch({ sortBy: "fixed_ip_v6", sortDirection: "asc" })
+      })
+
+      // Empty comes first (no IPv6), then ascending address order
+      expect(renderedPortIds()).toEqual(["port-port-c", "port-port-b", "port-port-a"])
+    })
+
+    it("uses only the first IPv6 address when a port has multiple fixed IPs", async () => {
+      const ports = [
+        {
+          ...makePort("port-a"),
+          fixed_ips: [
+            { subnet_id: "sub-1", ip_address: "10.0.0.1", ip_version: 4 as const },
+            { subnet_id: "sub-2", ip_address: "2001:db8::z", ip_version: 6 as const },
+            { subnet_id: "sub-3", ip_address: "2001:db8::a", ip_version: 6 as const },
+          ],
+        },
+        {
+          ...makePort("port-b"),
+          fixed_ips: [{ subnet_id: "sub-4", ip_address: "2001:db8::m", ip_version: 6 as const }],
+        },
+      ]
+      renderList({ data: ports })
+
+      await act(async () => {
+        setUrlSearch({ sortBy: "fixed_ip_v6", sortDirection: "asc" })
+      })
+
+      // port-a's first IPv6 is "2001:db8::z" (the second fixed_ip), port-b has "2001:db8::m"
+      // lexically: ::m < ::z → port-b first
+      expect(renderedPortIds()).toEqual(["port-port-b", "port-port-a"])
+    })
   })
 
   describe("Errors", () => {
@@ -357,6 +420,45 @@ describe("Ports", () => {
 
       // The active status renders as a pill value
       expect(screen.getByText("ACTIVE")).toBeInTheDocument()
+    })
+  })
+
+  describe("Network filter", () => {
+    it("filters by the network name from the URL, client-side without refetching", () => {
+      searchStore.params = { network: "net-alpha" }
+      const ports = [
+        { ...makePort("port-1"), network_name: "net-alpha" },
+        { ...makePort("port-2"), network_name: "net-beta" },
+      ]
+      renderList({ data: ports })
+
+      expect(screen.getByTestId("port-port-1")).toBeInTheDocument()
+      expect(screen.queryByTestId("port-port-2")).not.toBeInTheDocument()
+      // Network filtering is in memory: the query params to the server are unaffected
+      expect(mockUseQuery()).toHaveBeenCalledWith({ project_id: "proj-1", network_id: undefined }, expect.anything())
+    })
+
+    it("combines with the status filter when both are set", () => {
+      searchStore.params = { network: "net-alpha", status: "ACTIVE" }
+      const ports = [
+        { ...makePort("port-1"), network_name: "net-alpha", status: "ACTIVE" },
+        { ...makePort("port-2"), network_name: "net-alpha", status: "DOWN" },
+        { ...makePort("port-3"), network_name: "net-beta", status: "ACTIVE" },
+      ]
+      renderList({ data: ports })
+
+      // Only the port that matches both filters is shown
+      expect(screen.getByTestId("port-port-1")).toBeInTheDocument()
+      expect(screen.queryByTestId("port-port-2")).not.toBeInTheDocument()
+      expect(screen.queryByTestId("port-port-3")).not.toBeInTheDocument()
+    })
+
+    it("shows the active network filter as a removable pill", () => {
+      searchStore.params = { network: "net-alpha" }
+      const ports = [{ ...makePort("port-1"), network_name: "net-alpha" }]
+      renderList({ data: ports })
+
+      expect(screen.getByText("net-alpha")).toBeInTheDocument()
     })
   })
 

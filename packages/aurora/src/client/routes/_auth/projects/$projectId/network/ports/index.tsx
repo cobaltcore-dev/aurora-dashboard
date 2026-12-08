@@ -9,7 +9,8 @@ import { Ports } from "./-components/PortsList"
 const portsSearchFields = {
   search: z.string().optional(),
   status: z.string().optional(),
-  sortBy: z.enum(["name", "status", "device_owner"]).optional(),
+  network: z.string().optional(),
+  sortBy: z.enum(["name", "status", "device_owner", "network", "fixed_ip_v6"]).optional(),
   sortDirection: z.enum(["asc", "desc"]).optional(),
   page: z.number().int().positive().optional(),
 }

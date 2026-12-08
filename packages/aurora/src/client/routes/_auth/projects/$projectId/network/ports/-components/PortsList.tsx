@@ -19,8 +19,8 @@ const PAGE_SIZE = 50
 /** Neutron port statuses offered in the status filter. */
 const PORT_STATUS_VALUES = ["ACTIVE", "DOWN", "BUILD", "ERROR"]
 
-/** The sort keys the list offers; all map to string fields on PortListItem. */
-type PortSortKey = "name" | "status" | "device_owner"
+/** The sort keys the list offers. */
+type PortSortKey = "name" | "status" | "device_owner" | "network" | "fixed_ip_v6"
 
 interface PortsProps {
   project: string
@@ -61,6 +61,10 @@ const filterPorts = (ports: PortListItem[], searchTerm: string): PortListItem[] 
 const filterByStatus = (ports: PortListItem[], status: string): PortListItem[] =>
   status ? ports.filter((port) => port.status === status) : ports
 
+/** Exact network-name match; no filter when network is empty. */
+const filterByNetwork = (ports: PortListItem[], network: string): PortListItem[] =>
+  network ? ports.filter((port) => port.network_name === network) : ports
+
 const sortValue = (port: PortListItem, key: PortSortKey): string => {
   switch (key) {
     case "status":
@@ -69,6 +73,10 @@ const sortValue = (port: PortListItem, key: PortSortKey): string => {
       return port.device_owner
     case "name":
       return port.name
+    case "network":
+      return port.network_name ?? port.network_id ?? ""
+    case "fixed_ip_v6":
+      return port.fixed_ips.find((ip) => ip.ip_version === 6)?.ip_address ?? ""
   }
 }
 
@@ -108,6 +116,8 @@ function PortsContent({
   onSearchChange,
   statusFilter,
   onStatusChange,
+  networkFilter,
+  onNetworkChange,
   sortSettings,
   onSortChange,
   currentPage,
@@ -121,6 +131,8 @@ function PortsContent({
   onSearchChange: (term: string) => void
   statusFilter: string
   onStatusChange: (status: string | undefined) => void
+  networkFilter: string
+  onNetworkChange: (network: string | undefined) => void
   sortSettings: RequiredSortSettings
   onSortChange: (settings: SortSettings) => void
   currentPage: number
@@ -151,21 +163,31 @@ function PortsContent({
     onSearchChange(term)
   }
 
+  // Unique network names present in the loaded list, used to populate the network filter dropdown.
+  // Sorted alphabetically; ports without a network_name are excluded from the filter values.
+  const networkNames = useMemo(
+    () =>
+      [...new Set(ports.map((p) => p.network_name).filter((n): n is string => Boolean(n)))].sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" })
+      ),
+    [ports]
+  )
+
   const visiblePorts = useMemo(
     () =>
       sortPorts(
-        filterByStatus(filterPorts(ports, localSearchTerm), statusFilter),
+        filterByNetwork(filterByStatus(filterPorts(ports, localSearchTerm), statusFilter), networkFilter),
         sortSettings.sortBy,
         sortSettings.sortDirection
       ),
-    [ports, localSearchTerm, statusFilter, sortSettings.sortBy, sortSettings.sortDirection]
+    [ports, localSearchTerm, statusFilter, networkFilter, sortSettings.sortBy, sortSettings.sortDirection]
   )
 
   const totalPages = Math.max(1, Math.ceil(visiblePorts.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
   const paginatedPorts = visiblePorts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  const isFiltered = Boolean(localSearchTerm.trim()) || Boolean(statusFilter)
+  const isFiltered = Boolean(localSearchTerm.trim()) || Boolean(statusFilter) || Boolean(networkFilter)
   const matchingCount = visiblePorts.length
   const totalCount = ports.length
   const lastUpdatedText = dataUpdatedAt && !isFetching ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
@@ -175,10 +197,24 @@ function PortsContent({
     if (currentPage > totalPages) onPageChange(1)
   }, [currentPage, totalPages, onPageChange])
 
-  const statusFilters: Filter[] = [
+  const availableFilters: Filter[] = [
     { displayName: t`Status`, filterName: "status", values: PORT_STATUS_VALUES, supportsMultiValue: false },
+    { displayName: t`Network`, filterName: "network", values: networkNames, supportsMultiValue: false },
   ]
-  const selectedFilters = statusFilter ? [{ name: "status", value: statusFilter }] : []
+  const selectedFilters = [
+    ...(statusFilter ? [{ name: "status", value: statusFilter }] : []),
+    ...(networkFilter ? [{ name: "network", value: networkFilter }] : []),
+  ]
+
+  const handleFilterChange = (selected: { name: string; value: string }) => {
+    if (selected.name === "status") onStatusChange(selected.value || undefined)
+    if (selected.name === "network") onNetworkChange(selected.value || undefined)
+  }
+
+  const handleFilterDelete = (filter: { name: string; value: string }) => {
+    if (filter.name === "status") onStatusChange(undefined)
+    if (filter.name === "network") onNetworkChange(undefined)
+  }
 
   return (
     <>
@@ -195,15 +231,15 @@ function PortsContent({
         />
       </Stack>
 
-      {/* Zone 2 — status filter, search, active filter pills */}
+      {/* Zone 2 — filter, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
             <FiltersInput
-              filters={statusFilters}
+              filters={availableFilters}
               selectClassName="sm:min-w-40"
               comboboxClassName="sm:min-w-40"
-              onChange={(selected) => onStatusChange(selected.value || undefined)}
+              onChange={handleFilterChange}
             />
             <SearchInput
               placeholder={t`Search...`}
@@ -225,9 +261,12 @@ function PortsContent({
           {selectedFilters.length > 0 && (
             <SelectedFilters
               selectedFilters={selectedFilters}
-              filters={statusFilters}
-              onDelete={() => onStatusChange(undefined)}
-              onClear={() => onStatusChange(undefined)}
+              filters={availableFilters}
+              onDelete={handleFilterDelete}
+              onClear={() => {
+                onStatusChange(undefined)
+                onNetworkChange(undefined)
+              }}
             />
           )}
         </Stack>
@@ -275,6 +314,7 @@ export const Ports = ({ project, networkId }: PortsProps) => {
   // of the already-fetched list, so back/forward navigation and shared links stay in sync without refetching.
   const searchTerm = searchParams.search ?? ""
   const statusFilter = searchParams.status ?? ""
+  const networkFilter = searchParams.network ?? ""
   const sortBy: PortSortKey = searchParams.sortBy || "name"
   const sortDirection = searchParams.sortDirection || "asc"
   const currentPage = searchParams.page ?? 1
@@ -284,6 +324,8 @@ export const Ports = ({ project, networkId }: PortsProps) => {
       { label: t`Name`, value: "name" },
       { label: t`Status`, value: "status" },
       { label: t`Device Owner`, value: "device_owner" },
+      { label: t`Network`, value: "network" },
+      { label: t`IPv6 Address`, value: "fixed_ip_v6" },
     ],
     sortBy,
     sortDirection,
@@ -332,6 +374,17 @@ export const Ports = ({ project, networkId }: PortsProps) => {
       search: ((prev: PortsSearchParams) => ({
         ...prev,
         status: status || undefined,
+        page: undefined,
+      })) as unknown as true,
+      replace: true,
+    })
+  }
+
+  const handleNetworkChange = (network: string | undefined) => {
+    navigate({
+      search: ((prev: PortsSearchParams) => ({
+        ...prev,
+        network: network || undefined,
         page: undefined,
       })) as unknown as true,
       replace: true,
@@ -388,6 +441,8 @@ export const Ports = ({ project, networkId }: PortsProps) => {
       onSearchChange={handleSearchChange}
       statusFilter={statusFilter}
       onStatusChange={handleStatusChange}
+      networkFilter={networkFilter}
+      onNetworkChange={handleNetworkChange}
       sortSettings={sortSettings}
       onSortChange={handleSortChange}
       currentPage={currentPage}
