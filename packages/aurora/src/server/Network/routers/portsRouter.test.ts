@@ -17,7 +17,7 @@ const defaultPorts = [
     admin_state_up: true,
     status: "DOWN",
     device_id: "server-1",
-    device_owner: "compute:qa-de-1b",
+    device_owner: "compute:region-one-b",
     fixed_ips: [
       { subnet_id: "subnet-v4", ip_address: "10.180.242.42" },
       { subnet_id: "subnet-v6", ip_address: "fd00:1234:feed:cafe::328" },
@@ -45,13 +45,13 @@ const defaultPorts = [
 
 const defaultNetworks = [
   { id: "net-1", name: "dualstack-test" },
-  { id: "net-2", name: "cc-demo_private" },
+  { id: "net-2", name: "demo_private" },
 ]
 
 const defaultSubnets = [
   { id: "subnet-v4", name: "dualstack-v4" },
   { id: "subnet-v6", name: "dualstack-v6" },
-  { id: "subnet-2", name: "cc-demo_private_sub2" },
+  { id: "subnet-2", name: "demo_private_sub2" },
 ]
 
 const defaultSecurityGroups = [{ id: "sg-default", name: "default" }]
@@ -230,7 +230,7 @@ describe("portsRouter.list", () => {
     await caller.ports.list({
       project_id: TEST_PROJECT_ID,
       status: "ACTIVE",
-      device_owner: "compute:qa-de-1b",
+      device_owner: "compute:region-one-b",
       device_id: "server-1",
       mac_address: "fa:16:3e:50:a2:79",
       admin_state_up: true,
@@ -243,7 +243,7 @@ describe("portsRouter.list", () => {
 
     const { params } = splitUrl(requestedUrls(ctx)[0])
     expect(params.get("status")).toBe("ACTIVE")
-    expect(params.get("device_owner")).toBe("compute:qa-de-1b")
+    expect(params.get("device_owner")).toBe("compute:region-one-b")
     expect(params.get("device_id")).toBe("server-1")
     expect(params.get("mac_address")).toBe("fa:16:3e:50:a2:79")
     expect(params.get("admin_state_up")).toBe("true")
@@ -325,7 +325,7 @@ describe("portsRouter.list", () => {
         { subnet_id: "subnet-v4", ip_address: "10.180.242.42", ip_version: 4, subnet_name: "dualstack-v4" },
         { subnet_id: "subnet-v6", ip_address: "fd00:1234:feed:cafe::328", ip_version: 6, subnet_name: "dualstack-v6" },
       ])
-      expect(port2.network_name).toBe("cc-demo_private")
+      expect(port2.network_name).toBe("demo_private")
     })
 
     it("resolves names with one batched networks request and one batched subnets request", async () => {

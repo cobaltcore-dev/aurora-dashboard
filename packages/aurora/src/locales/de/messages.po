@@ -4839,9 +4839,6 @@ msgstr ""
 msgid "Sub Status"
 msgstr ""
 
-msgid "Subnet"
-msgstr "Subnet"
-
 msgid "Subnet Count"
 msgstr ""
 

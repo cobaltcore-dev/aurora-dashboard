@@ -17,7 +17,7 @@ export const OTHER_PROJECT = "project-2"
 export function setupManila({
   allowed = true,
   catalog = [{ type: "sharev2", name: "manilav2" }],
-  endpoint = "https://share-3.qa-de-1.cloud.sap/v2",
+  endpoint = "https://share-3.region-one.example.com/v2",
   projectId = "project-1",
 } = {}) {
   const controller = new AbortController()
