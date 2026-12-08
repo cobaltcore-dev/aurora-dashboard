@@ -5,7 +5,7 @@ import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import { TRPCClientError } from "@trpc/client"
-import type { TrpcClient } from "@/client/trpcClient"
+import { trpcReact } from "@/client/trpcClient"
 import type { PortListItem } from "@/server/Network/types/port"
 import { Ports } from "./PortsList"
 
@@ -46,6 +46,20 @@ vi.mock("@tanstack/react-router", async () => {
     useSearch: () => useSyncExternalStore(searchStore.subscribe, () => searchStore.params),
     useNavigate: () => mockNavigate,
     useRouter: () => mockRouter,
+  }
+})
+
+vi.mock("@/client/trpcClient", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/client/trpcClient")>()
+  return {
+    ...actual,
+    trpcReact: {
+      network: {
+        ports: {
+          list: { useQuery: vi.fn() },
+        },
+      },
+    },
   }
 })
 
@@ -100,22 +114,39 @@ const makePort = (id: string, name = id): PortListItem => ({
 
 const mockPorts = [makePort("port-1", "edge-port"), makePort("port-2", "internal-port")]
 
-const createMockClient = (query: ReturnType<typeof vi.fn>) =>
-  ({ network: { ports: { list: { query } } } }) as unknown as TrpcClient
+type MockQueryResult = Partial<{
+  data: PortListItem[]
+  isLoading: boolean
+  isError: boolean
+  error: Error | null
+  dataUpdatedAt: number
+  isFetching: boolean
+  refetch: ReturnType<typeof vi.fn>
+}>
 
-// The list suspends on a promise (React `use`), so render inside an async act scope to let it resolve
-const renderList = async (query = vi.fn().mockResolvedValue(mockPorts), networkId?: string) => {
-  const client = createMockClient(query)
-  await act(async () => {
-    render(
-      <I18nProvider i18n={i18n}>
-        <PortalProvider>
-          <Ports client={client} project="proj-1" networkId={networkId} />
-        </PortalProvider>
-      </I18nProvider>
-    )
-  })
-  return { query }
+const createMockQueryResult = (overrides: MockQueryResult = {}): MockQueryResult => ({
+  data: mockPorts,
+  isLoading: false,
+  isError: false,
+  error: null,
+  dataUpdatedAt: Date.now(),
+  isFetching: false,
+  refetch: vi.fn(),
+  ...overrides,
+})
+
+const mockUseQuery = () => trpcReact.network.ports.list.useQuery as ReturnType<typeof vi.fn>
+
+// Synchronous render — useQuery is mocked so the component never suspends
+const renderList = (queryResult: MockQueryResult = {}, networkId?: string) => {
+  mockUseQuery().mockReturnValue(createMockQueryResult(queryResult))
+  render(
+    <I18nProvider i18n={i18n}>
+      <PortalProvider>
+        <Ports project="proj-1" networkId={networkId} />
+      </PortalProvider>
+    </I18nProvider>
+  )
 }
 
 const lastNavigateSearch = () => {
@@ -139,81 +170,75 @@ describe("Ports", () => {
   })
 
   describe("Loading data", () => {
-    it("shows a loading state until ports are loaded", async () => {
-      await renderList(vi.fn(() => new Promise(() => {})))
+    it("shows a loading state while the query is in flight", () => {
+      renderList({ isLoading: true, data: undefined })
 
-      expect(await screen.findByText("Loading Ports...")).toBeInTheDocument()
+      expect(screen.getByText("Loading Ports...")).toBeInTheDocument()
       expect(screen.queryByTestId("port-list-container")).not.toBeInTheDocument()
     })
 
-    it("renders the loaded ports and shows the count in the toolbar", async () => {
-      await renderList()
+    it("renders the loaded ports and shows the count in the toolbar", () => {
+      renderList()
 
-      expect(await screen.findByTestId("port-port-1")).toHaveTextContent("edge-port")
+      expect(screen.getByTestId("port-port-1")).toHaveTextContent("edge-port")
       expect(screen.getByTestId("port-port-2")).toHaveTextContent("internal-port")
       expect(screen.getByText("Showing 2 ports")).toBeInTheDocument()
     })
 
-    it("fetches the full list for the project once, without sort or search params", async () => {
-      const { query } = await renderList()
+    it("passes the project and no network scope to the query", () => {
+      renderList()
 
-      await screen.findByTestId("port-list-container")
-
-      expect(query).toHaveBeenCalledTimes(1)
-      expect(query).toHaveBeenCalledWith({ project_id: "proj-1", network_id: undefined })
+      expect(screen.getByTestId("port-list-container")).toBeInTheDocument()
+      expect(mockUseQuery()).toHaveBeenCalledWith(
+        { project_id: "proj-1", network_id: undefined },
+        expect.objectContaining({ staleTime: 5 * 60 * 1000 })
+      )
     })
 
-    it("applies the search and sort from the URL client-side, not via the query", async () => {
+    it("applies the search and sort from the URL client-side, not via the query", () => {
       searchStore.params = { search: "edge", sortBy: "status", sortDirection: "desc" }
-      const { query } = await renderList()
-
-      await screen.findByTestId("port-list-container")
+      renderList()
 
       // The fetch is unaffected by sort/search; they are applied in memory
-      expect(query).toHaveBeenCalledWith({ project_id: "proj-1", network_id: undefined })
+      expect(mockUseQuery()).toHaveBeenCalledWith({ project_id: "proj-1", network_id: undefined }, expect.anything())
       expect(screen.getByRole("searchbox")).toHaveValue("edge")
       // "edge" matches only port-1
       expect(screen.getByTestId("port-port-1")).toBeInTheDocument()
       expect(screen.queryByTestId("port-port-2")).not.toBeInTheDocument()
     })
 
-    it("does not render a create action (read-only)", async () => {
-      await renderList()
-
-      await screen.findByTestId("port-list-container")
+    it("does not render a create action (read-only)", () => {
+      renderList()
 
       expect(screen.queryByRole("button", { name: /create port/i })).not.toBeInTheDocument()
     })
   })
 
   describe("Network scope", () => {
-    it("fetches only the ports of the given network", async () => {
-      const { query } = await renderList(undefined, "net-1")
+    it("fetches only the ports of the given network", () => {
+      renderList({}, "net-1")
 
-      await screen.findByTestId("port-list-container")
-
-      expect(query).toHaveBeenCalledWith({ project_id: "proj-1", network_id: "net-1" })
+      expect(mockUseQuery()).toHaveBeenCalledWith({ project_id: "proj-1", network_id: "net-1" }, expect.anything())
     })
 
-    it("tells the container that the list is scoped to a network", async () => {
-      await renderList(undefined, "net-1")
+    it("tells the container that the list is scoped to a network", () => {
+      renderList({}, "net-1")
 
-      expect(await screen.findByTestId("port-list-container")).toHaveAttribute("data-network-scoped", "true")
+      expect(screen.getByTestId("port-list-container")).toHaveAttribute("data-network-scoped", "true")
     })
 
-    it("does not filter by network in the global view", async () => {
-      const { query } = await renderList()
+    it("does not filter by network in the global view", () => {
+      renderList()
 
-      expect(await screen.findByTestId("port-list-container")).toHaveAttribute("data-network-scoped", "false")
-      expect(query.mock.calls[0][0].network_id).toBeUndefined()
+      expect(screen.getByTestId("port-list-container")).toHaveAttribute("data-network-scoped", "false")
+      expect(mockUseQuery().mock.calls[0][0].network_id).toBeUndefined()
     })
   })
 
   describe("Sorting", () => {
     it("sorts client-side when the URL sort changes, without refetching", async () => {
       const ports = [makePort("port-a", "beta"), makePort("port-b", "alpha")]
-      const { query } = await renderList(vi.fn().mockResolvedValue(ports))
-      await screen.findByTestId("port-list-container")
+      renderList({ data: ports })
 
       // Default: name ascending → alpha (port-b) before beta (port-a)
       expect(renderedPortIds()).toEqual(["port-port-b", "port-port-a"])
@@ -223,13 +248,11 @@ describe("Ports", () => {
       })
 
       expect(renderedPortIds()).toEqual(["port-port-a", "port-port-b"])
-      // Sorting is client-side: the list was fetched only once
-      expect(query).toHaveBeenCalledTimes(1)
     })
   })
 
   describe("Errors", () => {
-    it("shows a page-level info message when listing is forbidden", async () => {
+    it("shows a page-level info message when listing is forbidden", () => {
       const forbidden = new TRPCClientError("You are not allowed to list ports", {
         result: {
           error: {
@@ -239,9 +262,9 @@ describe("Ports", () => {
           },
         },
       } as never)
-      await renderList(vi.fn().mockRejectedValue(forbidden))
+      renderList({ isLoading: false, isError: true, error: forbidden, data: undefined })
 
-      expect(await screen.findByText("Insufficient Permissions")).toBeInTheDocument()
+      expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
       expect(
         screen.getByText("You do not have the required permissions to view ports in this project.")
       ).toBeInTheDocument()
@@ -251,36 +274,34 @@ describe("Ports", () => {
       expect(screen.queryByTestId("port-list-container")).not.toBeInTheDocument()
     })
 
-    it("shows the error boundary fallback for other errors", async () => {
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
-      await renderList(vi.fn().mockRejectedValue(new Error("Neutron is unavailable")))
+    it("shows the error state for other errors", () => {
+      renderList({ isLoading: false, isError: true, error: new Error("Neutron is unavailable"), data: undefined })
 
-      expect(await screen.findByText("Failed to Load Ports")).toBeInTheDocument()
+      expect(screen.getByText("Failed to Load Ports")).toBeInTheDocument()
       expect(screen.getByText("An unexpected error occurred. Try again.")).toBeInTheDocument()
       expect(screen.queryByText("Neutron is unavailable")).not.toBeInTheDocument()
-
-      consoleError.mockRestore()
     })
   })
 
   describe("Retry", () => {
-    it("fetches again when Try Again is clicked", async () => {
+    it("calls refetch when Try Again is clicked", async () => {
       const user = userEvent.setup()
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
-      const query = vi.fn().mockRejectedValueOnce(new Error("Neutron is unavailable")).mockResolvedValue(mockPorts)
-      await renderList(query)
+      const mockRefetch = vi.fn()
+      renderList({
+        isLoading: false,
+        isError: true,
+        error: new Error("Neutron is unavailable"),
+        data: undefined,
+        refetch: mockRefetch,
+      })
 
-      await user.click(await screen.findByRole("button", { name: "Try Again" }))
+      expect(screen.getByText("Failed to Load Ports")).toBeInTheDocument()
+      await user.click(screen.getByRole("button", { name: "Try Again" }))
 
-      expect(await screen.findByTestId("port-port-1")).toBeInTheDocument()
-      expect(screen.queryByText("Failed to Load Ports")).not.toBeInTheDocument()
-      expect(query).toHaveBeenCalledTimes(2)
-      expect(query).toHaveBeenLastCalledWith({ project_id: "proj-1", network_id: undefined })
-
-      consoleError.mockRestore()
+      expect(mockRefetch).toHaveBeenCalledTimes(1)
     })
 
-    it("does not offer a retry for a forbidden list", async () => {
+    it("does not offer a retry for a forbidden list", () => {
       const forbidden = new TRPCClientError("You are not allowed to list ports", {
         result: {
           error: {
@@ -290,9 +311,9 @@ describe("Ports", () => {
           },
         },
       } as never)
-      await renderList(vi.fn().mockRejectedValue(forbidden))
+      renderList({ isLoading: false, isError: true, error: forbidden, data: undefined })
 
-      await screen.findByText("Insufficient Permissions")
+      expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
     })
   })
@@ -300,9 +321,8 @@ describe("Ports", () => {
   describe("Search", () => {
     it("filters client-side and updates the URL on submit, without refetching", async () => {
       const user = userEvent.setup()
-      const { query } = await renderList()
+      renderList()
 
-      await screen.findByTestId("port-list-container")
       await user.type(screen.getByRole("searchbox"), "edge{enter}")
 
       // "edge" matches only port-1; filtering is in memory
@@ -310,8 +330,6 @@ describe("Ports", () => {
         expect(screen.queryByTestId("port-port-2")).not.toBeInTheDocument()
       })
       expect(screen.getByTestId("port-port-1")).toBeInTheDocument()
-      // The list was fetched once; typing does not refetch
-      expect(query).toHaveBeenCalledTimes(1)
       // The URL still reflects the search for shareable links / back-forward
       expect(mockNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ replace: true }))
       expect(lastNavigateSearch()).toEqual({ search: "edge", page: undefined })
@@ -319,52 +337,47 @@ describe("Ports", () => {
   })
 
   describe("Status filter", () => {
-    it("filters by the status from the URL, client-side without refetching", async () => {
+    it("filters by the status from the URL, client-side without refetching", () => {
       searchStore.params = { status: "ACTIVE" }
       const ports = [
         { ...makePort("port-1", "active-port"), status: "ACTIVE" },
         { ...makePort("port-2", "down-port"), status: "DOWN" },
       ]
-      const { query } = await renderList(vi.fn().mockResolvedValue(ports))
-
-      await screen.findByTestId("port-list-container")
+      renderList({ data: ports })
 
       expect(screen.getByTestId("port-port-1")).toBeInTheDocument()
       expect(screen.queryByTestId("port-port-2")).not.toBeInTheDocument()
-      // Status filtering is in memory: the list is fetched once regardless of the filter
-      expect(query).toHaveBeenCalledTimes(1)
-      expect(query).toHaveBeenCalledWith({ project_id: "proj-1", network_id: undefined })
+      // Status filtering is in memory: the query params to the server are unaffected
+      expect(mockUseQuery()).toHaveBeenCalledWith({ project_id: "proj-1", network_id: undefined }, expect.anything())
     })
 
-    it("shows the active status as a removable pill", async () => {
+    it("shows the active status as a removable pill", () => {
       searchStore.params = { status: "ACTIVE" }
-      await renderList()
+      renderList()
 
-      await screen.findByTestId("port-list-container")
       // The active status renders as a pill value
       expect(screen.getByText("ACTIVE")).toBeInTheDocument()
     })
   })
 
   describe("Empty state", () => {
-    it("tells the container whether a search is applied", async () => {
+    it("tells the container whether a search is applied", () => {
       searchStore.params = { search: "nomatch" }
-      await renderList(vi.fn().mockResolvedValue([]))
+      renderList({ data: [] })
 
-      expect(await screen.findByTestId("port-list-container")).toHaveAttribute("data-has-search", "true")
+      expect(screen.getByTestId("port-list-container")).toHaveAttribute("data-has-search", "true")
     })
 
-    it("reports no search without a search term", async () => {
-      await renderList(vi.fn().mockResolvedValue([]))
+    it("reports no search without a search term", () => {
+      renderList({ data: [] })
 
-      expect(await screen.findByTestId("port-list-container")).toHaveAttribute("data-has-search", "false")
+      expect(screen.getByTestId("port-list-container")).toHaveAttribute("data-has-search", "false")
     })
   })
 
   describe("URL changes", () => {
     it("updates the search input and filters when the URL changes (e.g. back/forward), without refetching", async () => {
-      const { query } = await renderList()
-      await screen.findByTestId("port-list-container")
+      renderList()
 
       await act(async () => {
         setUrlSearch({ search: "internal" })
@@ -376,13 +389,11 @@ describe("Ports", () => {
       // "internal" matches only port-2
       expect(screen.getByTestId("port-port-2")).toBeInTheDocument()
       expect(screen.queryByTestId("port-port-1")).not.toBeInTheDocument()
-      expect(query).toHaveBeenCalledTimes(1)
     })
 
     it("clears the search input when the search is removed from the URL", async () => {
       searchStore.params = { search: "edge" }
-      await renderList()
-      await screen.findByTestId("port-list-container")
+      renderList()
 
       await act(async () => {
         setUrlSearch({})
@@ -394,23 +405,23 @@ describe("Ports", () => {
     })
 
     it("does not refetch when only the page changes", async () => {
-      const { query } = await renderList()
-      await screen.findByTestId("port-list-container")
+      const mockRefetch = vi.fn()
+      renderList({ refetch: mockRefetch })
 
       await act(async () => {
         setUrlSearch({ page: 2 })
       })
 
-      expect(query).toHaveBeenCalledTimes(1)
+      expect(mockRefetch).not.toHaveBeenCalled()
     })
   })
 
   describe("Pagination", () => {
-    it("shows 50 ports per page", async () => {
+    it("shows 50 ports per page", () => {
       const manyPorts = Array.from({ length: 51 }, (_, i) => makePort(`port-${i}`))
-      await renderList(vi.fn().mockResolvedValue(manyPorts))
+      renderList({ data: manyPorts })
 
-      const container = await screen.findByTestId("port-list-container")
+      const container = screen.getByTestId("port-list-container")
 
       expect(container).toHaveAttribute("data-total-pages", "2")
       expect(container).toHaveAttribute("data-current-page", "1")
@@ -418,12 +429,12 @@ describe("Ports", () => {
       expect(screen.queryByTestId("port-port-50")).not.toBeInTheDocument()
     })
 
-    it("shows the page from the URL", async () => {
+    it("shows the page from the URL", () => {
       searchStore.params = { page: 2 }
       const manyPorts = Array.from({ length: 51 }, (_, i) => makePort(`port-${i}`))
-      await renderList(vi.fn().mockResolvedValue(manyPorts))
+      renderList({ data: manyPorts })
 
-      const container = await screen.findByTestId("port-list-container")
+      const container = screen.getByTestId("port-list-container")
 
       expect(container).toHaveAttribute("data-current-page", "2")
       expect(screen.getByTestId("port-port-50")).toBeInTheDocument()
@@ -434,9 +445,9 @@ describe("Ports", () => {
       const user = userEvent.setup()
       // Enough ports for a second page, otherwise the out-of-range reset navigates back to page 1
       const manyPorts = Array.from({ length: 51 }, (_, i) => makePort(`port-${i}`))
-      await renderList(vi.fn().mockResolvedValue(manyPorts))
+      renderList({ data: manyPorts })
 
-      const container = await screen.findByTestId("port-list-container")
+      const container = screen.getByTestId("port-list-container")
       await user.click(screen.getByRole("button", { name: "Go to page 2" }))
 
       expect(lastNavigateSearch()).toEqual({ page: 2 })
@@ -445,9 +456,7 @@ describe("Ports", () => {
 
     it("resets to the first page when the page in the URL is out of range", async () => {
       searchStore.params = { page: 5 }
-      await renderList()
-
-      await screen.findByTestId("port-list-container")
+      renderList()
 
       await waitFor(() => {
         expect(lastNavigateSearch()).toEqual({ page: undefined })

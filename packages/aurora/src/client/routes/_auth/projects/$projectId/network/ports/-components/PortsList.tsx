@@ -1,9 +1,8 @@
-import { use, Suspense, useState, useRef, useEffect, useCallback, useMemo } from "react"
+import { useState, useRef, useEffect, useCallback, useMemo } from "react"
 import { useSearch, useNavigate } from "@tanstack/react-router"
-import { ErrorBoundary } from "react-error-boundary"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { TRPCClientError } from "@trpc/client"
-import { trpcClient, TrpcClient } from "@/client/trpcClient"
+import { trpcReact, trpcClient } from "@/client/trpcClient"
 import { Button, Stack, DataGridToolbar, SearchInput, Message, Status } from "@cloudoperators/juno-ui-components"
 import type { PortListItem } from "@/server/Network/types/port"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
@@ -24,7 +23,6 @@ const PORT_STATUS_VALUES = ["ACTIVE", "DOWN", "BUILD", "ERROR"]
 type PortSortKey = "name" | "status" | "device_owner"
 
 interface PortsProps {
-  client: TrpcClient
   project: string
   /**
    * Scopes the list to the ports of one network (e.g. a "Ports" tab in the network details view).
@@ -37,34 +35,6 @@ type RequiredSortSettings = {
   options: SortSettings["options"]
   sortBy: PortSortKey
   sortDirection: "asc" | "desc"
-}
-
-type PortsResult = { ports: PortListItem[]; forbidden?: boolean; unauthorized?: boolean; resolvedAt?: number }
-
-/**
- * Fetches the full port list once per (project, network). Sorting, search and pagination are done
- * client-side over this list, so changing any of them never triggers another request.
- */
-const createPortsPromise = (
-  client: TrpcClient,
-  project: string,
-  networkId: string | undefined
-): Promise<PortsResult> => {
-  return client.network.ports.list
-    .query({ project_id: project, network_id: networkId })
-    .then((ports) => ({ ports, forbidden: false, resolvedAt: Date.now() }))
-    .catch((err: unknown) => {
-      // 403 is an expected "no access" state, not a failure: render it as a page-level info message
-      // rather than letting it reach the error boundary.
-      if (err instanceof TRPCClientError && err.data?.code === "FORBIDDEN") {
-        return { ports: [], forbidden: true }
-      }
-      // 401: session is gone. Signal unauthorized so the component can redirect to sign-in.
-      if (err instanceof TRPCClientError && err.data?.code === "UNAUTHORIZED") {
-        return { ports: [], unauthorized: true }
-      }
-      throw err
-    })
 }
 
 /** Fields the search matches, mirroring the BFF's `filterPortsBySearchTerm`. */
@@ -131,7 +101,9 @@ function UnauthorizedRedirect() {
 }
 
 function PortsContent({
-  portsPromise,
+  ports,
+  dataUpdatedAt,
+  isFetching,
   searchTerm,
   onSearchChange,
   statusFilter,
@@ -142,7 +114,9 @@ function PortsContent({
   onPageChange,
   isNetworkScoped,
 }: {
-  portsPromise: Promise<PortsResult>
+  ports: PortListItem[]
+  dataUpdatedAt: number
+  isFetching: boolean
   searchTerm: string
   onSearchChange: (term: string) => void
   statusFilter: string
@@ -154,7 +128,6 @@ function PortsContent({
   isNetworkScoped: boolean
 }) {
   const { t } = useLingui()
-  const { ports, forbidden, unauthorized, resolvedAt } = use(portsPromise)
 
   // Local input value for instant typing. The URL (searchTerm) stays the source of truth and is updated
   // debounced for shareable links; filtering uses the local value so results update on every keystroke.
@@ -195,22 +168,12 @@ function PortsContent({
   const isFiltered = Boolean(localSearchTerm.trim()) || Boolean(statusFilter)
   const matchingCount = visiblePorts.length
   const totalCount = ports.length
-  const lastUpdatedText = resolvedAt ? formatRelativeTime(resolvedAt, i18n.locale) : null
+  const lastUpdatedText = dataUpdatedAt && !isFetching ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
 
   // Reset to page 1 when the URL's page is past the end of the current (filtered) result
   useEffect(() => {
     if (currentPage > totalPages) onPageChange(1)
   }, [currentPage, totalPages, onPageChange])
-
-  if (unauthorized) return <UnauthorizedRedirect />
-
-  if (forbidden) {
-    return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view ports in this project.</Trans>
-      </Message>
-    )
-  }
 
   const statusFilters: Filter[] = [
     { displayName: t`Status`, filterName: "status", values: PORT_STATUS_VALUES, supportsMultiValue: false },
@@ -303,7 +266,7 @@ function PortsContent({
   )
 }
 
-export const Ports = ({ client, project, networkId }: PortsProps) => {
+export const Ports = ({ project, networkId }: PortsProps) => {
   const { t } = useLingui()
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as PortsSearchParams
@@ -326,13 +289,19 @@ export const Ports = ({ client, project, networkId }: PortsProps) => {
     sortDirection,
   }
 
-  // Bumped by "Try Again" to create a fresh promise (the only thing that re-fetches besides a scope change)
-  const [retryCount, setRetryCount] = useState(0)
-
-  const portsPromise = useMemo(
-    () => createPortsPromise(client, project, networkId),
-    // retryCount is not used in the factory, it only forces a new promise on "Try Again"
-    [client, project, networkId, retryCount]
+  // staleTime: data is considered fresh for 5 minutes; navigating away and back within that window
+  // shows the cached list instantly with no background refetch.
+  const {
+    data: ports = [],
+    isLoading,
+    isError,
+    error,
+    dataUpdatedAt,
+    isFetching,
+    refetch,
+  } = trpcReact.network.ports.list.useQuery(
+    { project_id: project, network_id: networkId },
+    { staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false }
   )
 
   const handleSortChange = (newSortSettings: SortSettings) => {
@@ -381,39 +350,49 @@ export const Ports = ({ client, project, networkId }: PortsProps) => {
     [navigate]
   )
 
+  if (isLoading) return <Status status="progress" title={t`Loading Ports...`} />
+
+  if (isError && error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED") {
+    return <UnauthorizedRedirect />
+  }
+
+  if (isError && error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") {
+    return (
+      <Message variant="info" title={t`Insufficient Permissions`}>
+        <Trans>You do not have the required permissions to view ports in this project.</Trans>
+      </Message>
+    )
+  }
+
+  if (isError) {
+    return (
+      <Status
+        status="error"
+        title={t`Failed to Load Ports`}
+        body={t`An unexpected error occurred. Try again.`}
+        action={
+          <Button onClick={() => refetch()}>
+            <Trans>Try Again</Trans>
+          </Button>
+        }
+      />
+    )
+  }
+
   return (
-    <div className="relative">
-      <ErrorBoundary
-        // Resets the boundary when the fetch changes: on "Try Again" and on a project/network change.
-        resetKeys={[portsPromise]}
-        fallbackRender={() => (
-          <Status
-            status="error"
-            title={t`Failed to Load Ports`}
-            body={t`An unexpected error occurred. Try again.`}
-            action={
-              <Button onClick={() => setRetryCount((count) => count + 1)}>
-                <Trans>Try Again</Trans>
-              </Button>
-            }
-          />
-        )}
-      >
-        <Suspense fallback={<Status status="progress" title={t`Loading Ports...`} />}>
-          <PortsContent
-            portsPromise={portsPromise}
-            searchTerm={searchTerm}
-            onSearchChange={handleSearchChange}
-            statusFilter={statusFilter}
-            onStatusChange={handleStatusChange}
-            sortSettings={sortSettings}
-            onSortChange={handleSortChange}
-            currentPage={currentPage}
-            onPageChange={handlePageChange}
-            isNetworkScoped={Boolean(networkId)}
-          />
-        </Suspense>
-      </ErrorBoundary>
-    </div>
+    <PortsContent
+      ports={ports}
+      dataUpdatedAt={dataUpdatedAt}
+      isFetching={isFetching}
+      searchTerm={searchTerm}
+      onSearchChange={handleSearchChange}
+      statusFilter={statusFilter}
+      onStatusChange={handleStatusChange}
+      sortSettings={sortSettings}
+      onSortChange={handleSortChange}
+      currentPage={currentPage}
+      onPageChange={handlePageChange}
+      isNetworkScoped={Boolean(networkId)}
+    />
   )
 }

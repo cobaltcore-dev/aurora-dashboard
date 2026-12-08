@@ -47,13 +47,12 @@ export const Route = createFileRoute("/_auth/projects/$projectId/network/ports/"
 function RouteComponent() {
   const { t } = useLingui()
   const { projectId } = Route.useParams()
-  const { trpcClient } = Route.useRouteContext()
 
   return (
     <>
       <ContentHeader title={t`Fixed IPs / Ports`} projectId={projectId} />
       {/* Remount on project change, so the previous project's ports are not shown while the new list loads */}
-      <Ports key={projectId} project={projectId} client={trpcClient!} />
+      <Ports key={projectId} project={projectId} />
     </>
   )
 }
