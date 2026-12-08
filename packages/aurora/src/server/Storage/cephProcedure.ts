@@ -34,8 +34,8 @@ function resolveS3Config(ctx: AuroraPortalContext): { endpoint: string; region: 
 
   // Extract base URL by removing Swift path suffix.
   // Ceph RGW serves both Swift and S3 APIs on the same host but different paths:
-  //   Swift: https://rgw.st1.qa-de-1.cloud.sap/swift/v1/AUTH_xxx
-  //   S3:    https://rgw.st1.qa-de-1.cloud.sap
+  //   Swift: https://rgw.st1.region-one.example.com/swift/v1/AUTH_xxx
+  //   S3:    https://rgw.st1.region-one.example.com
   const swiftIndex = endpoint.indexOf("/swift/")
   const baseEndpoint = swiftIndex !== -1 ? endpoint.substring(0, swiftIndex) : endpoint
 

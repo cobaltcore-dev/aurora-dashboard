@@ -301,26 +301,32 @@ describe("Ceph Object Storage Schema Validation", () => {
     describe("s3StatusSchema", () => {
       it("should validate hasCredentials true", () => {
         expect(
-          s3StatusSchema.safeParse({ hasCredentials: true, endpoint: "https://ceph.example.com", region: "eu-de-1" })
-            .success
+          s3StatusSchema.safeParse({
+            hasCredentials: true,
+            endpoint: "https://ceph.example.com",
+            region: "region-four",
+          }).success
         ).toBe(true)
       })
 
       it("should validate hasCredentials false", () => {
         expect(
-          s3StatusSchema.safeParse({ hasCredentials: false, endpoint: "https://ceph.example.com", region: "eu-de-1" })
-            .success
+          s3StatusSchema.safeParse({
+            hasCredentials: false,
+            endpoint: "https://ceph.example.com",
+            region: "region-four",
+          }).success
         ).toBe(true)
       })
 
       it("should reject missing hasCredentials", () => {
-        expect(s3StatusSchema.safeParse({ endpoint: "https://ceph.example.com", region: "eu-de-1" }).success).toBe(
+        expect(s3StatusSchema.safeParse({ endpoint: "https://ceph.example.com", region: "region-four" }).success).toBe(
           false
         )
       })
 
       it("should reject missing endpoint", () => {
-        expect(s3StatusSchema.safeParse({ hasCredentials: true, region: "eu-de-1" }).success).toBe(false)
+        expect(s3StatusSchema.safeParse({ hasCredentials: true, region: "region-four" }).success).toBe(false)
       })
 
       it("should reject missing region", () => {

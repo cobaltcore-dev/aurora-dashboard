@@ -7,7 +7,7 @@ describe("TwoColumnDescriptionList", () => {
     { label: "Name", value: "my-float" },
     { label: "Status", value: "ACTIVE" },
     { label: "IP Address", value: "10.0.0.1" },
-    { label: "Region", value: "eu-de-1" },
+    { label: "Region", value: "region-four" },
   ]
 
   it("renders all labels", () => {

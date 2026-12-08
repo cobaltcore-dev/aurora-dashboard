@@ -2,7 +2,7 @@
 
 Generated: 2026-11-16
 Input source: conversation (pasted stakeholder input) + reference implementation at
-`/Users/D063222/Documents/sap/cc/elektra/plugins/kubernetes_ng` + Aurora codebase context
+`elektra/plugins/kubernetes_ng` (local Elektra checkout) + Aurora codebase context
 
 ---
 

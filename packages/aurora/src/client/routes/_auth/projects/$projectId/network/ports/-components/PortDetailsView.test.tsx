@@ -23,7 +23,7 @@ const mockPort: PortDetails = {
   admin_state_up: true,
   status: "DOWN",
   device_id: "server-1",
-  device_owner: "compute:qa-de-1b",
+  device_owner: "compute:region-one-b",
   fixed_ips: [
     { subnet_id: "subnet-v4", ip_address: "10.180.242.42", ip_version: 4, subnet_name: "dualstack-v4" },
     { subnet_id: "subnet-v6", ip_address: "fd00:1234:feed:cafe::328", ip_version: 6, subnet_name: "dualstack-v6" },
@@ -136,7 +136,7 @@ describe("PortDetailsView", () => {
 
       expect(screen.getByText("Reserved for the DB VM")).toBeInTheDocument()
       expect(screen.getByText("db-port")).toBeInTheDocument()
-      expect(screen.getByText("compute:qa-de-1b")).toBeInTheDocument()
+      expect(screen.getByText("compute:region-one-b")).toBeInTheDocument()
       expect(screen.getByText("server-1")).toBeInTheDocument()
       expect(screen.getByText("2025-02-28T14:36:21Z")).toBeInTheDocument()
       expect(screen.getByText("2025-03-01T09:00:00Z")).toBeInTheDocument()
