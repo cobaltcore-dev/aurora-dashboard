@@ -4806,9 +4806,6 @@ msgstr "Stored as x-amz-meta-* headers. Keys are case-insensitive."
 msgid "Sub Status"
 msgstr "Sub Status"
 
-msgid "Subnet"
-msgstr "Subnet"
-
 msgid "Subnet Count"
 msgstr "Subnet Count"
 
