@@ -5,7 +5,16 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { i18n } from "@lingui/core"
 import { TRPCClientError } from "@trpc/client"
 import { trpcClient, TrpcClient } from "@/client/trpcClient"
-import { Button, Message, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
+import {
+  Button,
+  Message,
+  Stack,
+  DataGridToolbar,
+  SearchInput,
+  Status,
+  TabBar,
+  TabBarItem,
+} from "@cloudoperators/juno-ui-components"
 import type { NetworkListItem } from "@/server/Network/types/network"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
@@ -13,7 +22,6 @@ import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters
 import { Filter, SelectedFilter, SortSettings } from "@/client/components/ListToolbar/types"
 import type { NetworksSearchParams } from "@/client/routes/_auth/projects/$projectId/network/networks/index"
 import {
-  NETWORK_EXTERNAL_FILTER_VALUES,
   NETWORK_SHARED_FILTER_VALUES,
   NETWORK_STATUS_FILTER_VALUES,
   type NetworkExternalFilter,
@@ -23,7 +31,7 @@ import {
 import { NetworkListContainer } from "./NetworkListContainer"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 
-type NetworkSortKey = "name" | "status" | "subnet_count"
+type NetworkSortKey = "name" | "status" | "subnet_count" | "admin_state_up"
 
 interface NetworksProps {
   client: TrpcClient
@@ -60,6 +68,14 @@ function applyClientSort(
       const ao = STATUS_ORDER[a.status] ?? 4
       const bo = STATUS_ORDER[b.status] ?? 4
       return direction * (ao - bo)
+    })
+  }
+
+  if (sortBy === "admin_state_up") {
+    return [...networks].sort((a, b) => {
+      const av = a.admin_state_up ? 1 : 0
+      const bv = b.admin_state_up ? 1 : 0
+      return direction * (av - bv)
     })
   }
 
@@ -117,9 +133,6 @@ const isStatusFilter = (value: string): value is NetworkStatusFilter =>
 const isSharedFilter = (value: string): value is NetworkSharedFilter =>
   (NETWORK_SHARED_FILTER_VALUES as readonly string[]).includes(value)
 
-const isExternalFilter = (value: string): value is NetworkExternalFilter =>
-  (NETWORK_EXTERNAL_FILTER_VALUES as readonly string[]).includes(value)
-
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
  *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
  *  Terminates the server session first so the landing route does not immediately send the user back. */
@@ -149,6 +162,8 @@ function NetworksContent({
   onFilterSelect,
   onFilterRemove,
   onFiltersClear,
+  predefinedExternalFilter,
+  onPredefinedExternalFilterChange,
   isStale,
 }: {
   networksPromise: Promise<NetworksResult>
@@ -162,6 +177,8 @@ function NetworksContent({
   onFilterSelect: (filter: SelectedFilter) => void
   onFilterRemove: (filter: SelectedFilter) => void
   onFiltersClear: () => void
+  predefinedExternalFilter: "all" | "external" | "internal"
+  onPredefinedExternalFilterChange: (value: "all" | "external" | "internal") => void
   /** True while the shown networks are from the previous query and the next one is still loading */
   isStale: boolean
 }) {
@@ -204,15 +221,24 @@ function NetworksContent({
     )
   }
 
-  const isFiltered = Boolean(searchTerm.trim()) || selectedFilters.length > 0
+  const isFiltered = Boolean(searchTerm.trim()) || selectedFilters.length > 0 || predefinedExternalFilter !== "all"
   const matchingCount = visibleNetworks.length
   const totalCount = networks.length
   const lastUpdatedText = resolvedAt && !isStale ? formatRelativeTime(resolvedAt, i18n.locale) : null
 
   return (
     <>
-      {/* Zone 1 — sort, no background */}
-      <Stack distribution="end" alignment="center" gap="2" className="pb-2">
+      {/* Zone 1 — predefined filter tabs + sort, no background */}
+      <Stack distribution="between" alignment="center" gap="2" className="pb-2">
+        <TabBar
+          appearance="buttons"
+          activeItem={predefinedExternalFilter}
+          onActiveItemChange={(value) => onPredefinedExternalFilterChange(value as "all" | "external" | "internal")}
+        >
+          <TabBarItem label={t`All`} value="all" />
+          <TabBarItem label={t`External Networks`} value="external" />
+          <TabBarItem label={t`Internal Networks`} value="internal" />
+        </TabBar>
         <SortInput
           options={sortSettings.options}
           sortBy={sortSettings.sortBy}
@@ -305,6 +331,7 @@ export const Networks = ({ client, project }: NetworksProps) => {
     options: [
       { label: t`Name`, value: "name" },
       { label: t`Status`, value: "status" },
+      { label: t`Admin State`, value: "admin_state_up" },
       { label: t`Subnet Count`, value: "subnet_count" },
     ],
     sortBy,
@@ -323,19 +350,15 @@ export const Networks = ({ client, project }: NetworksProps) => {
       values: [...NETWORK_SHARED_FILTER_VALUES],
       valueLabels: { true: t`Yes`, false: t`No` },
     },
-    {
-      displayName: t`External`,
-      filterName: "external",
-      values: [...NETWORK_EXTERNAL_FILTER_VALUES],
-      valueLabels: { true: t`Yes`, false: t`No` },
-    },
   ]
 
   const selectedFilters: SelectedFilter[] = [
     ...(statusFilter ? [{ name: "status", value: statusFilter }] : []),
     ...(sharedFilter ? [{ name: "shared", value: sharedFilter }] : []),
-    ...(externalFilter ? [{ name: "external", value: externalFilter }] : []),
   ]
+
+  const predefinedExternalFilter: "all" | "external" | "internal" =
+    externalFilter === "true" ? "external" : externalFilter === "false" ? "internal" : "all"
 
   const filters: NetworkFilters = { status: statusFilter, shared: sharedFilter, external: externalFilter }
 
@@ -374,15 +397,20 @@ export const Networks = ({ client, project }: NetworksProps) => {
   const handleFilterSelect = ({ name, value }: SelectedFilter) => {
     if (name === "status" && isStatusFilter(value)) updateSearch({ status: value })
     if (name === "shared" && isSharedFilter(value)) updateSearch({ shared: value })
-    if (name === "external" && isExternalFilter(value)) updateSearch({ external: value })
   }
 
   const handleFilterRemove = ({ name }: SelectedFilter) => {
-    if (name === "status" || name === "shared" || name === "external") updateSearch({ [name]: undefined })
+    if (name === "status" || name === "shared") updateSearch({ [name]: undefined })
   }
 
   const handleFiltersClear = () => {
-    updateSearch({ status: undefined, shared: undefined, external: undefined })
+    updateSearch({ status: undefined, shared: undefined })
+  }
+
+  const handlePredefinedExternalFilterChange = (value: "all" | "external" | "internal") => {
+    updateSearch({
+      external: value === "external" ? "true" : value === "internal" ? "false" : undefined,
+    })
   }
 
   return (
@@ -417,6 +445,8 @@ export const Networks = ({ client, project }: NetworksProps) => {
             onFilterSelect={handleFilterSelect}
             onFilterRemove={handleFilterRemove}
             onFiltersClear={handleFiltersClear}
+            predefinedExternalFilter={predefinedExternalFilter}
+            onPredefinedExternalFilterChange={handlePredefinedExternalFilterChange}
             isStale={isStale}
           />
         </Suspense>

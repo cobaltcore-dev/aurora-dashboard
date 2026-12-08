@@ -64,8 +64,6 @@ vi.mock("@/client/components/ListToolbar/FiltersInput", () => ({
     <div data-testid="filters-input" data-filters={filters.map((filter) => filter.filterName).join(",")}>
       <button onClick={() => onChange({ name: "status", value: "DOWN" })}>Select status DOWN</button>
       <button onClick={() => onChange({ name: "shared", value: "true" })}>Select shared true</button>
-      <button onClick={() => onChange({ name: "external", value: "true" })}>Select external true</button>
-      <button onClick={() => onChange({ name: "external", value: "false" })}>Select external false</button>
       <button onClick={() => onChange({ name: "status", value: "UNKNOWN" })}>Select unknown status</button>
     </div>
   ),
@@ -272,10 +270,10 @@ describe("Networks", () => {
   })
 
   describe("Filters", () => {
-    it("offers status, shared and external filters", async () => {
+    it("offers status and shared filters in the dropdown", async () => {
       await renderList()
 
-      expect(await screen.findByTestId("filters-input")).toHaveAttribute("data-filters", "status,shared,external")
+      expect(await screen.findByTestId("filters-input")).toHaveAttribute("data-filters", "status,shared")
     })
 
     it("sets the status filter in the URL and filters client-side", async () => {
@@ -298,28 +296,6 @@ describe("Networks", () => {
 
       expect(searchStore.params).toEqual({ shared: "true" })
       await waitFor(() => expect(visibleNetworkIds()).toEqual(["network-net-2"]))
-    })
-
-    it("filters by external=true", async () => {
-      const user = userEvent.setup()
-      await renderList()
-      await screen.findByTestId("network-list-container")
-
-      await user.click(screen.getByRole("button", { name: "Select external true" }))
-
-      expect(searchStore.params).toEqual({ external: "true" })
-      await waitFor(() => expect(visibleNetworkIds()).toEqual(["network-net-3"]))
-    })
-
-    it("filters by external=false", async () => {
-      const user = userEvent.setup()
-      await renderList()
-      await screen.findByTestId("network-list-container")
-
-      await user.click(screen.getByRole("button", { name: "Select external false" }))
-
-      expect(searchStore.params).toEqual({ external: "false" })
-      await waitFor(() => expect([...visibleNetworkIds()].sort()).toEqual(["network-net-1", "network-net-2"]))
     })
 
     it("ignores unknown filter values", async () => {
@@ -350,7 +326,7 @@ describe("Networks", () => {
       expect(searchStore.params).toEqual({ status: undefined, shared: "true", external: "true" })
     })
 
-    it("clears all filters but keeps the search", async () => {
+    it("clears status and shared filters but keeps search and external tab state", async () => {
       const user = userEvent.setup()
       searchStore.params = { status: "DOWN", shared: "true", external: "false", search: "db" }
       await renderList()
@@ -361,7 +337,7 @@ describe("Networks", () => {
       expect(searchStore.params).toEqual({
         status: undefined,
         shared: undefined,
-        external: undefined,
+        external: "false",
         search: "db",
       })
     })
@@ -396,6 +372,76 @@ describe("Networks", () => {
 
       // status order ERROR→BUILD→DOWN→ACTIVE: net-2 (DOWN) before the ACTIVE ones (stable)
       expect(visibleNetworkIds()).toEqual(["network-net-2", "network-net-1", "network-net-3"])
+    })
+
+    it("sorts by admin state ascending (Down first)", async () => {
+      searchStore.params = { sortBy: "admin_state_up", sortDirection: "asc" }
+      const networks = [
+        makeNetwork("net-1", "private", { admin_state_up: true }),
+        makeNetwork("net-2", "db", { admin_state_up: false }),
+        makeNetwork("net-3", "corp", { admin_state_up: true }),
+      ]
+      await renderList(vi.fn().mockResolvedValue(networks))
+
+      await screen.findByTestId("network-list-container")
+
+      // Down (false=0) before Up (true=1): net-2 first, then net-1 and net-3
+      expect(visibleNetworkIds()).toEqual(["network-net-2", "network-net-1", "network-net-3"])
+    })
+  })
+
+  describe("Predefined tab filters", () => {
+    it("renders All, External Networks and Internal Networks tabs with All active by default", async () => {
+      await renderList()
+
+      await screen.findByTestId("network-list-container")
+
+      expect(screen.getByText("All")).toHaveAttribute("aria-current", "true")
+      expect(screen.getByText("External Networks")).toBeInTheDocument()
+      expect(screen.getByText("Internal Networks")).toBeInTheDocument()
+    })
+
+    it("restores the active tab from the URL", async () => {
+      searchStore.params = { external: "true" }
+      await renderList()
+
+      await screen.findByTestId("network-list-container")
+
+      expect(screen.getByText("External Networks")).toHaveAttribute("aria-current", "true")
+    })
+
+    it("clicking External Networks sets external=true in the URL and filters client-side", async () => {
+      const user = userEvent.setup()
+      await renderList()
+      await screen.findByTestId("network-list-container")
+
+      await user.click(screen.getByText("External Networks"))
+
+      expect(searchStore.params).toEqual({ external: "true" })
+      await waitFor(() => expect(visibleNetworkIds()).toEqual(["network-net-3"]))
+    })
+
+    it("clicking Internal Networks sets external=false in the URL and filters client-side", async () => {
+      const user = userEvent.setup()
+      await renderList()
+      await screen.findByTestId("network-list-container")
+
+      await user.click(screen.getByText("Internal Networks"))
+
+      expect(searchStore.params).toEqual({ external: "false" })
+      await waitFor(() => expect([...visibleNetworkIds()].sort()).toEqual(["network-net-1", "network-net-2"]))
+    })
+
+    it("clicking All clears the external filter", async () => {
+      const user = userEvent.setup()
+      searchStore.params = { external: "true" }
+      await renderList()
+      await screen.findByTestId("network-list-container")
+
+      await user.click(screen.getByText("All"))
+
+      expect(searchStore.params).toEqual({ external: undefined })
+      await waitFor(() => expect(visibleNetworkIds().length).toBeGreaterThan(1))
     })
   })
 
