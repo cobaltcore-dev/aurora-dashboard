@@ -228,32 +228,78 @@ describe("AllocateFloatingIpModal", () => {
     })
 
     it("renders external networks as options", async () => {
+      const user = userEvent.setup()
       render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      // ComboBox options are only rendered once the list is opened
+      await user.click(screen.getByLabelText("External Network"))
 
       await waitFor(() => {
         mockExternalNetworks.forEach((net) => {
-          expect(screen.getByText(new RegExp(net.name))).toBeInTheDocument()
+          expect(screen.getByRole("option", { name: new RegExp(net.name) })).toBeInTheDocument()
         })
+      })
+    })
+
+    it("filters external networks by the typed text", async () => {
+      const user = userEvent.setup()
+      render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      await user.type(screen.getByLabelText("External Network"), "Private")
+
+      await waitFor(() => {
+        expect(screen.getByRole("option", { name: /Private Network/ })).toBeInTheDocument()
+        expect(screen.queryByRole("option", { name: /Public Network/ })).not.toBeInTheDocument()
       })
     })
 
     it("renders DNS domains as options", async () => {
+      const user = userEvent.setup()
       render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      await user.click(screen.getByLabelText("DNS Domain"))
 
       await waitFor(() => {
         mockDnsDomains.forEach((domain) => {
-          expect(screen.getByText(domain.name)).toBeInTheDocument()
+          expect(screen.getByRole("option", { name: domain.name })).toBeInTheDocument()
         })
       })
     })
 
-    it("renders available ports as options", async () => {
+    it("filters DNS domains by the typed text", async () => {
+      const user = userEvent.setup()
       render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      await user.type(screen.getByLabelText("DNS Domain"), "test")
+
+      await waitFor(() => {
+        expect(screen.getByRole("option", { name: "test.domain" })).toBeInTheDocument()
+        expect(screen.queryByRole("option", { name: "example.com" })).not.toBeInTheDocument()
+      })
+    })
+
+    it("renders available ports as options", async () => {
+      const user = userEvent.setup()
+      render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      await user.click(screen.getByLabelText("Port ID"))
 
       await waitFor(() => {
         mockPorts.forEach((port) => {
-          expect(screen.getByText(new RegExp(port.name))).toBeInTheDocument()
+          expect(screen.getByRole("option", { name: new RegExp(port.name) })).toBeInTheDocument()
         })
+      })
+    })
+
+    it("filters ports by the typed text", async () => {
+      const user = userEvent.setup()
+      render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      await user.type(screen.getByLabelText("Port ID"), "DB Server")
+
+      await waitFor(() => {
+        expect(screen.getByRole("option", { name: /DB Server Port/ })).toBeInTheDocument()
+        expect(screen.queryByRole("option", { name: /Web Server Port/ })).not.toBeInTheDocument()
       })
     })
   })
@@ -492,14 +538,6 @@ describe("AllocateFloatingIpModal", () => {
       })
     })
 
-    it("renders a None option to clear the DNS Domain selection", async () => {
-      render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
-
-      await waitFor(() => {
-        expect(screen.getByText("None")).toBeInTheDocument()
-      })
-    })
-
     it("validates Description length live on change", async () => {
       render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
 
@@ -603,6 +641,24 @@ describe("AllocateFloatingIpModal", () => {
       render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
 
       expect(screen.getByText("Fixed IP Address")).toBeInTheDocument()
+    })
+
+    it("keeps the fixed IP field disabled until a port is selected", () => {
+      render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      expect(screen.getByLabelText("Fixed IP Address")).toBeDisabled()
+    })
+
+    it("enables the fixed IP field once a port with fixed IPs is selected", async () => {
+      const user = userEvent.setup()
+      render(<AllocateFloatingIpModal open={true} onClose={vi.fn()} />, { wrapper: createWrapper() })
+
+      await user.click(screen.getByLabelText("Port ID"))
+      await user.click(screen.getByRole("option", { name: /Web Server Port/ }))
+
+      await waitFor(() => {
+        expect(screen.getByLabelText("Fixed IP Address")).toBeEnabled()
+      })
     })
   })
 })

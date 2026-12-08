@@ -44,6 +44,12 @@ export const FloatingIpDetailsView = ({ floatingIp }: FloatingIpDetailsViewProps
     }
   )
 
+  // Fetch the floating network to show its name next to the ID. The ID alone is shown while loading or if the lookup fails.
+  const { data: floatingNetwork } = trpcReact.network.networks.getById.useQuery(
+    { project_id: projectId, network_id: floatingIp.floating_network_id ?? "" },
+    { enabled: !!floatingIp.floating_network_id }
+  )
+
   const basicInfoItems: DetailListItem[] = [
     { label: t`ID`, value: floatingIp.id },
     { label: t`Description`, value: floatingIp.description || `- -` },
@@ -56,7 +62,12 @@ export const FloatingIpDetailsView = ({ floatingIp }: FloatingIpDetailsViewProps
 
   const networkRoutingItems: DetailListItem[] = [
     { label: t`Floating IP Address`, value: floatingIp.floating_ip_address || `- -` },
-    { label: t`Floating Network`, value: floatingIp.floating_network_id || `- -` },
+    {
+      label: t`Floating Network`,
+      value: floatingNetwork?.name
+        ? `${floatingNetwork.name} (${floatingNetwork.id})`
+        : floatingIp.floating_network_id || `- -`,
+    },
     { label: t`Fixed IP Address`, value: floatingIp.fixed_ip_address || `- -` },
     { label: t`Port Name`, value: floatingIp.port_details?.name || `- -` },
     { label: t`MAC Address`, value: floatingIp.port_details?.mac_address || `- -` },

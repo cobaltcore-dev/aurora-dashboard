@@ -1,6 +1,12 @@
 import { Fragment } from "react"
 import { useLingui } from "@lingui/react/macro"
-import { Stack, DescriptionList, DescriptionTerm, DescriptionDefinition } from "@cloudoperators/juno-ui-components"
+import {
+  Stack,
+  DescriptionList,
+  DescriptionTerm,
+  DescriptionDefinition,
+  CodeBlock,
+} from "@cloudoperators/juno-ui-components"
 import type { Keypair } from "@/server/Compute/types/keypair"
 import ClipboardText from "@/client/components/ClipboardText"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
@@ -27,11 +33,7 @@ export const KeypairDetailsView = ({ keypair }: KeypairDetailsViewProps) => {
     {
       id: "public_key",
       label: t`Public Key`,
-      value: keypair.public_key ? (
-        <ClipboardText text={keypair.public_key} selectable iconVisible="always" />
-      ) : (
-        EMPTY_VALUE
-      ),
+      value: keypair.public_key ? <CodeBlock content={keypair.public_key} wrap copy /> : EMPTY_VALUE,
     },
     {
       id: "user_id",

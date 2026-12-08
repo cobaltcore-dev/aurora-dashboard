@@ -27,6 +27,11 @@ vi.mock("@/client/trpcClient", async (importOriginal) => {
         canUser: {
           useQuery: vi.fn(),
         },
+        networks: {
+          getById: {
+            useQuery: vi.fn(),
+          },
+        },
       },
     },
   }
@@ -93,6 +98,10 @@ describe("FloatingIpDetailsView", () => {
     vi.mocked(trpcReact.network.canUser.useQuery).mockReturnValue({
       data: { canUpdate: true, canDisassociate: true, canDelete: true, canAssociate: true },
     } as ReturnType<typeof trpcReact.network.canUser.useQuery>)
+    // Default: the floating network lookup has not resolved, so only the ID is shown.
+    vi.mocked(trpcReact.network.networks.getById.useQuery).mockReturnValue({
+      data: undefined,
+    } as ReturnType<typeof trpcReact.network.networks.getById.useQuery>)
   })
 
   afterEach(() => {
@@ -281,6 +290,35 @@ describe("FloatingIpDetailsView", () => {
 
       expect(screen.getAllByText("203.0.113.10").length).toBeGreaterThan(0)
       expect(screen.getByText("net-external")).toBeInTheDocument()
+    })
+
+    it("displays the floating network name next to its ID", () => {
+      vi.mocked(trpcReact.network.networks.getById.useQuery).mockReturnValue({
+        data: { id: "net-external", name: "Public Network" },
+      } as ReturnType<typeof trpcReact.network.networks.getById.useQuery>)
+      render(<FloatingIpDetailsView floatingIp={mockFloatingIp} />, { wrapper: TestWrapper })
+
+      expect(screen.getByText("Public Network (net-external)")).toBeInTheDocument()
+      expect(trpcReact.network.networks.getById.useQuery).toHaveBeenCalledWith(
+        { project_id: "proj-1", network_id: "net-external" },
+        { enabled: true }
+      )
+    })
+
+    it("falls back to the ID when the floating network has no name", () => {
+      vi.mocked(trpcReact.network.networks.getById.useQuery).mockReturnValue({
+        data: { id: "net-external", name: "" },
+      } as ReturnType<typeof trpcReact.network.networks.getById.useQuery>)
+      render(<FloatingIpDetailsView floatingIp={mockFloatingIp} />, { wrapper: TestWrapper })
+
+      expect(screen.getByText("net-external")).toBeInTheDocument()
+    })
+
+    it("does not look up the network when the floating IP has no floating network ID", () => {
+      const fipWithoutNetwork = { ...mockFloatingIp, floating_network_id: undefined } as unknown as FloatingIp
+      render(<FloatingIpDetailsView floatingIp={fipWithoutNetwork} />, { wrapper: TestWrapper })
+
+      expect(trpcReact.network.networks.getById.useQuery).toHaveBeenCalledWith(expect.anything(), { enabled: false })
     })
 
     it("displays fixed IP address when present", () => {

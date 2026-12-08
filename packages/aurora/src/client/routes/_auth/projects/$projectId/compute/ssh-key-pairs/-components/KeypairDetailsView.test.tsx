@@ -42,13 +42,12 @@ describe("KeypairDetailsView", () => {
     expect(screen.getByText("user-uuid-123")).toBeInTheDocument()
   })
 
-  it("renders the public key as inline clipboard text without a code block", () => {
+  it("renders the public key in a code block instead of inline clipboard text", () => {
     renderView(fullKeypair)
 
     const publicKey = screen.getByText(fullKeypair.public_key!)
-    expect(publicKey).toHaveAttribute("data-testid", "clipboard")
-    expect(publicKey.closest("pre, code")).not.toBeInTheDocument()
-    expect(screen.queryByTestId("clipboard-icon")).not.toBeInTheDocument()
+    expect(publicKey.closest("pre, code")).toBeInTheDocument()
+    expect(publicKey).not.toHaveAttribute("data-testid", "clipboard")
   })
 
   it("renders copy affordances for fingerprint and user_id as inline clipboard spans", () => {
