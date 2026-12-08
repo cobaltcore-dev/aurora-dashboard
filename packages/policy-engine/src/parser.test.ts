@@ -399,14 +399,14 @@ describe("parse", () => {
     })
   })
 
-  it("rule:admin_required and (token.is_admin_project:True or domain_id:'ccadmin')", () => {
+  it("rule:admin_required and (token.is_admin_project:True or domain_id:'admindomain')", () => {
     const result = parse([
       { type: "expression", value: "rule:admin_required" },
       { type: "operator", value: "and" },
       { type: "operator", value: "(" },
       { type: "expression", value: "token.is_admin_project:True" },
       { type: "operator", value: "or" },
-      { type: "expression", value: "domain_id:'ccadmin'" },
+      { type: "expression", value: "domain_id:'admindomain'" },
       { type: "operator", value: ")" },
     ])
     expect(result.ast).toEqual({
@@ -419,7 +419,7 @@ describe("parse", () => {
       right: {
         left: { type: "expression", value: "token.is_admin_project:True", requiredParams: [] },
         operator: "or",
-        right: { type: "expression", value: "domain_id:'ccadmin'", requiredParams: [] },
+        right: { type: "expression", value: "domain_id:'admindomain'", requiredParams: [] },
         requiredParams: [],
       },
       requiredParams: [],

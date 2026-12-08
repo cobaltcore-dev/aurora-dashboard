@@ -96,10 +96,10 @@ The `createS3Client` factory:
 2. Resolves the S3 endpoint:
    - Extract from Ceph service catalog (removes `/swift/v1/...` suffix)
 3. Resolves the region from OpenStack service catalog:
-   - Extracts the OpenStack region from Ceph service endpoint (e.g., `qa-de-1`, `eu-de-2`)
+   - Extracts the OpenStack region from Ceph service endpoint (e.g., `region-one`, `region-three`)
    - Constructs Ceph-compatible region identifier:
-     - Standard format: `ceph-objectstore-st1-{region}` (e.g., `ceph-objectstore-st1-eu-de-2`)
-     - Special case: `qa-de-1` uses `ceph-objectstore-ec-st1-qa-de-1` (with "ec" prefix for historical reasons)
+     - Standard format: `ceph-objectstore-st1-{region}` (e.g., `ceph-objectstore-st1-region-three`)
+     - Special case: `region-one` uses `ceph-objectstore-ec-st1-region-one` (with "ec" prefix for historical reasons)
    - This identifier is used for:
      - AWS Signature V4 request signing (region field in Authorization header)
      - LocationConstraint in CreateBucket API calls
@@ -111,14 +111,14 @@ The `createS3Client` factory:
 
 Region identifiers are automatically constructed from the OpenStack service catalog:
 
-- Extracts region from Ceph service endpoint (e.g., `qa-de-1`, `eu-de-2`, `staging`)
+- Extracts region from Ceph service endpoint (e.g., `region-one`, `region-three`, `staging`)
 - Constructs Ceph-compatible identifier using the pattern from Go SDK / Terraform:
-  - Standard: `ceph-objectstore-st1-{region}` (e.g., `ceph-objectstore-st1-eu-de-2`)
-  - Exception: `qa-de-1` → `ceph-objectstore-ec-st1-qa-de-1` (uses "ec" prefix for historical reasons)
+  - Standard: `ceph-objectstore-st1-{region}` (e.g., `ceph-objectstore-st1-region-three`)
+  - Exception: `region-one` → `ceph-objectstore-ec-st1-region-one` (uses "ec" prefix for historical reasons)
 - Used for AWS Signature V4 request signing and LocationConstraint in CreateBucket
 - No environment variable override needed — region is auto-detected
 
-See: https://documentation.global.cloud.sap/docs/customer/storage/obj-v2-ceph/ceph-storage-options/
+See: https://docs.example.com/ceph-storage-options/
 
 ### 3. Middleware Layers
 
@@ -2020,10 +2020,10 @@ The BFF resolves the S3 endpoint from the OpenStack service catalog:
 3. If the URL contains `/swift/`, remove that suffix:
    - Swift: `https://rgw.example.com/swift/v1/AUTH_xxx`
    - S3: `https://rgw.example.com` (base URL)
-4. Extract the region from the Ceph service endpoint (e.g., `qa-de-1`)
+4. Extract the region from the Ceph service endpoint (e.g., `region-one`)
 5. Construct the Ceph-compatible region identifier:
    - Standard: `ceph-objectstore-st1-{region}`
-   - Exception: `qa-de-1` → `ceph-objectstore-ec-st1-qa-de-1`
+   - Exception: `region-one` → `ceph-objectstore-ec-st1-region-one`
 6. Return the base URL and region identifier
 
 **Important:** The Ceph service **must** be registered in the OpenStack service catalog. All configuration comes from the service catalog to ensure consistency across deployments.

@@ -3,9 +3,9 @@ import { PolicyEngine, PolicyConfig, KeystoneTokenPayload } from "./policyEngine
 
 const mockPolicyConfig: PolicyConfig = {
   project_parent: "not null:%(target.project.parent_id)s",
-  monsoon2_domain: "'monsoon2':%(target.scoped_domain_name)s",
+  tenant_domain: "'tenant':%(target.scoped_domain_name)s",
   admin_required: " role:admin or is_admin:1",
-  cloud_admin: "rule:admin_required and (is_admin_project:True or domain_id:ccadmin)",
+  cloud_admin: "rule:admin_required and (is_admin_project:True or domain_id:admindomain)",
   domain_admin: "rule:admin_required and not token.domain.id:null",
   project_admin: "rule:admin_required and not project_id:null",
   cloud_admin_or_support: "rule:cloud_admin or role:cloud_support_tools_viewer",
@@ -18,7 +18,7 @@ const mockPolicyConfig: PolicyConfig = {
   admin_or_owner: "rule:admin_required or rule:owner",
   token_subject: "user_id:%(target.token.user_id)s",
   admin_or_token_subject: "rule:admin_required or rule:token_subject",
-  can_write: "not domain_name:'monsoon2'",
+  can_write: "not domain_name:'tenant'",
 }
 
 const mockTokenPayload: KeystoneTokenPayload = {
@@ -259,16 +259,16 @@ describe("PolicyEngine", () => {
       })
     })
 
-    describe("monsoon2_domain rule", () => {
-      it("returns true for monsoon2 domain", () => {
-        const result = policy.check("monsoon2_domain", {
-          target: { scoped_domain_name: "monsoon2" },
+    describe("tenant_domain rule", () => {
+      it("returns true for tenant domain", () => {
+        const result = policy.check("tenant_domain", {
+          target: { scoped_domain_name: "tenant" },
         })
         expect(result).toBe(true)
       })
 
       it("returns false for other domains", () => {
-        const result = policy.check("monsoon2_domain", {
+        const result = policy.check("tenant_domain", {
           target: { scoped_domain_name: "unknown" },
         })
         expect(result).toBe(false)
@@ -297,10 +297,10 @@ describe("PolicyEngine", () => {
         expect(result).toBe(false)
       })
 
-      it("returns true for admin with ccadmin domain", () => {
+      it("returns true for admin with admindomain domain", () => {
         const cloudAdminPolicy = engine.policy({
           ...mockTokenPayload,
-          domain: { id: "ccadmin", name: "CCAdmin" },
+          domain: { id: "admindomain", name: "AdminDomain" },
         })
         const result = cloudAdminPolicy.check("cloud_admin")
         expect(result).toBe(true)
@@ -406,17 +406,17 @@ describe("PolicyEngine", () => {
     })
 
     describe("can_write rule", () => {
-      it("returns true for non-monsoon2 domain", () => {
+      it("returns true for non-tenant domain", () => {
         const result = policy.check("can_write")
         expect(result).toBe(true)
       })
 
-      it("returns false for monsoon2 domain", () => {
-        const monsoonPolicy = engine.policy({
+      it("returns false for tenant domain", () => {
+        const tenantPolicy = engine.policy({
           ...mockTokenPayload,
-          domain: { id: "monsoon2", name: "monsoon2" },
+          domain: { id: "tenant", name: "tenant" },
         })
-        const result = monsoonPolicy.check("can_write")
+        const result = tenantPolicy.check("can_write")
         expect(result).toBe(false)
       })
     })

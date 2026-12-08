@@ -165,7 +165,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 - [ ] Shows the share's **source** when present — created-from-snapshot `snapshot_id` as an ID-based deep-link to that snapshot's detail (a share-snapshot detail), and `share_group_id` as a plain ID; a `snapshot_id` that no longer resolves lands on the snapshot detail's not-found page
 - [ ] **Exception — share-network deep-link:** the share's `share_network_id` is rendered as a **deep-link to that share network's detail view** in the Share Networks tab, keyed on the ID already present in `share_network_id`. This requires only route construction (no extra API call). The link is always rendered; if the ID does not resolve to a visible share network, the user lands on the share-network detail's not-found page (detecting that up front would need an extra API call)
 - [ ] **Snapshots of this share** — the share detail shows a read-only list of the snapshots created from this share (Status, Name/ID, Size, Created; Status first, as in the Shares list — product decision), each row deep-linking to the share-snapshot detail. This section is backed by a scoped Manila call that filters snapshots to the share server-side: `GET /snapshots/detail?share_id=<this share id>`. An empty set renders an explicit empty state ("No snapshots for this share")
-- [ ] **Replicas of this share** — the share detail always shows a read-only list of the share's replicas (Status, ID, Replica state, Availability Zone, Created; Status first, as in the Shares list — product decision), backed by `GET /share-replicas/detail?share_id=<this share id>`. The `replica_state` (`active` / `in_sync` / `out_of_sync` / `error`) is shown distinctly from the provisioning `status` (`available` / `creating` / `deleting` / `error` / `error_deleting`). When the share has no replicas it renders "No replicas for this share". The section is not gated on `has_replicas`: Manila reported `has_replicas: false` for a share whose only replica is the active primary in the qa-de-1 probe (#1484). _(Microversion handling — see engineering decision E8.)_
+- [ ] **Replicas of this share** — the share detail always shows a read-only list of the share's replicas (Status, ID, Replica state, Availability Zone, Created; Status first, as in the Shares list — product decision), backed by `GET /share-replicas/detail?share_id=<this share id>`. The `replica_state` (`active` / `in_sync` / `out_of_sync` / `error`) is shown distinctly from the provisioning `status` (`available` / `creating` / `deleting` / `error` / `error_deleting`). When the share has no replicas it renders "No replicas for this share". The section is not gated on `has_replicas`: Manila reported `has_replicas: false` for a share whose only replica is the active primary in the region-one probe (#1484). _(Microversion handling — see engineering decision E8.)_
 - [ ] Description and metadata are shown when present; when absent, the field renders an explicit empty state (`- -`) rather than being omitted
 - [ ] Access rules, share-server/host admin fields, block-storage and object-storage content are **not** shown here
 
@@ -308,13 +308,13 @@ within the same phase, not a lower-priority backlog item.
 
 ### Details
 
-|                           |                                        | Notes                                                                                     |
-| ------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Service Documentation** | OpenStack Manila (Shared File Systems) | Mature, widely-documented service                                                         |
-| **API Docs**              | OpenStack Shared File System API ref   | https://docs.openstack.org/api-ref/shared-file-system/                                    |
-| **API Spec**              | OpenStack Shared File System API v2    | Microversioned (fixed `X-OpenStack-Manila-API-Version: 2.65`; qa-de-1 supports 2.0–2.100) |
-| **API stable?**           | [x] Yes [ ] No                         | Manila v2 is mature and microversioned; new fields are additive                           |
-| **API available in QA?**  | [x] Yes [ ] No                         | Manila is deployed and in the Keystone catalog in qa-de-1                                 |
+|                           |                                        | Notes                                                                                        |
+| ------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Service Documentation** | OpenStack Manila (Shared File Systems) | Mature, widely-documented service                                                            |
+| **API Docs**              | OpenStack Shared File System API ref   | https://docs.openstack.org/api-ref/shared-file-system/                                       |
+| **API Spec**              | OpenStack Shared File System API v2    | Microversioned (fixed `X-OpenStack-Manila-API-Version: 2.65`; region-one supports 2.0–2.100) |
+| **API stable?**           | [x] Yes [ ] No                         | Manila v2 is mature and microversioned; new fields are additive                              |
+| **API available in QA?**  | [x] Yes [ ] No                         | Manila is deployed and in the Keystone catalog in region-one                                 |
 
 ### Authentication Mode
 
@@ -367,14 +367,14 @@ unauthorized states — no new patterns are invented:
 **Public Endpoint:**
 
 - **Interface Type:** public
-- **URL:** `https://share-3.qa-de-1.cloud.sap/v2`
-- **Available in Regions:** qa-de-1
+- **URL:** `https://share-3.region-one.example.com/v2`
+- **Available in Regions:** region-one
 
 **Internal Endpoint:**
 
 - **Interface Type:** internal
-- **URL:** `http://manila-api.monsoon3.svc.kubernetes.qa-de-1.cloud.sap:8786/v2`
-- **Available in Regions:** qa-de-1
+- **URL:** `http://manila-api.internal.region-one.example.com:8786/v2`
+- **Available in Regions:** region-one
 
 #### How will the UI discover the service:
 
@@ -475,6 +475,6 @@ These are settled framework facts (not open requirements), recorded to orient im
 
 > ⚠️ **Still needed (Aurora developer) — refresh strategy:** whether any near-real-time refresh of share/replica status is wanted in phase 1 (shares have many transitional states like `creating`, `extending`, `migrating`, and replicas have sync states). For a read-only phase 1 this is likely unnecessary; if desired later, confirm `refetchInterval` vs. an SSE subscription with an Aurora developer. Not a blocker for phase 1.
 
-> ✅ **Answered — microversion (O6):** qa-de-1 supports `2.0`–`2.100` (Dalmatian, 2024.2); the BFF pins `2.65`. That covers `share_type_name` (≥ 2.6), export locations as a sub-resource (≥ 2.9) with `preferred` (≥ 2.14), stable replication without the experimental header (≥ 2.56; 2.11–2.55 need `X-OpenStack-Manila-API-Experimental: True`), and `share_network_subnets` (≥ 2.51). Because the deployment max is ≥ 2.60, `project_id` is optional in the URL and the catalog endpoint is used as-is.
+> ✅ **Answered — microversion (O6):** region-one supports `2.0`–`2.100` (Dalmatian, 2024.2); the BFF pins `2.65`. That covers `share_type_name` (≥ 2.6), export locations as a sub-resource (≥ 2.9) with `preferred` (≥ 2.14), stable replication without the experimental header (≥ 2.56; 2.11–2.55 need `X-OpenStack-Manila-API-Experimental: True`), and `share_network_subnets` (≥ 2.51). Because the deployment max is ≥ 2.60, `project_id` is optional in the URL and the catalog endpoint is used as-is.
 
 > ✅ **Answered — microversion header mechanism:** `signal-openstack` supports per-request headers, so the BFF sets `X-OpenStack-Manila-API-Version` on every Manila call without a new pattern.

@@ -35,7 +35,7 @@ Users currently spend 30-60 minutes searching documentation and manually assembl
 - 90% reduction in CLI setup time (from 30-60 minutes to under 5 minutes)
 - 30-50% reduction in CLI-related support tickets ("какой endpoint", "как настроить rclone")
 - Elimination of misconfiguration errors (wrong endpoint, missing path-style addressing, wrong region)
-- Feature parity with Keppel (SAP internal), AWS S3 Console, GCS, DigitalOcean Spaces, and MinIO
+- Feature parity with Keppel, AWS S3 Console, GCS, DigitalOcean Spaces, and MinIO
 - Measurable adoption via analytics (cliSetup.open/selectTool events)
 
 **If we DON'T implement this UI:**
@@ -182,13 +182,13 @@ A modal dialog accessible from the bucket list, a bucket page, and the Setup Req
 
 ### Details
 
-|                           |                                                                                                     | Notes                                                                                                       |
-| ------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Service Documentation** | [Ceph CLI Docs](https://documentation.global.cloud.sap/docs/customer/storage/obj-v2-ceph/ceph-cli/) | Reference for CLI commands                                                                                  |
-| **API Docs**              | tRPC `storage.ceph.containers.status`                                                               | Existing endpoint                                                                                           |
-| **API Spec**              | `{ project_id: string }` → `{ hasCredentials: boolean, endpoint: string, region: string }`          | Frozen contract                                                                                             |
-| **API stable?**           | [x] Yes [ ] No                                                                                      | Production since aurora 2.2.0 (Oct 2026)                                                                    |
-| **API available in QA**   | [x] Yes [ ] No                                                                                      | Available wherever the `ceph` service is in the catalog and the server's Ceph region is set (dev, QA, prod) |
+|                           |                                                                                            | Notes                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| **Service Documentation** | [Ceph CLI Docs](https://docs.example.com/ceph-cli/)                                        | Reference for CLI commands                                                                                  |
+| **API Docs**              | tRPC `storage.ceph.containers.status`                                                      | Existing endpoint                                                                                           |
+| **API Spec**              | `{ project_id: string }` → `{ hasCredentials: boolean, endpoint: string, region: string }` | Frozen contract                                                                                             |
+| **API stable?**           | [x] Yes [ ] No                                                                             | Production since aurora 2.2.0 (Oct 2026)                                                                    |
+| **API available in QA**   | [x] Yes [ ] No                                                                             | Available wherever the `ceph` service is in the catalog and the server's Ceph region is set (dev, QA, prod) |
 
 ### Authentication Mode
 
@@ -206,8 +206,8 @@ Standard tRPC error shape. UI handles with generic error status component.
 
 | Property                             | Value                                                                                                                                                                                     |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Dev/QA endpoint URL**              | https://rgw.st1.eu-de-2.cloud.sap (example)                                                                                                                                               |
-| **Region**                           | Varies by deployment (e.g., eu-de-1, eu-de-2)                                                                                                                                             |
+| **Dev/QA endpoint URL**              | https://rgw.st1.region-three.example.com (example)                                                                                                                                        |
+| **Region**                           | Varies by deployment (e.g., region-four, region-three)                                                                                                                                    |
 | **Test tenant / project ID**         | Any project with Ceph Storage enabled                                                                                                                                                     |
 | **Seed data or mock data available** | None needed: the region comes from `createServer({ cephRegion })` (in `apps/dashboard`, the `CEPH_REGION` env var — see `.env.example`); the endpoint comes from the `ceph` catalog entry |
 | **Access credentials**               | Standard OpenStack credentials                                                                                                                                                            |
