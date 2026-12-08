@@ -56,6 +56,11 @@ export function availabilityZones(servers: Server[]): string[] {
   return facet(servers, (s) => s["OS-EXT-AZ:availability_zone"])
 }
 
+/** Unique, sorted list of flavor names (original_name) present across the instances. */
+export function flavorFacet(servers: Server[]): string[] {
+  return facet(servers, (s) => s.flavor?.original_name)
+}
+
 /** Unique, sorted list of statuses present across the instances. */
 export function instanceStatuses(servers: Server[]): string[] {
   return facet(servers, (s) => s.status)

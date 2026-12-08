@@ -8,6 +8,7 @@ import {
   rawImageId,
   instanceIps,
   availabilityZones,
+  flavorFacet,
   powerStateFacet,
   EMPTY_VALUE,
 } from "./instanceDisplay"
@@ -97,6 +98,10 @@ describe("facet collection", () => {
 
   it("availabilityZones returns a unique sorted list", () => {
     expect(availabilityZones(servers)).toEqual(["az-1", "az-2"])
+  })
+
+  it("flavorFacet returns a unique sorted list of flavor names", () => {
+    expect(flavorFacet([...servers, makeServer({ id: "d", flavor: {} })])).toEqual(["m1.large", "m1.small"])
   })
 
   it("powerStateFacet returns a unique sorted list of labels", () => {
