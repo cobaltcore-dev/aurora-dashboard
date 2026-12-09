@@ -3036,7 +3036,7 @@ msgstr ""
 msgid "Loading Security Group Details..."
 msgstr "Security Group-Details werden geladen..."
 
-msgid "Loading Security Groups..."
+msgid "Loading Security Groups…"
 msgstr ""
 
 msgid "Loading Security Service Details…"
@@ -3342,10 +3342,10 @@ msgstr ""
 msgid "No Access Keys"
 msgstr ""
 
-msgid "No addresses"
+msgid "No Addresses"
 msgstr ""
 
-msgid "No attached volumes"
+msgid "No Attached Volumes"
 msgstr ""
 
 msgid "No buckets found"
@@ -3522,10 +3522,7 @@ msgstr ""
 msgid "No Secrets Match Your Search"
 msgstr ""
 
-msgid "No security groups"
-msgstr ""
-
-msgid "No security groups are applied to the ports of this instance."
+msgid "No Security Groups"
 msgstr ""
 
 msgid "No Security Groups Found"
@@ -5053,6 +5050,9 @@ msgid "The port could not be loaded."
 msgstr ""
 
 msgid "The port could not be loaded. Try again."
+msgstr ""
+
+msgid "The ports of this instance have no security groups."
 msgstr ""
 
 msgid "The project you are looking for doesn't exist or you don't have access to it."

@@ -28,7 +28,7 @@ export function InstanceAttachedVolumesTab({ instance, projectId }: { instance: 
       ) : (
         <DataGridRow>
           <DataGridCell colSpan={2}>
-            <Status status="empty" title={t`No attached volumes`} body={t`This instance has no volumes attached.`} />
+            <Status status="empty" title={t`No Attached Volumes`} body={t`This instance has no volumes attached.`} />
           </DataGridCell>
         </DataGridRow>
       )}

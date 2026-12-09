@@ -1,16 +1,16 @@
-import { Button, Container, Message, Stack, Pill, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import { useState } from "react"
 import { useLingui } from "@lingui/react/macro"
+import { Button, Container, Message, Stack, Pill, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import type { Server } from "@/server/Compute/types/server"
 import ClipboardText from "@/client/components/ClipboardText"
 import { TwoColumnDescriptionList } from "@/client/components/TwoColumnDescriptionList"
+import { StatusLabel } from "@/client/components/StatusLabel"
 import { powerStateLabel, rawImageId } from "../-utils/instanceDisplay"
 import { ImageNameLink } from "./ImageNameLink"
 import { FlavorLink } from "./FlavorLink"
 import { InstanceAddressesTab } from "./InstanceAddressesTab"
 import { InstanceSecurityGroupsTab } from "./InstanceSecurityGroupsTab"
 import { InstanceAttachedVolumesTab } from "./InstanceAttachedVolumesTab"
-import { StatusLabel } from "@/client/components/StatusLabel"
 
 /** Tabs of the instance details view, in display order. The first one is the default. */
 export const INSTANCE_DETAILS_TABS = ["addresses", "security-groups", "volumes"] as const

@@ -28,7 +28,7 @@ export function InstanceSecurityGroupsTab({ instanceId, projectId }: InstanceSec
     { retry: false, refetchOnReconnect: false }
   )
 
-  if (status === "pending") return <Status status="progress" title={t`Loading Security Groups...`} />
+  if (status === "pending") return <Status status="progress" title={t`Loading Security Groups…`} />
 
   if (status === "error") {
     return (
@@ -100,8 +100,8 @@ export function InstanceSecurityGroupsTab({ instanceId, projectId }: InstanceSec
           <DataGridCell colSpan={2}>
             <Status
               status="empty"
-              title={t`No security groups`}
-              body={t`No security groups are applied to the ports of this instance.`}
+              title={t`No Security Groups`}
+              body={t`The ports of this instance have no security groups.`}
             />
           </DataGridCell>
         </DataGridRow>

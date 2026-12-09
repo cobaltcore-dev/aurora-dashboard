@@ -299,11 +299,11 @@ describe("InstanceDetailsView", () => {
       expect(screen.getByRole("button", { name: /Copy 10\.236\.37\.30 to clipboard/i })).toBeInTheDocument()
     })
 
-    it("shows the No addresses empty state when there are none", () => {
+    it("shows the No Addresses empty state when there are none", () => {
       render(<InstanceDetailsView instance={makeServer({ addresses: {} })} projectId={PROJECT_ID} />, {
         wrapper: TestingProvider,
       })
-      expect(screen.getByText("No addresses")).toBeInTheDocument()
+      expect(screen.getByText("No Addresses")).toBeInTheDocument()
     })
   })
 
@@ -333,10 +333,10 @@ describe("InstanceDetailsView", () => {
       )
     })
 
-    it("shows the No security groups empty state", () => {
+    it("shows the No Security Groups empty state", () => {
       securityGroupsResult = { data: [], status: "success" }
       renderTab()
-      expect(screen.getByText("No security groups")).toBeInTheDocument()
+      expect(screen.getByText("No Security Groups")).toBeInTheDocument()
     })
 
     it("scopes a load failure to the tab", () => {
@@ -374,11 +374,11 @@ describe("InstanceDetailsView", () => {
       expect(grid).toHaveTextContent("No")
     })
 
-    it("shows the No attached volumes empty state when there are none", () => {
+    it("shows the No Attached Volumes empty state when there are none", () => {
       render(<InstanceDetailsView instance={makeServer()} projectId={PROJECT_ID} activeTab="volumes" />, {
         wrapper: TestingProvider,
       })
-      expect(screen.getByText("No attached volumes")).toBeInTheDocument()
+      expect(screen.getByText("No Attached Volumes")).toBeInTheDocument()
     })
   })
 })

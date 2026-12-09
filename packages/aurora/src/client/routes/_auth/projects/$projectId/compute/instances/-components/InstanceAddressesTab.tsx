@@ -74,7 +74,7 @@ export function InstanceAddressesTab({ instance }: { instance: Server }) {
       ) : (
         <DataGridRow>
           <DataGridCell colSpan={2}>
-            <Status status="empty" title={t`No addresses`} body={t`This instance has no network addresses.`} />
+            <Status status="empty" title={t`No Addresses`} body={t`This instance has no network addresses.`} />
           </DataGridCell>
         </DataGridRow>
       )}
