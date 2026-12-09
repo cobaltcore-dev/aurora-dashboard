@@ -60,10 +60,6 @@ async function getJson<T extends z.ZodType>(
 
 const PORTS_PATH = "v2.0/ports"
 const SECURITY_GROUPS_PATH = "v2.0/security-groups"
-/** Max IDs per security group lookup, keeps the URL well below proxy limits. */
-const SECURITY_GROUP_LOOKUP_CHUNK = 50
-/** Guards against a Neutron `next` link that never ends. */
-const MAX_PORT_PAGES = 50
 
 const serverPortSchema = z.object({
   id: z.string(),
@@ -89,40 +85,24 @@ export interface ServerSecurityGroup {
   ports: Array<{ id: string; name: string; ip_addresses: string[] }>
 }
 
-const withQuery = (path: string, params: URLSearchParams) => {
-  const query = params.toString()
-  return query ? `${path}?${query}` : path
-}
+/** Repeated keys, e.g. `fields=id&fields=name`, as Neutron expects for list filters. */
+const withQuery = (path: string, params: Array<[string, string]>) => `${path}?${new URLSearchParams(params)}`
 
-/** Relative path of Neutron's `next` page; only the ports collection is followed, never an arbitrary URL. */
-function nextPortsPage(links: z.infer<typeof serverPortsResponseSchema>["ports_links"]): string | undefined {
-  const next = links?.find((link) => link.rel === "next")
-  if (!next) return undefined
-  const url = new URL(next.href, "http://neutron.invalid/")
-  if (!url.pathname.endsWith(`/${PORTS_PATH}`)) return undefined
-  return withQuery(PORTS_PATH, url.searchParams)
-}
-
-/** Best-effort names: a failing lookup keeps the IDs. */
+/** Best-effort names in one request: a failing lookup keeps the IDs. */
 async function readSecurityGroupNames(network: Service, ids: string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>()
-  const chunks: string[][] = []
-  for (let index = 0; index < ids.length; index += SECURITY_GROUP_LOOKUP_CHUNK)
-    chunks.push(ids.slice(index, index + SECURITY_GROUP_LOOKUP_CHUNK))
-
   try {
-    const pages = await Promise.all(
-      chunks.map((chunk) => {
-        const params = new URLSearchParams([...chunk.map((id) => ["id", id]), ["fields", "id"], ["fields", "name"]])
-        return getJson(
-          network,
-          withQuery(SECURITY_GROUPS_PATH, params),
-          securityGroupNamesResponseSchema,
-          "Could not read security groups."
-        )
-      })
+    const { security_groups } = await getJson(
+      network,
+      withQuery(SECURITY_GROUPS_PATH, [
+        ...ids.map((id): [string, string] => ["id", id]),
+        ["fields", "id"],
+        ["fields", "name"],
+      ]),
+      securityGroupNamesResponseSchema,
+      "Could not read security groups."
     )
-    for (const group of pages.flatMap((page) => page.security_groups)) if (group.name) names.set(group.id, group.name)
+    for (const group of security_groups) if (group.name) names.set(group.id, group.name)
   } catch {
     // Names are optional; the table falls back to the IDs.
   }
@@ -130,8 +110,12 @@ async function readSecurityGroupNames(network: Service, ids: string[]): Promise<
 }
 
 /**
- * The server's security groups, resolved from its Neutron ports (Nova only reports names, and only when its own
- * Neutron lookup succeeds): one entry per group, in first-seen order, with the ports it applies to.
+ * The server's security groups. Neutron attaches security groups to ports, not servers (and Nova only reports their
+ * names), so they are resolved via the server's ports: one entry per group, in first-seen order, with the ports it
+ * applies to.
+ *
+ * Two filtered requests: the server's own ports (`device_id`, usually a handful, so a single page) and the names of
+ * their groups.
  */
 export async function readServerSecurityGroups(
   ctx: AuroraPortalContext,
@@ -140,21 +124,24 @@ export async function readServerSecurityGroups(
 ): Promise<ServerSecurityGroup[]> {
   const network = catalogService(ctx, ["network"], "network")
 
-  // project_id keeps admin tokens to the current project's ports.
-  let nextPath: string | undefined = withQuery(
-    PORTS_PATH,
-    new URLSearchParams({ device_id: serverId, project_id: projectId })
+  // project_id keeps admin tokens to the current project's ports; `fields` limits the response to what is shown.
+  const { ports, ports_links } = await getJson(
+    network,
+    withQuery(PORTS_PATH, [
+      ["device_id", serverId],
+      ["project_id", projectId],
+      ["fields", "id"],
+      ["fields", "name"],
+      ["fields", "fixed_ips"],
+      ["fields", "security_groups"],
+    ]),
+    serverPortsResponseSchema,
+    "Could not read the server's ports."
   )
-  const ports: z.infer<typeof serverPortSchema>[] = []
-  const visited = new Set<string>()
-  while (nextPath && !visited.has(nextPath)) {
-    if (visited.size >= MAX_PORT_PAGES)
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not read the server's ports." })
-    visited.add(nextPath)
-    const page = await getJson(network, nextPath, serverPortsResponseSchema, "Could not read the server's ports.")
-    ports.push(...page.ports)
-    nextPath = nextPortsPage(page.ports_links)
-  }
+  // A server's ports never fill a Neutron page; a `next` link means an unusual page limit. Fail rather than show
+  // an incomplete list.
+  if (ports_links?.some((link) => link.rel === "next"))
+    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not read all of the server's ports." })
 
   const groupIds = [...new Set(ports.flatMap((port) => port.security_groups ?? []))]
   const names = groupIds.length > 0 ? await readSecurityGroupNames(network, groupIds) : new Map<string, string>()

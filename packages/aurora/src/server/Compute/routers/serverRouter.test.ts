@@ -67,7 +67,7 @@ describe("compute.getServerSecurityGroups", () => {
     expect(h.service).toHaveBeenCalledWith("network")
   })
 
-  it("filters ports by device and project and looks up all group names in one request", async () => {
+  it("requests only the server's ports, with just the shown fields, and all group names in one request", async () => {
     const h = setup()
     h.get.mockImplementation(async (path: string) =>
       path.startsWith("v2.0/ports")
@@ -77,32 +77,33 @@ describe("compute.getServerSecurityGroups", () => {
 
     await h.caller.compute.getServerSecurityGroups({ project_id: PROJECT_ID, server_id: SERVER_ID })
 
+    expect(h.get).toHaveBeenCalledTimes(2)
     const [portsPath, groupsPath] = h.requested()
     const portsParams = new URLSearchParams(portsPath.split("?")[1])
     expect(portsPath.startsWith("v2.0/ports?")).toBe(true)
     expect(portsParams.get("device_id")).toBe(SERVER_ID)
     expect(portsParams.get("project_id")).toBe(PROJECT_ID)
+    expect(portsParams.getAll("fields")).toEqual(["id", "name", "fixed_ips", "security_groups"])
     const groupParams = new URLSearchParams(groupsPath.split("?")[1])
     expect(groupsPath.startsWith("v2.0/security-groups?")).toBe(true)
     expect(groupParams.getAll("id")).toEqual(["sg-1", "sg-2"])
     expect(groupParams.getAll("fields")).toEqual(["id", "name"])
   })
 
-  it("follows Neutron pagination for the ports", async () => {
+  it("fails instead of returning an incomplete list when Neutron paginates the server's ports", async () => {
     const h = setup()
-    h.get.mockImplementation(async (path: string) => {
-      if (path.includes("marker=port-a")) return h.ok({ ports: [port("port-b", ["sg-1"], [])] })
-      if (path.startsWith("v2.0/ports"))
-        return h.ok({
-          ports: [port("port-a", ["sg-1"], [])],
-          ports_links: [{ rel: "next", href: "https://neutron.example/v2.0/ports?device_id=server-1&marker=port-a" }],
-        })
-      return h.ok({ security_groups: [{ id: "sg-1", name: "default" }] })
-    })
+    h.get.mockResolvedValue(
+      h.ok({
+        ports: [port("port-a", ["sg-1"], [])],
+        ports_links: [{ rel: "next", href: "https://neutron.example/v2.0/ports?device_id=server-1&marker=port-a" }],
+      })
+    )
 
-    const [group] = await h.caller.compute.getServerSecurityGroups({ project_id: PROJECT_ID, server_id: SERVER_ID })
-
-    expect(group.ports.map((item) => item.id)).toEqual(["port-a", "port-b"])
+    await expect(
+      h.caller.compute.getServerSecurityGroups({ project_id: PROJECT_ID, server_id: SERVER_ID })
+    ).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR", message: "Could not read all of the server's ports." })
+    // No second page is requested.
+    expect(h.get).toHaveBeenCalledTimes(1)
   })
 
   it("returns no groups and skips the name lookup when the server has no ports", async () => {
