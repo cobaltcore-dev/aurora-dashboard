@@ -651,6 +651,9 @@ msgstr "Attached Device"
 msgid "Attached To"
 msgstr "Attached To"
 
+msgid "Attached Volumes"
+msgstr "Attached Volumes"
+
 msgid "Attaching Floating IP..."
 msgstr "Attaching Floating IP..."
 
@@ -1449,6 +1452,9 @@ msgstr "Delete Object"
 msgid "Delete Objects"
 msgstr "Delete Objects"
 
+msgid "Delete on Termination"
+msgstr "Delete on Termination"
+
 msgid "Delete Order"
 msgstr "Delete Order"
 
@@ -1538,6 +1544,9 @@ msgstr "Detaching this Floating IP will remove its association with the current 
 
 msgid "Detaching..."
 msgstr "Detaching..."
+
+msgid "Details"
+msgstr "Details"
 
 msgid "Device"
 msgstr "Device"
@@ -2364,6 +2373,9 @@ msgstr "Filter By"
 msgid "Fingerprint"
 msgstr "Fingerprint"
 
+msgid "Fixed"
+msgstr "Fixed"
+
 msgid "Fixed IP Address"
 msgstr "Fixed IP Address"
 
@@ -2408,6 +2420,9 @@ msgstr "Flavor service is not available for this project."
 
 msgid "Flavors"
 msgstr "Flavors"
+
+msgid "Floating"
+msgstr "Floating"
 
 msgid "Floating IP"
 msgstr "Floating IP"
@@ -2751,6 +2766,9 @@ msgstr "Inside a project, objects are stored in containers. Containers are where
 msgid "Instance"
 msgstr "Instance"
 
+msgid "Instance detail sections"
+msgstr "Instance detail sections"
+
 msgid "Instance Name"
 msgstr "Instance Name"
 
@@ -2780,9 +2798,6 @@ msgstr "Invalid JSON format"
 
 msgid "Invalid value for public flavor setting."
 msgstr "Invalid value for public flavor setting."
-
-msgid "IP Address"
-msgstr "IP Address"
 
 msgid "IP Restricted"
 msgstr "IP Restricted"
@@ -3024,6 +3039,9 @@ msgstr "Loading Secrets..."
 msgid "Loading Security Group Details..."
 msgstr "Loading Security Group Details..."
 
+msgid "Loading Security Groups…"
+msgstr "Loading Security Groups…"
+
 msgid "Loading Security Service Details…"
 msgstr "Loading Security Service Details…"
 
@@ -3072,6 +3090,9 @@ msgstr "Loading Versions..."
 msgid "Loading Volume Details..."
 msgstr "Loading Volume Details..."
 
+msgid "Loading Volume Name…"
+msgstr "Loading Volume Name…"
+
 msgid "Loading Volumes..."
 msgstr "Loading Volumes..."
 
@@ -3089,6 +3110,9 @@ msgstr "MAC"
 
 msgid "MAC Address"
 msgstr "MAC Address"
+
+msgid "MAC: {macAddress}"
+msgstr "MAC: {macAddress}"
 
 msgid "Manage Access"
 msgstr "Manage Access"
@@ -3324,8 +3348,11 @@ msgstr "No Accepted Images Found"
 msgid "No Access Keys"
 msgstr "No Access Keys"
 
-msgid "No addresses"
-msgstr "No addresses"
+msgid "No Addresses"
+msgstr "No Addresses"
+
+msgid "No Attached Volumes"
+msgstr "No Attached Volumes"
 
 msgid "No buckets found"
 msgstr "No buckets found"
@@ -3500,6 +3527,9 @@ msgstr "No Secrets in This Container"
 
 msgid "No Secrets Match Your Search"
 msgstr "No Secrets Match Your Search"
+
+msgid "No Security Groups"
+msgstr "No Security Groups"
 
 msgid "No Security Groups Found"
 msgstr "No Security Groups Found"
@@ -3863,6 +3893,9 @@ msgstr "Port Security"
 
 msgid "Ports"
 msgstr "Ports"
+
+msgid "Ports (IP / ID)"
+msgstr "Ports (IP / ID)"
 
 msgid "Positive whole number of minutes (e.g. 60 for 1 hour)."
 msgstr "Positive whole number of minutes (e.g. 60 for 1 hour)."
@@ -5025,6 +5058,9 @@ msgstr "The port could not be loaded."
 msgid "The port could not be loaded. Try again."
 msgstr "The port could not be loaded. Try again."
 
+msgid "The ports of this instance have no security groups."
+msgstr "The ports of this instance have no security groups."
+
 msgid "The project you are looking for doesn't exist or you don't have access to it."
 msgstr "The project you are looking for doesn't exist or you don't have access to it."
 
@@ -5288,6 +5324,9 @@ msgstr "This image was shared with you by <0>{ownerProject}</0> on {sharedAt}."
 
 msgid "This instance has no network addresses."
 msgstr "This instance has no network addresses."
+
+msgid "This instance has no volumes attached."
+msgstr "This instance has no volumes attached."
 
 msgid "This is a <0>dynamic large object (DLO)</0> manifest. Metadata changes apply to the manifest only — segment objects are not affected."
 msgstr "This is a <0>dynamic large object (DLO)</0> manifest. Metadata changes apply to the manifest only — segment objects are not affected."
@@ -5634,9 +5673,6 @@ msgstr "VCPUs"
 msgid "VCPUs must be an integer ≥ 1."
 msgstr "VCPUs must be an integer ≥ 1."
 
-msgid "Version"
-msgstr "Version"
-
 msgid "Version {shortVersionId}... deleted successfully"
 msgstr "Version {shortVersionId}... deleted successfully"
 
@@ -5813,6 +5849,9 @@ msgstr "You do not have the necessary permissions to view this Secret."
 
 msgid "You do not have the required permissions to access this port."
 msgstr "You do not have the required permissions to access this port."
+
+msgid "You do not have the required permissions to access this resource."
+msgstr "You do not have the required permissions to access this resource."
 
 msgid "You do not have the required permissions to view networks in this project."
 msgstr "You do not have the required permissions to view networks in this project."

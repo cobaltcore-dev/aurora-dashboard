@@ -15,7 +15,12 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => (options: unknown) => ({ options, useParams: () => ({ projectId: "project-1" }) }),
+  createFileRoute: () => (options: unknown) => ({
+    options,
+    fullPath: "/projects/$projectId/compute/instances/$instanceId",
+    useParams: () => ({ projectId: "project-1" }),
+    useSearch: () => ({}),
+  }),
   redirect: (options: unknown) => options,
   useParams: () => ({ projectId: "project-1", instanceId: "missing-instance" }),
   useNavigate: () => h.navigate,
@@ -32,7 +37,10 @@ vi.mock("@/client/trpcClient", () => ({
   },
 }))
 vi.mock("@/client/hooks/useSetBreadcrumb", () => ({ useSetBreadcrumb: vi.fn() }))
-vi.mock("./-components/InstanceDetailsView", () => ({ InstanceDetailsView: () => null }))
+vi.mock("./-components/InstanceDetailsView", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./-components/InstanceDetailsView")>()),
+  InstanceDetailsView: () => null,
+}))
 vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({ ContentHeader: () => null }))
 
 const Detail = Route.options.component as ComponentType
@@ -87,5 +95,19 @@ describe("instance error navigation", () => {
       to: "/projects/$projectId/compute/instances",
       params: { projectId: "project-1" },
     })
+  })
+})
+
+describe("instance details tab search param", () => {
+  const validateSearch = (Route.options as { validateSearch: (search: Record<string, unknown>) => unknown })
+    .validateSearch
+
+  it.each(["addresses", "security-groups", "volumes"])("accepts the %s tab", (tab) => {
+    expect(validateSearch({ tab })).toEqual({ tab })
+  })
+
+  it("drops unknown tabs so the default tab is shown", () => {
+    expect(validateSearch({ tab: "bogus" })).toEqual({ tab: undefined })
+    expect(validateSearch({})).toEqual({ tab: undefined })
   })
 })

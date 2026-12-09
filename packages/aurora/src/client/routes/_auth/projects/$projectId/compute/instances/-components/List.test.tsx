@@ -7,6 +7,7 @@ import { Instances } from "./List"
 
 const h = vi.hoisted(() => ({
   instancesResult: { servers: [] as unknown[] } as Record<string, unknown>,
+  filters: [] as Array<{ displayName: string; filterName: string; values: string[]; supportsMultiValue?: boolean }>,
 }))
 
 vi.mock("@tanstack/react-router", () => ({ useSearch: () => ({}), useNavigate: () => vi.fn() }))
@@ -16,7 +17,12 @@ vi.mock("../apiHelpers", () => ({
 }))
 vi.mock("./InstanceListView", () => ({ InstanceListView: () => <div>Instances loaded</div> }))
 vi.mock("@/client/components/ListToolbar/SortInput", () => ({ SortInput: () => null }))
-vi.mock("@/client/components/ListToolbar/FiltersInput", () => ({ FiltersInput: () => null }))
+vi.mock("@/client/components/ListToolbar/FiltersInput", () => ({
+  FiltersInput: ({ filters }: { filters: typeof h.filters }) => {
+    h.filters = filters
+    return null
+  },
+}))
 
 const renderList = async () => {
   await act(async () => {
@@ -56,5 +62,23 @@ describe("Instances toolbar", () => {
     h.instancesResult = { servers: [{ id: "a" }], listForbidden: false }
     await renderList()
     expect(screen.queryByText(/Last updated:/)).not.toBeInTheDocument()
+  })
+
+  it("offers a multi-value Flavor filter between Power State and Availability Zone", async () => {
+    h.instancesResult = {
+      servers: [
+        { id: "a", flavor: { original_name: "m1.small" } },
+        { id: "b", flavor: { original_name: "m1.large" } },
+        { id: "c", flavor: { original_name: "m1.small" } },
+      ],
+      listForbidden: false,
+    }
+    await renderList()
+    expect(h.filters.map((filter) => filter.filterName)).toEqual(["power_state", "flavor", "az"])
+    expect(h.filters[1]).toMatchObject({
+      displayName: "Flavor",
+      values: ["m1.large", "m1.small"],
+      supportsMultiValue: true,
+    })
   })
 })

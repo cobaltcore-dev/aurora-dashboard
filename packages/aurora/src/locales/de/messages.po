@@ -651,6 +651,9 @@ msgstr ""
 msgid "Attached To"
 msgstr ""
 
+msgid "Attached Volumes"
+msgstr ""
+
 msgid "Attaching Floating IP..."
 msgstr ""
 
@@ -1449,6 +1452,9 @@ msgstr ""
 msgid "Delete Objects"
 msgstr ""
 
+msgid "Delete on Termination"
+msgstr ""
+
 msgid "Delete Order"
 msgstr ""
 
@@ -1537,6 +1543,9 @@ msgid "Detaching this Floating IP will remove its association with the current p
 msgstr "Das Trennen dieser Floating IP hebt die Zuordnung zum aktuellen Port auf. Die Instance ist über diese Adresse nicht mehr erreichbar."
 
 msgid "Detaching..."
+msgstr ""
+
+msgid "Details"
 msgstr ""
 
 msgid "Device"
@@ -2364,6 +2373,9 @@ msgstr "Filtern nach"
 msgid "Fingerprint"
 msgstr ""
 
+msgid "Fixed"
+msgstr ""
+
 msgid "Fixed IP Address"
 msgstr "Feste IP-Adresse"
 
@@ -2408,6 +2420,9 @@ msgstr "Der Flavor-Service ist für dieses Projekt nicht verfügbar."
 
 msgid "Flavors"
 msgstr "Flavors"
+
+msgid "Floating"
+msgstr ""
 
 msgid "Floating IP"
 msgstr ""
@@ -2751,6 +2766,9 @@ msgstr "Innerhalb eines Projekts werden Objekte in Containern gespeichert. Conta
 msgid "Instance"
 msgstr ""
 
+msgid "Instance detail sections"
+msgstr ""
+
 msgid "Instance Name"
 msgstr ""
 
@@ -2780,9 +2798,6 @@ msgstr ""
 
 msgid "Invalid value for public flavor setting."
 msgstr "Ungültiger Wert für die Einstellung des öffentlichen Flavors."
-
-msgid "IP Address"
-msgstr ""
 
 msgid "IP Restricted"
 msgstr ""
@@ -3024,6 +3039,9 @@ msgstr ""
 msgid "Loading Security Group Details..."
 msgstr "Security Group-Details werden geladen..."
 
+msgid "Loading Security Groups…"
+msgstr ""
+
 msgid "Loading Security Service Details…"
 msgstr ""
 
@@ -3072,6 +3090,9 @@ msgstr ""
 msgid "Loading Volume Details..."
 msgstr ""
 
+msgid "Loading Volume Name…"
+msgstr ""
+
 msgid "Loading Volumes..."
 msgstr ""
 
@@ -3089,6 +3110,9 @@ msgstr ""
 
 msgid "MAC Address"
 msgstr "MAC-Adresse"
+
+msgid "MAC: {macAddress}"
+msgstr ""
 
 msgid "Manage Access"
 msgstr "Zugriff verwalten"
@@ -3324,7 +3348,10 @@ msgstr ""
 msgid "No Access Keys"
 msgstr ""
 
-msgid "No addresses"
+msgid "No Addresses"
+msgstr ""
+
+msgid "No Attached Volumes"
 msgstr ""
 
 msgid "No buckets found"
@@ -3499,6 +3526,9 @@ msgid "No Secrets in This Container"
 msgstr ""
 
 msgid "No Secrets Match Your Search"
+msgstr ""
+
+msgid "No Security Groups"
 msgstr ""
 
 msgid "No Security Groups Found"
@@ -3862,6 +3892,9 @@ msgid "Port Security"
 msgstr ""
 
 msgid "Ports"
+msgstr ""
+
+msgid "Ports (IP / ID)"
 msgstr ""
 
 msgid "Positive whole number of minutes (e.g. 60 for 1 hour)."
@@ -5025,6 +5058,9 @@ msgstr ""
 msgid "The port could not be loaded. Try again."
 msgstr ""
 
+msgid "The ports of this instance have no security groups."
+msgstr ""
+
 msgid "The project you are looking for doesn't exist or you don't have access to it."
 msgstr ""
 
@@ -5287,6 +5323,9 @@ msgid "This image was shared with you by <0>{ownerProject}</0> on {sharedAt}."
 msgstr "Dieses Image wurde am {sharedAt} von <0>{ownerProject}</0> mit Ihnen geteilt."
 
 msgid "This instance has no network addresses."
+msgstr ""
+
+msgid "This instance has no volumes attached."
 msgstr ""
 
 msgid "This is a <0>dynamic large object (DLO)</0> manifest. Metadata changes apply to the manifest only — segment objects are not affected."
@@ -5634,9 +5673,6 @@ msgstr "VCPUs"
 msgid "VCPUs must be an integer ≥ 1."
 msgstr "VCPUs müssen eine ganze Zahl ≥ 1 sein."
 
-msgid "Version"
-msgstr ""
-
 msgid "Version {shortVersionId}... deleted successfully"
 msgstr ""
 
@@ -5812,6 +5848,9 @@ msgid "You do not have the necessary permissions to view this Secret."
 msgstr ""
 
 msgid "You do not have the required permissions to access this port."
+msgstr ""
+
+msgid "You do not have the required permissions to access this resource."
 msgstr ""
 
 msgid "You do not have the required permissions to view networks in this project."
