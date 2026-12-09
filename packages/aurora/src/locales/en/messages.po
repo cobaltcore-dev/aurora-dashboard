@@ -675,6 +675,9 @@ msgstr "Availability Zone"
 msgid "Availability Zones"
 msgstr "Availability Zones"
 
+msgid "Available"
+msgstr "Available"
+
 msgid "Back"
 msgstr "Back"
 
@@ -4467,11 +4470,11 @@ msgstr "Server error occurred while fetching flavor details. Please try again la
 msgid "Server error occurred while removing tenant access. Please try again later."
 msgstr "Server error occurred while removing tenant access. Please try again later."
 
-msgid "Server ID"
-msgstr "Server ID"
-
 msgid "Server is experiencing issues. Please try again later."
 msgstr "Server is experiencing issues. Please try again later."
+
+msgid "Server Name / ID"
+msgstr "Server Name / ID"
 
 msgid "Server returned unexpected data format for extra specs."
 msgstr "Server returned unexpected data format for extra specs."
@@ -5705,6 +5708,9 @@ msgstr "VM State"
 
 msgid "Volume Details"
 msgstr "Volume Details"
+
+msgid "Volume Filters"
+msgstr "Volume Filters"
 
 msgid "Volume Pagination"
 msgstr "Volume Pagination"

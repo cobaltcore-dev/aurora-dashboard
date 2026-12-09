@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { TRPCError } from "@trpc/server"
 import { projectScopedProcedure, projectScopedInputSchema } from "../../trpc"
-import { Server } from "../types/server"
+import { Server, serverSchema } from "../types/server"
 import { fetchAllServers } from "../helpers/serverHelpers"
 import { filterServers, sortServers } from "../helpers/filterServers"
 
@@ -19,6 +19,28 @@ export const serversInputSchema = projectScopedInputSchema.extend({
 })
 
 export const serverRouter = {
+  getServerById: projectScopedProcedure
+    .input(projectScopedInputSchema.extend({ serverId: z.string().uuid() }))
+    .query(async ({ input, ctx }) => {
+      const compute = ctx.openstack?.service("compute")
+      if (!compute) {
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Compute service not available" })
+      }
+
+      // Name resolution needs only the base Nova API, not microversion discovery or a full server inventory.
+      const response = await compute.get(`servers/${input.serverId}`, {
+        signal: ctx.signal ? AbortSignal.any([ctx.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+      })
+      const { server } = z
+        .object({ server: serverSchema.pick({ id: true, name: true, tenant_id: true }) })
+        .parse(await response.json())
+
+      // Elevated Nova roles can show servers outside the token's project. Keep this lookup project-local.
+      if (server.id !== input.serverId || server.tenant_id !== input.project_id) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Server not found in this project" })
+      }
+      return { id: server.id, name: server.name }
+    }),
   getServersByProjectId: projectScopedProcedure
     .input(serversInputSchema)
     .query(async ({ input, ctx }): Promise<Server[]> => {
