@@ -19,7 +19,7 @@ export interface AuroraServerConfig {
   /** Override the session cookie name. Default: "dashboard-session-auth" */
   cookieName?: string
   /**
-   * Explicit cookie domain for cross-subdomain sharing (e.g., ".qa-de-1.cloud.sap").
+   * Explicit cookie domain for cross-subdomain sharing (e.g., ".region-one.example.com").
    * When set, cookies are shared across all subdomains of this domain.
    * When not set, cookies are host-specific (no cross-subdomain sharing).
    */

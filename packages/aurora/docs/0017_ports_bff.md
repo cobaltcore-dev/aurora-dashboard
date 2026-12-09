@@ -59,7 +59,7 @@ Forwarded to Neutron:
 | `status`         | string  | Filter by status (`ACTIVE`, `DOWN`, `BUILD`, `ERROR`)                                                                         | No       |
 | `admin_state_up` | boolean | Filter by administrative state                                                                                                | No       |
 | `device_id`      | string  | Filter by attached device (e.g. server or router ID)                                                                          | No       |
-| `device_owner`   | string  | Filter by device owner (e.g. `compute:qa-de-1b`, `network:router_interface`)                                                  | No       |
+| `device_owner`   | string  | Filter by device owner (e.g. `compute:region-one-b`, `network:router_interface`)                                              | No       |
 | `mac_address`    | string  | Filter by MAC address                                                                                                         | No       |
 | `sort_key`       | enum    | `admin_state_up`, `device_id`, `device_owner`, `id`, `mac_address`, `name`, `network_id`, `project_id`, `status`, `tenant_id` | No       |
 | `sort_dir`       | enum    | `asc` or `desc`                                                                                                               | No       |
@@ -302,7 +302,7 @@ interface Port {
   admin_state_up: boolean
   status: string // ACTIVE, DOWN, BUILD, ERROR (plain string, so unknown values don't break the list)
   device_id: string // "" when not attached
-  device_owner: string // "" when not attached, e.g. "compute:qa-de-1b"
+  device_owner: string // "" when not attached, e.g. "compute:region-one-b"
   fixed_ips: { subnet_id: string; ip_address: string }[]
   security_groups: string[] // security group IDs
   allowed_address_pairs: { ip_address: string; mac_address?: string }[]

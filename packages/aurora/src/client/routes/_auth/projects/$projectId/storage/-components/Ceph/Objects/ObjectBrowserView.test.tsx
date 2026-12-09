@@ -647,7 +647,7 @@ describe("ObjectBrowserView - Folder filtering with versioning", () => {
   })
 
   it("All tab: shows every folder the listing returned, including folders with no folder-marker object", () => {
-    // Regression test for a real report: a versioned eu-de-1 bucket populated by a non-Aurora
+    // Regression test for a real report: a versioned region-four bucket populated by a non-Aurora
     // S3 client. Objects written by other clients never get the zero-byte `folder/` marker
     // that only Aurora's "Create folder" button writes, so `folderMarkerVersionId` comes back
     // undefined for them - the old All-tab filter treated that as "permanently deleted" and

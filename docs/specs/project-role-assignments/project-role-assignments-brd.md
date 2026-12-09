@@ -2,15 +2,15 @@
 
 ## Document Control
 
-| Field                                             | Value                                 |
-| ------------------------------------------------- | ------------------------------------- |
-| Feature                                           | Project Role Assignments              |
-| Date                                              | 2026-11-27                            |
-| Status                                            | Draft — not engineering-ready         |
-| Target                                            | Aurora Dashboard, using Juno          |
-| Repository                                        | `/Users/I539132/git/aurora-dashboard` |
-| First release                                     | Read-only scope below                 |
-| Submitted by, owner, team, priority, release date | ⚠️ Still needed                       |
+| Field                                             | Value                             |
+| ------------------------------------------------- | --------------------------------- |
+| Feature                                           | Project Role Assignments          |
+| Date                                              | 2026-11-27                        |
+| Status                                            | Draft — not engineering-ready     |
+| Target                                            | Aurora Dashboard, using Juno      |
+| Repository                                        | `cobaltcore-dev/aurora-dashboard` |
+| First release                                     | Read-only scope below             |
+| Submitted by, owner, team, priority, release date | ⚠️ Still needed                   |
 
 Confirmed requirements come from stakeholder discussion, corrected on 2026-11-27: **read-only, not full CRUD**. This supersedes the earlier assignment-management scope. Technical proposals and unresolved dependencies are explicitly identified. This document does not authorize implementation or unrelated navigation changes.
 
@@ -165,9 +165,9 @@ The repository's `.github/CODEOWNERS` lists `@cobaltcore-dev/frontend`; no dedic
 
 ## References
 
-- `/Users/I539132/Desktop/Bildschirmfoto 2026-11-26 um 10.47.13.png` — user assignments.
-- `/Users/I539132/Desktop/Bildschirmfoto 2026-11-26 um 10.47.18.png` — group assignments.
-- `/Users/I539132/Desktop/Bildschirmfoto 2026-11-26 um 10.47.25.png` — role information.
+- `Bildschirmfoto 2026-11-26 um 10.47.13.png` (local reference screenshot) — user assignments.
+- `Bildschirmfoto 2026-11-26 um 10.47.18.png` (local reference screenshot) — group assignments.
+- `Bildschirmfoto 2026-11-26 um 10.47.25.png` (local reference screenshot) — role information.
 - [Identity API v3](https://docs.openstack.org/api-ref/identity/v3/)
 - [Group assignments on a domain](https://docs.openstack.org/api-ref/identity/v3/#list-role-assignments-for-group-on-domain) — contextual reference; domain management is out of scope.
 - [Keystone administration — Pike](https://docs.openstack.org/keystone/pike/admin/cli-manage-projects-users-and-roles.html) — historical guidance, not proof of current deployment behavior.

@@ -182,7 +182,7 @@ describe("FloatingIpListContainer", () => {
       })
       expect(screen.getByText("Floating IP Address")).toBeInTheDocument()
       expect(screen.getByText("Fixed IP Address")).toBeInTheDocument()
-      expect(screen.getByText("Subnet")).toBeInTheDocument()
+      expect(screen.getByText("Floating Network")).toBeInTheDocument()
       expect(screen.getByText("Description")).toBeInTheDocument()
     })
 
