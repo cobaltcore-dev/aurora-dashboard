@@ -16,7 +16,6 @@ minimumReleaseAgeExclude:
   - "@tanstack/intent@0.5.6"
   - seroval-plugins@1.7.6
   - seroval@1.7.6
-  - "cross-spawn@7.1.0"
 
 overrides:
   "tmp@<0.2.6": ">=0.2.6"
