@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
+import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
-import { useVolumePermissions } from "@/client/hooks/useVolumePermissions"
+import { Spinner } from "@cloudoperators/juno-ui-components"
 import { NameIdCell, NAME_ID_LINK_CLASS } from "@/client/components/NameIdCell"
 
 interface AttachedVolumeCellProps {
@@ -9,18 +10,19 @@ interface AttachedVolumeCellProps {
 }
 
 /**
- * Name / ID cell for a volume attached to an instance. Nova only returns the volume id, so the
- * name is resolved via Cinder when the user may read volumes. Resolved → the name links to the
- * volume detail; otherwise "- -" with the copyable id (still loading, no access, or no Cinder).
+ * Name / ID cell for a volume attached to an instance. Nova only returns the volume id, so the Compute BFF resolves
+ * the name via Cinder (scope-local, not through the Volume BFF). Resolved → the name links to the volume detail;
+ * otherwise "- -" with the copyable id (no access, deleted, or no block storage).
  */
 export function AttachedVolumeCell({ volumeId, projectId }: AttachedVolumeCellProps) {
-  const permissions = useVolumePermissions(projectId)
-  const { data, status } = trpcReact.volume.getVolumeById.useQuery(
-    { project_id: projectId, volumeId },
-    { enabled: permissions.canReadVolumes, retry: false, refetchOnReconnect: false }
+  const { t } = useLingui()
+  const { data, status } = trpcReact.compute.getAttachedVolume.useQuery(
+    { project_id: projectId, volume_id: volumeId },
+    { retry: false, refetchOnReconnect: false }
   )
 
-  if (status !== "success" || !data) return <NameIdCell name={undefined} id={volumeId} />
+  if (status === "pending") return <Spinner variant="primary" size="small" aria-label={t`Loading Volume Name…`} />
+  if (status !== "success") return <NameIdCell name={undefined} id={volumeId} />
 
   return (
     <NameIdCell

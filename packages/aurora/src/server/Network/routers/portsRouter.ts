@@ -15,8 +15,6 @@ import {
   PortUpdateRequestSchema,
   PortListResponseSchema,
   PortResponseSchema,
-  PortDeviceInputSchema,
-  DeviceSecurityGroup,
 } from "../types/port"
 import {
   PortErrorHandlers,
@@ -24,7 +22,6 @@ import {
   collectPortLookupIds,
   applyPortNames,
   applySecurityGroupNames,
-  collectDeviceSecurityGroups,
   filterPortsBySearchTerm,
 } from "../helpers/portHelpers"
 import { getNetworkService } from "../helpers/index"
@@ -42,29 +39,6 @@ const LIST_PORTS_QUERY_KEY_MAP: Record<string, string> = {
 const portUrl = (portId: string): string => `${PORTS_BASE_URL}/${validateAndEncodeResourceId(portId, "Port")}`
 
 /**
- * Fetches every page of GET /v2.0/ports. `visited` guards against a non-advancing `next` link (a server bug)
- * looping forever; healthy data ends when there is no `next`.
- */
-const fetchAllPorts = async (
-  network: ReturnType<typeof getNetworkService>,
-  queryParams: URLSearchParams,
-  context: string
-): Promise<Port[]> => {
-  const ports: Port[] = []
-  const visited = new Set<string>()
-  let nextUrl: string | undefined = withQuery(PORTS_BASE_URL, queryParams)
-  while (nextUrl && !visited.has(nextUrl)) {
-    visited.add(nextUrl)
-    const url = nextUrl
-    const response = await requestOrThrow(() => network.get(url), PortErrorHandlers.list)
-    const { ports: pagePorts, ports_links } = parseOrThrow(PortListResponseSchema, await response.json(), context)
-    ports.push(...pagePorts)
-    nextUrl = nextPageUrl(PORTS_BASE_URL, ports_links)
-  }
-  return ports
-}
-
-/**
  * tRPC router for OpenStack Neutron Ports.
  *
  * Ports are first-class resources in the project scope. The same procedures serve the global ports view
@@ -75,8 +49,6 @@ const fetchAllPorts = async (
  *   and Neutron filters; BFF-side search. Resolves network and subnet names (GET /v2.0/networks, /v2.0/subnets).
  * - getById: GET /v2.0/ports/{port_id} Show port details, enriched with network, subnet and security group
  *   names (GET /v2.0/networks, /v2.0/subnets, /v2.0/security-groups).
- * - listSecurityGroupsByDevice: GET /v2.0/ports?device_id= The security groups of a device's (e.g. an
- *   instance's) ports, with names (GET /v2.0/security-groups) and the ports each group applies to.
  * - create: POST /v2.0/ports Create a port on a network (optionally with fixed IPs and security groups).
  * - update: PUT /v2.0/ports/{port_id} Update name, description, fixed IPs, security groups, etc.
  * - delete: DELETE /v2.0/ports/{port_id} Delete port.
@@ -94,8 +66,23 @@ export const portsRouter = {
 
         // Neutron caps a list at `pagination_max_limit` and exposes the rest through the `next` link in
         // `ports_links`. Follow it so the BFF returns the complete list; otherwise the client-side search
-        // and pagination would silently operate on the first page only.
-        const ports = await fetchAllPorts(network, queryParams, "portsRouter.list")
+        // and pagination would silently operate on the first page only. `visited` guards against a
+        // non-advancing `next` (a server bug) looping forever; healthy data ends when there is no `next`.
+        const ports: Port[] = []
+        const visited = new Set<string>()
+        let nextUrl: string | undefined = withQuery(PORTS_BASE_URL, queryParams)
+        while (nextUrl && !visited.has(nextUrl)) {
+          visited.add(nextUrl)
+          const url = nextUrl
+          const response = await requestOrThrow(() => network.get(url), PortErrorHandlers.list)
+          const { ports: pagePorts, ports_links } = parseOrThrow(
+            PortListResponseSchema,
+            await response.json(),
+            "portsRouter.list"
+          )
+          ports.push(...pagePorts)
+          nextUrl = nextPageUrl(PORTS_BASE_URL, ports_links)
+        }
 
         // Names are resolved before searching, so the search also matches network and subnet names.
         // Lookups are batched for the whole list (not per port) and best-effort.
@@ -132,27 +119,6 @@ export const portsRouter = {
       return applySecurityGroupNames(portWithNames, securityGroups)
     }, "show port details")
   }),
-
-  listSecurityGroupsByDevice: projectScopedProcedure
-    .input(PortDeviceInputSchema)
-    .query(async ({ input, ctx }): Promise<DeviceSecurityGroup[]> => {
-      return withErrorHandling(async () => {
-        const network = getNetworkService(ctx)
-
-        // project_id is forwarded like in `list`, so admin roles only see the current project's ports
-        const queryParams = appendQueryParamsFromObject({ project_id: input.project_id, device_id: input.device_id })
-        const ports = await fetchAllPorts(network, queryParams, "portsRouter.listSecurityGroupsByDevice")
-
-        const securityGroupIds = ports.flatMap((port) => port.security_groups)
-        const securityGroups = await fetchSecurityGroupSummaries(
-          network,
-          securityGroupIds,
-          "portsRouter.listSecurityGroupsByDevice.securityGroups"
-        )
-
-        return collectDeviceSecurityGroups(ports, securityGroups)
-      }, "list security groups of device")
-    }),
 
   create: projectScopedProcedure.input(PortCreateRequestSchema).mutation(async ({ input, ctx }): Promise<Port> => {
     return withErrorHandling(async () => {

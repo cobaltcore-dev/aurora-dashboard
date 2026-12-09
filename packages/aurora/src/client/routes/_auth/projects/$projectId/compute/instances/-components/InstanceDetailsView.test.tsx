@@ -35,28 +35,21 @@ const securityGroupsQuery = vi.fn(() => securityGroupsResult)
 // id from the project flavor list. Stub both queries + Link here.
 vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
+    // Only Compute BFF procedures: the instance details must not depend on the Network or Volume scope.
     compute: {
       getImageById: { useQuery: () => ({ data: undefined, status: "pending", error: null }) },
       getFlavorsByProjectId: { useQuery: () => ({ data: { flavors: [] } }) },
-    },
-    network: {
-      ports: {
-        listSecurityGroupsByDevice: { useQuery: (...args: unknown[]) => securityGroupsQuery(...(args as [])) },
-      },
-    },
-    volume: {
-      getVolumeById: {
-        useQuery: ({ volumeId }: { volumeId: string }) =>
-          volumeId === "vol-resolved"
-            ? { data: { id: volumeId, name: "data-disk" }, status: "success" }
-            : { data: undefined, status: "error" },
+      getServerSecurityGroups: { useQuery: (...args: unknown[]) => securityGroupsQuery(...(args as [])) },
+      getAttachedVolume: {
+        useQuery: ({ volume_id }: { volume_id: string }) =>
+          volume_id === "vol-resolved"
+            ? { data: { id: volume_id, name: "data-disk" }, status: "success" }
+            : volume_id === "vol-loading"
+              ? { data: undefined, status: "pending" }
+              : { data: undefined, status: "error" },
       },
     },
   },
-}))
-
-vi.mock("@/client/hooks/useVolumePermissions", () => ({
-  useVolumePermissions: () => ({ canReadVolumes: true }),
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -328,7 +321,7 @@ describe("InstanceDetailsView", () => {
       expect(grid).toHaveTextContent("port-c")
       expect(grid).toHaveTextContent("- -")
       expect(securityGroupsQuery).toHaveBeenCalledWith(
-        { project_id: PROJECT_ID, device_id: "srv-1" },
+        { project_id: PROJECT_ID, server_id: "srv-1" },
         expect.anything()
       )
     })
@@ -379,6 +372,14 @@ describe("InstanceDetailsView", () => {
         wrapper: TestingProvider,
       })
       expect(screen.getByText("No Attached Volumes")).toBeInTheDocument()
+    })
+
+    it("shows a loading indicator while a volume name resolves", () => {
+      const server = makeServer({ "os-extended-volumes:volumes_attached": [{ id: "vol-loading" }] })
+      render(<InstanceDetailsView instance={server} projectId={PROJECT_ID} activeTab="volumes" />, {
+        wrapper: TestingProvider,
+      })
+      expect(screen.getByLabelText("Loading Volume Name…")).toBeInTheDocument()
     })
   })
 })

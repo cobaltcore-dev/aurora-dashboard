@@ -3087,6 +3087,9 @@ msgstr "Loading Versions..."
 msgid "Loading Volume Details..."
 msgstr "Loading Volume Details..."
 
+msgid "Loading Volume Name…"
+msgstr "Loading Volume Name…"
+
 msgid "Loading Volumes..."
 msgstr "Loading Volumes..."
 

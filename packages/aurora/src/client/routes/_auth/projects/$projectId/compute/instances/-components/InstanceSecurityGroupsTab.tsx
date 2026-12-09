@@ -23,8 +23,8 @@ interface InstanceSecurityGroupsTabProps {
  */
 export function InstanceSecurityGroupsTab({ instanceId, projectId }: InstanceSecurityGroupsTabProps) {
   const { t } = useLingui()
-  const { data, status, error, refetch } = trpcReact.network.ports.listSecurityGroupsByDevice.useQuery(
-    { project_id: projectId, device_id: instanceId },
+  const { data, status, error, refetch } = trpcReact.compute.getServerSecurityGroups.useQuery(
+    { project_id: projectId, server_id: instanceId },
     { retry: false, refetchOnReconnect: false }
   )
 
