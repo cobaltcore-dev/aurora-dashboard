@@ -11,7 +11,7 @@ import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters
 import { SortSettings, SelectedFilter, Filter } from "@/client/components/ListToolbar/types"
 import { InstanceListView } from "./InstanceListView"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
-import { availabilityZones, powerStateFacet } from "../-utils/instanceDisplay"
+import { availabilityZones, flavorFacet, powerStateFacet } from "../-utils/instanceDisplay"
 import { createInstancesPromise, createPermissionsPromise, type InstancesResult } from "../apiHelpers"
 import { parseFiltersFromUrl, buildFilterParams, buildUrlFilterParams, applyFilterSelection } from "../urlHelpers"
 import type { InstancesSearchParams } from "@/client/routes/_auth/projects/$projectId/compute/instances"
@@ -30,12 +30,12 @@ type RequiredSortSettings = {
 }
 
 // Filter facet definitions. Labels and order match the table columns
-// (Power State, Availability Zone); Name/Flavor/Image are reached via free-text
+// (Power State, Flavor, Availability Zone); Name/Image are reached via free-text
 // search and IP/Created are not facetable. Facet values are derived from the data.
 // Multi-value facets encode as "in:a,b" in the URL and BFF query, mirroring Images.
 // `labels` are passed in already translated: the Lingui `t` macro only resolves
 // correctly against the `useLingui()` hook in component scope, not a forwarded t.
-type FilterLabels = { power_state: string; az: string }
+type FilterLabels = { power_state: string; flavor: string; az: string }
 
 const buildFilters = (servers: InstancesResult["servers"], labels: FilterLabels): Filter[] => [
   {
@@ -44,6 +44,7 @@ const buildFilters = (servers: InstancesResult["servers"], labels: FilterLabels)
     values: powerStateFacet(servers),
     supportsMultiValue: true,
   },
+  { displayName: labels.flavor, filterName: "flavor", values: flavorFacet(servers), supportsMultiValue: true },
   { displayName: labels.az, filterName: "az", values: availabilityZones(servers) },
 ]
 
@@ -96,7 +97,7 @@ function InstancesContent({
 
   // Facet values are built from the broadest result we've seen so the dropdown
   // options don't collapse to only what the current filter already matches.
-  const filterLabels = { power_state: t`Power State`, az: t`Availability Zone` }
+  const filterLabels = { power_state: t`Power State`, flavor: t`Flavor`, az: t`Availability Zone` }
   const filters = buildFilters(allServers.length >= servers.length ? allServers : servers, filterLabels)
 
   const totalPages = Math.max(1, Math.ceil(servers.length / PAGE_SIZE))
@@ -225,6 +226,7 @@ export const Instances = ({ client, project }: InstancesProps) => {
   // but pass real labels for consistency.
   const filterDefs = buildFilters([], {
     power_state: t`Power State`,
+    flavor: t`Flavor`,
     az: t`Availability Zone`,
   })
   const selectedFilters = parseFiltersFromUrl(searchParams)

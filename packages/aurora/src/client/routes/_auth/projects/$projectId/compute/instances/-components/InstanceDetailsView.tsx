@@ -1,28 +1,33 @@
-import {
-  Button,
-  Container,
-  Message,
-  Stack,
-  DataGrid,
-  DataGridHeadCell,
-  DataGridRow,
-  DataGridCell,
-  Pill,
-  Status,
-} from "@cloudoperators/juno-ui-components"
 import { useState } from "react"
 import { useLingui } from "@lingui/react/macro"
+import { Button, Container, Message, Stack, Pill, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
 import type { Server } from "@/server/Compute/types/server"
 import ClipboardText from "@/client/components/ClipboardText"
 import { TwoColumnDescriptionList } from "@/client/components/TwoColumnDescriptionList"
-import { powerStateLabel, EMPTY_VALUE, rawImageId } from "../-utils/instanceDisplay"
+import { StatusLabel } from "@/client/components/StatusLabel"
+import { powerStateLabel, rawImageId } from "../-utils/instanceDisplay"
 import { ImageNameLink } from "./ImageNameLink"
 import { FlavorLink } from "./FlavorLink"
-import { StatusLabel } from "@/client/components/StatusLabel"
+import { InstanceAddressesTab } from "./InstanceAddressesTab"
+import { InstanceSecurityGroupsTab } from "./InstanceSecurityGroupsTab"
+import { InstanceAttachedVolumesTab } from "./InstanceAttachedVolumesTab"
+
+/** Tabs of the instance details view, in display order. The first one is the default. */
+export const INSTANCE_DETAILS_TABS = ["addresses", "security-groups", "volumes"] as const
+
+export type InstanceDetailsTab = (typeof INSTANCE_DETAILS_TABS)[number]
+
+export const DEFAULT_INSTANCE_DETAILS_TAB: InstanceDetailsTab = "addresses"
+
+export const isInstanceDetailsTab = (value: unknown): value is InstanceDetailsTab =>
+  INSTANCE_DETAILS_TABS.includes(value as InstanceDetailsTab)
 
 interface InstanceDetailsViewProps {
   instance: Server
   projectId: string
+  /** Active tab, owned by the route's `tab` search param */
+  activeTab: InstanceDetailsTab
+  onTabChange: (tab: InstanceDetailsTab) => void
 }
 
 /**
@@ -176,45 +181,14 @@ function MetadataSection({ instance }: { instance: Server }) {
   )
 }
 
-function AddressesSection({ instance }: { instance: Server }) {
+export function InstanceDetailsView({ instance, projectId, activeTab, onTabChange }: InstanceDetailsViewProps) {
   const { t } = useLingui()
-  const addressGroups = Object.entries(instance.addresses ?? {})
+  const tabLabels: Record<InstanceDetailsTab, string> = {
+    addresses: t`Addresses`,
+    "security-groups": t`Security Groups`,
+    volumes: t`Attached Volumes`,
+  }
 
-  return (
-    <Container px={false} py>
-      <h2>{t`Addresses`}</h2>
-      {addressGroups.length > 0 ? (
-        <Stack direction="vertical" gap="4">
-          {addressGroups.map(([network, addresses]) => (
-            <Stack key={network} direction="vertical" gap="1">
-              <h3 className="text-theme-high break-all">{network}</h3>
-              <DataGrid columns={4} data-testid={`instance-addresses-${network}`}>
-                <DataGridRow>
-                  <DataGridHeadCell>{t`IP Address`}</DataGridHeadCell>
-                  <DataGridHeadCell>{t`Version`}</DataGridHeadCell>
-                  <DataGridHeadCell>{t`MAC Address`}</DataGridHeadCell>
-                  <DataGridHeadCell>{t`Type`}</DataGridHeadCell>
-                </DataGridRow>
-                {addresses.map((address, index) => (
-                  <DataGridRow key={`${address.addr ?? "addr"}-${index}`}>
-                    <DataGridCell>{address.addr ? <ClipboardText text={address.addr} /> : EMPTY_VALUE}</DataGridCell>
-                    <DataGridCell>{address.version ? `IPv${address.version}` : EMPTY_VALUE}</DataGridCell>
-                    <DataGridCell>{address.mac_addr || EMPTY_VALUE}</DataGridCell>
-                    <DataGridCell>{address.type || EMPTY_VALUE}</DataGridCell>
-                  </DataGridRow>
-                ))}
-              </DataGrid>
-            </Stack>
-          ))}
-        </Stack>
-      ) : (
-        <Status status="empty" title={t`No addresses`} body={t`This instance has no network addresses.`} />
-      )}
-    </Container>
-  )
-}
-
-export function InstanceDetailsView({ instance, projectId }: InstanceDetailsViewProps) {
   return (
     <Stack direction="vertical" gap="6">
       <FaultMessage instance={instance} />
@@ -222,7 +196,27 @@ export function InstanceDetailsView({ instance, projectId }: InstanceDetailsView
       <StateSection instance={instance} />
       <HostSection instance={instance} />
       <MetadataSection instance={instance} />
-      <AddressesSection instance={instance} />
+
+      <Stack direction="vertical" gap="4">
+        {/* TabBar keeps its own active item once a tab is clicked, so activeItem keeps it in sync with
+            the URL. `active` only covers the first render, before activeItem is applied. */}
+        <TabBar
+          ariaLabel={t`Instance detail sections`}
+          activeItem={activeTab}
+          onActiveItemChange={(value) => isInstanceDetailsTab(value) && onTabChange(value)}
+        >
+          {INSTANCE_DETAILS_TABS.map((tab) => (
+            <TabBarItem key={tab} label={tabLabels[tab]} value={tab} active={activeTab === tab} />
+          ))}
+        </TabBar>
+
+        {/* Only the active tab mounts, so the Neutron and Cinder lookups run once their tab is opened */}
+        {activeTab === "addresses" && <InstanceAddressesTab instance={instance} />}
+        {activeTab === "security-groups" && (
+          <InstanceSecurityGroupsTab instanceId={instance.id} projectId={projectId} />
+        )}
+        {activeTab === "volumes" && <InstanceAttachedVolumesTab instance={instance} projectId={projectId} />}
+      </Stack>
     </Stack>
   )
 }
