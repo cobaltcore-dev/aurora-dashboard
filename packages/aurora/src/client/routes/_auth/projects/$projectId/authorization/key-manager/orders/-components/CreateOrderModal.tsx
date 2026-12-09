@@ -106,6 +106,7 @@ export function CreateOrderModal({
   })
 
   const bitLengthPresets = BIT_LENGTHS_BY_ALGORITHM[algorithm]
+  const nameLength = name.length
 
   const handleAlgorithmChange = (value: string) => {
     setAlgorithm(value)
@@ -200,7 +201,7 @@ export function CreateOrderModal({
               }}
               invalid={Boolean(validation.name)}
               errortext={validation.name}
-              helptext={t`${name.length}/255 characters. Names the secret this order generates.`}
+              helptext={t`${nameLength}/255 characters. Names the secret this order generates.`}
             />
           </FormRow>
           <FormRow>
