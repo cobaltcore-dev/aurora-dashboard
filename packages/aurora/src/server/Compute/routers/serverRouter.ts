@@ -4,6 +4,12 @@ import { projectScopedProcedure, projectScopedInputSchema } from "../../trpc"
 import { Server } from "../types/server"
 import { fetchAllServers } from "../helpers/serverHelpers"
 import { filterServers, sortServers } from "../helpers/filterServers"
+import {
+  readServerSecurityGroups,
+  readAttachedVolume,
+  type ServerSecurityGroup,
+  type AttachedVolume,
+} from "../helpers/serverRelationHelpers"
 
 export const serversInputSchema = projectScopedInputSchema.extend({
   /** Substring match over name and id. */
@@ -48,4 +54,16 @@ export const serverRouter = {
       })
       return sortServers(filtered, input.sort)
     }),
+
+  /** Security groups of the server's Neutron ports (scope-local Neutron lookup, see serverRelationHelpers). */
+  getServerSecurityGroups: projectScopedProcedure
+    .input(projectScopedInputSchema.extend({ server_id: z.string().trim().min(1) }))
+    .query(({ input, ctx }): Promise<ServerSecurityGroup[]> =>
+      readServerSecurityGroups(ctx, input.project_id, input.server_id)
+    ),
+
+  /** Name of a volume attached to a server (scope-local Cinder lookup, see serverRelationHelpers). */
+  getAttachedVolume: projectScopedProcedure
+    .input(projectScopedInputSchema.extend({ volume_id: z.string().uuid() }))
+    .query(({ input, ctx }): Promise<AttachedVolume> => readAttachedVolume(ctx, input.volume_id)),
 }
