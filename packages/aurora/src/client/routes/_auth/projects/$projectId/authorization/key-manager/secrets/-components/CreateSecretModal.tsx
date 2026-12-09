@@ -382,7 +382,7 @@ function SecretTypeHelp({ show, onToggle }: { show: boolean; onToggle: (value: b
         icon={show ? "chevronLeft" : "chevronRight"}
         onClick={() => onToggle(!show)}
         label={show ? t`Hide info about secret types` : t`Show more info about secret types`}
-        className="jn:self-start jn:!px-0"
+        className="self-start !px-0"
       />
     </Stack>
   )

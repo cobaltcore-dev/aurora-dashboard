@@ -250,7 +250,7 @@ export function CreateContainerModal({
                   label={t`Secret`}
                   value={pendingRefSecret}
                   onChange={(v) => setPendingRefSecret(typeof v === "string" ? v : "")}
-                  className="jn:grow"
+                  className="grow"
                 >
                   <SelectOption value="" label={t`Select...`} />
                   {secrets.map((secret) => {
