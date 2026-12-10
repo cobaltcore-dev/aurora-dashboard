@@ -297,6 +297,7 @@ function PortsContent({
         ports={paginatedPorts}
         hasSearch={Boolean(localSearchTerm.trim())}
         hasStatusFilter={Boolean(statusFilter)}
+        hasNetworkFilter={Boolean(networkFilter)}
         isNetworkScoped={isNetworkScoped}
         currentPage={safePage}
         totalPages={totalPages}
