@@ -10,10 +10,13 @@ export function DeleteSecretModal({
   projectId,
   secret,
   onClose,
+  onDeleted,
 }: {
   projectId: string
   secret: Secret
   onClose: () => void
+  // Called after a successful delete instead of onClose — e.g. the detail view navigates to the list.
+  onDeleted?: () => void
 }) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
@@ -26,7 +29,7 @@ export function DeleteSecretModal({
       toast.success(message, options)
       void utils.keyManager.listSecrets.invalidate()
       void queryClient.invalidateQueries({ queryKey: ["km-all-secrets", projectId] })
-      onClose()
+      ;(onDeleted ?? onClose)()
     },
   })
 

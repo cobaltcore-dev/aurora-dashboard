@@ -103,7 +103,7 @@ export function ContainersList({
     <>
       <Stack direction="vertical" className="juno-pattern-datagrid-outer">
         <Stack direction="vertical" className="juno-pattern-datagrid-header">
-          <Stack distribution="end" alignment="center" gap="2" className="jn:pb-2">
+          <Stack distribution="end" alignment="center" gap="2" className="pb-2">
             {permissions["key-manager:containers:create"] && (
               <Button variant="primary" onClick={() => setShowCreate(true)}>
                 {t`Create Container`}
@@ -127,7 +127,7 @@ export function ContainersList({
           </DataGridToolbar>
 
           <DataGridToolbar>
-            <Stack distribution="between" alignment="center" className="jn:text-sm">
+            <Stack distribution="between" alignment="center" className="text-sm">
               <span>{t`Showing ${totalCount} containers`}</span>
               <Stack gap="2" alignment="center">
                 {lastUpdated && <span>{t`Last update: ${lastUpdated}`}</span>}

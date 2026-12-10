@@ -140,6 +140,7 @@ export function CreateContainerModal({
     setPendingRefSecret("")
   }
 
+  const nameLength = name.length
   const errorMessage = validationError ?? createMutation.error?.message ?? null
 
   return (
@@ -183,7 +184,7 @@ export function CreateContainerModal({
               }}
               invalid={Boolean(nameError)}
               errortext={nameError}
-              helptext={t`${name.length}/255 characters`}
+              helptext={t`${nameLength}/255 characters`}
             />
           </FormRow>
           <FormRow>
@@ -250,7 +251,7 @@ export function CreateContainerModal({
                   label={t`Secret`}
                   value={pendingRefSecret}
                   onChange={(v) => setPendingRefSecret(typeof v === "string" ? v : "")}
-                  className="jn:grow"
+                  className="grow"
                 >
                   <SelectOption value="" label={t`Select...`} />
                   {secrets.map((secret) => {

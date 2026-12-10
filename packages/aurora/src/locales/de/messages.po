@@ -83,28 +83,17 @@ msgstr ""
 msgid "{0, plural, one {Object:} other {Objects to delete:}}"
 msgstr ""
 
-#. placeholder {0}: payload.length
-msgid "{0}/10,000 bytes. The secret's data to be stored."
-msgstr ""
-
-#. placeholder {0}: name.length
 #. placeholder {0}: properties.name.length
 msgid "{0}/255 characters"
-msgstr ""
-
-#. placeholder {0}: algorithm.length
-#. placeholder {0}: mode.length
-msgid "{0}/255 characters. Metadata for informational purposes."
-msgstr ""
-
-#. placeholder {0}: name.length
-msgid "{0}/255 characters. Names the secret this order generates."
 msgstr ""
 
 msgid "{activeCount, plural, one {Deactivate # Image} other {Deactivate # Images}}"
 msgstr ""
 
 msgid "{activeCount, plural, one {Image to deactivate (#)} other {Images to deactivate (#)}}"
+msgstr ""
+
+msgid "{algorithmLength}/255 characters. Metadata for informational purposes."
 msgstr ""
 
 msgid "{b} bits"
@@ -183,7 +172,16 @@ msgstr ""
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} von {totalCount} Container} other {{filteredCount} von {totalCount} Containern}}"
 
+msgid "{modeLength}/255 characters. Metadata for informational purposes."
+msgstr ""
+
 msgid "{name} (this group)"
+msgstr ""
+
+msgid "{nameLength}/255 characters"
+msgstr ""
+
+msgid "{nameLength}/255 characters. Names the secret this order generates."
 msgstr ""
 
 msgid "{numberDeleted} object was permanently deleted."
@@ -194,6 +192,9 @@ msgstr "{numberDeleted} Objekte wurden erfolgreich gelöscht, aber einige Lösch
 
 msgid "{numberDeleted} objects were permanently deleted."
 msgstr "{numberDeleted} Objekte wurden dauerhaft gelöscht."
+
+msgid "{payloadLength}/10,000 bytes. The secret's data to be stored."
+msgstr ""
 
 msgid "{percent}%"
 msgstr "{percent}%"
@@ -5034,6 +5035,9 @@ msgstr ""
 msgid "The object will be permanently deleted. This action cannot be undone."
 msgstr ""
 
+msgid "The order \"{orderName}\" is still being processed. Deleting it now will permanently remove it and may leave an orphaned resource in Barbican. This action cannot be undone."
+msgstr ""
+
 msgid "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 msgstr ""
 
@@ -5365,9 +5369,6 @@ msgid "This object and all its versions will be permanently deleted and cannot b
 msgstr ""
 
 msgid "This object storage service does not exist or is not available for this project."
-msgstr ""
-
-msgid "This order is still being processed. Deleting it now may leave an orphaned resource in Barbican."
 msgstr ""
 
 msgid "This port does not exist or has been deleted."
