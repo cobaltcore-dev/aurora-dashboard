@@ -22,6 +22,7 @@ import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters
 import { Filter, SelectedFilter, SortSettings } from "@/client/components/ListToolbar/types"
 import type { NetworksSearchParams } from "@/client/routes/_auth/projects/$projectId/network/networks/index"
 import {
+  NETWORK_EXTERNAL_FILTER_VALUES,
   NETWORK_SHARED_FILTER_VALUES,
   NETWORK_STATUS_FILTER_VALUES,
   type NetworkExternalFilter,
@@ -132,6 +133,9 @@ const isStatusFilter = (value: string): value is NetworkStatusFilter =>
 
 const isSharedFilter = (value: string): value is NetworkSharedFilter =>
   (NETWORK_SHARED_FILTER_VALUES as readonly string[]).includes(value)
+
+const isExternalFilter = (value: string): value is NetworkExternalFilter =>
+  (NETWORK_EXTERNAL_FILTER_VALUES as readonly string[]).includes(value)
 
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
  *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
@@ -350,11 +354,18 @@ export const Networks = ({ client, project }: NetworksProps) => {
       values: [...NETWORK_SHARED_FILTER_VALUES],
       valueLabels: { true: t`Yes`, false: t`No` },
     },
+    {
+      displayName: t`External`,
+      filterName: "external",
+      values: [...NETWORK_EXTERNAL_FILTER_VALUES],
+      valueLabels: { true: t`Yes`, false: t`No` },
+    },
   ]
 
   const selectedFilters: SelectedFilter[] = [
     ...(statusFilter ? [{ name: "status", value: statusFilter }] : []),
     ...(sharedFilter ? [{ name: "shared", value: sharedFilter }] : []),
+    ...(externalFilter ? [{ name: "external", value: externalFilter }] : []),
   ]
 
   const predefinedExternalFilter: "all" | "external" | "internal" =
@@ -397,14 +408,15 @@ export const Networks = ({ client, project }: NetworksProps) => {
   const handleFilterSelect = ({ name, value }: SelectedFilter) => {
     if (name === "status" && isStatusFilter(value)) updateSearch({ status: value })
     if (name === "shared" && isSharedFilter(value)) updateSearch({ shared: value })
+    if (name === "external" && isExternalFilter(value)) updateSearch({ external: value })
   }
 
   const handleFilterRemove = ({ name }: SelectedFilter) => {
-    if (name === "status" || name === "shared") updateSearch({ [name]: undefined })
+    if (name === "status" || name === "shared" || name === "external") updateSearch({ [name]: undefined })
   }
 
   const handleFiltersClear = () => {
-    updateSearch({ status: undefined, shared: undefined })
+    updateSearch({ status: undefined, shared: undefined, external: undefined })
   }
 
   const handlePredefinedExternalFilterChange = (value: "all" | "external" | "internal") => {

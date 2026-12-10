@@ -64,6 +64,7 @@ vi.mock("@/client/components/ListToolbar/FiltersInput", () => ({
     <div data-testid="filters-input" data-filters={filters.map((filter) => filter.filterName).join(",")}>
       <button onClick={() => onChange({ name: "status", value: "DOWN" })}>Select status DOWN</button>
       <button onClick={() => onChange({ name: "shared", value: "true" })}>Select shared true</button>
+      <button onClick={() => onChange({ name: "external", value: "true" })}>Select external true</button>
       <button onClick={() => onChange({ name: "status", value: "UNKNOWN" })}>Select unknown status</button>
     </div>
   ),
@@ -270,10 +271,10 @@ describe("Networks", () => {
   })
 
   describe("Filters", () => {
-    it("offers status and shared filters in the dropdown", async () => {
+    it("offers status, shared, and external filters in the dropdown", async () => {
       await renderList()
 
-      expect(await screen.findByTestId("filters-input")).toHaveAttribute("data-filters", "status,shared")
+      expect(await screen.findByTestId("filters-input")).toHaveAttribute("data-filters", "status,shared,external")
     })
 
     it("sets the status filter in the URL and filters client-side", async () => {
@@ -296,6 +297,32 @@ describe("Networks", () => {
 
       expect(searchStore.params).toEqual({ shared: "true" })
       await waitFor(() => expect(visibleNetworkIds()).toEqual(["network-net-2"]))
+    })
+
+    it("filters by the external flag via Zone 2 and shows a filter pill", async () => {
+      const user = userEvent.setup()
+      await renderList()
+      await screen.findByTestId("network-list-container")
+
+      await user.click(screen.getByRole("button", { name: "Select external true" }))
+
+      expect(searchStore.params).toEqual({ external: "true" })
+      await waitFor(() => expect(visibleNetworkIds()).toEqual(["network-net-3"]))
+      expect(screen.getByRole("button", { name: "Remove external=true" })).toBeInTheDocument()
+    })
+
+    it("removing the external filter pill also deactivates the External Networks tab", async () => {
+      const user = userEvent.setup()
+      searchStore.params = { external: "true" }
+      await renderList()
+      await screen.findByTestId("network-list-container")
+
+      expect(screen.getByText("External Networks")).toHaveAttribute("aria-current", "true")
+
+      await user.click(screen.getByRole("button", { name: "Remove external=true" }))
+
+      expect(searchStore.params).toEqual({ external: undefined })
+      expect(screen.getByText("All")).toHaveAttribute("aria-current", "true")
     })
 
     it("ignores unknown filter values", async () => {
@@ -326,7 +353,7 @@ describe("Networks", () => {
       expect(searchStore.params).toEqual({ status: undefined, shared: "true", external: "true" })
     })
 
-    it("clears status and shared filters but keeps search and external tab state", async () => {
+    it("clears all Zone 2 filters including external but keeps search", async () => {
       const user = userEvent.setup()
       searchStore.params = { status: "DOWN", shared: "true", external: "false", search: "db" }
       await renderList()
@@ -337,7 +364,7 @@ describe("Networks", () => {
       expect(searchStore.params).toEqual({
         status: undefined,
         shared: undefined,
-        external: "false",
+        external: undefined,
         search: "db",
       })
     })
