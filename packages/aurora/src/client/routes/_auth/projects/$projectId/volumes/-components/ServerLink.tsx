@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { trpcReact } from "@/client/trpcClient"
 
 export function ServerLink({ id, projectId }: { id: string; projectId: string }) {
-  const { data, error } = trpcReact.compute.getServerById.useQuery(
+  const { data, error } = trpcReact.volume.getAttachedServer.useQuery(
     { project_id: projectId, serverId: id },
     { retry: false, refetchOnReconnect: false, staleTime: 60_000 }
   )

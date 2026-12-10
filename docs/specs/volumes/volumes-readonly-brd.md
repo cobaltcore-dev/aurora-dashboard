@@ -85,7 +85,7 @@ two independent navigation entries.
 
 - **No mutation.** Create, extend/resize, attach/detach, delete, snapshot-create, and restore-from-snapshot are explicitly excluded in phase 1. The row overflow menu is scaffolded for future mutation actions but carries only read-only navigation items now.
 - **No cross-project / admin-wide or per-host views.** Operation is strictly project-scoped; auditing volumes/snapshots across projects or by storage backend/host is out of scope.
-- **No instance name-resolution.** A volume's attachment carries a `server_id`; the UI shows that ID and does **not** resolve it to the instance _name_ (that would require a per-row Nova call — an N+1). See §5.1 Story 2 for the one deliberate exception: an ID-based deep-link to the instance's detail view (no extra API call).
+- **No list-level instance name-resolution.** The volumes list shows attachment `server_id` values without extra Nova requests. **Volume details deliberately resolve attached server names** through `volume.getAttachedServer`, a Volume-local, project-scoped Nova server-show lookup (see §5.1 Story 2 and spec E2). This adds a request per distinct attached server without fresh cached data, not a full server-inventory fetch. Lookup failure never blocks the volume details; the ID remains visible.
 - **No object-storage content.** Swift / Ceph buckets and objects are not surfaced here; they remain owned by the existing object-storage scope.
 - **No backup resources.** Cinder _backups_ (as distinct from snapshots) are out of scope in phase 1.
 
@@ -149,8 +149,8 @@ attachment → instance).
 **Acceptance Criteria:**
 
 - [ ] Shows all list fields plus the fields the list omits: Name, ID, Status, Size (GiB), Volume type, Bootable, Encrypted, Multiattach, Availability Zone, Description, Metadata (key/value pairs), Created / Updated timestamps
-- [ ] Shows the volume's **attachments** as a read-only list: for each attachment show the `server_id`, the device (e.g. `/dev/vdb`), and the attachment ID / attached-at timestamp when present; an unattached volume renders an explicit empty state ("Not attached")
-- [ ] **Exception — instance deep-link:** each attachment's `server_id` is rendered as a **deep-link to that instance's detail view** in the Instances scope, keyed on the ID already present in `server_id`. This requires only route construction (no extra API call). If the Instances scope is unavailable in the catalog, the link **degrades gracefully to showing just the ID**.
+- [ ] Shows the volume's **attachments** as a read-only list: for each attachment show **Server Name / ID**, the device (e.g. `/dev/vdb`), and the attachment ID / attached-at timestamp when present; an unattached volume renders an explicit empty state ("Not attached"). A distinct, non-empty server name appears above the ID; while loading, on failure, or when the name is absent or equals the ID, show the ID once.
+- [ ] **Exception — attached server-name lookup and instance deep-link:** each attachment links to the instance detail route keyed on `server_id`. Route construction itself requires no request, but the name lookup uses `volume.getAttachedServer` → Nova `GET /servers/{serverId}`, with no dependency on the Compute router. Each distinct project/server query without fresh cached data adds one Nova request; concurrent identical queries are deduplicated. Successful results remain fresh for 60 seconds (`staleTime: 60_000`); this is not polling or a request-rate limit. Automatic retries and reconnect refetches are disabled. Requests have a 15-second deadline and propagate cancellation; the returned server ID and project owner must match the request. Failure falls back to the ID without hiding the attachment or removing its ID-based link. If the Instances scope or Nova catalog entry is unavailable, omit the lookup and render the ID without a link.
 - [ ] Shows the volume's **source** when present (created-from-snapshot `snapshot_id` or cloned-from-volume `source_volid`) as an ID-based deep-link to that snapshot / volume detail, degrading gracefully to the ID
 - [ ] **Snapshots of this volume** — the volume detail shows a read-only list of the snapshots created from this volume (Name/ID, Status, Size, Created), each row deep-linking to the snapshot detail. This section **ships in phase 1** (part of the volume detail view). It is backed by a scoped Cinder call that filters snapshots to the volume server-side: `GET /snapshots/detail?volume_id=<this volume id>` (confirmed working against the deployment — see §7). An empty set renders an explicit empty state ("No snapshots for this volume").
 - [ ] Description and metadata are shown when present; when absent, the field renders an explicit empty state (`- -`) rather than being omitted
@@ -347,7 +347,7 @@ permission logic.
 
 **Soft dependency**
 
-- The **Instances scope** must exist for the volume-attachment → instance deep-link (Story 2). If the read-only Instances scope is absent from the catalog, the deep-link degrades to showing the `server_id` only — a graceful-degradation dependency, not a hard blocker.
+- The **Instances scope** must exist for the volume-attachment → instance deep-link (Story 2). If the scope or Nova catalog entry is unavailable, omit the name lookup and show the `server_id` without a link. The optional name lookup depends on Nova reads, not the Compute router; refusal or failure falls back to the ID — neither dependency blocks volume details.
 
 **Cross-team approvals needed**
 
@@ -381,7 +381,7 @@ These are settled framework facts (not open requirements), recorded to orient im
 - **Scope registration:** built-in Pattern A — file-based routes under `$projectId/…`, nav section/entry in `buildNavSections.ts`, server tRPC router via `buildBaseRouter()`. **Net-new on both tiers** (unlike Instances; closest precedent is the Networks scope, which was also net-new).
 - **Auth:** BFF; `projectScopedProcedure`; server injects `X-Auth-Token`; client never holds the token. Server service handle: `ctx.openstack?.service("<cinder-type>")`.
 - **Catalog guard:** `getServiceIndex` builds `index[type][name]`; the codebase also provides a name-only `hasServiceByName(serviceIndex, name)` helper used by the object-storage nav where the catalog type string varies. The Cinder gate should use whichever matches the deployment's catalog registration.
-- **Cross-scope deep-link prior art:** the Networks scope's port → router deep-link (ID-based, no extra API call, graceful degradation) is the model for the volume → instance and snapshot → volume links.
+- **Cross-scope deep-links:** use ID-based route construction and graceful degradation. Volume attachment details additionally resolve server names through the Volume-local Nova lookup described in Story 2; constructing the link itself does not require a request.
 - **List toolbar prior art:** sibling list views compose `DataGridToolbar` + `SearchInput` + the shared `ListToolbar/{SortInput,FiltersInput,SelectedFilters}` sub-components.
 
 > ⚠️ **Still needed (Aurora developer, not stakeholder) — Q-F7:** whether any near-real-time refresh of volume/snapshot status is wanted (volumes have transitional states like `creating` / `attaching`). For a read-only phase 1 this is likely unnecessary; if desired later, confirm `refetchInterval` vs. an SSE subscription with an Aurora developer. Not a blocker for phase 1.

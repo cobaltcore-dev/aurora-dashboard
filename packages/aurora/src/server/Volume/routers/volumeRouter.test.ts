@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest"
+import { SignalOpenstackApiError } from "@cobaltcore-dev/signal-openstack"
 import { auroraRouter, createCallerFactory } from "../../trpc"
 import type { AuroraPortalContext } from "../../context"
 import { buildVolumeResourceRouter } from "./volumeRouter"
@@ -10,6 +11,7 @@ import { volumeAvailabilityRouter } from "./availabilityRouter"
 
 const volumeId = "123e4567-e89b-12d3-a456-426614174000"
 const snapshotId = "123e4567-e89b-12d3-a456-426614174001"
+const serverId = "123e4567-e89b-12d3-a456-426614174002"
 const endpoint = "https://cinder.example/v3/project-1"
 
 function setup(allowed = true, admin = false, role = admin ? "admin" : "reader") {
@@ -45,6 +47,81 @@ function setup(allowed = true, admin = false, role = admin ? "admin" : "reader")
   const response = (data: unknown) => ({ ok: true, status: 200, json: async () => data })
   return { get, session, ctx, caller, response, check, controller, catalog }
 }
+
+describe("Volume-local attached server lookup", () => {
+  it("reads only the server identity through the project-scoped Nova endpoint", async () => {
+    const h = setup()
+    h.get.mockResolvedValue(
+      h.response({ server: { id: serverId, name: "Database", tenant_id: "project-1", metadata: {} } })
+    )
+    expect(await h.caller.volume.getAttachedServer({ project_id: "project-1", serverId })).toEqual({
+      id: serverId,
+      name: "Database",
+    })
+    expect(h.ctx.rescopeSession).toHaveBeenCalledWith({ projectId: "project-1" })
+    expect(h.session.service).toHaveBeenCalledWith("compute")
+    expect(h.get).toHaveBeenCalledExactlyOnceWith(`servers/${serverId}`, { signal: expect.any(AbortSignal) })
+    const signal = h.get.mock.calls[0][1].signal as AbortSignal
+    h.controller.abort()
+    expect(signal.aborted).toBe(true)
+  })
+
+  it.each(["another-project", undefined, null])("rejects a server with owner %s", async (tenant_id) => {
+    const h = setup()
+    h.get.mockResolvedValue(h.response({ server: { id: serverId, name: "Private", tenant_id } }))
+    await expect(h.caller.volume.getAttachedServer({ project_id: "project-1", serverId })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    })
+  })
+
+  it("rejects a response for a different server", async () => {
+    const h = setup()
+    h.get.mockResolvedValue(h.response({ server: { id: "another-server", name: "Other", tenant_id: "project-1" } }))
+    await expect(h.caller.volume.getAttachedServer({ project_id: "project-1", serverId })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    })
+  })
+
+  it.each([null, undefined, ""])("preserves an absent or empty name (%s) for the UI's ID fallback", async (name) => {
+    const h = setup()
+    h.get.mockResolvedValue(h.response({ server: { id: serverId, name, tenant_id: "project-1" } }))
+    expect(await h.caller.volume.getAttachedServer({ project_id: "project-1", serverId })).toEqual({
+      id: serverId,
+      name,
+    })
+  })
+
+  it.each([
+    [401, "UNAUTHORIZED"],
+    [403, "FORBIDDEN"],
+    [404, "NOT_FOUND"],
+    [503, "INTERNAL_SERVER_ERROR"],
+  ])("preserves Nova error %s", async (status, code) => {
+    const h = setup()
+    h.get.mockRejectedValue(new SignalOpenstackApiError("Nova request failed", status as number))
+    await expect(h.caller.volume.getAttachedServer({ project_id: "project-1", serverId })).rejects.toMatchObject({
+      code,
+    })
+  })
+
+  it("rejects unsafe IDs before calling Nova", async () => {
+    const h = setup()
+    await expect(
+      h.caller.volume.getAttachedServer({ project_id: "project-1", serverId: "../servers" })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" })
+    expect(h.get).not.toHaveBeenCalled()
+  })
+
+  it("reports an unavailable Compute service without making a request", async () => {
+    const h = setup()
+    h.session.service.mockReturnValue(undefined as unknown as ReturnType<typeof h.session.service>)
+    await expect(h.caller.volume.getAttachedServer({ project_id: "project-1", serverId })).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Compute service not available",
+    })
+    expect(h.get).not.toHaveBeenCalled()
+  })
+})
 
 describe("Cinder read-only BFF", () => {
   it.each([null, "https://cinder.example/v2/project-1", "malformed endpoint"])(

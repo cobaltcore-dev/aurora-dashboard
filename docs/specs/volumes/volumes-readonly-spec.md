@@ -25,7 +25,7 @@ These must be used **verbatim** by implementers. The reference list views are th
 Grounded in the current Aurora codebase (`Network/` server layout; `floatingips` / `routers` client resources as reference implementations):
 
 - **E1 — No refresh mechanism in phase 1.** No `refetchInterval` auto-poll, no SSE subscription, and no manual refresh button. Rationale identical to the Networks/Instances scopes: `refetchInterval` is unused anywhere in Aurora; the only real-time pattern (tRPC-over-SSE) is purpose-built for upload/download progress and does not watch OpenStack resource state; and a manual refresh button is not an established pattern in the sibling list/detail views. Data loads on route navigation / component mount. The Zone-3 **last-updated timestamp is retained**, fed from the query's `dataUpdatedAt` and rendered relative. Refresh of transitional states (`creating`, `attaching`, `restoring`, …) is deferred. _(Resolves BRD Q-F7.)_
-- **E2 — No instance/volume name-resolution; IDs only + ID-based deep-links.** A volume's `attachments[].server_id`, a snapshot's `volume_id`, and a volume's `snapshot_id` / `source_volid` are shown as **plain IDs** and rendered as **deep-links** to the target detail route keyed on that ID — **no extra API call** and **no name lookup** (consistent with the Networks `device_id` → router treatment). Each deep-link **degrades gracefully to a plain ID** when the target scope/route is unavailable in the catalog. _(Copy-to-clipboard is out of scope for now; no ID-copy affordance is required.)_
+- **E2 — Attachment server-name lookup in details; IDs only in the volumes list.** The volumes list keeps `attachments[].server_id` as an ID without a Nova lookup. In **volume details only**, the **Server Name / ID** attachment column resolves the name through `volume.getAttachedServer`, a Volume-local `projectScopedProcedure` calling Nova `GET /servers/{serverId}`. This does not depend on the Compute router or fetch the server inventory. Each distinct attached server incurs one additional Nova request when its query is mounted without fresh cached data; concurrent identical project/server queries are deduplicated. `staleTime: 60_000` keeps successful results fresh for one minute; it is not polling or a request-rate limit. Automatic retries and reconnect refetches are disabled. Requests have a 15-second deadline and propagate cancellation. Only a matching server ID and project owner are accepted. Show a distinct, non-empty name above the ID; while loading, on lookup failure, or when the name is absent or equals the ID, show the ID once. Deep-links remain keyed on the ID and do not themselves need an API call; when the target scope/route is unavailable, omit the lookup and render the ID without a link.
 - **E3 — Status sort order (attention-first).** Volumes: `error` / `error_deleting` → transitional (`creating`, `deleting`, `attaching`, `detaching`, `extending`, `backing-up`, `restoring-backup`, `maintenance`) → `reserved` → `in-use` → `available`; unknown strings last. Snapshots: `error` / `error_deleting` → transitional (`creating`, `deleting`, `restoring`) → `available`. The sort-direction toggle flips it.
 - **E4 — tRPC namespace `volume.*`**, procedures `listVolumes`, `getVolumeById`, `listSnapshots`, `getSnapshotById`, plus a permission router. Follow the **Networks** nested-namespace convention (`network.routers`, `network.ports`) — a single `volume` server router grouping volumes and snapshots — because both resources live in one scope. Server resource objects in `server/Volume/routers/{volumeRouter,snapshotRouter,permissionRouter}.ts`; types in `server/Volume/types/{volume,snapshot}.ts`; error handlers / helpers in `server/Volume/helpers/`; registered as `buildVolumeRouters(policyDir)` in `server/routers.ts` within `buildBaseRouter()`, mirroring `buildNetworkRouters`. _(Confirm the exact Cinder list endpoints at build: `GET /volumes/detail`, `GET /snapshots/detail`.)_
 - **E5 — No pagination in phase 1.** Both lists render all rows; search / sort / filter are entirely client-side over the single list response. None of the sibling network list views paginate consistently, and project-scoped volume/snapshot counts are typically small. Revisit only if real projects show large counts.
@@ -105,7 +105,7 @@ Give Aurora project members a read-only view of their project's Cinder volumes a
 
 - Pattern A built-in scope — reference the **Networks** scope end-to-end: client resources `network/routers` (single-file detail) and `network/floatingips` (directory-form detail); server `Network/routers/index.ts` (`buildNetworkRouters` nested namespace), `Network/types/*`, `Network/helpers/*`.
 - Tab shell: `TabNavigation` / `TabNavigationItem` from Juno, driving the active tab from the route (Volumes = `volumes/`, Snapshots = `volumes/snapshots/`); reference the `securitygroups` detail tabs.
-- tRPC namespace: **`volume`** with procedures `listVolumes`, `getVolumeById`, `listSnapshots`, `getSnapshotById` (E4).
+- tRPC namespace: **`volume`** with procedures `listVolumes`, `getVolumeById`, `listSnapshots`, `getSnapshotById` (E4), and `getAttachedServer` for the detail-only Nova name lookup (E2).
 - Route/URL state (search/sort/filter) via TanStack Router search params, Zod-validated.
 
 **BRD Reference** — Target Surface §3 · API §7 (Auth Mode, Catalog Registration, Discovery) · Auth §8 · Appendix (Framework Notes).
@@ -162,7 +162,7 @@ Give Aurora project members a read-only view of their project's Cinder volumes a
 
 - [ ] Full route page at `…/volumes/$volumeId` (directory form), reachable by clicking a list row and directly via URL
 - [ ] **Metadata section** (description list) shows all list fields plus the fields the list omits: Name, ID, Status, Size (GiB), Volume type, Bootable, Encrypted, Multiattach, Availability Zone, Description, Metadata (key/value pairs), Created / Updated timestamps
-- [ ] **Attachments sub-table:** for each attachment show `server_id`, device (e.g. `/dev/vdb`), and attachment ID / attached-at when present; an unattached volume renders an explicit empty state ("Not attached")
+- [ ] **Attachments sub-table:** for each attachment show **Server Name / ID** (Volume-local name lookup with ID fallback, E2), device (e.g. `/dev/vdb`), and attachment ID / attached-at when present; an unattached volume renders an explicit empty state ("Not attached")
 - [ ] Shows the volume's **source** when present (`snapshot_id` or `source_volid`) as a plain ID (the deep-link behaviour is sub-issue 7)
 - [ ] **Snapshots of this volume** (section/sub-table): a read-only list of the project snapshots whose `volume_id` equals this volume's ID — columns Name/ID, Status, Size, Created — each row deep-linking to the snapshot detail; empty set → explicit empty state ("No snapshots for this volume"). Derived client-side from `volume.listSnapshots`; **no extra per-volume call**, no server-side `?volume_id` filter. _(Gated on Q-F8 / open item O5 — ships in phase 1 if the developer confirms the detail view may reuse the snapshot-list data; otherwise fast-follow. Does not block the rest of this sub-issue.)_
 - [ ] Description and metadata are shown when present; absent → explicit `- -` (not omitted)
@@ -172,6 +172,7 @@ Give Aurora project members a read-only view of their project's Cinder volumes a
 **Aurora / Juno implementation notes**
 
 - **Data source:** `volume.getVolumeById` (`projectScopedProcedure`); for the MVP it is acceptable to select from the already-fetched `volume.listVolumes` cache when navigating from the list, but support a standalone fetch for direct-link/refresh.
+- **Attachment names:** `volume.getAttachedServer` is registered by `buildVolumeResourceRouter` in `server/Volume/routers/volumeRouter.ts`, with a Volume-local response schema. Nova authorizes each actual read; do not add a Compute permission-router or server-inventory dependency. Keep request failures local to the attachment's ID fallback (E2).
 - **Snapshots-of-this-volume (Q-F8/O5):** reuse `volume.listSnapshots` and filter on `snapshot.volume_id === volumeId` on the client (same mechanism as the CLI `--volume` flag). No new procedure and no server-side `?volume_id` param (not documented — see sub-issue 1). If the developer declines reusing the snapshot list here, defer the section to a fast-follow.
 - Detail layout: follow the `floatingips` directory-form detail (`$floatingIpId/index.tsx` + `-components/`) with a description list + nested table.
 - **Refresh:** none (E1).
@@ -240,7 +241,7 @@ Give Aurora project members a read-only view of their project's Cinder volumes a
 
 ## 7 — Cross-scope deep-links (instance / volume)
 
-**What to build:** Upgrade the ID cells across the volume and snapshot detail views so related resources link straight to their detail pages — ID-based, no extra API call, degrading gracefully when the target scope is absent. One link family across three places:
+**What to build:** Upgrade the ID cells across the volume and snapshot detail views so related resources link straight to their detail pages — ID-based route construction, degrading gracefully when the target scope is absent. Attachment server names are resolved separately through the Volume-local Nova lookup (E2). One link family across three places:
 (a) volume attachment `server_id` → **Instance** detail (Instances scope);
 (b) snapshot `volume_id` → **Volume** detail (this scope);
 (c) volume `snapshot_id` / `source_volid` → **Snapshot** / **Volume** detail (this scope).
@@ -253,15 +254,15 @@ Give Aurora project members a read-only view of their project's Cinder volumes a
 - [ ] **Volume attachment → instance:** in the **volume detail attachments list** (not the Volumes-tab list view, which stays a plain ID), when an attachment has a `server_id`, render it as a **deep-link to that instance's detail view** in the Instances scope, keyed on `server_id`. Target route `/projects/$projectId/compute/instances/$instanceId` (params `{ projectId, instanceId }`). _(Confirm against the Instances scope route at build — open item O2.)_
 - [ ] **Snapshot → source volume:** the snapshot's `volume_id` (list row + detail) links to `/projects/$projectId/volumes/$volumeId`
 - [ ] **Volume → source:** a volume's `snapshot_id` links to the snapshot detail and `source_volid` links to the volume detail, when present
-- [ ] Every deep-link requires only route construction — **no extra API call** and **no name resolution** (link text is the ID; the target's name is shown once the user lands on the target detail page)
+- [ ] Deep-link construction requires no API call. Attachment link text shows the resolved server name above its ID when available, otherwise the ID only; the separate `volume.getAttachedServer` query has the request cost, caching, and fallback described in E2.
 - [ ] If the **target scope/route is unavailable** in the catalog (e.g. the Instances scope is absent), the link **degrades gracefully to showing just the ID** (plain text + copy, no broken link)
 
 **Aurora / Juno implementation notes**
 
-- Model this on the Networks scope's port → router deep-link: ID-based route construction, catalog-gated graceful degradation, no data/code coupling — a navigation-only soft dependency.
+- Keep ID-based route construction and catalog-gated graceful degradation. The attachment name lookup adds a soft Nova API dependency, but its endpoint and response schema belong to Volume, with no Compute router or type imports.
 - Gate the instance link on both the compute/Nova catalog entry and the Instances detail route being implemented and enabled in the deployed Aurora build; otherwise render the plain ID. Apply the same target-route availability check to intra-scope volume/snapshot links rather than assuming every detail view has shipped.
 
-**BRD Reference** — Story §5.1 Story 2 (attachment deep-link) · Story 4 (source volume) · Out-of-Scope §4 (no name resolution) · Dependencies §8 (soft dependency on Instances scope).
+**BRD Reference** — Story §5.1 Story 2 (attachment name lookup and deep-link) · Story 4 (source volume) · Out-of-Scope §4 (no list-level instance name resolution) · Dependencies §8 (soft dependency on Instances scope and Nova).
 
 ---
 
@@ -271,7 +272,7 @@ Give Aurora project members a read-only view of their project's Cinder volumes a
 
 - ~~**Snapshots placement**~~ → **resolved E7:** one Volumes scope with **two peer tabs (Volumes · Snapshots)**, each a full list with its own detail view, cross-linked by ID-based deep-links. **Additionally**, the volume detail shows a read-only **"Snapshots of this volume"** section (client-side filter on `snapshot.volume_id`; no server-side `?volume_id` filter exists) — included in phase 1 pending developer confirmation (Q-F8 / O5), otherwise fast-follow.
 - ~~**Refresh mechanism**~~ → **resolved E1:** no refresh in phase 1 (no `refetchInterval`, no SSE, no manual button).
-- ~~**Name resolution**~~ → **resolved E2:** IDs only; ID-based deep-links with graceful degradation; no Nova/Cinder name lookups.
+- ~~**Attachment server-name resolution**~~ → **resolved E2:** IDs only in the volumes list; Volume-local Nova name lookup in volume details with query deduplication, one-minute freshness, and ID fallback.
 - ~~**tRPC namespace**~~ → **resolved E4:** `volume.*` with `listVolumes` / `getVolumeById` / `listSnapshots` / `getSnapshotById`; single `volume` router grouping both resources (Networks convention).
 
 **Residual (resolve before/at build):**

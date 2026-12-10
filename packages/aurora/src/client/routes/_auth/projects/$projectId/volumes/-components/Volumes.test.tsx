@@ -68,9 +68,6 @@ vi.mock("@/client/trpcClient", () => ({
   trpcClient: { auth: { terminateUserSession: { mutate: async () => undefined } } },
   trpcReact: {
     compute: {
-      getServerById: {
-        useQuery: h.serverShow,
-      },
       canUser: {
         useQuery: h.serverPermissions,
       },
@@ -79,6 +76,9 @@ vi.mock("@/client/trpcClient", () => ({
       },
     },
     volume: {
+      getAttachedServer: {
+        useQuery: h.serverShow,
+      },
       getAvailability: {
         useQuery: () => ({
           data: { available: h.catalog.some((entry) => ["volumev3", "block-storage", "volume"].includes(entry.type)) },
@@ -617,7 +617,7 @@ describe("block storage details and links", () => {
     render(<VolumeDetails projectId="project-1" volumeId={volumeId} />, { wrapper })
     expect(h.serverShow).toHaveBeenCalledWith(
       { project_id: "project-1", serverId },
-      expect.objectContaining({ retry: false })
+      expect.objectContaining({ retry: false, refetchOnReconnect: false, staleTime: 60_000 })
     )
     const table = screen.getByTestId("attachments-table")
     const link = within(table).getByRole("link", { name: `Database server ${serverId}` })
