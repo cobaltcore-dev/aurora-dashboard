@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { TRPCClientError } from "@trpc/client"
 import { trpcClient, TrpcClient } from "@/client/trpcClient"
-import { Button, Message, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
+import { Button, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
 import type { RouterListItem } from "@/server/Network/types/router"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
@@ -246,9 +246,11 @@ function RoutersContent({
 
   if (forbidden) {
     return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view routers in this project.</Trans>
-      </Message>
+      <Status
+        status="error"
+        title={t`Insufficient Permissions`}
+        body={t`You do not have the required permissions to view routers in this project.`}
+      />
     )
   }
 

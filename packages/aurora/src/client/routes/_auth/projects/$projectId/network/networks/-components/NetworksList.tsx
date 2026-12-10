@@ -7,7 +7,6 @@ import { TRPCClientError } from "@trpc/client"
 import { trpcClient, TrpcClient } from "@/client/trpcClient"
 import {
   Button,
-  Message,
   Stack,
   DataGridToolbar,
   SearchInput,
@@ -219,9 +218,11 @@ function NetworksContent({
 
   if (forbidden) {
     return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view networks in this project.</Trans>
-      </Message>
+      <Status
+        status="error"
+        title={t`Insufficient Permissions`}
+        body={t`You do not have the required permissions to view networks in this project.`}
+      />
     )
   }
 
