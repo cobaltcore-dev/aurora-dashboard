@@ -3,7 +3,7 @@ import { useSearch, useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { TRPCClientError } from "@trpc/client"
 import { trpcReact, trpcClient } from "@/client/trpcClient"
-import { Button, Stack, DataGridToolbar, SearchInput, Message, Status } from "@cloudoperators/juno-ui-components"
+import { Button, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
 import type { PortListItem } from "@/server/Network/types/port"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
@@ -413,9 +413,11 @@ export const Ports = ({ project, networkId }: PortsProps) => {
 
   if (isError && error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") {
     return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view ports in this project.</Trans>
-      </Message>
+      <Status
+        status="error"
+        title={t`Insufficient Permissions`}
+        body={t`You do not have the required permissions to view ports in this project.`}
+      />
     )
   }
 
