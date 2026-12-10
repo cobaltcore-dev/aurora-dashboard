@@ -284,7 +284,8 @@ function RoutersContent({
             <FiltersInput
               filters={filterDefinitions}
               selectClassName="sm:min-w-40"
-              comboboxClassName="sm:min-w-40"
+              comboboxClassName="sm:min-w-60"
+              comboboxOptionClassName="[&>span]:break-all"
               onChange={onFilterSelect}
             />
             <SearchInput

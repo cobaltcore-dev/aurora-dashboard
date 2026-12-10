@@ -238,7 +238,8 @@ function PortsContent({
             <FiltersInput
               filters={availableFilters}
               selectClassName="sm:min-w-40"
-              comboboxClassName="sm:min-w-40"
+              comboboxClassName="sm:min-w-60"
+              comboboxOptionClassName="[&>span]:break-all"
               onChange={handleFilterChange}
             />
             <SearchInput
