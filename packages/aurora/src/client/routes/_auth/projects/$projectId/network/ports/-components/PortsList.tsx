@@ -345,7 +345,7 @@ export const Ports = ({ project, networkId }: PortsProps) => {
     refetch,
   } = trpcReact.network.ports.list.useQuery(
     { project_id: project, network_id: networkId },
-    { staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false }
+    { staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false, retry: false }
   )
 
   const handleSortChange = (newSortSettings: SortSettings) => {
