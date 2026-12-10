@@ -62,27 +62,29 @@ describe("RuleTypeSection", () => {
 
     test("renders with default SSH rule type", () => {
       render(<TestWrapper />)
-      // Check that SSH is visible in the button (Juno Select renders button + dropdown)
-      const sshElements = screen.getAllByText(/SSH/i)
-      expect(sshElements.length).toBeGreaterThan(0)
+      // ComboBox shows the selected value in the input's placeholder
+      const input = screen.getByLabelText(/Rule Type/i) as HTMLInputElement
+      expect(input.placeholder).toBe("SSH")
     })
 
-    test("renders custom rule options", () => {
+    test("renders custom rule options", async () => {
+      const user = userEvent.setup()
       render(<TestWrapper />)
-      // Check select is present
-      const select = screen.getByLabelText(/Rule Type/i)
-      expect(select).toBeInTheDocument()
+      // Check ComboBox input is present
+      const input = screen.getByLabelText(/Rule Type/i)
+      expect(input).toBeInTheDocument()
 
-      // Check some key options are available by checking they exist in the document
-      const sshElements = screen.getAllByText(/SSH/i)
-      expect(sshElements.length).toBeGreaterThan(0)
+      // Open the ComboBox to check options are available
+      await user.click(input)
+      expect(screen.getByRole("option", { name: "SSH" })).toBeInTheDocument()
     })
   })
 
   describe("Placeholder", () => {
     test("shows the placeholder when no rule type is selected", () => {
       render(<TestWrapper defaultRuleType="" />)
-      expect(screen.getByText("Select a rule type...")).toBeInTheDocument()
+      const input = screen.getByLabelText(/Rule Type/i) as HTMLInputElement
+      expect(input.placeholder).toBe("Select a rule type...")
     })
 
     test("does not offer the placeholder as an option", async () => {
@@ -115,17 +117,15 @@ describe("RuleTypeSection", () => {
       const user = userEvent.setup()
       render(<TestWrapper />)
 
-      const select = screen.getByLabelText(/Rule Type/i)
-      await user.click(select)
+      const input = screen.getByLabelText(/Rule Type/i) as HTMLInputElement
+      await user.click(input)
 
-      // Find and click HTTP option (use getAllByText since it appears in both button and dropdown)
-      const httpOptions = screen.getAllByText(/^HTTP$/i)
-      await user.click(httpOptions[httpOptions.length - 1]) // Click the last one (in dropdown)
+      // Find and click HTTP option
+      await user.click(screen.getByRole("option", { name: "HTTP" }))
 
       await waitFor(() => {
-        // Verify HTTP is now visible/selected
-        const httpElements = screen.getAllByText(/^HTTP$/i)
-        expect(httpElements.length).toBeGreaterThan(0)
+        // ComboBox shows the selected value in the input's placeholder
+        expect(input.placeholder).toBe("HTTP")
       })
     })
 
@@ -139,7 +139,10 @@ describe("RuleTypeSection", () => {
   describe("Preset ports", () => {
     const choose = async (label: string) => {
       const user = userEvent.setup()
-      await user.click(screen.getByLabelText(/^Rule Type/i))
+      const input = screen.getByLabelText(/^Rule Type/i)
+      await user.click(input)
+      // Clear any existing filter text to show all options
+      await user.clear(input)
       await user.click(screen.getByRole("option", { name: label }))
     }
 
@@ -165,23 +168,26 @@ describe("RuleTypeSection", () => {
       await choose("HTTP")
       await choose("Custom TCP Rule")
 
-      expect(screen.getByTestId("ports")).toHaveTextContent(/^\|$/)
+      // Allow form state to update
+      await waitFor(() => {
+        expect(screen.getByTestId("ports")).toHaveTextContent(/^\|$/)
+      })
     })
   })
 
   describe("Initial values", () => {
     test("displays custom rule type when provided", () => {
       render(<TestWrapper defaultRuleType="custom-tcp" />)
-      // Check that Custom TCP Rule is visible (use getAllByText since Select renders it multiple times)
-      const customTcpElements = screen.getAllByText(/Custom TCP Rule/i)
-      expect(customTcpElements.length).toBeGreaterThan(0)
+      // ComboBox shows the selected value in the input's placeholder
+      const input = screen.getByLabelText(/Rule Type/i) as HTMLInputElement
+      expect(input.placeholder).toBe("Custom TCP Rule")
     })
 
     test("displays HTTPS rule type when provided", () => {
       render(<TestWrapper defaultRuleType="https" />)
-      // Check that HTTPS is visible (use getAllByText since Select renders it multiple times)
-      const httpsElements = screen.getAllByText(/HTTPS/i)
-      expect(httpsElements.length).toBeGreaterThan(0)
+      // ComboBox shows the selected value in the input's placeholder
+      const input = screen.getByLabelText(/Rule Type/i) as HTMLInputElement
+      expect(input.placeholder).toBe("HTTPS")
     })
   })
 })

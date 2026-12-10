@@ -1,4 +1,6 @@
-import { FormRow, FormSection, Select, SelectOption } from "@cloudoperators/juno-ui-components"
+import { useState, useCallback } from "react"
+import { useStore } from "@tanstack/react-form"
+import { FormRow, FormSection, ComboBox, ComboBoxOption } from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
 import { RULE_PRESETS } from "../rulePresets"
 import { useRuleFieldError } from "../validation/fieldErrors"
@@ -13,46 +15,62 @@ export function RuleTypeSection({ form, disabled = false }: RuleTypeSectionProps
   const { t } = useLingui()
   const ruleTypeError = useRuleFieldError(form, "ruleType")
 
+  // Track the input text separately from the selected value
+  const [inputValue, setInputValue] = useState("")
+
+  // Get the label for currently selected value — reactive subscription
+  const currentRuleType = useStore(form.store, (state) => state.values.ruleType)
+  const selectedPreset = RULE_PRESETS.find((p) => p.value === currentRuleType)
+
+  // Filter presets based on input
+  const filteredPresets = inputValue.trim()
+    ? RULE_PRESETS.filter((p) => p.label.toLowerCase().includes(inputValue.toLowerCase()))
+    : RULE_PRESETS
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value)
+  }, [])
+
   return (
     // Untitled section: gives Rule Type the same gap before the next section as the titled ones
     <FormSection>
       <form.Field name="ruleType" mode="value">
         {(field) => (
           <FormRow>
-            <Select
+            <ComboBox
               id="ruleType"
               label={t`Rule Type`}
-              value={field.state.value}
-              onChange={(value) => {
+              value={inputValue || undefined}
+              valueLabel={!inputValue && selectedPreset ? selectedPreset.label : undefined}
+              onChange={(value: string) => {
                 const newRuleType = String(value || "")
+
+                // Update form field via field.handleChange for proper lifecycle tracking
                 field.handleChange(newRuleType)
 
+                // Clear input after selection
+                setInputValue("")
+
                 // Update dependent fields when preset changes
-                const selectedPreset = RULE_PRESETS.find((p) => p.value === newRuleType)
-                if (!selectedPreset) return
+                const preset = RULE_PRESETS.find((p) => p.value === newRuleType)
+                if (!preset) return
 
                 // Update protocol field
-                form.setFieldValue("protocol", selectedPreset.protocol)
+                form.setFieldValue("protocol", preset.protocol)
 
                 // For TCP/UDP presets: update port fields
-                if (selectedPreset.protocol === "tcp" || selectedPreset.protocol === "udp") {
-                  if (selectedPreset.portRangeMin !== null && selectedPreset.portRangeMax !== null) {
-                    // Preset has predefined ports (e.g., HTTP = 80). A single port leaves "Port (to)" empty,
-                    // the same way a custom rule enters one
-                    form.setFieldValue("portFrom", String(selectedPreset.portRangeMin))
+                if (preset.protocol === "tcp" || preset.protocol === "udp") {
+                  if (preset.portRangeMin !== null && preset.portRangeMax !== null) {
+                    form.setFieldValue("portFrom", String(preset.portRangeMin))
                     form.setFieldValue(
                       "portTo",
-                      selectedPreset.portRangeMax !== selectedPreset.portRangeMin
-                        ? String(selectedPreset.portRangeMax)
-                        : ""
+                      preset.portRangeMax !== preset.portRangeMin ? String(preset.portRangeMax) : ""
                     )
                   } else {
-                    // Custom rule - clear ports so user can enter them
                     form.setFieldValue("portFrom", "")
                     form.setFieldValue("portTo", "")
                   }
                 } else {
-                  // Non-TCP/UDP protocols: clear port fields
                   form.setFieldValue("portFrom", "")
                   form.setFieldValue("portTo", "")
                 }
@@ -61,17 +79,20 @@ export function RuleTypeSection({ form, disabled = false }: RuleTypeSectionProps
                 form.setFieldValue("icmpType", "")
                 form.setFieldValue("icmpCode", "")
               }}
+              onInputChange={handleInputChange}
               onBlur={field.handleBlur}
               disabled={disabled}
-              placeholder={t`Select a rule type...`}
+              placeholder={selectedPreset?.label ?? t`Select a rule type...`}
               required
               errortext={ruleTypeError}
               helptext={t`Service presets fill in the protocol and port. Use a custom TCP or UDP rule to set the ports, a custom ICMP rule to set the ICMP type and code, or Other Protocol for any other protocol.`}
             >
-              {RULE_PRESETS.map((preset) => (
-                <SelectOption key={preset.value} value={preset.value} label={preset.label} />
+              {filteredPresets.map((preset) => (
+                <ComboBoxOption key={preset.value} value={preset.value} label={preset.label}>
+                  {preset.label}
+                </ComboBoxOption>
               ))}
-            </Select>
+            </ComboBox>
           </FormRow>
         )}
       </form.Field>
