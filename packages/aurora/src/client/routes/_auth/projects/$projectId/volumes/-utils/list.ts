@@ -4,6 +4,7 @@ import type { VolumeSnapshot } from "@/server/Volume/types/snapshot"
 import { VOLUME_STATUSES, SNAPSHOT_STATUSES, VOLUME_TRANSITIONAL_STATUSES } from "@/types/volume"
 
 export const volumeSearchSchema = z.object({
+  view: z.enum(["all", "available"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   search: z.string().optional().catch(undefined),
   sortBy: z.enum(["name", "status", "size", "created_at"]).optional().catch(undefined),
@@ -46,6 +47,7 @@ export function filterAndSortVolumes<T extends Volume | VolumeSnapshot>(
   const term = search.search?.trim().toLocaleLowerCase() ?? ""
   const statuses = snapshots ? SNAPSHOT_STATUSES : VOLUME_STATUSES
   const filtered = items.filter((item) => {
+    if (!snapshots && search.view === "available" && item.status !== "available") return false
     if (term) {
       const volume = item as Volume
       // Dedicated filters own status, volume_type, bootable, and availability_zone.

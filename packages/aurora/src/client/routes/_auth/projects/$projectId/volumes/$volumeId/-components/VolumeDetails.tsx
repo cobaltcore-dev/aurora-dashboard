@@ -157,7 +157,7 @@ export function VolumeDetails({ projectId, volumeId }: { projectId: string; volu
           <h2>{t`Attachments`}</h2>
           <DataGrid columns={4} data-testid="attachments-table">
             <DataGridRow>
-              <DataGridHeadCell>{t`Server ID`}</DataGridHeadCell>
+              <DataGridHeadCell>{t`Server Name / ID`}</DataGridHeadCell>
               <DataGridHeadCell>{t`Device`}</DataGridHeadCell>
               <DataGridHeadCell>{t`Attachment ID`}</DataGridHeadCell>
               <DataGridHeadCell>{t`Attached at`}</DataGridHeadCell>

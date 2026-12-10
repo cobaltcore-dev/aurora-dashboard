@@ -1,17 +1,8 @@
 import { useEffect, useState } from "react"
-import {
-  Button,
-  DataGridToolbar,
-  Status,
-  Pagination,
-  SearchInput,
-  Select,
-  SelectOption,
-  SortButton,
-  Stack,
-} from "@cloudoperators/juno-ui-components"
+import { Button, DataGridToolbar, Status, Pagination, SearchInput, Stack } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { useLingui } from "@lingui/react/macro"
+import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { useKeyManagerPermissions } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useKeyManagerPermissions"
 import { SecretListContainer } from "./SecretListContainer"
 import { CreateSecretModal } from "./CreateSecretModal"
@@ -112,20 +103,16 @@ export function SecretsList({
     <>
       <Stack direction="vertical" className="juno-pattern-datagrid-outer">
         <Stack direction="vertical" className="juno-pattern-datagrid-header">
-          <Stack distribution="end" alignment="center" gap="2" className="jn:pb-2">
-            <Stack gap="0.5">
-              <Select
-                label={t`Sort By`}
-                value={sortField}
-                onChange={(v) => onSortChange(`${typeof v === "string" ? v : "created"}:${sortDir}`)}
-                className="jn:min-w-40"
-              >
-                {SORT_FIELDS.map((f) => (
-                  <SelectOption key={f} value={f} label={sortLabels[f]} />
-                ))}
-              </Select>
-              <SortButton order={sortDir} onChange={(dir) => onSortChange(`${sortField}:${dir}`)} />
-            </Stack>
+          <Stack distribution="end" alignment="center" gap="2" className="pb-2">
+            <SortInput
+              sortBy={sortField}
+              onSortByChange={(v) => onSortChange(`${typeof v === "string" ? v : "created"}:${sortDir}`)}
+              sortDirection={sortDir}
+              onSortDirectionChange={(dir) => onSortChange(`${sortField}:${dir}`)}
+              options={SORT_FIELDS.map((f) => ({ value: f, label: sortLabels[f] }))}
+              selectClassName="min-w-40"
+              selectWidth="auto"
+            />
             {permissions["key-manager:secrets:create"] && (
               <Button variant="primary" onClick={() => setShowCreate(true)}>
                 {t`Create Secret`}
@@ -149,7 +136,7 @@ export function SecretsList({
           </DataGridToolbar>
 
           <DataGridToolbar>
-            <Stack distribution="between" alignment="center" className="jn:text-sm">
+            <Stack distribution="between" alignment="center" className="text-sm">
               <span>{t`Showing ${totalSecrets} secrets`}</span>
               <Stack gap="2" alignment="center">
                 {lastUpdated && <span>{t`Last update: ${lastUpdated}`}</span>}
