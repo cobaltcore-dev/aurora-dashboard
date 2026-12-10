@@ -1,16 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
-import {
-  Button,
-  Status,
-  Message,
-  Stack,
-  SecretText,
-  PopupMenu,
-  PopupMenuToggle,
-  PopupMenuItem,
-  PopupMenuOptions,
-} from "@cloudoperators/juno-ui-components"
+import { Button, Status, Message, Stack, SecretText } from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
@@ -143,18 +133,7 @@ export function SecretDetailsView({ projectId, secretId }: SecretDetailsViewProp
       <ContentHeader
         title={secret.name ?? secretId}
         projectId={projectId}
-        actions={
-          canDelete ? (
-            <PopupMenu>
-              <PopupMenuToggle as="div">
-                <Button icon="moreVert" title={t`Secret actions`} aria-label={t`Secret actions`} />
-              </PopupMenuToggle>
-              <PopupMenuOptions>
-                <PopupMenuItem label={t`Delete Secret`} onClick={() => setShowDelete(true)} />
-              </PopupMenuOptions>
-            </PopupMenu>
-          ) : undefined
-        }
+        actions={canDelete ? <Button onClick={() => setShowDelete(true)}>{t`Delete Secret`}</Button> : undefined}
       />
 
       <Stack direction="vertical" gap="6" className="mt-6">
