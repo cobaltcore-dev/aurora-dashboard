@@ -133,7 +133,7 @@ const mockNetwork: Network = {
   mtu: 8950,
   "router:external": true,
   port_security_enabled: true,
-  availability_zones: ["qa-de-1a", "qa-de-1b"],
+  availability_zones: ["region-one-a", "region-one-b"],
   tags: ["env:prod", "team:net"],
   created_at: "2025-02-28T14:36:21Z",
   updated_at: "2025-03-01T10:00:00Z",
@@ -229,7 +229,7 @@ describe("NetworkDetailsView", () => {
       expect(screen.getByText("No")).toBeInTheDocument()
       expect(screen.getByText("Yes")).toBeInTheDocument()
       expect(screen.getByText("Enabled")).toBeInTheDocument()
-      expect(screen.getByText("qa-de-1a, qa-de-1b")).toBeInTheDocument()
+      expect(screen.getByText("region-one-a, region-one-b")).toBeInTheDocument()
       expect(screen.getByText("env:prod, team:net")).toBeInTheDocument()
       expect(screen.getByText(new Date("2025-02-28T14:36:21Z").toLocaleString())).toBeInTheDocument()
       // subnets count

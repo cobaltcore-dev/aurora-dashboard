@@ -8,7 +8,7 @@ import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
 /**
  * Tabs of the share detail page, all always shown. Replicas is not gated on `has_replicas`:
  * Manila reports `has_replicas: false` for a share whose only replica is the active primary
- * (seen live on qa-de-1), so the tab shows its own empty state instead.
+ * (seen live on region-one), so the tab shows its own empty state instead.
  */
 export const SHARE_DETAILS_TABS = ["export-locations", "snapshots", "replicas"] as const
 

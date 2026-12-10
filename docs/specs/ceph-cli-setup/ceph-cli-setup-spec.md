@@ -154,8 +154,8 @@ Snippet data via `getCliSnippets(tool, { endpoint, region, bucketName? })` retur
 ```json
 {
   "hasCredentials": true,
-  "endpoint": "https://rgw.st1.eu-de-2.cloud.sap",
-  "region": "eu-de-2"
+  "endpoint": "https://rgw.st1.region-three.example.com",
+  "region": "region-three"
 }
 ```
 

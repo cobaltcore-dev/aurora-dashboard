@@ -50,7 +50,7 @@ const realPolicyConfig = {
     "rule:cloud_admin or (role:admin and domain_id:%(target.project.domain_id)s) or (role:admin and project_id:%(target.project.parent_id)s) or user_domain_id:%(target.project.domain_id)s",
   "identity:update_project": "rule:cloud_admin or (role:admin and domain_id:%(target.project.domain_id)s)",
   "identity:delete_project":
-    "(rule:cloud_admin or (rule:admin_required and (project_id:%(project_id)s or project_id:%(target.project.parent_id)s))) and (project_id:tempest-admin-project-123 or http://prodel-service.openstack.svc.cluster.local:8080/api/v1/validate-deletion)",
+    "(rule:cloud_admin or (rule:admin_required and (project_id:%(project_id)s or project_id:%(target.project.parent_id)s))) and (project_id:tempest-admin-project-123 or http://deletion-check.internal.example.com:8080/api/v1/validate-deletion)",
   "identity:get_user":
     "rule:cloud_reader or (role:reader and token.domain.id:%(target.user.domain_id)s) or user_id:%(target.user.id)s or role:role_viewer",
   "identity:list_users":

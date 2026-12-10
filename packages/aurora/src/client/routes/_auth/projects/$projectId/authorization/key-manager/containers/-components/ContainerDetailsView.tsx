@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   Status,
   Stack,
@@ -20,6 +21,7 @@ import ClipboardText from "@/client/components/ClipboardText"
 import { uuidFromRef } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/keyManagerUtils"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { useKeyManagerPermissions } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useKeyManagerPermissions"
+import { DeleteContainerModal } from "./DeleteContainerModal"
 
 interface ContainerDetailsViewProps {
   projectId: string
@@ -29,10 +31,13 @@ interface ContainerDetailsViewProps {
 export function ContainerDetailsView({ projectId, containerId }: ContainerDetailsViewProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const [showDelete, setShowDelete] = useState(false)
   const { permissions, isLoading: permissionsLoading } = useKeyManagerPermissions(projectId, [
     "key-manager:containers:get",
+    "key-manager:containers:delete",
   ])
   const canGet = permissions["key-manager:containers:get"]
+  const canDelete = permissions["key-manager:containers:delete"]
   const {
     data: container,
     isLoading,
@@ -76,9 +81,27 @@ export function ContainerDetailsView({ projectId, containerId }: ContainerDetail
     })
   }
 
+  const goToList = () =>
+    void navigate({ to: "/projects/$projectId/authorization/key-manager/containers", params: { projectId } })
+
   return (
     <>
-      <ContentHeader title={container.name ?? containerId} projectId={projectId} />
+      <ContentHeader
+        title={container.name ?? containerId}
+        projectId={projectId}
+        actions={
+          canDelete ? (
+            <PopupMenu>
+              <PopupMenuToggle as="div">
+                <Button icon="moreVert" title={t`Container actions`} aria-label={t`Container actions`} />
+              </PopupMenuToggle>
+              <PopupMenuOptions>
+                <PopupMenuItem label={t`Delete Container`} onClick={() => setShowDelete(true)} />
+              </PopupMenuOptions>
+            </PopupMenu>
+          ) : undefined
+        }
+      />
 
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
@@ -136,6 +159,15 @@ export function ContainerDetailsView({ projectId, containerId }: ContainerDetail
           </DataGrid>
         </Stack>
       </Stack>
+
+      {showDelete && (
+        <DeleteContainerModal
+          projectId={projectId}
+          container={container}
+          onClose={() => setShowDelete(false)}
+          onDeleted={goToList}
+        />
+      )}
     </>
   )
 }

@@ -219,7 +219,7 @@ describe("applySecurityGroupNames", () => {
 describe("filterPortsBySearchTerm", () => {
   const ports: PortListItem[] = applyPortNames(
     [
-      makePort({ name: "db-port", description: "Reserved for DB", device_owner: "compute:qa-de-1b" }),
+      makePort({ name: "db-port", description: "Reserved for DB", device_owner: "compute:region-one-b" }),
       makePort({
         id: "port-2",
         network_id: "net-2",
@@ -231,9 +231,9 @@ describe("filterPortsBySearchTerm", () => {
     ],
     [
       { id: "net-1", name: "dualstack-test" },
-      { id: "net-2", name: "cc-demo_private" },
+      { id: "net-2", name: "demo_private" },
     ],
-    [{ id: "subnet-x", name: "cc-demo_private_sub2" }]
+    [{ id: "subnet-x", name: "demo_private_sub2" }]
   )
 
   const search = (term?: string) => filterPortsBySearchTerm(ports, term).map((port) => port.id)

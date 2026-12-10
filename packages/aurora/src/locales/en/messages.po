@@ -83,29 +83,18 @@ msgstr "{0, plural, one {Image cannot be deleted (#)} other {Images cannot be de
 msgid "{0, plural, one {Object:} other {Objects to delete:}}"
 msgstr "{0, plural, one {Object:} other {Objects to delete:}}"
 
-#. placeholder {0}: payload.length
-msgid "{0}/10,000 bytes. The secret's data to be stored."
-msgstr "{0}/10,000 bytes. The secret's data to be stored."
-
-#. placeholder {0}: name.length
 #. placeholder {0}: properties.name.length
 msgid "{0}/255 characters"
 msgstr "{0}/255 characters"
-
-#. placeholder {0}: algorithm.length
-#. placeholder {0}: mode.length
-msgid "{0}/255 characters. Metadata for informational purposes."
-msgstr "{0}/255 characters. Metadata for informational purposes."
-
-#. placeholder {0}: name.length
-msgid "{0}/255 characters. Names the secret this order generates."
-msgstr "{0}/255 characters. Names the secret this order generates."
 
 msgid "{activeCount, plural, one {Deactivate # Image} other {Deactivate # Images}}"
 msgstr "{activeCount, plural, one {Deactivate # Image} other {Deactivate # Images}}"
 
 msgid "{activeCount, plural, one {Image to deactivate (#)} other {Images to deactivate (#)}}"
 msgstr "{activeCount, plural, one {Image to deactivate (#)} other {Images to deactivate (#)}}"
+
+msgid "{algorithmLength}/255 characters. Metadata for informational purposes."
+msgstr "{algorithmLength}/255 characters. Metadata for informational purposes."
 
 msgid "{b} bits"
 msgstr "{b} bits"
@@ -183,8 +172,17 @@ msgstr "{errorCount} item(s) could not be deleted"
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 
+msgid "{modeLength}/255 characters. Metadata for informational purposes."
+msgstr "{modeLength}/255 characters. Metadata for informational purposes."
+
 msgid "{name} (this group)"
 msgstr "{name} (this group)"
+
+msgid "{nameLength}/255 characters"
+msgstr "{nameLength}/255 characters"
+
+msgid "{nameLength}/255 characters. Names the secret this order generates."
+msgstr "{nameLength}/255 characters. Names the secret this order generates."
 
 msgid "{numberDeleted} object was permanently deleted."
 msgstr "{numberDeleted} object was permanently deleted."
@@ -194,6 +192,9 @@ msgstr "{numberDeleted} objects were deleted successfully, but some deletions fa
 
 msgid "{numberDeleted} objects were permanently deleted."
 msgstr "{numberDeleted} objects were permanently deleted."
+
+msgid "{payloadLength}/10,000 bytes. The secret's data to be stored."
+msgstr "{payloadLength}/10,000 bytes. The secret's data to be stored."
 
 msgid "{percent}%"
 msgstr "{percent}%"
@@ -650,6 +651,9 @@ msgstr "Attached Device"
 
 msgid "Attached To"
 msgstr "Attached To"
+
+msgid "Attached Volumes"
+msgstr "Attached Volumes"
 
 msgid "Attaching Floating IP..."
 msgstr "Attaching Floating IP..."
@@ -1446,6 +1450,9 @@ msgstr "Delete Object"
 msgid "Delete Objects"
 msgstr "Delete Objects"
 
+msgid "Delete on Termination"
+msgstr "Delete on Termination"
+
 msgid "Delete Order"
 msgstr "Delete Order"
 
@@ -1535,6 +1542,9 @@ msgstr "Detaching this Floating IP will remove its association with the current 
 
 msgid "Detaching..."
 msgstr "Detaching..."
+
+msgid "Details"
+msgstr "Details"
 
 msgid "Device"
 msgstr "Device"
@@ -2361,6 +2371,9 @@ msgstr "Filter By"
 msgid "Fingerprint"
 msgstr "Fingerprint"
 
+msgid "Fixed"
+msgstr "Fixed"
+
 msgid "Fixed IP Address"
 msgstr "Fixed IP Address"
 
@@ -2405,6 +2418,9 @@ msgstr "Flavor service is not available for this project."
 
 msgid "Flavors"
 msgstr "Flavors"
+
+msgid "Floating"
+msgstr "Floating"
 
 msgid "Floating IP"
 msgstr "Floating IP"
@@ -2748,6 +2764,9 @@ msgstr "Inside a project, objects are stored in containers. Containers are where
 msgid "Instance"
 msgstr "Instance"
 
+msgid "Instance detail sections"
+msgstr "Instance detail sections"
+
 msgid "Instance Name"
 msgstr "Instance Name"
 
@@ -2777,9 +2796,6 @@ msgstr "Invalid JSON format"
 
 msgid "Invalid value for public flavor setting."
 msgstr "Invalid value for public flavor setting."
-
-msgid "IP Address"
-msgstr "IP Address"
 
 msgid "IP Restricted"
 msgstr "IP Restricted"
@@ -3021,6 +3037,9 @@ msgstr "Loading Secrets..."
 msgid "Loading Security Group Details..."
 msgstr "Loading Security Group Details..."
 
+msgid "Loading Security Groups…"
+msgstr "Loading Security Groups…"
+
 msgid "Loading Security Service Details…"
 msgstr "Loading Security Service Details…"
 
@@ -3069,6 +3088,9 @@ msgstr "Loading Versions..."
 msgid "Loading Volume Details..."
 msgstr "Loading Volume Details..."
 
+msgid "Loading Volume Name…"
+msgstr "Loading Volume Name…"
+
 msgid "Loading Volumes..."
 msgstr "Loading Volumes..."
 
@@ -3086,6 +3108,9 @@ msgstr "MAC"
 
 msgid "MAC Address"
 msgstr "MAC Address"
+
+msgid "MAC: {macAddress}"
+msgstr "MAC: {macAddress}"
 
 msgid "Manage Access"
 msgstr "Manage Access"
@@ -3321,8 +3346,11 @@ msgstr "No Accepted Images Found"
 msgid "No Access Keys"
 msgstr "No Access Keys"
 
-msgid "No addresses"
-msgstr "No addresses"
+msgid "No Addresses"
+msgstr "No Addresses"
+
+msgid "No Attached Volumes"
+msgstr "No Attached Volumes"
 
 msgid "No buckets found"
 msgstr "No buckets found"
@@ -3497,6 +3525,9 @@ msgstr "No Secrets in This Container"
 
 msgid "No Secrets Match Your Search"
 msgstr "No Secrets Match Your Search"
+
+msgid "No Security Groups"
+msgstr "No Security Groups"
 
 msgid "No Security Groups Found"
 msgstr "No Security Groups Found"
@@ -3860,6 +3891,9 @@ msgstr "Port Security"
 
 msgid "Ports"
 msgstr "Ports"
+
+msgid "Ports (IP / ID)"
+msgstr "Ports (IP / ID)"
 
 msgid "Positive whole number of minutes (e.g. 60 for 1 hour)."
 msgstr "Positive whole number of minutes (e.g. 60 for 1 hour)."
@@ -4806,9 +4840,6 @@ msgstr "Stored as x-amz-meta-* headers. Keys are case-insensitive."
 msgid "Sub Status"
 msgstr "Sub Status"
 
-msgid "Subnet"
-msgstr "Subnet"
-
 msgid "Subnet Count"
 msgstr "Subnet Count"
 
@@ -5004,6 +5035,9 @@ msgstr "The network could not be loaded. Try again."
 msgid "The object will be permanently deleted. This action cannot be undone."
 msgstr "The object will be permanently deleted. This action cannot be undone."
 
+msgid "The order \"{orderName}\" is still being processed. Deleting it now will permanently remove it and may leave an orphaned resource in Barbican. This action cannot be undone."
+msgstr "The order \"{orderName}\" is still being processed. Deleting it now will permanently remove it and may leave an orphaned resource in Barbican. This action cannot be undone."
+
 msgid "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 msgstr "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 
@@ -5024,6 +5058,9 @@ msgstr "The port could not be loaded."
 
 msgid "The port could not be loaded. Try again."
 msgstr "The port could not be loaded. Try again."
+
+msgid "The ports of this instance have no security groups."
+msgstr "The ports of this instance have no security groups."
 
 msgid "The project you are looking for doesn't exist or you don't have access to it."
 msgstr "The project you are looking for doesn't exist or you don't have access to it."
@@ -5289,6 +5326,9 @@ msgstr "This image was shared with you by <0>{ownerProject}</0> on {sharedAt}."
 msgid "This instance has no network addresses."
 msgstr "This instance has no network addresses."
 
+msgid "This instance has no volumes attached."
+msgstr "This instance has no volumes attached."
+
 msgid "This is a <0>dynamic large object (DLO)</0> manifest. Metadata changes apply to the manifest only — segment objects are not affected."
 msgstr "This is a <0>dynamic large object (DLO)</0> manifest. Metadata changes apply to the manifest only — segment objects are not affected."
 
@@ -5330,9 +5370,6 @@ msgstr "This object and all its versions will be permanently deleted and cannot 
 
 msgid "This object storage service does not exist or is not available for this project."
 msgstr "This object storage service does not exist or is not available for this project."
-
-msgid "This order is still being processed. Deleting it now may leave an orphaned resource in Barbican."
-msgstr "This order is still being processed. Deleting it now may leave an orphaned resource in Barbican."
 
 msgid "This port does not exist or has been deleted."
 msgstr "This port does not exist or has been deleted."
@@ -5634,9 +5671,6 @@ msgstr "VCPUs"
 msgid "VCPUs must be an integer ≥ 1."
 msgstr "VCPUs must be an integer ≥ 1."
 
-msgid "Version"
-msgstr "Version"
-
 msgid "Version {shortVersionId}... deleted successfully"
 msgstr "Version {shortVersionId}... deleted successfully"
 
@@ -5810,6 +5844,9 @@ msgstr "You do not have the necessary permissions to view this Secret."
 
 msgid "You do not have the required permissions to access this port."
 msgstr "You do not have the required permissions to access this port."
+
+msgid "You do not have the required permissions to access this resource."
+msgstr "You do not have the required permissions to access this resource."
 
 msgid "You do not have the required permissions to view networks in this project."
 msgstr "You do not have the required permissions to view networks in this project."
