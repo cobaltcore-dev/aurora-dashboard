@@ -43,6 +43,7 @@ const h = vi.hoisted(() => ({
   snapshotPending: false,
   snapshotFetching: false,
   serverList: vi.fn(),
+  serverShow: vi.fn(),
   serverPermissions: vi.fn(),
   writeText: vi.fn(),
   pending: false,
@@ -75,6 +76,9 @@ vi.mock("@/client/trpcClient", () => ({
       },
     },
     volume: {
+      getAttachedServer: {
+        useQuery: h.serverShow,
+      },
       getAvailability: {
         useQuery: () => ({
           data: { available: h.catalog.some((entry) => ["volumev3", "block-storage", "volume"].includes(entry.type)) },
@@ -191,6 +195,7 @@ beforeEach(() => {
   h.snapshotPending = false
   h.snapshotFetching = false
   h.pending = false
+  h.serverShow.mockReturnValue({ data: undefined, error: null })
   h.volumes = [
     volumeSchema.parse({
       id: volumeId,
@@ -207,6 +212,50 @@ beforeEach(() => {
 })
 
 describe("block storage lists", () => {
+  it("applies the available preset without a filter pill and preserves refinements when switching back", () => {
+    h.search = { page: 2, bootable: "false", sortDirection: "desc" }
+    h.volumes.push(volumeSchema.parse({ id: "busy-volume", name: "Busy", status: "in-use", bootable: false }))
+    const view = render(<ResourceList projectId="project-1" />, { wrapper })
+    const tabs = screen.getByRole("navigation", { name: "Volume Filters" })
+    expect(within(tabs).getByText("All")).toHaveAttribute("aria-current", "true")
+    fireEvent.click(within(tabs).getByText("Available"))
+    expect(h.navigate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        search: { page: undefined, view: "available", bootable: "false", sortDirection: "desc" },
+      })
+    )
+    h.search = { view: "available", bootable: "false", sortDirection: "desc" }
+    view.rerender(<ResourceList projectId="project-1" />)
+    expect(within(tabs).getByText("Available")).toHaveAttribute("aria-current", "true")
+    expect(screen.getByText("Showing 1 of 2 volumes")).toBeInTheDocument()
+    expect(screen.queryByText("Busy")).not.toBeInTheDocument()
+    expect(screen.queryByText("Status:")).not.toBeInTheDocument()
+    fireEvent.click(within(tabs).getByText("All"))
+    expect(h.navigate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: { view: undefined, bootable: "false", sortDirection: "desc" } })
+    )
+    expect(h.serverShow).not.toHaveBeenCalled()
+  })
+
+  it("keeps manual status filters independent of the volume preset", () => {
+    h.search = { status: "available" }
+    const view = render(<ResourceList projectId="project-1" />, { wrapper })
+    const tabs = screen.getByRole("navigation", { name: "Volume Filters" })
+    expect(within(tabs).getByText("All")).toHaveAttribute("aria-current", "true")
+    h.search = { view: "available", status: "in-use" }
+    view.rerender(<ResourceList projectId="project-1" />)
+    expect(screen.getByText("No Volumes Match Your Filters")).toBeInTheDocument()
+    fireEvent.click(screen.getByText("Clear all"))
+    expect(h.navigate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: expect.objectContaining({ view: "available", status: undefined }) })
+    )
+  })
+
+  it("does not offer volume presets for snapshots", () => {
+    render(<ResourceList projectId="project-1" snapshots />, { wrapper })
+    expect(screen.queryByRole("navigation", { name: "Volume Filters" })).not.toBeInTheDocument()
+  })
+
   const setResourceCount = (count: number, snapshots: boolean) => {
     const items = Array.from({ length: count }, (_, index) => ({
       id: `resource-${index + 1}`,
@@ -563,6 +612,32 @@ describe("block storage lists", () => {
 })
 
 describe("block storage details and links", () => {
+  it("resolves an attached server name in details and retains its ID and project-local link", () => {
+    h.serverShow.mockReturnValue({ data: { id: serverId, name: "Database server" }, error: null })
+    render(<VolumeDetails projectId="project-1" volumeId={volumeId} />, { wrapper })
+    expect(h.serverShow).toHaveBeenCalledWith(
+      { project_id: "project-1", serverId },
+      expect.objectContaining({ retry: false, refetchOnReconnect: false, staleTime: 60_000 })
+    )
+    const table = screen.getByTestId("attachments-table")
+    const link = within(table).getByRole("link", { name: `Database server ${serverId}` })
+    expect(link).toHaveAttribute("href", `/projects/project-1/compute/instances/${serverId}`)
+    expect(within(link).getByText(serverId)).toBeInTheDocument()
+    expect(within(link).queryByRole("button")).not.toBeInTheDocument()
+    expect(h.serverList).not.toHaveBeenCalled()
+  })
+
+  it.each(["FORBIDDEN", "NOT_FOUND", "INTERNAL_SERVER_ERROR"])(
+    "keeps attachment details usable when the server lookup returns %s",
+    (code) => {
+      h.serverShow.mockReturnValue({ data: undefined, error: { data: { code } } })
+      render(<VolumeDetails projectId="project-1" volumeId={volumeId} />, { wrapper })
+      expect(screen.getByTestId("volume-detail")).toBeInTheDocument()
+      expect(screen.getByRole("link", { name: serverId })).toBeInTheDocument()
+      expect(screen.getByText("/dev/vdb")).toBeInTheDocument()
+    }
+  )
+
   it("shows populated attachments and snapshots together as sections instead of tabs", () => {
     render(<VolumeDetails projectId="project-1" volumeId={volumeId} />, { wrapper })
     expect(screen.getByRole("heading", { name: "Attachments", level: 2 })).toBeInTheDocument()
@@ -902,9 +977,10 @@ describe("block storage details and links", () => {
     expect(h.volumeShow).not.toHaveBeenCalled()
     expect(h.serverList).not.toHaveBeenCalled()
     expect(h.serverPermissions).not.toHaveBeenCalled()
+    expect(h.serverShow).not.toHaveBeenCalled()
   })
 
-  it("links attached instances without checking their existence or list permission", () => {
+  it("looks up attached instances directly without requiring list permission", () => {
     render(<ResourceLink resource="instance" id={serverId} />, { wrapper })
     expect(screen.getByRole("link", { name: serverId })).toHaveAttribute(
       "href",
@@ -912,6 +988,10 @@ describe("block storage details and links", () => {
     )
     expect(h.serverList).not.toHaveBeenCalled()
     expect(h.serverPermissions).not.toHaveBeenCalled()
+    expect(h.serverShow).toHaveBeenCalledWith(
+      { project_id: "project-1", serverId },
+      expect.objectContaining({ retry: false })
+    )
   })
 
   it("renders all attached server IDs as separate copy affordances", () => {

@@ -679,6 +679,9 @@ msgstr ""
 msgid "Availability Zones"
 msgstr ""
 
+msgid "Available"
+msgstr "Verf체gbar"
+
 msgid "Back"
 msgstr "Zur체ck"
 
@@ -4501,11 +4504,11 @@ msgstr "Serverfehler beim Abrufen der Flavor-Details. Bitte versuchen Sie es sp�
 msgid "Server error occurred while removing tenant access. Please try again later."
 msgstr "Ein Serverfehler ist aufgetreten, w채hrend der Projektzugriff entfernt wurde. Bitte versuchen Sie es sp채ter noch einmal."
 
-msgid "Server ID"
-msgstr ""
-
 msgid "Server is experiencing issues. Please try again later."
 msgstr "Der Server hat Probleme. Bitte versuchen Sie es sp채ter erneut."
+
+msgid "Server Name / ID"
+msgstr "Servername / ID"
 
 msgid "Server returned unexpected data format for extra specs."
 msgstr "Der Server hat ein unerwartetes Datenformat f체r die Metadata zur체ckgegeben."
@@ -5742,6 +5745,9 @@ msgstr ""
 
 msgid "Volume Details"
 msgstr ""
+
+msgid "Volume Filters"
+msgstr "Volume-Filter"
 
 msgid "Volume Pagination"
 msgstr ""

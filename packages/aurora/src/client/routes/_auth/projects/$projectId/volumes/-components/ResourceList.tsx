@@ -1,4 +1,13 @@
-import { Button, DataGridToolbar, Pagination, SearchInput, Stack, Status } from "@cloudoperators/juno-ui-components"
+import {
+  Button,
+  DataGridToolbar,
+  Pagination,
+  SearchInput,
+  Stack,
+  Status,
+  TabBar,
+  TabBarItem,
+} from "@cloudoperators/juno-ui-components"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { i18n } from "@lingui/core"
@@ -62,7 +71,9 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
     {
       displayName: t`Status`,
       filterName: "status",
-      values: [...(snapshots ? SNAPSHOT_STATUSES : VOLUME_STATUSES), "other"],
+      values: [...(snapshots ? SNAPSHOT_STATUSES : VOLUME_STATUSES), "other"].sort((a, b) =>
+        (a === "other" ? t`Other` : a).localeCompare(b === "other" ? t`Other` : b, i18n.locale)
+      ),
       valueLabels: { other: t`Other` },
     },
     ...(!snapshots
@@ -78,7 +89,19 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
         ]
       : []),
   ]
-  const hasActiveFilters = Boolean(search.search?.trim() || selectedFilters.length)
+  // Match ResourceTable's column order; filters without a column follow alphabetically.
+  const columnOrder = snapshots
+    ? ["status", "name", "size", "volume_id", "created_at"]
+    : ["status", "name", "availability_zone", "size", "volume_type", "bootable", "attachments", "created_at"]
+  filters.sort((a, b) => {
+    const aIndex = columnOrder.indexOf(a.filterName)
+    const bIndex = columnOrder.indexOf(b.filterName)
+    const aOrder = aIndex === -1 ? columnOrder.length : aIndex
+    const bOrder = bIndex === -1 ? columnOrder.length : bIndex
+    return aOrder - bOrder || a.displayName.localeCompare(b.displayName, i18n.locale)
+  })
+  const activeView = !snapshots && search.view === "available" ? "available" : "all"
+  const hasActiveFilters = Boolean(activeView === "available" || search.search?.trim() || selectedFilters.length)
   const matchingCount = items.length
   const totalCount = allItems.length
   const lastUpdatedText = query.dataUpdatedAt ? formatRelativeTime(query.dataUpdatedAt, i18n.locale) : null
@@ -114,7 +137,22 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
       <Stack direction="vertical" className="juno-pattern-datagrid-header">
-        <Stack distribution="end" alignment="center" gap="2" wrap className="pb-2">
+        <Stack distribution={snapshots ? "end" : "between"} alignment="center" gap="2" wrap className="pb-2">
+          {!snapshots && (
+            <TabBar
+              appearance="buttons"
+              ariaLabel={t`Volume Filters`}
+              activeItem={activeView}
+              onActiveItemChange={(value) => {
+                if (value === "all" || value === "available") {
+                  updateSearch({ view: value === "available" ? "available" : undefined })
+                }
+              }}
+            >
+              <TabBarItem label={t`All`} value="all" />
+              <TabBarItem label={t`Available`} value="available" />
+            </TabBar>
+          )}
           <SortInput
             options={[
               { value: "name", label: t`Name` },
@@ -135,6 +173,8 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
             <Stack distribution="between" alignment="center" wrap>
               <FiltersInput
                 filters={filters}
+                selectClassName="sm:min-w-48"
+                comboboxClassName="sm:min-w-48"
                 onChange={({ name, value }) => updateSearch({ [name]: value || undefined })}
               />
               <SearchInput
