@@ -181,7 +181,8 @@ describe("RemoteSourceSection", () => {
       })
     })
 
-    test("renders Security Group options", () => {
+    test("renders Security Group options", async () => {
+      const user = userEvent.setup()
       const mockGroups = [
         { id: "sg-1", name: "Group 1" },
         { id: "sg-2", name: "Group 2" },
@@ -189,9 +190,12 @@ describe("RemoteSourceSection", () => {
       ]
       render(<TestWrapper defaultRemoteSourceType="security_group" availableSecurityGroups={mockGroups} />)
 
-      expect(screen.getByText("Group 1")).toBeInTheDocument()
-      expect(screen.getByText("Group 2")).toBeInTheDocument()
-      expect(screen.getByText("sg-3")).toBeInTheDocument() // Falls back to ID when name is null
+      // Open the ComboBox to see options
+      await user.click(screen.getByLabelText(/Remote Security Group/i))
+
+      expect(screen.getByRole("option", { name: "Group 1" })).toBeInTheDocument()
+      expect(screen.getByRole("option", { name: "Group 2" })).toBeInTheDocument()
+      expect(screen.getByRole("option", { name: "sg-3" })).toBeInTheDocument() // Falls back to ID when name is null
     })
 
     test("is required and explains what the group grants", () => {
@@ -246,8 +250,9 @@ describe("RemoteSourceSection", () => {
 
     test("shows placeholder option", () => {
       render(<TestWrapper defaultRemoteSourceType="security_group" />)
-      const placeholderOptions = screen.getAllByText(/Select a security group.../i)
-      expect(placeholderOptions.length).toBeGreaterThan(0)
+      // ComboBox shows the placeholder in the input's placeholder attribute
+      const input = screen.getByLabelText(/Remote Security Group/i) as HTMLInputElement
+      expect(input.placeholder).toBe("Select a security group...")
     })
 
     test("allows selecting a security group", async () => {
@@ -255,16 +260,15 @@ describe("RemoteSourceSection", () => {
       const mockGroups = [{ id: "sg-1", name: "Group 1" }]
       render(<TestWrapper defaultRemoteSourceType="security_group" availableSecurityGroups={mockGroups} />)
 
-      const select = screen.getByLabelText(/Remote Security Group/i)
-      await user.click(select)
+      const input = screen.getByLabelText(/Remote Security Group/i) as HTMLInputElement
+      await user.click(input)
 
-      // Find the option by text
-      const options = screen.getAllByText("Group 1")
-      await user.click(options[0])
+      // Find and click the option
+      await user.click(screen.getByRole("option", { name: "Group 1" }))
 
       await waitFor(() => {
-        // Verify Group 1 is now selected by checking it's visible as the button label
-        expect(screen.getAllByText("Group 1").length).toBeGreaterThan(0)
+        // ComboBox shows the selected value in the input's placeholder
+        expect(input.placeholder).toBe("Group 1")
       })
     })
   })
