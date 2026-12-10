@@ -80,6 +80,13 @@ export function CreateSecretModal({
   const contentTypeOptions = secretType ? (CONTENT_TYPES_BY_SECRET_TYPE[secretType] ?? []) : []
   const needsBase64 = BASE64_CONTENT_TYPES.includes(payloadContentType)
 
+  // Live counters for field helptext, extracted so each i18n message interpolates a plain
+  // variable rather than an object.property (lingui/no-expression-in-message).
+  const nameLength = name.length
+  const algorithmLength = algorithm.length
+  const modeLength = mode.length
+  const payloadLength = payload.length
+
   const handleSecretTypeChange = (value: string) => {
     setSecretType(value)
     // Content type options depend on the secret type — reset the selection.
@@ -204,7 +211,7 @@ export function CreateSecretModal({
               onBlur={() => handleBlur("name")}
               invalid={Boolean(validation.name)}
               errortext={validation.name}
-              helptext={t`${name.length}/255 characters`}
+              helptext={t`${nameLength}/255 characters`}
             />
           </FormRow>
           <FormRow>
@@ -260,7 +267,7 @@ export function CreateSecretModal({
               onBlur={() => handleBlur("algorithm")}
               invalid={Boolean(validation.algorithm)}
               errortext={validation.algorithm}
-              helptext={t`${algorithm.length}/255 characters. Metadata for informational purposes.`}
+              helptext={t`${algorithmLength}/255 characters. Metadata for informational purposes.`}
             />
           </FormRow>
           <FormRow>
@@ -278,7 +285,7 @@ export function CreateSecretModal({
               onBlur={() => handleBlur("mode")}
               invalid={Boolean(validation.mode)}
               errortext={validation.mode}
-              helptext={t`${mode.length}/255 characters. Metadata for informational purposes.`}
+              helptext={t`${modeLength}/255 characters. Metadata for informational purposes.`}
             />
           </FormRow>
           <FormRow>
@@ -317,7 +324,7 @@ export function CreateSecretModal({
               onBlur={() => handleBlur("payload")}
               invalid={Boolean(validation.payload)}
               errortext={validation.payload}
-              helptext={t`${payload.length}/10,000 bytes. The secret's data to be stored.`}
+              helptext={t`${payloadLength}/10,000 bytes. The secret's data to be stored.`}
             />
           </FormRow>
           <FormRow>
@@ -382,7 +389,7 @@ function SecretTypeHelp({ show, onToggle }: { show: boolean; onToggle: (value: b
         icon={show ? "chevronLeft" : "chevronRight"}
         onClick={() => onToggle(!show)}
         label={show ? t`Hide info about secret types` : t`Show more info about secret types`}
-        className="jn:self-start jn:!px-0"
+        className="self-start !px-0"
       />
     </Stack>
   )

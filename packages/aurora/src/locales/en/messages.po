@@ -83,29 +83,18 @@ msgstr "{0, plural, one {Image cannot be deleted (#)} other {Images cannot be de
 msgid "{0, plural, one {Object:} other {Objects to delete:}}"
 msgstr "{0, plural, one {Object:} other {Objects to delete:}}"
 
-#. placeholder {0}: payload.length
-msgid "{0}/10,000 bytes. The secret's data to be stored."
-msgstr "{0}/10,000 bytes. The secret's data to be stored."
-
-#. placeholder {0}: name.length
 #. placeholder {0}: properties.name.length
 msgid "{0}/255 characters"
 msgstr "{0}/255 characters"
-
-#. placeholder {0}: algorithm.length
-#. placeholder {0}: mode.length
-msgid "{0}/255 characters. Metadata for informational purposes."
-msgstr "{0}/255 characters. Metadata for informational purposes."
-
-#. placeholder {0}: name.length
-msgid "{0}/255 characters. Names the secret this order generates."
-msgstr "{0}/255 characters. Names the secret this order generates."
 
 msgid "{activeCount, plural, one {Deactivate # Image} other {Deactivate # Images}}"
 msgstr "{activeCount, plural, one {Deactivate # Image} other {Deactivate # Images}}"
 
 msgid "{activeCount, plural, one {Image to deactivate (#)} other {Images to deactivate (#)}}"
 msgstr "{activeCount, plural, one {Image to deactivate (#)} other {Images to deactivate (#)}}"
+
+msgid "{algorithmLength}/255 characters. Metadata for informational purposes."
+msgstr "{algorithmLength}/255 characters. Metadata for informational purposes."
 
 msgid "{b} bits"
 msgstr "{b} bits"
@@ -183,8 +172,17 @@ msgstr "{errorCount} item(s) could not be deleted"
 msgid "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 msgstr "{filteredCount, plural, one {{filteredCount} of {totalCount} container} other {{filteredCount} of {totalCount} containers}}"
 
+msgid "{modeLength}/255 characters. Metadata for informational purposes."
+msgstr "{modeLength}/255 characters. Metadata for informational purposes."
+
 msgid "{name} (this group)"
 msgstr "{name} (this group)"
+
+msgid "{nameLength}/255 characters"
+msgstr "{nameLength}/255 characters"
+
+msgid "{nameLength}/255 characters. Names the secret this order generates."
+msgstr "{nameLength}/255 characters. Names the secret this order generates."
 
 msgid "{numberDeleted} object was permanently deleted."
 msgstr "{numberDeleted} object was permanently deleted."
@@ -194,6 +192,9 @@ msgstr "{numberDeleted} objects were deleted successfully, but some deletions fa
 
 msgid "{numberDeleted} objects were permanently deleted."
 msgstr "{numberDeleted} objects were permanently deleted."
+
+msgid "{payloadLength}/10,000 bytes. The secret's data to be stored."
+msgstr "{payloadLength}/10,000 bytes. The secret's data to be stored."
 
 msgid "{percent}%"
 msgstr "{percent}%"
@@ -5037,6 +5038,9 @@ msgstr "The network could not be loaded. Try again."
 msgid "The object will be permanently deleted. This action cannot be undone."
 msgstr "The object will be permanently deleted. This action cannot be undone."
 
+msgid "The order \"{orderName}\" is still being processed. Deleting it now will permanently remove it and may leave an orphaned resource in Barbican. This action cannot be undone."
+msgstr "The order \"{orderName}\" is still being processed. Deleting it now will permanently remove it and may leave an orphaned resource in Barbican. This action cannot be undone."
+
 msgid "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 msgstr "The order \"{orderName}\" will be permanently deleted. This action cannot be undone."
 
@@ -5369,9 +5373,6 @@ msgstr "This object and all its versions will be permanently deleted and cannot 
 
 msgid "This object storage service does not exist or is not available for this project."
 msgstr "This object storage service does not exist or is not available for this project."
-
-msgid "This order is still being processed. Deleting it now may leave an orphaned resource in Barbican."
-msgstr "This order is still being processed. Deleting it now may leave an orphaned resource in Barbican."
 
 msgid "This port does not exist or has been deleted."
 msgstr "This port does not exist or has been deleted."

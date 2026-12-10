@@ -1,5 +1,16 @@
 import { useState } from "react"
-import { Button, Status, Message, Stack, SecretText } from "@cloudoperators/juno-ui-components"
+import { useNavigate } from "@tanstack/react-router"
+import {
+  Button,
+  Status,
+  Message,
+  Stack,
+  SecretText,
+  PopupMenu,
+  PopupMenuToggle,
+  PopupMenuItem,
+  PopupMenuOptions,
+} from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
@@ -7,6 +18,7 @@ import { TwoColumnDescriptionList, type DetailListItem } from "@/client/componen
 import ClipboardText from "@/client/components/ClipboardText"
 import { useKeyManagerPermissions } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useKeyManagerPermissions"
 import { StatusLabel } from "@/client/components/StatusLabel"
+import { DeleteSecretModal } from "./DeleteSecretModal"
 
 interface SecretDetailsViewProps {
   projectId: string
@@ -15,15 +27,19 @@ interface SecretDetailsViewProps {
 
 export function SecretDetailsView({ projectId, secretId }: SecretDetailsViewProps) {
   const { t } = useLingui()
+  const navigate = useNavigate()
   const [showPayload, setShowPayload] = useState(false)
+  const [showDelete, setShowDelete] = useState(false)
 
   // Payload exposes the raw secret material; fail-closed until the dedicated permission resolves.
   const { permissions, isLoading: permissionsLoading } = useKeyManagerPermissions(projectId, [
     "key-manager:secrets:get",
     "key-manager:secrets:payload",
+    "key-manager:secrets:delete",
   ])
   const canGet = permissions["key-manager:secrets:get"]
   const canRevealPayload = permissions["key-manager:secrets:payload"]
+  const canDelete = permissions["key-manager:secrets:delete"]
 
   const {
     data: secret,
@@ -119,9 +135,27 @@ export function SecretDetailsView({ projectId, secretId }: SecretDetailsViewProp
     { label: t`Creator ID`, value: secret.creator_id ?? "- -" },
   ]
 
+  const goToList = () =>
+    void navigate({ to: "/projects/$projectId/authorization/key-manager/secrets", params: { projectId } })
+
   return (
     <>
-      <ContentHeader title={secret.name ?? secretId} projectId={projectId} />
+      <ContentHeader
+        title={secret.name ?? secretId}
+        projectId={projectId}
+        actions={
+          canDelete ? (
+            <PopupMenu>
+              <PopupMenuToggle as="div">
+                <Button icon="moreVert" title={t`Secret actions`} aria-label={t`Secret actions`} />
+              </PopupMenuToggle>
+              <PopupMenuOptions>
+                <PopupMenuItem label={t`Delete Secret`} onClick={() => setShowDelete(true)} />
+              </PopupMenuOptions>
+            </PopupMenu>
+          ) : undefined
+        }
+      />
 
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
@@ -163,6 +197,15 @@ export function SecretDetailsView({ projectId, secretId }: SecretDetailsViewProp
           </Stack>
         )}
       </Stack>
+
+      {showDelete && (
+        <DeleteSecretModal
+          projectId={projectId}
+          secret={secret}
+          onClose={() => setShowDelete(false)}
+          onDeleted={goToList}
+        />
+      )}
     </>
   )
 }

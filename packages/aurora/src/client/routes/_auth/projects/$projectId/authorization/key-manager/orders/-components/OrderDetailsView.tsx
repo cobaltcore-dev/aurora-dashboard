@@ -1,5 +1,14 @@
-import { Link } from "@tanstack/react-router"
-import { Status, Stack } from "@cloudoperators/juno-ui-components"
+import { useState } from "react"
+import { Link, useNavigate } from "@tanstack/react-router"
+import {
+  Status,
+  Stack,
+  Button,
+  PopupMenu,
+  PopupMenuToggle,
+  PopupMenuItem,
+  PopupMenuOptions,
+} from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
@@ -8,6 +17,7 @@ import ClipboardText from "@/client/components/ClipboardText"
 import { uuidFromRef } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/keyManagerUtils"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { useKeyManagerPermissions } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useKeyManagerPermissions"
+import { DeleteOrderModal } from "./DeleteOrderModal"
 
 interface OrderDetailsViewProps {
   projectId: string
@@ -16,8 +26,14 @@ interface OrderDetailsViewProps {
 
 export function OrderDetailsView({ projectId, orderId }: OrderDetailsViewProps) {
   const { t } = useLingui()
-  const { permissions, isLoading: permissionsLoading } = useKeyManagerPermissions(projectId, ["key-manager:orders:get"])
+  const navigate = useNavigate()
+  const [showDelete, setShowDelete] = useState(false)
+  const { permissions, isLoading: permissionsLoading } = useKeyManagerPermissions(projectId, [
+    "key-manager:orders:get",
+    "key-manager:orders:delete",
+  ])
   const canGet = permissions["key-manager:orders:get"]
+  const canDelete = permissions["key-manager:orders:delete"]
   const {
     data: order,
     isLoading,
@@ -87,9 +103,27 @@ export function OrderDetailsView({ projectId, orderId }: OrderDetailsViewProps) 
     value: value == null || value === "" ? "- -" : String(value),
   }))
 
+  const goToList = () =>
+    void navigate({ to: "/projects/$projectId/authorization/key-manager/orders", params: { projectId } })
+
   return (
     <>
-      <ContentHeader title={typeof order.meta?.name === "string" ? order.meta.name : orderId} projectId={projectId} />
+      <ContentHeader
+        title={typeof order.meta?.name === "string" ? order.meta.name : orderId}
+        projectId={projectId}
+        actions={
+          canDelete ? (
+            <PopupMenu>
+              <PopupMenuToggle as="div">
+                <Button icon="moreVert" title={t`Order actions`} aria-label={t`Order actions`} />
+              </PopupMenuToggle>
+              <PopupMenuOptions>
+                <PopupMenuItem label={t`Delete Order`} onClick={() => setShowDelete(true)} />
+              </PopupMenuOptions>
+            </PopupMenu>
+          ) : undefined
+        }
+      />
 
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
@@ -104,6 +138,15 @@ export function OrderDetailsView({ projectId, orderId }: OrderDetailsViewProps) 
           </Stack>
         )}
       </Stack>
+
+      {showDelete && (
+        <DeleteOrderModal
+          projectId={projectId}
+          order={order}
+          onClose={() => setShowDelete(false)}
+          onDeleted={goToList}
+        />
+      )}
     </>
   )
 }
