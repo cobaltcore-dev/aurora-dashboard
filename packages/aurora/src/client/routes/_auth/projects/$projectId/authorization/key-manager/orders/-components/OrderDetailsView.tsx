@@ -1,6 +1,14 @@
 import { useState } from "react"
 import { Link, useNavigate } from "@tanstack/react-router"
-import { Status, Stack, Button } from "@cloudoperators/juno-ui-components"
+import {
+  Status,
+  Stack,
+  Button,
+  PopupMenu,
+  PopupMenuToggle,
+  PopupMenuItem,
+  PopupMenuOptions,
+} from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
@@ -103,7 +111,18 @@ export function OrderDetailsView({ projectId, orderId }: OrderDetailsViewProps) 
       <ContentHeader
         title={typeof order.meta?.name === "string" ? order.meta.name : orderId}
         projectId={projectId}
-        actions={canDelete ? <Button onClick={() => setShowDelete(true)}>{t`Delete Order`}</Button> : undefined}
+        actions={
+          canDelete ? (
+            <PopupMenu>
+              <PopupMenuToggle as="div">
+                <Button icon="moreVert" title={t`Order actions`} aria-label={t`Order actions`} />
+              </PopupMenuToggle>
+              <PopupMenuOptions>
+                <PopupMenuItem label={t`Delete Order`} onClick={() => setShowDelete(true)} />
+              </PopupMenuOptions>
+            </PopupMenu>
+          ) : undefined
+        }
       />
 
       <Stack direction="vertical" gap="6" className="mt-6">

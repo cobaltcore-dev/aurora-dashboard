@@ -92,7 +92,18 @@ export function ContainerDetailsView({ projectId, containerId }: ContainerDetail
       <ContentHeader
         title={container.name ?? containerId}
         projectId={projectId}
-        actions={canDelete ? <Button onClick={() => setShowDelete(true)}>{t`Delete Container`}</Button> : undefined}
+        actions={
+          canDelete ? (
+            <PopupMenu>
+              <PopupMenuToggle as="div">
+                <Button icon="moreVert" title={t`Container actions`} aria-label={t`Container actions`} />
+              </PopupMenuToggle>
+              <PopupMenuOptions>
+                <PopupMenuItem label={t`Delete Container`} onClick={() => setShowDelete(true)} />
+              </PopupMenuOptions>
+            </PopupMenu>
+          ) : undefined
+        }
       />
 
       <Stack direction="vertical" gap="6" className="mt-6">
