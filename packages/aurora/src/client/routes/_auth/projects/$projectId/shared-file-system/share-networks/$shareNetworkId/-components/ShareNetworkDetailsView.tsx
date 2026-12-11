@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeading, Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
-import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
+import type { ShareNetworkDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
@@ -13,7 +13,7 @@ import { ShareNetworkSecurityServicesTable } from "./ShareNetworkSecurityService
 import { isShareNetworkDetailsTab, type ShareNetworkDetailsTab } from "./shareNetworkDetailUtils"
 
 interface ShareNetworkDetailsViewProps {
-  shareNetwork: ShareNetwork
+  shareNetwork: ShareNetworkDetails
   projectId: string
   /** The share this share network was opened from: subnets and security services then open under it, so the breadcrumb leads back through that share */
   viaShareId?: string

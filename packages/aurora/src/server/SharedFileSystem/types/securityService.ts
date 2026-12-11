@@ -20,6 +20,13 @@ export const securityServiceSchema = z.object({
   share_networks: z.array(z.string()).nullish().catch(undefined),
 })
 
+// The only schema that keeps Manila's password: used by revealSecurityServicePassword alone, which returns nothing but the password.
+export const securityServicePasswordSchema = z.object({
+  id: z.string().min(1),
+  project_id: optionalText,
+  password: optionalText,
+})
+
 export const listSecurityServicesInputSchema = projectScopedInputSchema.extend({
   shareNetworkId: z.string().uuid().optional(),
 })
@@ -29,3 +36,4 @@ export const securityServiceIdInputSchema = projectScopedInputSchema.extend({
 })
 
 export type SecurityService = z.infer<typeof securityServiceSchema>
+export type SecurityServicePassword = { password: string | null }

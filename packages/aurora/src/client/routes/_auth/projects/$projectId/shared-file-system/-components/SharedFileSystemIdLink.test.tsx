@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, fireEvent } from "@testing-library/react"
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest"
-import { act, ReactNode } from "react"
+import { act, ReactNode, type MouseEvent } from "react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
@@ -12,15 +12,17 @@ vi.mock("@tanstack/react-router", () => ({
     params,
     children,
     className,
+    onClick,
   }: {
     to: string
     params: Record<string, string>
     children: ReactNode
     className?: string
+    onClick?: (e: MouseEvent<HTMLAnchorElement>) => void
   }) => {
     const href = Object.entries(params ?? {}).reduce((acc, [k, v]) => acc.replace(`$${k}`, v), to)
     return (
-      <a href={href} className={className}>
+      <a href={href} className={className} onClick={onClick}>
         {children}
       </a>
     )
@@ -300,6 +302,68 @@ describe("SharedFileSystemIdLink", () => {
 
       expect(screen.queryByRole("link")).not.toBeInTheDocument()
       expect(screen.getByRole("button", { name: /copy net-abc to clipboard/i })).toBeInTheDocument()
+    })
+
+    describe("with a resolved name", () => {
+      it("links the name to the network detail with the ID beneath", () => {
+        render(<SharedFileSystemIdLink target="network" id="net-abc" name="demo-private" projectId="proj-1" />, {
+          wrapper: TestWrapper,
+        })
+
+        const link = screen.getByRole("link", { name: "demo-private" })
+        expect(link).toHaveAttribute("href", "/projects/proj-1/network/networks/net-abc")
+        expect(screen.getByText("net-abc")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: /copy net-abc to clipboard/i })).toBeInTheDocument()
+        expect(mockGetShare).not.toHaveBeenCalled()
+      })
+
+      it("shows name and copyable ID without a link when linkable=false", () => {
+        render(
+          <SharedFileSystemIdLink
+            target="network"
+            id="net-abc"
+            name="demo-private"
+            projectId="proj-1"
+            linkable={false}
+          />,
+          { wrapper: TestWrapper }
+        )
+
+        expect(screen.queryByRole("link")).not.toBeInTheDocument()
+        expect(screen.getByText("demo-private")).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: /copy net-abc to clipboard/i })).toBeInTheDocument()
+      })
+
+      it("falls back to the ID link for a blank or null name", () => {
+        render(<SharedFileSystemIdLink target="network" id="net-abc" name="  " projectId="proj-1" />, {
+          wrapper: TestWrapper,
+        })
+        expect(screen.getByRole("link", { name: "net-abc" })).toBeInTheDocument()
+      })
+
+      it("does not bubble a link click to a parent", () => {
+        const onParentClick = vi.fn()
+        render(
+          <div onClick={onParentClick}>
+            <SharedFileSystemIdLink target="network" id="net-abc" name="demo-private" projectId="proj-1" />
+          </div>,
+          { wrapper: TestWrapper }
+        )
+        fireEvent.click(screen.getByRole("link", { name: "demo-private" }))
+        expect(onParentClick).not.toHaveBeenCalled()
+      })
+
+      it("does not bubble an ID-link click to a parent either", () => {
+        const onParentClick = vi.fn()
+        render(
+          <div onClick={onParentClick}>
+            <SharedFileSystemIdLink target="network" id="net-abc" projectId="proj-1" />
+          </div>,
+          { wrapper: TestWrapper }
+        )
+        fireEvent.click(screen.getByRole("link", { name: "net-abc" }))
+        expect(onParentClick).not.toHaveBeenCalled()
+      })
     })
   })
 })

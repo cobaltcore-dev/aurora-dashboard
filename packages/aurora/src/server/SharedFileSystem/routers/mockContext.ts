@@ -23,6 +23,8 @@ export function setupManila({
   const controller = new AbortController()
   const get = vi.fn()
   const service = { get, getEndpoint: (): string | null => endpoint }
+  const neutronGet = vi.fn().mockRejectedValue(new Error("neutron not stubbed"))
+  const neutronService = { get: neutronGet }
   const session = {
     getToken: () => ({
       tokenData: {
@@ -31,7 +33,9 @@ export function setupManila({
         roles: [{ id: "role-1", name: "member" }],
       },
     }),
-    service: vi.fn<(type: string) => typeof service>().mockReturnValue(service),
+    service: vi
+      .fn<(type: string) => typeof service | typeof neutronService>()
+      .mockImplementation((type) => (type === "network" ? neutronService : service)),
   }
   const ctx = {
     validateSession: () => true,
@@ -51,5 +55,5 @@ export function setupManila({
   })
   const caller = createCallerFactory(router)(ctx)
   const response = (data: unknown) => ({ ok: true, status: 200, json: async () => data })
-  return { get, session, ctx, caller, check, controller, response }
+  return { get, neutronGet, session, ctx, caller, check, controller, response }
 }

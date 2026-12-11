@@ -3811,6 +3811,9 @@ msgstr "Teilweise erfolgreich gelöscht"
 msgid "passphrase — Used for storing plain text passphrases"
 msgstr ""
 
+msgid "Password"
+msgstr ""
+
 msgid "Path"
 msgstr ""
 
@@ -4561,6 +4564,9 @@ msgstr ""
 msgid "Share Network Subnet"
 msgstr ""
 
+msgid "Share Network Subnet ID"
+msgstr ""
+
 msgid "Share Networks"
 msgstr ""
 
@@ -4843,9 +4849,6 @@ msgstr ""
 msgid "Subnet Count"
 msgstr ""
 
-msgid "Subnet ID"
-msgstr ""
-
 msgid "Subnet Not Found"
 msgstr ""
 
@@ -5051,6 +5054,9 @@ msgid "The page you are looking for does not exist."
 msgstr "Die gesuchte Seite existiert nicht."
 
 msgid "The page you're looking for doesn't exist or may have moved. Check the URL."
+msgstr ""
+
+msgid "The password could not be loaded. Try again."
 msgstr ""
 
 msgid "The port could not be loaded."

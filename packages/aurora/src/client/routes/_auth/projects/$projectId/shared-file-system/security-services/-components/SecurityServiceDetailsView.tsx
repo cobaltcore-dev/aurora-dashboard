@@ -6,12 +6,14 @@ import type { SecurityService } from "@/server/SharedFileSystem/types/securitySe
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { SecurityServicePasswordField } from "./SecurityServicePasswordField"
 
 interface SecurityServiceDetailsViewProps {
   securityService: SecurityService
+  projectId: string
 }
 
-export function SecurityServiceDetailsView({ securityService }: SecurityServiceDetailsViewProps) {
+export function SecurityServiceDetailsView({ securityService, projectId }: SecurityServiceDetailsViewProps) {
   const { id, name, type, status, dns_ip, server, domain, user, ou, description, created_at, updated_at } =
     securityService
 
@@ -39,6 +41,10 @@ export function SecurityServiceDetailsView({ securityService }: SecurityServiceD
           { label: <Trans>Server</Trans>, value: server },
           { label: <Trans>Domain</Trans>, value: domain },
           { label: <Trans>User</Trans>, value: user },
+          {
+            label: <Trans>Password</Trans>,
+            value: <SecurityServicePasswordField key={id} projectId={projectId} securityServiceId={id} />,
+          },
           { label: <Trans>Organizational Unit</Trans>, value: ou },
           { label: <Trans>Description</Trans>, value: description },
           {
