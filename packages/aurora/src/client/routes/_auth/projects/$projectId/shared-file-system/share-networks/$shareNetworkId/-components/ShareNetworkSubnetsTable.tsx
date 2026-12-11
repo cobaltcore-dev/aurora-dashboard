@@ -14,25 +14,29 @@ import {
 import ClipboardText from "@/client/components/ClipboardText"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { useProjectId } from "@/client/hooks"
-import type { ShareNetworkSubnet } from "@/server/SharedFileSystem/types/shareNetwork"
+import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/shareNetwork"
+import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
+import { NeutronSubnetValue } from "./NeutronSubnetValue"
+import { useNetworksAvailable } from "./useNetworksAvailable"
 
-const COLUMN_COUNT = 7
+const COLUMN_COUNT = 9
 
 interface ShareNetworkSubnetsTableProps {
   /** The share network whose tab this is: subnets open under it, so the breadcrumb leads back */
   shareNetworkId: string
   /** The share this share network was opened from: subnets then open under it, so the breadcrumb leads back through that share */
   viaShareId?: string
-  subnets: ShareNetworkSubnet[]
+  subnets: ShareNetworkSubnetDetails[]
 }
 
 interface SubnetRowProps {
   shareNetworkId: string
   viaShareId?: string
-  subnet: ShareNetworkSubnet
+  subnet: ShareNetworkSubnetDetails
+  networksAvailable: boolean
 }
 
-const SubnetRow = ({ shareNetworkId, viaShareId, subnet }: SubnetRowProps) => {
+const SubnetRow = ({ shareNetworkId, viaShareId, subnet, networksAvailable }: SubnetRowProps) => {
   const { t } = useLingui()
   const navigate = useNavigate()
   const projectId = useProjectId()
@@ -57,9 +61,33 @@ const SubnetRow = ({ shareNetworkId, viaShareId, subnet }: SubnetRowProps) => {
 
   return (
     <DataGridRow data-testid={`share-network-subnet-row-${subnetId ?? "no-id"}`} onClick={navigateToDetailsPage}>
-      {/* Subnet ID */}
+      {/* Share Network Subnet ID */}
       <DataGridCell>
         {subnetId ? <ClipboardText text={subnetId} className="wrap-anywhere" /> : EMPTY_VALUE}
+      </DataGridCell>
+
+      {/* Neutron Network */}
+      <DataGridCell>
+        {subnet.neutron_net_id ? (
+          <SharedFileSystemIdLink
+            target="network"
+            id={subnet.neutron_net_id}
+            name={subnet.neutron_net_name}
+            projectId={projectId}
+            linkable={networksAvailable}
+          />
+        ) : (
+          EMPTY_VALUE
+        )}
+      </DataGridCell>
+
+      {/* Neutron Subnet */}
+      <DataGridCell>
+        {subnet.neutron_subnet_id ? (
+          <NeutronSubnetValue id={subnet.neutron_subnet_id} name={subnet.neutron_subnet_name} />
+        ) : (
+          EMPTY_VALUE
+        )}
       </DataGridCell>
 
       {/* Availability Zone */}
@@ -99,18 +127,25 @@ const SubnetRow = ({ shareNetworkId, viaShareId, subnet }: SubnetRowProps) => {
 
 export const ShareNetworkSubnetsTable = ({ shareNetworkId, viaShareId, subnets }: ShareNetworkSubnetsTableProps) => {
   const { t } = useLingui()
+  const networksAvailable = useNetworksAvailable()
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
       <DataGrid
         columns={COLUMN_COUNT}
-        minContentColumns={[6]}
+        minContentColumns={[8]}
         cellVerticalAlignment="top"
         data-testid="share-network-subnets-table"
       >
         <DataGridRow>
           <DataGridHeadCell>
-            <Trans>Subnet ID</Trans>
+            <Trans>Share Network Subnet ID</Trans>
+          </DataGridHeadCell>
+          <DataGridHeadCell>
+            <Trans>Neutron Network</Trans>
+          </DataGridHeadCell>
+          <DataGridHeadCell>
+            <Trans>Neutron Subnet</Trans>
           </DataGridHeadCell>
           <DataGridHeadCell>
             <Trans>Availability Zone</Trans>
@@ -143,6 +178,7 @@ export const ShareNetworkSubnetsTable = ({ shareNetworkId, viaShareId, subnets }
               shareNetworkId={shareNetworkId}
               viaShareId={viaShareId}
               subnet={subnet}
+              networksAvailable={networksAvailable}
             />
           ))
         )}

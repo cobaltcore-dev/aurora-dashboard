@@ -1,15 +1,16 @@
 import { useLingui } from "@lingui/react/macro"
 import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
-import type { ShareNetworkSubnet } from "@/server/SharedFileSystem/types/shareNetwork"
+import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
+import { NeutronSubnetValue } from "./NeutronSubnetValue"
 import { useNetworksAvailable } from "./useNetworksAvailable"
 
 interface ShareNetworkSubnetDetailsViewProps {
-  subnet: ShareNetworkSubnet
+  subnet: ShareNetworkSubnetDetails
   projectId: string
 }
 
@@ -32,6 +33,7 @@ export function ShareNetworkSubnetDetailsView({ subnet, projectId }: ShareNetwor
         <SharedFileSystemIdLink
           target="network"
           id={subnet.neutron_net_id}
+          name={subnet.neutron_net_name}
           projectId={projectId}
           linkable={networksAvailable}
         />
@@ -39,7 +41,9 @@ export function ShareNetworkSubnetDetailsView({ subnet, projectId }: ShareNetwor
     },
     {
       label: t`Neutron Subnet`,
-      value: subnet.neutron_subnet_id ? <ClipboardText text={subnet.neutron_subnet_id} /> : undefined,
+      value: subnet.neutron_subnet_id ? (
+        <NeutronSubnetValue id={subnet.neutron_subnet_id} name={subnet.neutron_subnet_name} />
+      ) : undefined,
     },
     { label: t`Created`, value: parseManilaTimestamp(subnet.created_at)?.toLocaleString() },
     { label: t`Updated`, value: parseManilaTimestamp(subnet.updated_at)?.toLocaleString() },

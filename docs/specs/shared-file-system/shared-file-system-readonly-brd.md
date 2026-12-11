@@ -92,10 +92,13 @@ Networks scope nests subnets/ports inside a network and how the Volumes scope sh
 
 - **No mutation.** Create, extend/shrink, delete, snapshot-create, revert-to-snapshot, manage/unmanage, replica create/promote/resync, and share-network / security-service create/update/delete are explicitly excluded in phase 1. The row overflow menu is scaffolded for future mutation actions but carries only read-only navigation items now.
 - **No access-rule management.** Viewing/creating/deleting share access rules (`GET/POST /shares/{id}/action` allow/deny access) and mount/export credentials is out of scope in phase 1 (read-only export **locations** are shown; access **rules** are not).
-- **No cross-project / admin-wide or per-host views.** Operation is strictly project-scoped; `all_tenants` listing, per-backend/host and share-server (`share_server_id`, `host`) admin views are out of scope.
+- **No cross-project / admin-wide or per-host views.** Operation is strictly project-scoped; `all_tenants` listing, per-backend/host and share-server (`share_server_id`, `host`) admin views are out of scope. Manila's `share_server:index` / `show` are admin-only (default policy `base.ADMIN`, formerly `RULE_ADMIN_API`; https://opendev.org/openstack/manila/src/branch/master/manila/policies/share_server.py), and Aurora uses the user's token, so a project member could not read them anyway.
 - **No share groups.** Manila _share groups_ (`share_group_id`) are not surfaced as their own resource in phase 1; a share's `share_group_id` is shown only as a plain ID. (Deferred — see §6.)
 - **No share backups.** Manila _backups_ (`source_backup_id`, since v2.80) are out of scope in phase 1.
-- **No Neutron name-resolution.** A share network's subnets carry `neutron_net_id` / `neutron_subnet_id`; the UI shows those IDs and may deep-link to the Networks scope by ID, but does **not** resolve them to the Neutron network/subnet _name_ (that would require a per-row Neutron call — an N+1). See §5.1 Story 5 for the deliberate ID-based deep-link exception.
+- **Name resolution is scoped, not general.**
+  - **Neutron:** only the share-network detail (the Subnets sub-table and the subnet detail) resolves the Neutron network and subnet **names**. The BFF does it with one batched Neutron lookup per resource type for the distinct IDs (not one call per row). A failed or not-visible lookup falls back to the ID. See §5.1 Story 5.
+  - **Manila:** intra-scope links on detail pages (share → share network, share ↔ snapshot) already show the target's name, taken client-side from that target's own cached detail query, with no BFF lookup (#1534).
+  - **Lists:** list cells (e.g. the Shares list's Share network column) stay plain IDs, and no list procedure resolves names.
 - **No block-storage or object-storage content.** Cinder volumes and Swift/Ceph buckets are not surfaced here; they remain owned by their existing scopes.
 
 ---
@@ -116,8 +119,8 @@ Networks scope nests subnets/ports inside a network and how the Volumes scope sh
 
 A Project Member can: list their project's shares; open a share to see its full metadata, export
 locations, snapshots, and replicas; list their project's share networks; open a share network to
-see its subnets (and the Neutron net/subnet each maps to) and its associated security services;
-list their project's security services; and open a security service to see its configuration.
+see its subnets (and the Neutron net/subnet each maps to, by name and ID) and its associated security services;
+list their project's security services; and open a security service to see its configuration, with the password concealed until Reveal.
 Everything is read-only. The three project-wide resources live in **one Shared File System scope
 presented as three tabs** (Shares · Share Networks · Security Services), each a full list with
 its own detail view, cross-linked by ID-based deep-links (share → share network; share snapshot
@@ -211,8 +214,9 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Shows: Name, ID, Status, Description, Created / Updated timestamps
-- [ ] Shows the share network's **subnets** as a nested sub-table. For each subnet (from `share_network_subnets`, Manila ≥ v2.51; on older microversions the fields live directly on the share network — see E8/O6) the sub-table shows: Subnet ID, Availability Zone, CIDR, IP version (4/6), Gateway and Network type. Each row opens the subnet detail page (read from the share network, no extra API call), which shows all fields, including MTU, Segmentation ID, and the **Neutron network** (`neutron_net_id`) and **Neutron subnet** (`neutron_subnet_id`) IDs
-- [ ] **Exception — Neutron deep-link:** each subnet's `neutron_net_id`, shown on the subnet detail page, is rendered as a **deep-link to that network's detail view** in the Networks scope, keyed on the ID already present in `neutron_net_id`. This requires only route construction (no extra API call). If the Networks scope is unavailable in the catalog, the link **degrades gracefully to showing just the ID**. (The `neutron_subnet_id` is shown as a plain ID — the Networks scope nests subnets inside a network and has no standalone subnet route.)
+- [ ] Shows the share network's **subnets** as a nested sub-table. For each subnet (from `share_network_subnets`, Manila ≥ v2.51; on older microversions the fields live directly on the share network — see E8/O6) the sub-table shows, in this order: Share Network Subnet ID · Neutron Network (name, with the ID beneath, linked to the Networks scope when available) · Neutron Subnet (name, with the ID beneath) · Availability Zone · CIDR · IP version (4/6) · Gateway · Network type. Each row opens the subnet detail page (read from the share network, no extra request), which shows all fields, including MTU, Segmentation ID, and the **Neutron network** and **Neutron subnet** as name + ID
+- [ ] **Exception — Neutron deep-link:** each subnet's Neutron network, shown in the sub-table and on the subnet detail page, is rendered as a **deep-link to that network's detail view** in the Networks scope, keyed on the ID already present in `neutron_net_id`. Building the link requires only route construction. If the Networks scope is unavailable in the catalog, the link **degrades gracefully to not linked**: the name and ID (or just the ID) are shown as text. (The Neutron subnet is shown as name + ID, not linked — the Networks scope nests subnets inside a network and has no standalone subnet route.)
+- [ ] **Neutron names:** the names come from the BFF (`getShareNetworkById`), best effort, with one batched lookup per resource type. When a name can't be resolved (Neutron unreachable, 403, or a network the project can't see), the cell shows the ID only and the share-network detail still loads
 - [ ] Shows the share network's **associated security services** as a read-only list, derived from `GET /security-services/detail?share_network_id=<this share network id>` — for each, show Status, Name/ID, Type (`ldap` / `kerberos` / `active_directory`), DNS IP, Server and Created, with the same columns as the Security Services list (Status first, as in the Shares list — product decision), and a deep-link to its security-service detail (Story 7). An empty set renders an explicit empty state ("No security services")
 - [ ] An empty subnet set shows an inline empty state ("No subnets")
 
@@ -245,7 +249,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Shows: Name, ID, Type, Status, DNS IP (`dns_ip`), Server (`server`), Domain (`domain`), User (`user`), Organizational unit (`ou`, always shown; `- -` when absent), Description, Created / Updated timestamps
-- [ ] The **`password` field is never shown** (it is sensitive/write-only) — it is omitted entirely, not rendered as empty
+- [ ] The detail shows a concealed **Password** field with Reveal / Hide. The password is fetched only on Reveal, from a dedicated BFF procedure with the same checks as the detail (`security_service:show`). It isn't cached on the client and is discarded on Hide. The lists and the detail response never contain it
 - [ ] Description and other optional fields are shown when present; when absent, the field renders an explicit empty state (`- -`)
 
 ---
@@ -260,8 +264,8 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 - [ ] View the list of share networks (search, sort — see Story 4)
 - [ ] View a share network's details (subnets, Neutron mapping, associated security services)
 - [ ] View the list of security services (search, sort, filter — see Story 6)
-- [ ] View a security service's details
-- [ ] Follow an ID-based deep-link: share → share network; share snapshot → source share; share network subnet → Neutron network detail; share network → security service detail
+- [ ] View a security service's details, and reveal / hide its password
+- [ ] Follow an ID-based deep-link: share → share network; share snapshot → source share; share network subnet → Neutron network detail (named); share network → security service detail
 
 > There are no Admin actions in phase 1 — the scope is entirely read-only.
 
@@ -334,7 +338,7 @@ no per-item fan-out. The **share detail view** issues a small number of addition
 `GET /share-replicas/detail?share_id=<id>` (replicas of this share). The
 **share network detail** issues one additional scoped call,
 `GET /security-services/detail?share_network_id=<id>` (associated security services). These are a
-bounded handful of calls per detail open, not a per-row fan-out. Request volume is low. No
+bounded handful of calls per detail open, not a per-row fan-out. The share network detail also resolves Neutron names with `GET /v2.0/networks?id=…&fields=id&fields=name` and `GET /v2.0/subnets?id=…&fields=id&fields=name`, at most one request each per detail open (batched for the distinct IDs). The security service detail makes one on-demand `GET /security-services/{id}` behind Reveal, and none on page load. Request volume is low. No
 special throttling handling is anticipated for phase 1.
 
 ### Error Response Shape
@@ -434,7 +438,7 @@ permission logic.
 
 **Soft dependency**
 
-- The **Networks scope** should exist for the share-network subnet → Neutron network deep-link (Story 5). If the read-only Networks scope is absent from the catalog, the deep-link degrades to showing the `neutron_net_id` only — a graceful-degradation dependency, not a hard blocker.
+- The **Networks scope** should exist for the share-network subnet → Neutron network deep-link (Story 5). If the read-only Networks scope is absent from the catalog, the deep-link degrades to unlinked text — a graceful-degradation dependency, not a hard blocker. The Neutron names also need Neutron to be reachable; without it the IDs show.
 
 **Cross-team approvals needed**
 

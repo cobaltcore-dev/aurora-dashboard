@@ -3823,6 +3823,9 @@ msgstr "Partial Delete Success"
 msgid "passphrase — Used for storing plain text passphrases"
 msgstr "passphrase — Used for storing plain text passphrases"
 
+msgid "Password"
+msgstr "Password"
+
 msgid "Path"
 msgstr "Path"
 
@@ -4573,6 +4576,9 @@ msgstr "Share Network Not Found"
 msgid "Share Network Subnet"
 msgstr "Share Network Subnet"
 
+msgid "Share Network Subnet ID"
+msgstr "Share Network Subnet ID"
+
 msgid "Share Networks"
 msgstr "Share Networks"
 
@@ -4858,9 +4864,6 @@ msgstr "Sub Status"
 msgid "Subnet Count"
 msgstr "Subnet Count"
 
-msgid "Subnet ID"
-msgstr "Subnet ID"
-
 msgid "Subnet Not Found"
 msgstr "Subnet Not Found"
 
@@ -5067,6 +5070,9 @@ msgstr "The page you are looking for does not exist."
 
 msgid "The page you're looking for doesn't exist or may have moved. Check the URL."
 msgstr "The page you're looking for doesn't exist or may have moved. Check the URL."
+
+msgid "The password could not be loaded. Try again."
+msgstr "The password could not be loaded. Try again."
 
 msgid "The port could not be loaded."
 msgstr "The port could not be loaded."

@@ -3,7 +3,7 @@ import { render, screen, cleanup } from "@testing-library/react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import type { ReactNode } from "react"
-import type { ShareNetworkSubnet } from "@/server/SharedFileSystem/types/shareNetwork"
+import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import { ShareNetworkSubnetDetailsView } from "./ShareNetworkSubnetDetailsView"
 
 const { mockLoaderData, mockRouteContext } = vi.hoisted(() => ({
@@ -25,7 +25,7 @@ vi.mock("@/server/Authentication/helpers", () => ({
   getServiceIndex: (services: { type: string }[]) => Object.fromEntries(services.map((s) => [s.type, s])),
 }))
 
-const subnet: ShareNetworkSubnet = {
+const subnet: ShareNetworkSubnetDetails = {
   id: "sub-123",
   availability_zone: "az1",
   cidr: "10.0.0.0/24",
@@ -40,7 +40,7 @@ const subnet: ShareNetworkSubnet = {
   updated_at: null,
 }
 
-const renderComponent = (value: ShareNetworkSubnet = subnet) =>
+const renderComponent = (value: ShareNetworkSubnetDetails = subnet) =>
   render(
     <I18nProvider i18n={i18n}>
       <ShareNetworkSubnetDetailsView subnet={value} projectId="proj-1" />
@@ -98,6 +98,26 @@ describe("ShareNetworkSubnetDetailsView", () => {
       "/projects/proj-1/network/networks/net-456"
     )
     expect(screen.queryByRole("link", { name: /subnet-789/ })).not.toBeInTheDocument()
+  })
+
+  it("shows the resolved Neutron network and subnet names with the IDs beneath", () => {
+    renderComponent({ ...subnet, neutron_net_name: "demo-private", neutron_subnet_name: "demo-private-v4" })
+
+    expect(screen.getByRole("link", { name: "demo-private" })).toHaveAttribute(
+      "href",
+      "/projects/proj-1/network/networks/net-456"
+    )
+    expect(screen.getByText("net-456")).toBeInTheDocument()
+    expect(screen.getByText("demo-private-v4")).toBeInTheDocument()
+    expect(screen.getByText("subnet-789")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /demo-private-v4/ })).not.toBeInTheDocument()
+  })
+
+  it("shows the IDs only when the names are not resolved", () => {
+    renderComponent({ ...subnet, neutron_net_name: null, neutron_subnet_name: null })
+
+    expect(screen.getByRole("link", { name: "net-456" })).toBeInTheDocument()
+    expect(screen.getByText("subnet-789")).toBeInTheDocument()
   })
 
   it("shows - - for missing fields", () => {

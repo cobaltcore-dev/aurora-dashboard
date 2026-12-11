@@ -222,4 +222,74 @@ describe("securityServiceRouter", () => {
       expect(JSON.stringify(result)).not.toContain("s3cret")
     })
   })
+
+  describe("revealSecurityServicePassword", () => {
+    const input = { project_id: "project-1", securityServiceId: SECURITY_SERVICE_ID }
+
+    it("checks permission before making Manila call", async () => {
+      const h = setupManila({ allowed: false })
+      await expect(h.caller.sharedFileSystem.revealSecurityServicePassword(input)).rejects.toMatchObject({
+        code: "FORBIDDEN",
+      })
+      expect(h.get).not.toHaveBeenCalled()
+    })
+
+    it("calls the correct permission", async () => {
+      const h = setupManila()
+      h.get.mockResolvedValue(h.response({ security_service: { id: SECURITY_SERVICE_ID, project_id: "project-1" } }))
+      await h.caller.sharedFileSystem.revealSecurityServicePassword(input)
+      expect(h.check.mock.calls[0][1]).toBe("shared-file-system:security_services:read")
+    })
+
+    it("returns exactly the password", async () => {
+      const h = setupManila()
+      h.get.mockResolvedValue(
+        h.response({
+          security_service: { id: SECURITY_SERVICE_ID, project_id: "project-1", password: "s3cret", user: "admin" },
+        })
+      )
+      const result = await h.caller.sharedFileSystem.revealSecurityServicePassword(input)
+      expect(result).toEqual({ password: "s3cret" })
+      expect(h.get).toHaveBeenCalledWith(`security-services/${SECURITY_SERVICE_ID}`, expect.anything())
+    })
+
+    it("returns null when the password is missing or null", async () => {
+      const h = setupManila()
+      h.get.mockResolvedValueOnce(
+        h.response({ security_service: { id: SECURITY_SERVICE_ID, project_id: "project-1" } })
+      )
+      expect(await h.caller.sharedFileSystem.revealSecurityServicePassword(input)).toEqual({ password: null })
+      h.get.mockResolvedValueOnce(
+        h.response({ security_service: { id: SECURITY_SERVICE_ID, project_id: "project-1", password: null } })
+      )
+      expect(await h.caller.sharedFileSystem.revealSecurityServicePassword(input)).toEqual({ password: null })
+    })
+
+    it("throws NOT_FOUND for a foreign project", async () => {
+      const h = setupManila()
+      h.get.mockResolvedValue(
+        h.response({ security_service: { id: SECURITY_SERVICE_ID, project_id: OTHER_PROJECT, password: "s3cret" } })
+      )
+      await expect(h.caller.sharedFileSystem.revealSecurityServicePassword(input)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      })
+    })
+
+    it("uses the list fallback when project_id is missing", async () => {
+      const h = setupManila()
+      h.get.mockResolvedValueOnce(h.response({ security_service: { id: SECURITY_SERVICE_ID, password: "s3cret" } }))
+      h.get.mockResolvedValueOnce(h.response({ security_services: [{ id: SECURITY_SERVICE_ID }] }))
+      expect(await h.caller.sharedFileSystem.revealSecurityServicePassword(input)).toEqual({ password: "s3cret" })
+      expect(h.get).toHaveBeenCalledTimes(2)
+    })
+
+    it("throws NOT_FOUND when the list fallback does not contain the service", async () => {
+      const h = setupManila()
+      h.get.mockResolvedValueOnce(h.response({ security_service: { id: SECURITY_SERVICE_ID, password: "s3cret" } }))
+      h.get.mockResolvedValueOnce(h.response({ security_services: [] }))
+      await expect(h.caller.sharedFileSystem.revealSecurityServicePassword(input)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      })
+    })
+  })
 })
