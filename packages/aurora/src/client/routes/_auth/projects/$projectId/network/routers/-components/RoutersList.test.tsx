@@ -7,6 +7,7 @@ import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import { TRPCClientError } from "@trpc/client"
 import type { TrpcClient } from "@/client/trpcClient"
 import type { RouterListItem } from "@/server/Network/types/router"
+import type { Filter, SelectedFilter } from "@/client/components/ListToolbar/types"
 import { Routers } from "./RoutersList"
 
 // Mocked URL search params as a small external store, so navigate() re-renders like the real router
@@ -52,20 +53,20 @@ vi.mock("@tanstack/react-router", async () => {
 vi.mock("./RouterListContainer", () => ({
   RouterListContainer: ({
     routers,
-    hasSearch,
+    isFiltered,
     currentPage,
     totalPages,
     onPageChange,
   }: {
     routers?: RouterListItem[]
-    hasSearch?: boolean
+    isFiltered?: boolean
     currentPage?: number
     totalPages?: number
     onPageChange?: (page: number) => void
   }) => (
     <div
       data-testid="router-list-container"
-      data-has-search={String(Boolean(hasSearch))}
+      data-is-filtered={String(Boolean(isFiltered))}
       data-current-page={currentPage}
       data-total-pages={totalPages}
     >
@@ -79,7 +80,38 @@ vi.mock("./RouterListContainer", () => ({
   ),
 }))
 
-const makeRouter = (id: string, name = id): RouterListItem => ({
+// The toolbar components have their own tests; here they only expose their callbacks
+vi.mock("@/client/components/ListToolbar/FiltersInput", () => ({
+  FiltersInput: ({ filters, onChange }: { filters: Filter[]; onChange: (filter: SelectedFilter) => void }) => (
+    <div data-testid="filters-input" data-filters={filters.map((f) => f.filterName).join(",")}>
+      <button onClick={() => onChange({ name: "status", value: "DOWN" })}>Select status DOWN</button>
+      <button onClick={() => onChange({ name: "externalNetwork", value: "corp-network" })}>Select corp-network</button>
+    </div>
+  ),
+}))
+
+vi.mock("@/client/components/ListToolbar/SelectedFilters", () => ({
+  SelectedFilters: ({
+    selectedFilters,
+    onDelete,
+    onClear,
+  }: {
+    selectedFilters: SelectedFilter[]
+    onDelete: (filter: SelectedFilter) => void
+    onClear: () => void
+  }) => (
+    <div data-testid="selected-filters">
+      {selectedFilters.map((f) => (
+        <button key={f.name} onClick={() => onDelete(f)}>
+          Remove {f.name}={f.value}
+        </button>
+      ))}
+      <button onClick={onClear}>Clear all</button>
+    </div>
+  ),
+}))
+
+const makeRouter = (id: string, name = id, overrides: Partial<RouterListItem> = {}): RouterListItem => ({
   id,
   name,
   description: "",
@@ -89,9 +121,26 @@ const makeRouter = (id: string, name = id): RouterListItem => ({
   routes: [],
   external_gateway_info: null,
   private_networks: [],
+  ...overrides,
 })
 
-const mockRouters = [makeRouter("router-1", "edge-router"), makeRouter("router-2", "internal-router")]
+// router-1 has enriched external gateway + private network; router-2 has none
+const mockRouters = [
+  makeRouter("router-1", "edge-router", {
+    external_gateway_info: {
+      network_id: "net-ext-1",
+      network_name: "corp-network",
+      external_fixed_ips: [
+        { subnet_id: "sub-1", ip_address: "10.0.0.1" },
+        { subnet_id: "sub-2", ip_address: "2001:db8::1" },
+      ],
+    },
+    private_networks: [{ network_id: "net-priv-1", network_name: "private-net" }],
+  }),
+  makeRouter("router-2", "internal-router"),
+]
+
+const LIST_ONLY_QUERY = { project_id: "proj-1" }
 
 const createMockClient = (query: ReturnType<typeof vi.fn>) =>
   ({ network: { routers: { list: { query } } } }) as unknown as TrpcClient
@@ -115,6 +164,9 @@ const lastNavigateSearch = () => {
   const [opts] = mockNavigate.mock.calls[mockNavigate.mock.calls.length - 1]
   return opts.search({})
 }
+
+/** IDs of the rows the (mocked) container renders, in DOM order. */
+const visibleRouterIds = () => screen.getAllByTestId(/^router-router-/).map((el) => el.getAttribute("data-testid"))
 
 describe("Routers", () => {
   beforeEach(() => {
@@ -143,32 +195,24 @@ describe("Routers", () => {
       expect(screen.getByText("Showing 2 routers")).toBeInTheDocument()
     })
 
-    it("queries routers for the project with default sorting", async () => {
+    it("fetches the list once with only the project_id (search/filter/sort are client-side)", async () => {
       const { query } = await renderList()
 
       await screen.findByTestId("router-list-container")
 
-      expect(query).toHaveBeenCalledWith({
-        project_id: "proj-1",
-        sort_key: "name",
-        sort_dir: "asc",
-        searchTerm: undefined,
-      })
+      expect(query).toHaveBeenCalledTimes(1)
+      expect(query).toHaveBeenCalledWith(LIST_ONLY_QUERY)
     })
 
-    it("uses search, sort and direction from the URL for the initial query", async () => {
-      searchStore.params = { search: "edge", sortBy: "status", sortDirection: "desc" }
+    it("does not refetch when search, filter or sort change (client-side)", async () => {
+      const user = userEvent.setup()
       const { query } = await renderList()
-
       await screen.findByTestId("router-list-container")
 
-      expect(query).toHaveBeenCalledWith({
-        project_id: "proj-1",
-        sort_key: "status",
-        sort_dir: "desc",
-        searchTerm: "edge",
-      })
-      expect(screen.getByRole("searchbox")).toHaveValue("edge")
+      await user.click(screen.getByRole("button", { name: "Select status DOWN" }))
+      await act(async () => setUrlSearch({ status: "DOWN", sortBy: "external_network_name", search: "edge" }))
+
+      expect(query).toHaveBeenCalledTimes(1)
     })
 
     it("does not render a create action (read-only)", async () => {
@@ -224,28 +268,7 @@ describe("Routers", () => {
       expect(await screen.findByTestId("router-router-1")).toBeInTheDocument()
       expect(screen.queryByText("Failed to Load Routers")).not.toBeInTheDocument()
       expect(query).toHaveBeenCalledTimes(2)
-      expect(query).toHaveBeenLastCalledWith({
-        project_id: "proj-1",
-        sort_key: "name",
-        sort_dir: "asc",
-        searchTerm: undefined,
-      })
-
-      consoleError.mockRestore()
-    })
-
-    it("recovers when the URL changes after a failure", async () => {
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
-      const query = vi.fn().mockRejectedValueOnce(new Error("Neutron is unavailable")).mockResolvedValue(mockRouters)
-      await renderList(query)
-      await screen.findByText("Failed to Load Routers")
-
-      await act(async () => {
-        setUrlSearch({ search: "edge" })
-      })
-
-      expect(await screen.findByTestId("router-list-container")).toBeInTheDocument()
-      expect(query).toHaveBeenLastCalledWith(expect.objectContaining({ searchTerm: "edge" }))
+      expect(query).toHaveBeenLastCalledWith(LIST_ONLY_QUERY)
 
       consoleError.mockRestore()
     })
@@ -267,87 +290,270 @@ describe("Routers", () => {
     })
   })
 
-  describe("Status filter", () => {
-    it("passes the status filter from the URL to the query", async () => {
-      searchStore.params = { status: "ACTIVE" }
-      const { query } = await renderList()
+  describe("Filters", () => {
+    it("offers status and external network filters in the dropdown", async () => {
+      await renderList()
 
-      await screen.findByTestId("router-list-container")
-
-      expect(query).toHaveBeenCalledWith(expect.objectContaining({ project_id: "proj-1", status: "ACTIVE" }))
+      expect(await screen.findByTestId("filters-input")).toHaveAttribute("data-filters", "status,externalNetwork")
     })
 
-    it("omits the status param when no status is selected", async () => {
-      const { query } = await renderList()
-
+    it("filters client-side by status and updates the URL", async () => {
+      const user = userEvent.setup()
+      const query = vi
+        .fn()
+        .mockResolvedValue([
+          makeRouter("router-1", "edge-router"),
+          makeRouter("router-2", "down-router", { status: "DOWN" }),
+        ])
+      await renderList(query)
       await screen.findByTestId("router-list-container")
 
-      expect(query).toHaveBeenCalledWith({
-        project_id: "proj-1",
-        sort_key: "name",
-        sort_dir: "asc",
-        searchTerm: undefined,
-      })
+      await user.click(screen.getByRole("button", { name: "Select status DOWN" }))
+
+      expect(searchStore.params).toEqual({ status: "DOWN", page: undefined })
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-2"]))
+      expect(query).toHaveBeenCalledTimes(1)
     })
 
-    it("shows the active status as a pill", async () => {
-      searchStore.params = { status: "ACTIVE" }
+    it("filters client-side by external network and updates the URL", async () => {
+      const user = userEvent.setup()
+      await renderList()
+      await screen.findByTestId("router-list-container")
+
+      await user.click(screen.getByRole("button", { name: "Select corp-network" }))
+
+      expect(searchStore.params).toEqual({ externalNetwork: "corp-network", page: undefined })
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-1"]))
+    })
+
+    it("shows active filters as pills", async () => {
+      searchStore.params = { status: "ACTIVE", externalNetwork: "corp-network" }
       await renderList()
 
       await screen.findByTestId("router-list-container")
-      expect(screen.getByText("ACTIVE")).toBeInTheDocument()
+
+      expect(screen.getByText("Remove status=ACTIVE")).toBeInTheDocument()
+      expect(screen.getByText("Remove externalNetwork=corp-network")).toBeInTheDocument()
+    })
+
+    it("removes a single filter", async () => {
+      const user = userEvent.setup()
+      searchStore.params = { status: "ACTIVE", externalNetwork: "corp-network" }
+      await renderList()
+      await screen.findByTestId("router-list-container")
+
+      await user.click(screen.getByRole("button", { name: "Remove status=ACTIVE" }))
+
+      expect(searchStore.params).toEqual({ status: undefined, externalNetwork: "corp-network", page: undefined })
+    })
+
+    it("clears all filters but keeps the search term", async () => {
+      const user = userEvent.setup()
+      searchStore.params = { status: "ACTIVE", externalNetwork: "corp-network", search: "edge" }
+      await renderList()
+      await screen.findByTestId("router-list-container")
+
+      await user.click(screen.getByRole("button", { name: "Clear all" }))
+
+      expect(searchStore.params).toEqual({
+        status: undefined,
+        externalNetwork: undefined,
+        page: undefined,
+        search: "edge",
+      })
+    })
+
+    it("shows filtered count when filters are active", async () => {
+      searchStore.params = { externalNetwork: "corp-network" }
+      await renderList()
+
+      await screen.findByTestId("router-list-container")
+
+      expect(screen.getByText("Showing 1 of 2 routers")).toBeInTheDocument()
     })
   })
 
   describe("Search", () => {
-    it("refetches with the search term and updates the URL on submit", async () => {
+    it("filters client-side by search term and updates the URL on submit", async () => {
       const user = userEvent.setup()
       const { query } = await renderList()
 
       await screen.findByTestId("router-list-container")
       await user.type(screen.getByRole("searchbox"), "edge{enter}")
 
-      await waitFor(() => {
-        expect(query).toHaveBeenLastCalledWith(expect.objectContaining({ searchTerm: "edge" }))
-      })
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-1"]))
+      expect(query).toHaveBeenCalledTimes(1)
       expect(mockNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ replace: true }))
       expect(lastNavigateSearch()).toEqual({ search: "edge", page: undefined })
+    })
+
+    it("searches by external network name", async () => {
+      searchStore.params = { search: "corp-network" }
+      await renderList()
+
+      await screen.findByTestId("router-list-container")
+
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-1"]))
+    })
+
+    it("searches by external IP", async () => {
+      searchStore.params = { search: "10.0.0.1" }
+      await renderList()
+
+      await screen.findByTestId("router-list-container")
+
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-1"]))
+    })
+
+    it("searches by private network name", async () => {
+      searchStore.params = { search: "private-net" }
+      await renderList()
+
+      await screen.findByTestId("router-list-container")
+
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-1"]))
+    })
+  })
+
+  describe("Sorting", () => {
+    it("sorts by external network name ascending (empty last)", async () => {
+      const routers = [
+        makeRouter("router-a", "alpha", {
+          external_gateway_info: { network_id: "n2", network_name: "corp", external_fixed_ips: [] },
+          private_networks: [],
+        }),
+        makeRouter("router-b", "beta", {
+          external_gateway_info: { network_id: "n1", network_name: "acme", external_fixed_ips: [] },
+          private_networks: [],
+        }),
+        makeRouter("router-c", "gamma"),
+      ]
+      searchStore.params = { sortBy: "external_network_name", sortDirection: "asc" }
+      await renderList(vi.fn().mockResolvedValue(routers))
+
+      await screen.findByTestId("router-list-container")
+
+      // acme < corp < "" (no external network sorts last)
+      expect(visibleRouterIds()).toEqual(["router-router-b", "router-router-a", "router-router-c"])
+    })
+
+    it("sorts by external IP v4 ascending (empty last)", async () => {
+      const routers = [
+        makeRouter("router-a", "alpha", {
+          external_gateway_info: {
+            network_id: "n1",
+            network_name: "net-a",
+            external_fixed_ips: [{ subnet_id: "s1", ip_address: "192.168.1.1" }],
+          },
+          private_networks: [],
+        }),
+        makeRouter("router-b", "beta", {
+          external_gateway_info: {
+            network_id: "n2",
+            network_name: "net-b",
+            external_fixed_ips: [{ subnet_id: "s2", ip_address: "10.0.0.1" }],
+          },
+          private_networks: [],
+        }),
+        makeRouter("router-c", "gamma"),
+      ]
+      searchStore.params = { sortBy: "external_ip_v4", sortDirection: "asc" }
+      await renderList(vi.fn().mockResolvedValue(routers))
+
+      await screen.findByTestId("router-list-container")
+
+      // "10.0.0.1" < "192.168.1.1" < "" (no IPv4 sorts last)
+      expect(visibleRouterIds()).toEqual(["router-router-b", "router-router-a", "router-router-c"])
+    })
+
+    it("sorts by external IP v6 ascending (empty last)", async () => {
+      const routers = [
+        makeRouter("router-a", "alpha", {
+          external_gateway_info: {
+            network_id: "n1",
+            network_name: "net-a",
+            external_fixed_ips: [{ subnet_id: "s1", ip_address: "2001:db8::2" }],
+          },
+          private_networks: [],
+        }),
+        makeRouter("router-b", "beta", {
+          external_gateway_info: {
+            network_id: "n2",
+            network_name: "net-b",
+            external_fixed_ips: [{ subnet_id: "s2", ip_address: "2001:db8::1" }],
+          },
+          private_networks: [],
+        }),
+        makeRouter("router-c", "gamma"),
+      ]
+      searchStore.params = { sortBy: "external_ip_v6", sortDirection: "asc" }
+      await renderList(vi.fn().mockResolvedValue(routers))
+
+      await screen.findByTestId("router-list-container")
+
+      // "2001:db8::1" < "2001:db8::2" < "" (no IPv6 sorts last)
+      expect(visibleRouterIds()).toEqual(["router-router-b", "router-router-a", "router-router-c"])
+    })
+
+    it("uses only the first IP in the list for sorting when multiple IPs exist", async () => {
+      const routers = [
+        makeRouter("router-a", "alpha", {
+          external_gateway_info: {
+            network_id: "n1",
+            network_name: "net-a",
+            // first IPv4 is 10.0.0.2 (second is ignored for sort)
+            external_fixed_ips: [
+              { subnet_id: "s1", ip_address: "10.0.0.2" },
+              { subnet_id: "s2", ip_address: "10.0.0.1" },
+            ],
+          },
+          private_networks: [],
+        }),
+        makeRouter("router-b", "beta", {
+          external_gateway_info: {
+            network_id: "n2",
+            network_name: "net-b",
+            external_fixed_ips: [{ subnet_id: "s3", ip_address: "10.0.0.1" }],
+          },
+          private_networks: [],
+        }),
+      ]
+      searchStore.params = { sortBy: "external_ip_v4", sortDirection: "asc" }
+      await renderList(vi.fn().mockResolvedValue(routers))
+
+      await screen.findByTestId("router-list-container")
+
+      // router-b: "10.0.0.1" < router-a: "10.0.0.2" (first IP used, not sorted list)
+      expect(visibleRouterIds()).toEqual(["router-router-b", "router-router-a"])
     })
   })
 
   describe("Empty state", () => {
-    it("tells the container whether a search is applied", async () => {
-      searchStore.params = { search: "nomatch" }
+    it.each([
+      [{ search: "nomatch" }, "true"],
+      [{ status: "ERROR" }, "true"],
+      [{ externalNetwork: "some-net" }, "true"],
+      [{}, "false"],
+    ])("tells the container whether a filter is active (%j)", async (params, expected) => {
+      searchStore.params = params
       await renderList(vi.fn().mockResolvedValue([]))
 
-      expect(await screen.findByTestId("router-list-container")).toHaveAttribute("data-has-search", "true")
-    })
-
-    it("reports no search without a search term", async () => {
-      await renderList(vi.fn().mockResolvedValue([]))
-
-      expect(await screen.findByTestId("router-list-container")).toHaveAttribute("data-has-search", "false")
+      expect(await screen.findByTestId("router-list-container")).toHaveAttribute("data-is-filtered", expected)
     })
   })
 
   describe("URL changes", () => {
-    it("refetches and updates the search input when the URL search params change (e.g. back/forward)", async () => {
+    it("re-filters and updates the search input when the URL search params change (e.g. back/forward)", async () => {
       const { query } = await renderList()
       await screen.findByTestId("router-list-container")
 
       await act(async () => {
-        setUrlSearch({ search: "backend", sortBy: "status", sortDirection: "desc" })
+        setUrlSearch({ search: "internal" })
       })
 
-      await waitFor(() => {
-        expect(query).toHaveBeenLastCalledWith({
-          project_id: "proj-1",
-          sort_key: "status",
-          sort_dir: "desc",
-          searchTerm: "backend",
-        })
-      })
-      expect(screen.getByRole("searchbox")).toHaveValue("backend")
+      await waitFor(() => expect(visibleRouterIds()).toEqual(["router-router-2"]))
+      expect(screen.getByRole("searchbox")).toHaveValue("internal")
+      expect(query).toHaveBeenCalledTimes(1)
     })
 
     it("clears the search input when the search is removed from the URL", async () => {
@@ -374,57 +580,30 @@ describe("Routers", () => {
 
       expect(query).toHaveBeenCalledTimes(1)
     })
-
-    it("keeps the list visible while the next query loads", async () => {
-      let resolveNext: (routers: RouterListItem[]) => void = () => undefined
-      const query = vi
-        .fn()
-        .mockResolvedValueOnce(mockRouters)
-        .mockImplementationOnce(() => new Promise((resolve) => (resolveNext = resolve)))
-      await renderList(query)
-      await screen.findByTestId("router-list-container")
-
-      await act(async () => {
-        setUrlSearch({ search: "internal" })
-      })
-
-      expect(screen.getByTestId("router-router-1")).toBeInTheDocument()
-      expect(screen.queryByText("Loading Routers...")).not.toBeInTheDocument()
-
-      await act(async () => {
-        resolveNext([mockRouters[1]])
-      })
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("router-router-1")).not.toBeInTheDocument()
-      })
-      expect(screen.getByTestId("router-router-2")).toBeInTheDocument()
-    })
   })
 
   describe("Pagination", () => {
     it("shows 50 routers per page", async () => {
-      const manyRouters = Array.from({ length: 51 }, (_, i) => makeRouter(`router-${i}`))
+      const manyRouters = Array.from({ length: 51 }, (_, i) => makeRouter(`router-${String(i).padStart(2, "0")}`))
       await renderList(vi.fn().mockResolvedValue(manyRouters))
 
       const container = await screen.findByTestId("router-list-container")
 
       expect(container).toHaveAttribute("data-total-pages", "2")
       expect(container).toHaveAttribute("data-current-page", "1")
-      expect(screen.getByTestId("router-router-0")).toBeInTheDocument()
-      expect(screen.queryByTestId("router-router-50")).not.toBeInTheDocument()
+      expect(screen.getAllByTestId(/^router-router-/).length).toBe(50)
     })
 
     it("shows the page from the URL", async () => {
       searchStore.params = { page: 2 }
-      const manyRouters = Array.from({ length: 51 }, (_, i) => makeRouter(`router-${i}`))
+      const manyRouters = Array.from({ length: 51 }, (_, i) => makeRouter(`router-${String(i).padStart(2, "0")}`))
       await renderList(vi.fn().mockResolvedValue(manyRouters))
 
       const container = await screen.findByTestId("router-list-container")
 
       expect(container).toHaveAttribute("data-current-page", "2")
-      expect(screen.getByTestId("router-router-50")).toBeInTheDocument()
-      expect(screen.queryByTestId("router-router-0")).not.toBeInTheDocument()
+      // Only 1 router on the last page
+      expect(screen.getAllByTestId(/^router-router-/).length).toBe(1)
     })
 
     it("updates the page in the URL on page change", async () => {
@@ -438,34 +617,6 @@ describe("Routers", () => {
 
       expect(lastNavigateSearch()).toEqual({ page: 2 })
       expect(container).toHaveAttribute("data-current-page", "2")
-    })
-
-    it("keeps a valid page while the next query loads (e.g. back from a filtered list)", async () => {
-      let resolveNext: (routers: RouterListItem[]) => void = () => undefined
-      const manyRouters = Array.from({ length: 200 }, (_, i) => makeRouter(`router-${i}`))
-      const query = vi
-        .fn()
-        .mockResolvedValueOnce([makeRouter("router-1")])
-        .mockImplementationOnce(() => new Promise((resolve) => (resolveNext = resolve)))
-      searchStore.params = { search: "edge" }
-      await renderList(query)
-      await screen.findByTestId("router-list-container")
-
-      // Back to the unfiltered list on page 4: the filtered result (1 page) is still shown
-      await act(async () => {
-        setUrlSearch({ page: 4 })
-      })
-      expect(mockNavigate).not.toHaveBeenCalled()
-
-      await act(async () => {
-        resolveNext(manyRouters)
-      })
-
-      const container = await screen.findByTestId("router-list-container")
-      await waitFor(() => {
-        expect(container).toHaveAttribute("data-current-page", "4")
-      })
-      expect(mockNavigate).not.toHaveBeenCalled()
     })
 
     it("resets to the first page when the page in the URL is out of range", async () => {

@@ -63,6 +63,9 @@ export const portsRouter = {
 
         // project_id is forwarded as a filter, so admin roles also only see the current project's ports here
         const queryParams = appendQueryParamsFromObject(openstackFilters, { keyMap: LIST_PORTS_QUERY_KEY_MAP })
+        // Request up to 1000 ports per page; Neutron caps at its own pagination_max_limit if lower and
+        // returns a `next` link, so the pagination loop below handles both cases correctly.
+        queryParams.set("limit", "1000")
 
         // Neutron caps a list at `pagination_max_limit` and exposes the rest through the `next` link in
         // `ports_links`. Follow it so the BFF returns the complete list; otherwise the client-side search

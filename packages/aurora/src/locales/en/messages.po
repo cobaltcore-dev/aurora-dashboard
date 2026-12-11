@@ -1963,6 +1963,12 @@ msgstr "External Fixed IPs"
 msgid "External Gateway"
 msgstr "External Gateway"
 
+msgid "External IP (IPv4)"
+msgstr "External IP (IPv4)"
+
+msgid "External IP (IPv6)"
+msgstr "External IP (IPv6)"
+
 msgid "External IPs"
 msgstr "External IPs"
 
@@ -2809,6 +2815,9 @@ msgstr "IPs"
 msgid "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 msgstr "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 
+msgid "IPv6 Address"
+msgstr "IPv6 Address"
+
 msgid "It stops working immediately: any S3 client still configured with it loses access. The key cannot be restored - a replacement is a new key, with a new secret."
 msgstr "It stops working immediately: any S3 client still configured with it loses access. The key cannot be restored - a replacement is a new key, with a new secret."
 
@@ -3463,6 +3472,9 @@ msgstr "No Ports"
 msgid "No Ports Found"
 msgstr "No Ports Found"
 
+msgid "No ports match the selected network. Clear the network filter to view all ports."
+msgstr "No ports match the selected network. Clear the network filter to view all ports."
+
 msgid "No ports match the selected status. Clear the status filter to view all ports."
 msgstr "No ports match the selected status. Clear the status filter to view all ports."
 
@@ -3505,11 +3517,8 @@ msgstr "No Routers Attached"
 msgid "No Routers Found"
 msgstr "No Routers Found"
 
-msgid "No routers match the selected status. Clear the status filter to view all routers."
-msgstr "No routers match the selected status. Clear the status filter to view all routers."
-
-msgid "No routers match your search. Clear the search to view all routers."
-msgstr "No routers match your search. Clear the search to view all routers."
+msgid "No routers match your filters. Clear your search or filters to view all routers."
+msgstr "No routers match your filters. Clear your search or filters to view all routers."
 
 msgid "No Rules Found"
 msgstr "No Rules Found"
@@ -4651,6 +4660,9 @@ msgstr "Showing {matchingCount} of {totalCount} networks"
 msgid "Showing {matchingCount} of {totalCount} ports"
 msgstr "Showing {matchingCount} of {totalCount} ports"
 
+msgid "Showing {matchingCount} of {totalCount} routers"
+msgstr "Showing {matchingCount} of {totalCount} routers"
+
 msgid "Showing {matchingCount} of {totalCount} security services"
 msgstr "Showing {matchingCount} of {totalCount} security services"
 
@@ -4669,6 +4681,9 @@ msgstr "Showing {matchingCount} of {totalCount} volumes"
 msgid "Showing {matchingCount} ports"
 msgstr "Showing {matchingCount} ports"
 
+msgid "Showing {matchingCount} routers"
+msgstr "Showing {matchingCount} routers"
+
 msgid "Showing {matchingCount} security services"
 msgstr "Showing {matchingCount} security services"
 
@@ -4683,9 +4698,6 @@ msgstr "Showing {matchingCount} snapshots"
 
 msgid "Showing {matchingCount} volumes"
 msgstr "Showing {matchingCount} volumes"
-
-msgid "Showing {routerCount} routers"
-msgstr "Showing {routerCount} routers"
 
 msgid "Showing {securityGroupCount} security groups"
 msgstr "Showing {securityGroupCount} security groups"
