@@ -2812,6 +2812,9 @@ msgstr "IP-Version"
 msgid "IPs"
 msgstr ""
 
+msgid "IPv4 Address"
+msgstr ""
+
 msgid "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 msgstr ""
 
