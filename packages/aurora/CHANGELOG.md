@@ -1,5 +1,35 @@
 # @cobaltcore-dev/aurora
 
+## 2.7.0
+
+### Minor Changes
+
+- 5018e54: Instances list: add a multi-value Flavor filter (`?flavor=`), placed between Power State and Availability Zone to match the table columns.
+
+  Instance details: show the instance's security groups and attached volumes, and organize addresses, security groups and attached volumes into tabs (`?tab=` search param). Addresses render one row per network, with floating IPs nested under their fixed IP. Security groups are resolved from the instance's Neutron ports and attached volume names via Cinder, through the new Compute-scope procedures `compute.getServerSecurityGroups` and `compute.getAttachedVolume` (scope-local lookups, so the Compute scope does not depend on the Network or Volume BFF); they link to the security group, port and volume details.
+
+- e2b0038: Enhancements to the Networks, Routers, and Ports list pages.
+
+  **Networks**: added predefined tab filters (All / External Networks / Internal Networks), a Zone 2 External filter that syncs with the tabs, and an Admin State sort key.
+
+  **Routers**: added an External Network filter, extended sort options (external network name, external IPv4, external IPv6), and extended search to include the external network name and gateway IP.
+
+  **Ports**: fixed slow back-navigation by caching the loaded list for five minutes (TanStack Query); added Network and IPv6 Address sort keys; added a Network filter combinable with the existing Status filter.
+
+- fab0588: **Ports**: added IPv4 Address sort key to the Ports list (sorts by the first IPv4 fixed IP, blank entries sort first).
+
+### Patch Changes
+
+- ca4d98b: Bump `@cloudoperators/juno-ui-components` from 9.7.2 to 9.12.0. The dependency is bundled into the published client build, but the range is purely additive (new opt-in props and a `TooltipTrigger` className fix) with no breaking changes, so Aurora's public API and rendering behavior are unchanged. This version also exports the `ux-docs` Intent skill, which Aurora developers can now consume for monorepo UX/UI guidance.
+- 7ed8c13: Align the Key Manager UI with the Aurora guardrails: add a Delete action to the secret, container, and order detail views (permission-gated, returns to the list on success); drop the internal `jn:` utility-class prefix from list and create-modal components; use the shared `SortInput` for the secrets sort control; and remove the warning banner from the destructive Delete Order confirmation, folding its pending-order caution into the body text.
+- 13c712b: Apply the remaining Aurora guardrails fixes to the Key Manager plugin: reduce list page size to 30 with a single consistent pagination variant, use a Stack for the pagination wrapper, handle the empty-page step-back in the delete flow instead of an effect, render the container detail as a single-column description list, migrate the create secret/container/order modals to @tanstack/react-form with Zod validation and disabled inputs during submit, and replace the single-item overflow menu on the detail pages with a direct Delete button.
+- 62662f2: Remove internal hostnames, environment/region identifiers, domain names, and personnel identifiers from code comments, tests, and documentation, replacing them with neutral placeholders. No public API or runtime behavior change.
+- 4055ef6: Replace Select with ComboBox in AddRuleModal for Rule Type and Remote Security Group fields to enable search/filtering
+- dcf1b25: - Add All and Available presets to the volumes list.
+  - Adjust volume and snapshot filter widths, order filter fields by table columns with extra fields alphabetically last, and sort status options alphabetically.
+  - Resolve attached server names through a Volume-local Nova lookup in volume details with an ID fallback, and document its request cost and caching.
+  - Remove the unused Compute server-name lookup introduced for volume attachments.
+
 ## 2.6.0
 
 ### Minor Changes
