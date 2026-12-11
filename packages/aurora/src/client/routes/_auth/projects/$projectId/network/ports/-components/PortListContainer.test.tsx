@@ -155,6 +155,15 @@ describe("PortListContainer", () => {
       expect(screen.queryByText("There are no ports in this project.")).not.toBeInTheDocument()
     })
 
+    it("suggests clearing the network filter when only a network filter is applied", () => {
+      render(<PortListContainer ports={[]} hasNetworkFilter />, { wrapper: TestWrapper })
+
+      expect(
+        screen.getByText("No ports match the selected network. Clear the network filter to view all ports.")
+      ).toBeInTheDocument()
+      expect(screen.queryByText("There are no ports in this project.")).not.toBeInTheDocument()
+    })
+
     it("renders the empty state when ports are undefined", () => {
       render(<PortListContainer ports={undefined} />, { wrapper: TestWrapper })
 

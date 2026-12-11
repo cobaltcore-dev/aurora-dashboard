@@ -5,7 +5,15 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { i18n } from "@lingui/core"
 import { TRPCClientError } from "@trpc/client"
 import { trpcClient, TrpcClient } from "@/client/trpcClient"
-import { Button, Message, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
+import {
+  Button,
+  Stack,
+  DataGridToolbar,
+  SearchInput,
+  Status,
+  TabBar,
+  TabBarItem,
+} from "@cloudoperators/juno-ui-components"
 import type { NetworkListItem } from "@/server/Network/types/network"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
@@ -23,7 +31,7 @@ import {
 import { NetworkListContainer } from "./NetworkListContainer"
 import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 
-type NetworkSortKey = "name" | "status" | "subnet_count"
+type NetworkSortKey = "name" | "status" | "subnet_count" | "admin_state_up"
 
 interface NetworksProps {
   client: TrpcClient
@@ -60,6 +68,14 @@ function applyClientSort(
       const ao = STATUS_ORDER[a.status] ?? 4
       const bo = STATUS_ORDER[b.status] ?? 4
       return direction * (ao - bo)
+    })
+  }
+
+  if (sortBy === "admin_state_up") {
+    return [...networks].sort((a, b) => {
+      const av = a.admin_state_up ? 1 : 0
+      const bv = b.admin_state_up ? 1 : 0
+      return direction * (av - bv)
     })
   }
 
@@ -149,6 +165,8 @@ function NetworksContent({
   onFilterSelect,
   onFilterRemove,
   onFiltersClear,
+  predefinedExternalFilter,
+  onPredefinedExternalFilterChange,
   isStale,
 }: {
   networksPromise: Promise<NetworksResult>
@@ -162,6 +180,8 @@ function NetworksContent({
   onFilterSelect: (filter: SelectedFilter) => void
   onFilterRemove: (filter: SelectedFilter) => void
   onFiltersClear: () => void
+  predefinedExternalFilter: "all" | "external" | "internal"
+  onPredefinedExternalFilterChange: (value: "all" | "external" | "internal") => void
   /** True while the shown networks are from the previous query and the next one is still loading */
   isStale: boolean
 }) {
@@ -198,21 +218,32 @@ function NetworksContent({
 
   if (forbidden) {
     return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view networks in this project.</Trans>
-      </Message>
+      <Status
+        status="error"
+        title={t`Insufficient Permissions`}
+        body={t`You do not have the required permissions to view networks in this project.`}
+      />
     )
   }
 
-  const isFiltered = Boolean(searchTerm.trim()) || selectedFilters.length > 0
+  const isFiltered = Boolean(searchTerm.trim()) || selectedFilters.length > 0 || predefinedExternalFilter !== "all"
   const matchingCount = visibleNetworks.length
   const totalCount = networks.length
   const lastUpdatedText = resolvedAt && !isStale ? formatRelativeTime(resolvedAt, i18n.locale) : null
 
   return (
     <>
-      {/* Zone 1 — sort, no background */}
-      <Stack distribution="end" alignment="center" gap="2" className="pb-2">
+      {/* Zone 1 — predefined filter tabs + sort, no background */}
+      <Stack distribution="between" alignment="center" gap="2" className="pb-2">
+        <TabBar
+          appearance="buttons"
+          activeItem={predefinedExternalFilter}
+          onActiveItemChange={(value) => onPredefinedExternalFilterChange(value as "all" | "external" | "internal")}
+        >
+          <TabBarItem label={t`All`} value="all" />
+          <TabBarItem label={t`External Networks`} value="external" />
+          <TabBarItem label={t`Internal Networks`} value="internal" />
+        </TabBar>
         <SortInput
           options={sortSettings.options}
           sortBy={sortSettings.sortBy}
@@ -305,6 +336,7 @@ export const Networks = ({ client, project }: NetworksProps) => {
     options: [
       { label: t`Name`, value: "name" },
       { label: t`Status`, value: "status" },
+      { label: t`Admin State`, value: "admin_state_up" },
       { label: t`Subnet Count`, value: "subnet_count" },
     ],
     sortBy,
@@ -336,6 +368,9 @@ export const Networks = ({ client, project }: NetworksProps) => {
     ...(sharedFilter ? [{ name: "shared", value: sharedFilter }] : []),
     ...(externalFilter ? [{ name: "external", value: externalFilter }] : []),
   ]
+
+  const predefinedExternalFilter: "all" | "external" | "internal" =
+    externalFilter === "true" ? "external" : externalFilter === "false" ? "internal" : "all"
 
   const filters: NetworkFilters = { status: statusFilter, shared: sharedFilter, external: externalFilter }
 
@@ -385,6 +420,12 @@ export const Networks = ({ client, project }: NetworksProps) => {
     updateSearch({ status: undefined, shared: undefined, external: undefined })
   }
 
+  const handlePredefinedExternalFilterChange = (value: "all" | "external" | "internal") => {
+    updateSearch({
+      external: value === "external" ? "true" : value === "internal" ? "false" : undefined,
+    })
+  }
+
   return (
     <div className="relative">
       <ErrorBoundary
@@ -417,6 +458,8 @@ export const Networks = ({ client, project }: NetworksProps) => {
             onFilterSelect={handleFilterSelect}
             onFilterRemove={handleFilterRemove}
             onFiltersClear={handleFiltersClear}
+            predefinedExternalFilter={predefinedExternalFilter}
+            onPredefinedExternalFilterChange={handlePredefinedExternalFilterChange}
             isStale={isStale}
           />
         </Suspense>
