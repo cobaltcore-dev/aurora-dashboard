@@ -2815,6 +2815,9 @@ msgstr "IP Version"
 msgid "IPs"
 msgstr "IPs"
 
+msgid "IPv4 Address"
+msgstr "IPv4 Address"
+
 msgid "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 msgstr "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 
