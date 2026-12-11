@@ -514,9 +514,6 @@ msgstr ""
 msgid "Algorithm"
 msgstr ""
 
-msgid "Algorithm is required."
-msgstr ""
-
 msgid "Algorithm must be at most 255 characters"
 msgstr ""
 

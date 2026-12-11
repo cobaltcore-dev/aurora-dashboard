@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
+import { useForm, useStore } from "@tanstack/react-form"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
-
 import {
   Button,
   Modal,
@@ -34,8 +34,6 @@ export function CreateContainerModal({
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const utils = trpcReact.useUtils()
-  const [name, setName] = useState("")
-  const [nameError, setNameError] = useState<string | undefined>()
   const [type, setType] = useState<Container["type"]>("generic")
   // RSA / Certificate: maps field name → selected secret_ref URI
   const [namedRefs, setNamedRefs] = useState<Record<string, string>>({})
@@ -43,7 +41,8 @@ export function CreateContainerModal({
   const [genericRefs, setGenericRefs] = useState<Array<{ name: string; secret_ref: string }>>([])
   // Pending selection for the generic "add a secret" row
   const [pendingRefSecret, setPendingRefSecret] = useState("")
-  const [validationError, setValidationError] = useState<string | null>(null)
+  // Cross-field error for the required secret refs (not a react-form field), shown at the form top.
+  const [refError, setRefError] = useState<string | null>(null)
 
   // Load secrets so the dropdowns can be populated
   const { data: secretsData, isError: secretsQueryError } = trpcReact.keyManager.listSecrets.useQuery(
@@ -75,8 +74,8 @@ export function CreateContainerModal({
   const currentFields = type === "rsa" ? rsaFields : type === "certificate" ? certificateFields : null
 
   const createMutation = trpcReact.keyManager.createContainer.useMutation({
-    onSuccess: () => {
-      const { message, ...options } = getContainerCreatedToast(name.trim())
+    onSuccess: (_data, variables) => {
+      const { message, ...options } = getContainerCreatedToast(variables.name)
       toast.success(message, options)
       void utils.keyManager.listContainers.invalidate()
       void queryClient.invalidateQueries({ queryKey: ["km-all-containers", projectId] })
@@ -85,21 +84,13 @@ export function CreateContainerModal({
     },
   })
 
-  const handleTypeChange = (newType: string) => {
-    setType(newType as Container["type"])
-    setNamedRefs({})
-    setGenericRefs([])
-    setPendingRefSecret("")
-    setValidationError(null)
-  }
-
   const buildSecretRefs = (): Array<{ name: string; secret_ref: string }> => {
     if (type === "generic") return genericRefs
     const fields = currentFields ?? []
     return fields.filter((f) => namedRefs[f.name]).map((f) => ({ name: f.name, secret_ref: namedRefs[f.name] }))
   }
 
-  const validate = (): string | null => {
+  const validateRefs = (): string | null => {
     if (type === "rsa") {
       if (!namedRefs["private_key"]) return t`Private Key is required for RSA containers`
       if (!namedRefs["public_key"]) return t`Public Key is required for RSA containers`
@@ -109,24 +100,32 @@ export function CreateContainerModal({
     return null
   }
 
-  const handleConfirm = () => {
-    if (name.length > 255) {
-      setNameError(t`Name must be at most 255 characters`)
-      return
-    }
-    setNameError(undefined)
-    const error = validate()
-    if (error) {
-      setValidationError(error)
-      return
-    }
-    setValidationError(null)
-    createMutation.mutate({
-      project_id: projectId,
-      name: name || undefined,
-      type,
-      secret_refs: buildSecretRefs(),
-    })
+  const form = useForm({
+    defaultValues: { name: "" },
+    onSubmit: async ({ value }) => {
+      const error = validateRefs()
+      if (error) {
+        setRefError(error)
+        return
+      }
+      setRefError(null)
+      createMutation.mutate({
+        project_id: projectId,
+        name: value.name.trim() || undefined,
+        type,
+        secret_refs: buildSecretRefs(),
+      })
+    },
+  })
+
+  const canSubmit = useStore(form.store, (state) => state.canSubmit)
+
+  const handleTypeChange = (newType: string) => {
+    setType(newType as Container["type"])
+    setNamedRefs({})
+    setGenericRefs([])
+    setPendingRefSecret("")
+    setRefError(null)
   }
 
   const handleAddGenericRef = () => {
@@ -140,8 +139,7 @@ export function CreateContainerModal({
     setPendingRefSecret("")
   }
 
-  const nameLength = name.length
-  const errorMessage = validationError ?? createMutation.error?.message ?? null
+  const errorMessage = refError ?? createMutation.error?.message ?? null
 
   return (
     <Modal
@@ -149,16 +147,17 @@ export function CreateContainerModal({
       size="large"
       title={t`Create Container`}
       onCancel={onClose}
-      onConfirm={handleConfirm}
+      onConfirm={form.handleSubmit}
       confirmButtonLabel={t`Create`}
       cancelButtonLabel={t`Cancel`}
-      disableConfirmButton={createMutation.isPending || Boolean(nameError)}
+      disableConfirmButton={createMutation.isPending || !canSubmit || validateRefs() !== null}
       disableCancelButton={createMutation.isPending}
       disableCloseButton={createMutation.isPending}
     >
       <Form
         onSubmit={(e) => {
           e.preventDefault()
+          void form.handleSubmit()
         }}
       >
         {errorMessage && (
@@ -168,23 +167,28 @@ export function CreateContainerModal({
         )}
         <FormSection>
           <FormRow>
-            <TextInput
-              id="name"
-              label={t`Name`}
-              value={name}
-              onChange={(e) => {
-                const val = e.target.value
-                setName(val)
-                if (val.length > 255) setNameError(t`Name must be at most 255 characters`)
-                else setNameError(undefined)
+            <form.Field
+              name="name"
+              validators={{
+                onChange: ({ value }) => (value.length > 255 ? t`Name must be at most 255 characters` : undefined),
               }}
-              onBlur={() => {
-                if (name.length > 255) setNameError(t`Name must be at most 255 characters`)
-                else setNameError(undefined)
+              children={(field) => {
+                const nameLength = field.state.value.length
+                return (
+                  <TextInput
+                    id="name"
+                    label={t`Name`}
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    invalid={field.state.meta.errors.length > 0}
+                    errortext={field.state.meta.errors.filter(Boolean).join(", ")}
+                    helptext={t`${nameLength}/255 characters`}
+                    disabled={createMutation.isPending}
+                    autoFocus
+                  />
+                )
               }}
-              invalid={Boolean(nameError)}
-              errortext={nameError}
-              helptext={t`${nameLength}/255 characters`}
             />
           </FormRow>
           <FormRow>
@@ -195,6 +199,7 @@ export function CreateContainerModal({
               value={type}
               onChange={(v) => handleTypeChange(typeof v === "string" ? v : "generic")}
               helptext={typeDescriptions[type]}
+              disabled={createMutation.isPending}
             >
               {CONTAINER_TYPES.map((containerType) => (
                 <SelectOption key={containerType} value={containerType} label={containerType} />
@@ -215,12 +220,13 @@ export function CreateContainerModal({
                     label={field.required ? field.label : `${field.label} (${t`optional`})`}
                     required={field.required}
                     value={namedRefs[field.name] ?? ""}
+                    disabled={createMutation.isPending}
                     onChange={(v) => {
                       setNamedRefs((prev) => ({
                         ...prev,
                         [field.name]: typeof v === "string" ? v : "",
                       }))
-                      setValidationError(null)
+                      setRefError(null)
                     }}
                   >
                     <SelectOption value="" label={field.required ? t`Select a secret...` : t`-- None --`} />
@@ -252,6 +258,7 @@ export function CreateContainerModal({
                   value={pendingRefSecret}
                   onChange={(v) => setPendingRefSecret(typeof v === "string" ? v : "")}
                   className="grow"
+                  disabled={createMutation.isPending}
                 >
                   <SelectOption value="" label={t`Select...`} />
                   {secrets.map((secret) => {
@@ -261,7 +268,11 @@ export function CreateContainerModal({
                     )
                   })}
                 </Select>
-                <Button variant="default" disabled={!pendingRefSecret} onClick={handleAddGenericRef}>
+                <Button
+                  variant="default"
+                  disabled={!pendingRefSecret || createMutation.isPending}
+                  onClick={handleAddGenericRef}
+                >
                   {t`Add`}
                 </Button>
               </Stack>
@@ -278,6 +289,7 @@ export function CreateContainerModal({
                         <Button
                           title={t`Remove`}
                           aria-label={t`Remove ${secretLabel}`}
+                          disabled={createMutation.isPending}
                           onClick={() => setGenericRefs((prev) => prev.filter((_, i) => i !== idx))}
                         >
                           {t`Remove`}
