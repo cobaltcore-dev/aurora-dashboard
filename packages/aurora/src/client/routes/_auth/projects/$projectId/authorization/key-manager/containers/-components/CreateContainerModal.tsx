@@ -150,7 +150,7 @@ export function CreateContainerModal({
       onConfirm={form.handleSubmit}
       confirmButtonLabel={t`Create`}
       cancelButtonLabel={t`Cancel`}
-      disableConfirmButton={createMutation.isPending || !canSubmit}
+      disableConfirmButton={createMutation.isPending || !canSubmit || validateRefs() !== null}
       disableCancelButton={createMutation.isPending}
       disableCloseButton={createMutation.isPending}
     >

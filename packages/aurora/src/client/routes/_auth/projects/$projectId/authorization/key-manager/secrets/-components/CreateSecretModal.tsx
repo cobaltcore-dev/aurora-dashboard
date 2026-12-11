@@ -89,7 +89,7 @@ export function CreateSecretModal({
       mode: "",
       bitLength: "",
     },
-    validators: { onChange: schema, onSubmit: schema },
+    validators: { onMount: schema, onChange: schema, onSubmit: schema },
     onSubmit: async ({ value }) => {
       const needsBase64 = BASE64_CONTENT_TYPES.includes(value.payload_content_type)
       const parsedBitLength = value.bitLength ? Number(value.bitLength) : undefined
