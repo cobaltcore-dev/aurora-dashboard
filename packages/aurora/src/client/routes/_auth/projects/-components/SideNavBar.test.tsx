@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, within } from "@testing-library/react"
 import { vi, describe, it, expect, beforeEach } from "vitest"
 import { SideNavBar } from "./SideNavBar"
 import { buildNavSections } from "./buildNavSections"
@@ -8,7 +8,7 @@ import { ReactNode } from "react"
 import { i18n } from "@lingui/core"
 
 const mockNavigate = vi.fn()
-let mockMatches: { staticData?: Record<string, unknown> }[] = []
+let mockMatches: { routeId?: string; staticData?: Record<string, unknown> }[] = []
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mockNavigate,
@@ -33,6 +33,138 @@ const ALL_SERVICES = [
 // Activate i18n at module level so buildNavSections can call i18n._() during test setup
 i18n.load({ en: {} })
 i18n.activate("en")
+
+const volumeSections = () =>
+  buildNavSections(
+    "proj-1",
+    [...ALL_SERVICES, { type: "volumev3", name: "cinderv3" }],
+    undefined,
+    undefined,
+    undefined,
+    true
+  )
+
+const childPageSections = () =>
+  buildNavSections(
+    "proj-1",
+    [
+      { type: "volumev3", name: "cinderv3" },
+      { type: "sharev2", name: "manilav2" },
+      { type: "key-manager", name: "barbican" },
+    ],
+    undefined,
+    undefined,
+    undefined,
+    true,
+    true
+  )
+
+const navButton = (name: string) => screen.getByText(name).closest("button")
+
+describe("SideNavBar child pages", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockMatches = []
+  })
+
+  const renderNav = () =>
+    render(
+      <TestingProvider>
+        <SideNavBar projectId="proj-1" projectName="Test Project" sections={childPageSections()} />
+      </TestingProvider>
+    )
+
+  it("keeps child pages collapsed until their parent is active", () => {
+    renderNav()
+    expect(screen.queryByText("Snapshots")).not.toBeInTheDocument()
+    expect(screen.queryByText("Secrets")).not.toBeInTheDocument()
+    expect(screen.queryByText("Shares")).not.toBeInTheDocument()
+  })
+
+  it("navigates and expands the children when the parent label is clicked", () => {
+    renderNav()
+    fireEvent.click(screen.getByText("Key Manager"))
+    expect(mockNavigate).toHaveBeenCalledWith({
+      to: "/projects/$projectId/authorization/key-manager/secrets",
+      params: { projectId: "proj-1" },
+    })
+    expect(screen.getByText("Secrets")).toBeInTheDocument()
+    expect(screen.getByText("Containers")).toBeInTheDocument()
+    expect(screen.getByText("Orders")).toBeInTheDocument()
+  })
+
+  it("only expands and collapses the children when the chevron is clicked", () => {
+    renderNav()
+    const sfsItem = screen.getByText("Shared File System").closest("li") as HTMLElement
+    fireEvent.click(within(sfsItem).getByRole("button", { name: "Expand section" }))
+    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(screen.getByText("Shares")).toBeInTheDocument()
+    expect(screen.getByText("Share Networks")).toBeInTheDocument()
+    expect(screen.getByText("Security Services")).toBeInTheDocument()
+
+    fireEvent.click(within(sfsItem).getByRole("button", { name: "Collapse section" }))
+    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(screen.queryByText("Shares")).not.toBeInTheDocument()
+  })
+
+  it("re-expands a collapsed parent when its label is clicked", () => {
+    mockMatches = [
+      { routeId: "/_auth/projects/$projectId/volumes/", staticData: { section: "storage", service: "volumes" } },
+    ]
+    renderNav()
+    const volumesItem = screen.getByText("Volumes").closest("li") as HTMLElement
+    fireEvent.click(within(volumesItem).getByRole("button", { name: "Collapse section" }))
+    expect(screen.queryByText("Snapshots")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText("Volumes"))
+    expect(screen.getByText("Snapshots")).toBeInTheDocument()
+  })
+
+  it("navigates to a child page", () => {
+    renderNav()
+    fireEvent.click(screen.getByText("Shared File System"))
+    fireEvent.click(screen.getByText("Security Services"))
+    expect(mockNavigate).toHaveBeenLastCalledWith({
+      to: "/projects/$projectId/shared-file-system/security-services",
+      params: { projectId: "proj-1" },
+    })
+  })
+
+  it("selects the parent page and expands it when its own page is active", () => {
+    mockMatches = [
+      { routeId: "/_auth/projects/$projectId/volumes/", staticData: { section: "storage", service: "volumes" } },
+    ]
+    renderNav()
+    expect(navButton("Volumes")).toHaveClass("juno-sidenavigation-item-selected")
+    expect(navButton("Snapshots")).not.toHaveClass("juno-sidenavigation-item-selected")
+  })
+
+  it.each([
+    ["Snapshots", "Volumes", "storage", "volumes", "/_auth/projects/$projectId/volumes/snapshots/$snapshotId"],
+    [
+      "Containers",
+      "Key Manager",
+      "authorization",
+      "key-manager",
+      "/_auth/projects/$projectId/authorization/key-manager/containers/$containerId",
+    ],
+    [
+      "Share Networks",
+      "Shared File System",
+      "storage",
+      "shared-file-system",
+      "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId",
+    ],
+  ])(
+    "selects only %s (not %s) on its pages and keeps the parent expanded",
+    (child, parent, section, service, routeId) => {
+      mockMatches = [{ routeId, staticData: { section, service } }]
+      renderNav()
+      expect(navButton(child)).toHaveClass("juno-sidenavigation-item-selected")
+      expect(navButton(parent)).not.toHaveClass("juno-sidenavigation-item-selected")
+      expect(document.querySelectorAll(".juno-sidenavigation-item-selected")).toHaveLength(1)
+    }
+  )
+})
 
 describe("SideNavBar", () => {
   beforeEach(() => {
@@ -133,29 +265,20 @@ describe("SideNavBar", () => {
       it("keeps Volumes in the Storage group and navigates to the existing route", () => {
         render(
           <TestingProvider>
-            <SideNavBar
-              {...getDefaultProps()}
-              sections={buildNavSections(
-                "proj-1",
-                [...ALL_SERVICES, { type: "volumev3", name: "cinderv3" }],
-                undefined,
-                undefined,
-                undefined,
-                true
-              )}
-            />
+            <SideNavBar {...getDefaultProps()} sections={volumeSections()} />
           </TestingProvider>
         )
         expect(screen.queryByText("Block Storage")).not.toBeInTheDocument()
-        fireEvent.click(screen.getByText("Volumes & Snapshots"))
+        expect(screen.queryByText("Volumes & Snapshots")).not.toBeInTheDocument()
+        fireEvent.click(screen.getByText("Volumes"))
         expect(mockNavigate).toHaveBeenCalledWith({
           to: "/projects/$projectId/volumes",
           params: { projectId: "proj-1" },
         })
         fireEvent.click(screen.getByText("Storage"))
-        expect(screen.queryByText("Volumes & Snapshots")).not.toBeInTheDocument()
+        expect(screen.queryByText("Volumes")).not.toBeInTheDocument()
         fireEvent.click(screen.getByText("Storage"))
-        expect(screen.getByText("Volumes & Snapshots")).toBeInTheDocument()
+        expect(screen.getByText("Volumes")).toBeInTheDocument()
       })
 
       it("renders Storage section when storage services are available", () => {

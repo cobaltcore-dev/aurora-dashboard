@@ -163,33 +163,15 @@ describe("shared file system scope routing", () => {
       })
     ).resolves.toBeUndefined()
   })
-  it("renders three peer resource tabs and navigates to Share Networks", () => {
+  it("shows the page title without resource tabs; child pages live in the side navigation", () => {
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByRole("navigation", { name: "Shared file system resources" })).toBeInTheDocument()
-    expect(screen.getByText("Shares")).toBeInTheDocument()
-    expect(screen.getByText("Share Networks")).toBeInTheDocument()
-    expect(screen.getByText("Security Services")).toBeInTheDocument()
-    fireEvent.click(screen.getByText("Share Networks"))
-    expect(h.navigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system/share-networks",
-      params: { projectId: "project-1" },
-    })
-  })
-  it("navigates to Security Services", () => {
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    fireEvent.click(screen.getByText("Security Services"))
-    expect(h.navigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system/security-services",
-      params: { projectId: "project-1" },
-    })
+    expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
+    expect(screen.queryByRole("navigation", { name: "Shared file system resources" })).not.toBeInTheDocument()
+    expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("suppresses the list shell on a detail route", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
@@ -198,10 +180,10 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByRole("navigation", { name: "Shared file system resources" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Shared File System" })).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header and tabs on share detail route", () => {
+  it("hides header on share detail route", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
     render(
       <I18nProvider i18n={i18n}>
@@ -211,7 +193,7 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header and tabs on a source snapshot detail route", () => {
+  it("hides header on a source snapshot detail route", () => {
     h.matches = [
       { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
     ]
@@ -223,7 +205,7 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header and tabs on share network detail route", () => {
+  it("hides header on share network detail route", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/" }]
     render(
       <I18nProvider i18n={i18n}>
@@ -233,7 +215,7 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header and tabs on security service detail route", () => {
+  it("hides header on security service detail route", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId" }]
     render(
       <I18nProvider i18n={i18n}>
@@ -243,14 +225,14 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("denies the Shares outlet when user lacks list permission while keeping tabs", () => {
+  it("denies the Shares outlet when user lacks list permission while keeping the page title", () => {
     h.canListShares = false
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByRole("navigation", { name: "Shared file system resources" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })
@@ -347,7 +329,7 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.getByText("You don't have permission to view share networks in this project.")).toBeInTheDocument()
   })
-  it("denies everything without tabs when canListAny is false", () => {
+  it("denies everything when canListAny is false", () => {
     h.canListAny = false
     h.canListShares = false
     h.canListShareNetworks = false

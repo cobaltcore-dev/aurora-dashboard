@@ -12,7 +12,22 @@ export type NavItem = {
   label: string
   navigate: (navigateFn: NavigateFn) => void
   params: Record<string, string>
+  /** Child pages shown nested below this item. */
+  children?: NavChildItem[]
 }
+
+export type NavChildItem = NavItem & {
+  /** Route ID prefix that marks this child (and its detail pages) as active. */
+  routeId: string
+}
+
+const childItem = (
+  projectId: string,
+  service: string,
+  label: string,
+  navigate: NavItem["navigate"],
+  routeId: string
+): NavChildItem => ({ service, label, navigate, params: { projectId }, routeId })
 
 export type NavSection = {
   section: string
@@ -188,9 +203,18 @@ export function buildNavSections(
       ? [
           {
             service: "volumes",
-            label: t`Volumes & Snapshots`,
+            label: t`Volumes`,
             navigate: (nav: NavigateFn) => nav({ to: "/projects/$projectId/volumes", params: { projectId } }),
             params: { projectId },
+            children: [
+              childItem(
+                projectId,
+                "volumes-snapshots",
+                t`Snapshots`,
+                (nav) => nav({ to: "/projects/$projectId/volumes/snapshots", params: { projectId } }),
+                "/_auth/projects/$projectId/volumes/snapshots"
+              ),
+            ],
           },
         ]
       : []),
@@ -202,6 +226,30 @@ export function buildNavSections(
             navigate: (nav: NavigateFn) =>
               nav({ to: "/projects/$projectId/shared-file-system", params: { projectId } }),
             params: { projectId },
+            children: [
+              childItem(
+                projectId,
+                "shared-file-system-shares",
+                t`Shares`,
+                (nav) => nav({ to: "/projects/$projectId/shared-file-system/shares", params: { projectId } }),
+                "/_auth/projects/$projectId/shared-file-system/shares"
+              ),
+              childItem(
+                projectId,
+                "shared-file-system-share-networks",
+                t`Share Networks`,
+                (nav) => nav({ to: "/projects/$projectId/shared-file-system/share-networks", params: { projectId } }),
+                "/_auth/projects/$projectId/shared-file-system/share-networks"
+              ),
+              childItem(
+                projectId,
+                "shared-file-system-security-services",
+                t`Security Services`,
+                (nav) =>
+                  nav({ to: "/projects/$projectId/shared-file-system/security-services", params: { projectId } }),
+                "/_auth/projects/$projectId/shared-file-system/security-services"
+              ),
+            ],
           },
         ]
       : []),
@@ -229,6 +277,32 @@ export function buildNavSections(
                       params: { projectId },
                     }),
                   params: { projectId },
+                  children: [
+                    childItem(
+                      projectId,
+                      "key-manager-secrets",
+                      t`Secrets`,
+                      (nav) =>
+                        nav({ to: "/projects/$projectId/authorization/key-manager/secrets", params: { projectId } }),
+                      "/_auth/projects/$projectId/authorization/key-manager/secrets"
+                    ),
+                    childItem(
+                      projectId,
+                      "key-manager-containers",
+                      t`Containers`,
+                      (nav) =>
+                        nav({ to: "/projects/$projectId/authorization/key-manager/containers", params: { projectId } }),
+                      "/_auth/projects/$projectId/authorization/key-manager/containers"
+                    ),
+                    childItem(
+                      projectId,
+                      "key-manager-orders",
+                      t`Orders`,
+                      (nav) =>
+                        nav({ to: "/projects/$projectId/authorization/key-manager/orders", params: { projectId } }),
+                      "/_auth/projects/$projectId/authorization/key-manager/orders"
+                    ),
+                  ],
                 },
               ]
             : []),

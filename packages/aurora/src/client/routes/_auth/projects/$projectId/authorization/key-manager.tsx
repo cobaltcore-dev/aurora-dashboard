@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect, isRedirect, useNavigate, useMatch } from "@tanstack/react-router"
-import { TabNavigation, TabNavigationItem, Button } from "@cloudoperators/juno-ui-components"
+import { Button } from "@cloudoperators/juno-ui-components"
 import { getServiceIndex } from "@/server/Authentication/helpers"
 import { msg } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"
@@ -66,60 +66,27 @@ export const Route = createFileRoute("/_auth/projects/$projectId/authorization/k
 function KeyManagerLayout() {
   const { t } = useLingui()
   const { projectId } = Route.useParams() as { projectId: string }
-  const navigate = useNavigate()
 
   const secretsDetailMatch = useMatch({
     from: "/_auth/projects/$projectId/authorization/key-manager/secrets/$secretId",
-    shouldThrow: false,
-  })
-  const containersIndexMatch = useMatch({
-    from: "/_auth/projects/$projectId/authorization/key-manager/containers/",
     shouldThrow: false,
   })
   const containersDetailMatch = useMatch({
     from: "/_auth/projects/$projectId/authorization/key-manager/containers/$containerId",
     shouldThrow: false,
   })
-  const ordersIndexMatch = useMatch({
-    from: "/_auth/projects/$projectId/authorization/key-manager/orders/",
-    shouldThrow: false,
-  })
   const ordersDetailMatch = useMatch({
     from: "/_auth/projects/$projectId/authorization/key-manager/orders/$orderId",
     shouldThrow: false,
   })
-  const isContainersRoute = Boolean(containersIndexMatch ?? containersDetailMatch)
-  const isOrdersRoute = Boolean(ordersIndexMatch ?? ordersDetailMatch)
-  const activeTab = isContainersRoute ? "containers" : isOrdersRoute ? "orders" : "secrets"
 
   // A detail page identifies itself through the breadcrumb (Key Manager › Secrets › name), so the
-  // plugin title and resource tabs are suppressed there — they belong to the list pages only.
+  // plugin title is suppressed there — it belongs to the list pages only.
   const isDetailRoute = Boolean(secretsDetailMatch ?? containersDetailMatch ?? ordersDetailMatch)
-
-  const tabPaths = {
-    secrets: "/projects/$projectId/authorization/key-manager/secrets",
-    containers: "/projects/$projectId/authorization/key-manager/containers",
-    orders: "/projects/$projectId/authorization/key-manager/orders",
-  } as const
 
   return (
     <div>
-      {!isDetailRoute && (
-        <>
-          <ContentHeader title={t`Key Manager`} projectId={projectId} />
-          <TabNavigation
-            activeItem={activeTab}
-            onActiveItemChange={(value: unknown) => {
-              const tab = String(value) as "secrets" | "containers" | "orders"
-              void navigate({ to: tabPaths[tab], params: { projectId } })
-            }}
-          >
-            <TabNavigationItem label={t`Secrets`} value="secrets" />
-            <TabNavigationItem label={t`Containers`} value="containers" />
-            <TabNavigationItem label={t`Orders`} value="orders" />
-          </TabNavigation>
-        </>
-      )}
+      {!isDetailRoute && <ContentHeader title={t`Key Manager`} projectId={projectId} />}
       <div className="mt-4">
         <Outlet />
       </div>
