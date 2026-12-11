@@ -75,6 +75,13 @@ export function SecretsList({
     )
 
   const secrets = data?.secrets ?? []
+  const totalPages = data?.total ? Math.ceil(data.total / PAGE_SIZE) : 1
+
+  // When the data shrinks past the current page (a delete or a refetch returning fewer items),
+  // clamp to the last page so the user never lands on an out-of-range empty page.
+  useEffect(() => {
+    if (!isLoading && !isError && data && page > totalPages) onPageChange(totalPages)
+  }, [isLoading, isError, data, page, totalPages, onPageChange])
 
   if (permissionsLoading) return null
   if (!canList) {
@@ -86,8 +93,6 @@ export function SecretsList({
       />
     )
   }
-
-  const totalPages = data?.total ? Math.ceil(data.total / PAGE_SIZE) : 1
 
   const totalSecrets = data?.total ?? 0
   const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : null

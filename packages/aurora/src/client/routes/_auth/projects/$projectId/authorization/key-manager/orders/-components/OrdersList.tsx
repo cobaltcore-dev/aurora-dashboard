@@ -72,6 +72,13 @@ export function OrdersList({ projectId, search, page, onSearchChange, onPageChan
   const totalCount = filtered.length
   const orders = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const lastUpdated = allQuery.dataUpdatedAt ? new Date(allQuery.dataUpdatedAt).toLocaleTimeString() : null
+  const totalPages = totalCount ? Math.ceil(totalCount / PAGE_SIZE) : 1
+
+  // When the data shrinks past the current page (a delete or a refetch returning fewer items),
+  // clamp to the last page so the user never lands on an out-of-range empty page.
+  useEffect(() => {
+    if (!isLoading && !isError && allQuery.data && page > totalPages) onPageChange(totalPages)
+  }, [isLoading, isError, allQuery.data, page, totalPages, onPageChange])
 
   if (permissionsLoading) return null
   if (!canList) {
@@ -83,8 +90,6 @@ export function OrdersList({ projectId, search, page, onSearchChange, onPageChan
       />
     )
   }
-
-  const totalPages = totalCount ? Math.ceil(totalCount / PAGE_SIZE) : 1
 
   return (
     <>
