@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react"
-import { Button, DataGridToolbar, Status, Pagination, SearchInput, Stack } from "@cloudoperators/juno-ui-components"
-import { trpcReact } from "@/client/trpcClient"
 import { useLingui } from "@lingui/react/macro"
+import { trpcReact } from "@/client/trpcClient"
+import { Button, DataGridToolbar, Status, Pagination, SearchInput, Stack } from "@cloudoperators/juno-ui-components"
+import type { Secret } from "@/server/KeyManager/types/keyManager"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { useKeyManagerPermissions } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useKeyManagerPermissions"
 import { SecretListContainer } from "./SecretListContainer"
 import { CreateSecretModal } from "./CreateSecretModal"
 import { DeleteSecretModal } from "./DeleteSecretModal"
-import type { Secret } from "@/server/KeyManager/types/keyManager"
 
-const PAGE_SIZE = 50
+const PAGE_SIZE = 30
 
 const SORT_FIELDS = ["created", "name"] as const
 
@@ -75,13 +75,13 @@ export function SecretsList({
     )
 
   const secrets = data?.secrets ?? []
+  const totalPages = data?.total ? Math.ceil(data.total / PAGE_SIZE) : 1
 
-  // After deleting the last item on a page, step back so the user never lands on an empty page.
+  // When the data shrinks past the current page (a delete or a refetch returning fewer items),
+  // clamp to the last page so the user never lands on an out-of-range empty page.
   useEffect(() => {
-    if (!isLoading && !isError && page > 1 && secrets.length === 0) {
-      onPageChange(page - 1)
-    }
-  }, [isLoading, isError, page, secrets.length, onPageChange])
+    if (!isLoading && !isError && data && page > totalPages) onPageChange(totalPages)
+  }, [isLoading, isError, data, page, totalPages, onPageChange])
 
   if (permissionsLoading) return null
   if (!canList) {
@@ -93,8 +93,6 @@ export function SecretsList({
       />
     )
   }
-
-  const totalPages = data?.total ? Math.ceil(data.total / PAGE_SIZE) : 1
 
   const totalSecrets = data?.total ?? 0
   const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : null
@@ -159,7 +157,7 @@ export function SecretsList({
       </Stack>
 
       {totalPages > 1 && (
-        <div className="flex justify-center py-4">
+        <Stack distribution="center" className="py-4">
           <Pagination
             variant="input"
             currentPage={page}
@@ -175,7 +173,7 @@ export function SecretsList({
               }
             }}
           />
-        </div>
+        </Stack>
       )}
 
       {showCreate && (
@@ -186,7 +184,16 @@ export function SecretsList({
         />
       )}
       {deleteTarget && (
-        <DeleteSecretModal projectId={projectId} secret={deleteTarget} onClose={() => setDeleteTarget(null)} />
+        <DeleteSecretModal
+          projectId={projectId}
+          secret={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={() => {
+            // Deleting the only row on a page past the first would strand the user on an empty page.
+            if (secrets.length === 1 && page > 1) onPageChange(page - 1)
+            setDeleteTarget(null)
+          }}
+        />
       )}
     </>
   )

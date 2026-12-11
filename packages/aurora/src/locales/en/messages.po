@@ -514,9 +514,6 @@ msgstr "After restoring, this version's content will become the new latest versi
 msgid "Algorithm"
 msgstr "Algorithm"
 
-msgid "Algorithm is required."
-msgstr "Algorithm is required."
-
 msgid "Algorithm must be at most 255 characters"
 msgstr "Algorithm must be at most 255 characters"
 
