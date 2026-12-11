@@ -80,7 +80,6 @@ export function CreateOrderModal({
   const queryClient = useQueryClient()
   const utils = trpcReact.useUtils()
   const [orderType, setOrderType] = useState<OrderType>("key")
-  const [algorithm, setAlgorithm] = useState("aes")
   const [mode, setMode] = useState("cbc")
   const [payloadContentType, setPayloadContentType] = useState("application/octet-stream")
 
@@ -99,6 +98,7 @@ export function CreateOrderModal({
   const form = useForm({
     defaultValues: {
       name: "",
+      algorithm: "aes",
       bitLength: "256",
       expiration: "",
     },
@@ -111,9 +111,9 @@ export function CreateOrderModal({
         // Barbican uses meta.name to name the secret this order generates; omit it when blank.
         meta: {
           ...(trimmedName ? { name: trimmedName } : {}),
-          algorithm,
+          algorithm: value.algorithm,
           bit_length: parseInt(value.bitLength, 10),
-          ...(algorithm === "aes" ? { mode } : {}),
+          ...(value.algorithm === "aes" ? { mode } : {}),
           ...(orderType !== "asymmetric" && trimmedContentType ? { payload_content_type: trimmedContentType } : {}),
           ...(value.expiration ? { expiration: value.expiration } : {}),
         },
@@ -122,14 +122,9 @@ export function CreateOrderModal({
   })
 
   const canSubmit = useStore(form.store, (state) => state.canSubmit)
+  const algorithm = useStore(form.store, (state) => state.values.algorithm)
 
   const bitLengthPresets = BIT_LENGTHS_BY_ALGORITHM[algorithm]
-
-  const handleAlgorithmChange = (value: string) => {
-    setAlgorithm(value)
-    // Bit-length options depend on the algorithm — reset to that algorithm's default (re-validates it).
-    form.setFieldValue("bitLength", defaultBitLengthFor(value))
-  }
 
   return (
     <Modal
@@ -223,29 +218,41 @@ export function CreateOrderModal({
             </Select>
           </FormRow>
           <FormRow>
-            <Select
-              id="algorithm"
-              label={t`Algorithm`}
-              required
-              value={algorithm}
-              onChange={(v) => handleAlgorithmChange(typeof v === "string" ? v : "")}
-              disabled={createMutation.isPending}
-            >
-              {ALGORITHMS.map((a) => (
-                <SelectOption key={a.value} value={a.value} label={a.label} />
-              ))}
-            </Select>
+            <form.Field
+              name="algorithm"
+              children={(field) => (
+                <Select
+                  id="algorithm"
+                  label={t`Algorithm`}
+                  required
+                  value={field.state.value}
+                  onChange={(v) => {
+                    const val = typeof v === "string" ? v : ""
+                    field.handleChange(val)
+                    // Bit-length options depend on the algorithm — reset to that algorithm's
+                    // default so it re-validates against the newly selected algorithm.
+                    form.setFieldValue("bitLength", defaultBitLengthFor(val))
+                  }}
+                  disabled={createMutation.isPending}
+                >
+                  {ALGORITHMS.map((a) => (
+                    <SelectOption key={a.value} value={a.value} label={a.label} />
+                  ))}
+                </Select>
+              )}
+            />
           </FormRow>
           <FormRow>
             <form.Field
               name="bitLength"
               validators={{
-                onChange: ({ value }) => {
+                onChangeListenTo: ["algorithm"],
+                onChange: ({ value, fieldApi }) => {
+                  const algo = fieldApi.form.getFieldValue("algorithm")
                   const parsed = parseInt(value, 10)
                   if (!value || !Number.isInteger(parsed) || parsed < 1) return t`Valid bit length is required.`
-                  if (algorithm === "aes" && ![128, 192, 256].includes(parsed))
-                    return t`AES supports 128, 192, or 256 bits.`
-                  if (algorithm === "rsa" && parsed < 1024) return t`RSA requires at least 1024 bits.`
+                  if (algo === "aes" && ![128, 192, 256].includes(parsed)) return t`AES supports 128, 192, or 256 bits.`
+                  if (algo === "rsa" && parsed < 1024) return t`RSA requires at least 1024 bits.`
                   return undefined
                 },
               }}
