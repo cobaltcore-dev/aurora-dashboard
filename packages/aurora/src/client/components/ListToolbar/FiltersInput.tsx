@@ -18,7 +18,11 @@ export type FiltersInputProps = {
   onChange: (filter: SelectedFilter) => void
   selectClassName?: string
   comboboxClassName?: string
+  comboboxOptionClassName?: string
 }
+
+// Filter types whose values are SCREAMING_CASE API constants (e.g. ACTIVE, SHUTOFF) and need CSS sentence-casing in the dropdown.
+const STATUS_FILTER_NAMES = ["status", "power_state", "member_status"]
 
 function isEmpty(value: unknown) {
   if (value == null) return true
@@ -33,6 +37,7 @@ export const FiltersInput = ({
   onChange,
   selectClassName = "",
   comboboxClassName = "",
+  comboboxOptionClassName = "",
 }: FiltersInputProps) => {
   const { t } = useLingui()
 
@@ -78,6 +83,19 @@ export const FiltersInput = ({
     onChange: handleValueChange,
   })
 
+  const getOptionClassName = (value: string): string | undefined => {
+    // Status-like filters show SCREAMING_CASE values (e.g. ACTIVE, DOWN) — reformat to sentence case via CSS,
+    // unless the filter already defines a custom display label for this value.
+    if (
+      STATUS_FILTER_NAMES.includes(selectedFilterName) &&
+      !Object.hasOwn(selectedFilterDef?.valueLabels ?? {}, value)
+    ) {
+      return "[&>span]:inline-block [&>span]:lowercase [&>span]:first-letter:uppercase"
+    }
+    // All other filters (e.g. network names) get the caller-supplied class, or nothing if none was passed.
+    return comboboxOptionClassName || undefined
+  }
+
   return (
     <InputGroup className="flex w-full flex-col sm:w-auto sm:flex-row sm:items-end">
       <Select {...getSelectProps()}>
@@ -91,12 +109,7 @@ export const FiltersInput = ({
             value={value}
             key={value}
             label={resolveValueLabel(selectedFilterDef, value)}
-            className={
-              ["status", "power_state", "member_status"].includes(selectedFilterName) &&
-              !Object.hasOwn(selectedFilterDef?.valueLabels ?? {}, value)
-                ? "[&>span]:inline-block [&>span]:lowercase [&>span]:first-letter:uppercase"
-                : undefined
-            }
+            className={getOptionClassName(value)}
             data-testid={value}
           />
         ))}

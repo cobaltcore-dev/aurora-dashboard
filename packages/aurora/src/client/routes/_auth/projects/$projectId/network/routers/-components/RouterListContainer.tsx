@@ -14,10 +14,8 @@ import { RouterTableRow } from "./RouterTableRow"
 
 interface RouterListContainerProps {
   routers?: RouterListItem[]
-  /** Whether a search term is applied, to tell "no matches" apart from "no routers in this project" */
-  hasSearch?: boolean
-  /** Whether a status filter is applied, so the empty state offers to clear it instead of claiming the project is empty */
-  hasStatusFilter?: boolean
+  /** Whether any search term or filter is active, to tell "no matches" apart from "no routers in this project" */
+  isFiltered?: boolean
   currentPage?: number
   totalPages?: number
   onPageChange?: (page: number) => void
@@ -25,8 +23,7 @@ interface RouterListContainerProps {
 
 export const RouterListContainer = ({
   routers,
-  hasSearch = false,
-  hasStatusFilter = false,
+  isFiltered = false,
   currentPage = 1,
   totalPages = 1,
   onPageChange,
@@ -83,11 +80,9 @@ export const RouterListContainer = ({
                 status="empty"
                 title={t`No Routers Found`}
                 body={
-                  hasSearch
-                    ? t`No routers match your search. Clear the search to view all routers.`
-                    : hasStatusFilter
-                      ? t`No routers match the selected status. Clear the status filter to view all routers.`
-                      : t`There are no routers in this project.`
+                  isFiltered
+                    ? t`No routers match your filters. Clear your search or filters to view all routers.`
+                    : t`There are no routers in this project.`
                 }
               />
             </DataGridCell>
