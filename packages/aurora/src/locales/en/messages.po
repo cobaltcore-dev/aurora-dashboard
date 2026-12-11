@@ -739,9 +739,6 @@ msgstr "Bit Length"
 msgid "Bit length must be a positive integer"
 msgstr "Bit length must be a positive integer"
 
-msgid "Block storage resources"
-msgstr "Block storage resources"
-
 msgid "Boot RAM"
 msgstr "Boot RAM"
 
@@ -4612,9 +4609,6 @@ msgstr "Shared by Project"
 msgid "Shared File System"
 msgstr "Shared File System"
 
-msgid "Shared file system resources"
-msgstr "Shared file system resources"
-
 msgid "Shared:"
 msgstr "Shared:"
 
@@ -5772,9 +5766,6 @@ msgstr "Volume type"
 
 msgid "Volumes"
 msgstr "Volumes"
-
-msgid "Volumes & Snapshots"
-msgstr "Volumes & Snapshots"
 
 msgid "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."
 msgstr "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."

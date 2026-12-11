@@ -9,7 +9,7 @@ import {
 } from "@cloudoperators/juno-ui-components/index"
 import { isRouteInfo } from "@/client/routes/routeInfo"
 import { Slot } from "@/client/components/Slot"
-import type { NavSection } from "./buildNavSections"
+import type { NavChildItem, NavItem, NavSection } from "./buildNavSections"
 
 interface SideNavBarProps {
   projectId: string
@@ -56,6 +56,29 @@ export const SideNavBar = ({ projectId, projectName, domainName, sections }: Sid
     }
   }, [activeSection])
 
+  const isChildActive = (child: NavChildItem) =>
+    matches.some((m) => m.routeId === child.routeId || m.routeId?.startsWith(`${child.routeId}/`))
+
+  const isItemActive = (section: string, item: NavItem) => {
+    const isStorageContainers = activeSection === "storage" && activeService === "containers"
+    return (
+      activeSection === section &&
+      (isStorageContainers ? item.params.provider === provider : activeService === item.service)
+    )
+  }
+
+  // Parents with child pages keep their own open state and expand whenever they become active.
+  const activeParent = sections
+    .flatMap(({ section, services }) => services.map((item) => ({ section, item })))
+    .find(({ section, item }) => item.children?.length && isItemActive(section, item))?.item.service
+  const [openParents, setOpenParents] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    if (activeParent) setOpenParents((prev) => (prev[activeParent] ? prev : { ...prev, [activeParent]: true }))
+  }, [activeParent])
+
+  const setParentOpen = (service: string, open: boolean) => setOpenParents((prev) => ({ ...prev, [service]: open }))
+
   return (
     <SideNavigation ariaLabel="Project Side Navigation">
       <>
@@ -74,15 +97,18 @@ export const SideNavBar = ({ projectId, projectName, domainName, sections }: Sid
             {sections.map(({ section, label, services }) => (
               <SideNavigationGroup key={`${section}-${forceOpenCounter[section]}`} label={label} open={true}>
                 {services.map((item) => {
-                  const isStorageContainers = activeSection === "storage" && activeService === "containers"
-                  const isSelected =
-                    activeSection === section &&
-                    (isStorageContainers ? item.params.provider === provider : activeService === item.service)
+                  const children = item.children ?? []
+                  const activeChild = children.find(isChildActive)
+                  const isActive = isItemActive(section, item)
+                  const isSelected = isActive && !activeChild
 
                   return (
                     <SideNavigationItem
                       key={item.service}
-                      onClick={() => item.navigate(navigate)}
+                      onClick={() => {
+                        if (children.length) setParentOpen(item.service, true)
+                        item.navigate(navigate)
+                      }}
                       label={
                         <span className="flex items-start gap-2">
                           {item.label}
@@ -90,7 +116,24 @@ export const SideNavBar = ({ projectId, projectName, domainName, sections }: Sid
                         </span>
                       }
                       selected={isSelected}
-                    />
+                      {...(children.length
+                        ? {
+                            open: openParents[item.service] ?? false,
+                            onToggle: (open: boolean) => setParentOpen(item.service, open),
+                          }
+                        : {})}
+                    >
+                      {children.length
+                        ? children.map((child) => (
+                            <SideNavigationItem
+                              key={child.service}
+                              onClick={() => child.navigate(navigate)}
+                              label={child.label}
+                              selected={isActive && child === activeChild}
+                            />
+                          ))
+                        : undefined}
+                    </SideNavigationItem>
                   )
                 })}
               </SideNavigationGroup>

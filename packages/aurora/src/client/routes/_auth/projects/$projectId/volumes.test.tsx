@@ -106,15 +106,14 @@ describe("volume scope routing", () => {
     ).resolves.toBeUndefined()
     expect(query).toHaveBeenCalledWith({ project_id: "project-1" })
   })
-  it("places resource navigation below the page title like Key Manager", () => {
+  it("shows the page title without resource tabs; child pages live in the side navigation", () => {
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
       </I18nProvider>
     )
     expect(screen.getByRole("heading", { name: "Volumes" })).toBeInTheDocument()
-    const tabs = screen.getByRole("navigation", { name: "Block storage resources" })
-    expect(screen.getByRole("heading", { name: "Volumes" }).nextElementSibling).toBe(tabs)
+    expect(screen.queryByRole("navigation", { name: "Block storage resources" })).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("suppresses the list shell on a detail route", () => {
@@ -124,17 +123,17 @@ describe("volume scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByRole("navigation", { name: "Block storage resources" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Volumes" })).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("denies the Volumes outlet to a snapshot-only user while keeping resource navigation", () => {
+  it("denies the Volumes outlet to a snapshot-only user while keeping the page title", () => {
     h.canListVolumes = false
     render(
       <I18nProvider i18n={i18n}>
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByRole("navigation", { name: "Block storage resources" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Volumes" })).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
   })
@@ -171,27 +170,18 @@ describe("volume scope routing", () => {
     expect(screen.getByText("Access Denied")).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
   })
-  it.each([false, true])(
-    "keeps the page title and resource tabs during permission loading (snapshots: %s)",
-    (snapshots) => {
-      if (snapshots) h.matches = [{ routeId: "/_auth/projects/$projectId/volumes/snapshots/" }]
-      h.pending = true
-      render(
-        <I18nProvider i18n={i18n}>
-          <Layout />
-        </I18nProvider>
-      )
-      expect(screen.getByText(snapshots ? "Loading Snapshots..." : "Loading Volumes...")).toBeInTheDocument()
-      expect(screen.getByRole("heading", { name: "Volumes" })).toBeInTheDocument()
-      const tabs = screen.getByRole("navigation", { name: "Block storage resources" })
-      expect(screen.getByRole("button", { name: snapshots ? "Snapshots" : "Volumes" })).toHaveAttribute(
-        "aria-current",
-        "true"
-      )
-      expect(tabs).toBeInTheDocument()
-      expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    }
-  )
+  it.each([false, true])("keeps the page title during permission loading (snapshots: %s)", (snapshots) => {
+    if (snapshots) h.matches = [{ routeId: "/_auth/projects/$projectId/volumes/snapshots/" }]
+    h.pending = true
+    render(
+      <I18nProvider i18n={i18n}>
+        <Layout />
+      </I18nProvider>
+    )
+    expect(screen.getByText(snapshots ? "Loading Snapshots..." : "Loading Volumes...")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Volumes" })).toBeInTheDocument()
+    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
+  })
   it("reuses the shared route error without exposing raw failures", () => {
     h.error = new Error("private diagnostic")
     render(
