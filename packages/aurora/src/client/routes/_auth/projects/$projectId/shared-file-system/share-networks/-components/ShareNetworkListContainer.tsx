@@ -34,7 +34,7 @@ export const ShareNetworkListContainer = ({
     <DataGrid
       columns={COLUMN_COUNT}
       minContentColumns={[4]}
-      cellVerticalAlignment="top"
+
       data-testid="share-networks-table"
     >
       <DataGridRow>

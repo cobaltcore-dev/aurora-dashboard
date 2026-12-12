@@ -36,7 +36,7 @@ export const ShareExportLocationsTable = ({
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
-      <DataGrid columns={COLUMN_COUNT} cellVerticalAlignment="top" data-testid="share-export-locations-table">
+      <DataGrid columns={COLUMN_COUNT} data-testid="share-export-locations-table">
         <DataGridRow>
           <DataGridHeadCell>
             <Trans>Path</Trans>

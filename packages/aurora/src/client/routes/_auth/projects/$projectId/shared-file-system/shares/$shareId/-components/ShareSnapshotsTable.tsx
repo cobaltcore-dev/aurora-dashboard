@@ -73,7 +73,7 @@ const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
       <DataGridCell>{createdLabel}</DataGridCell>
 
       {/* Actions */}
-      <DataGridCell onClick={(e) => e.stopPropagation()}>
+      <DataGridCell onClick={(e) => e.stopPropagation()} className="items-end pr-0">
         <PopupMenu>
           <PopupMenuOptions>
             <PopupMenuItem
@@ -105,7 +105,7 @@ export const ShareSnapshotsTable = ({
       <DataGrid
         columns={COLUMN_COUNT}
         minContentColumns={[4]}
-        cellVerticalAlignment="top"
+
         data-testid="share-snapshots-table"
       >
         <DataGridRow>

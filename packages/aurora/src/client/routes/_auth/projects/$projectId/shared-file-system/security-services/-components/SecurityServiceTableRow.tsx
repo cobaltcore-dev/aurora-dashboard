@@ -67,7 +67,7 @@ export const SecurityServiceTableRow = ({ securityService }: SecurityServiceTabl
       <DataGridCell>{createdLabel}</DataGridCell>
 
       {/* Actions */}
-      <DataGridCell onClick={(e) => e.stopPropagation()}>
+      <DataGridCell onClick={(e) => e.stopPropagation()} className="items-end pr-0">
         <PopupMenu>
           <PopupMenuOptions>
             <PopupMenuItem

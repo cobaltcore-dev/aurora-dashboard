@@ -34,7 +34,7 @@ export const SecurityServiceListContainer = ({
     <DataGrid
       columns={COLUMN_COUNT}
       minContentColumns={[6]}
-      cellVerticalAlignment="top"
+
       data-testid="security-services-table"
     >
       <DataGridRow>

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useLingui } from "@lingui/react/macro"
-import { Button, InputGroup, Stack, TextInput } from "@cloudoperators/juno-ui-components"
-import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
+import { Button, InputGroup, TextInput } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 
 const PASSWORD_PLACEHOLDER = "•".repeat(16)
@@ -43,23 +42,14 @@ export function SecurityServicePasswordField({
   }
   const handleHide = () => reveal.reset()
 
-  const password = reveal.data?.password
-
-  if (revealed && !password) {
-    return (
-      <Stack direction="horizontal" gap="2" alignment="center">
-        <span>{EMPTY_VALUE}</span>
-        <Button size="small" label={t`Hide`} onClick={handleHide} data-testid="toggle-security-service-password" />
-      </Stack>
-    )
-  }
+  const password = reveal.data?.password ?? ""
 
   return (
-    <InputGroup>
+    <InputGroup className="-my-1 !grid !grid-cols-[1fr_auto]">
       <TextInput
         readOnly
         type={revealed ? "text" : "password"}
-        value={revealed && password ? password : PASSWORD_PLACEHOLDER}
+        value={revealed ? password : PASSWORD_PLACEHOLDER}
         aria-label={t`Password`}
         errortext={failed ? t`The password could not be loaded. Try again.` : undefined}
         className="font-mono text-sm"

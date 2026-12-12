@@ -25,7 +25,7 @@ export const ShareListContainer = ({ shares, isLoading, error, isFiltered, onRet
   const { t } = useLingui()
 
   return (
-    <DataGrid columns={COLUMN_COUNT} minContentColumns={[9]} cellVerticalAlignment="top" data-testid="shares-table">
+    <DataGrid columns={COLUMN_COUNT} minContentColumns={[9]} data-testid="shares-table">
       <DataGridRow>
         {/* Status first: product decision for #1487, deliberately overrides DataGrid DT-1 */}
         <DataGridHeadCell>

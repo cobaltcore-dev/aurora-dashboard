@@ -106,7 +106,7 @@ const SubnetRow = ({ shareNetworkId, viaShareId, subnet, networksAvailable }: Su
       <DataGridCell>{subnet.network_type || EMPTY_VALUE}</DataGridCell>
 
       {/* Actions */}
-      <DataGridCell onClick={(e) => e.stopPropagation()}>
+      <DataGridCell onClick={(e) => e.stopPropagation()} className="items-end pr-0">
         {navigateToDetailsPage && (
           <PopupMenu>
             <PopupMenuOptions>
@@ -134,7 +134,7 @@ export const ShareNetworkSubnetsTable = ({ shareNetworkId, viaShareId, subnets }
       <DataGrid
         columns={COLUMN_COUNT}
         minContentColumns={[8]}
-        cellVerticalAlignment="top"
+
         data-testid="share-network-subnets-table"
       >
         <DataGridRow>
