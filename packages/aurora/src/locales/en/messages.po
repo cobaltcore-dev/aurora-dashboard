@@ -670,6 +670,9 @@ msgstr "Aurora Dashboard is more than just a tool—it's your partner in navigat
 msgid "Authorization"
 msgstr "Authorization"
 
+msgid "Auto-Deletable"
+msgstr "Auto-Deletable"
+
 msgid "Auto-generated if not provided. Only alphanumeric, hyphens, underscores, and dots allowed."
 msgstr "Auto-generated if not provided. Only alphanumeric, hyphens, underscores, and dots allowed."
 
@@ -732,6 +735,12 @@ msgstr "Back to Shares"
 
 msgid "Back to SSH Key Pairs"
 msgstr "Back to SSH Key Pairs"
+
+msgid "Backend Details"
+msgstr "Backend Details"
+
+msgid "Backend Identifier"
+msgstr "Backend Identifier"
 
 msgid "Bit Length"
 msgstr "Bit Length"
@@ -1909,6 +1918,9 @@ msgstr "Error Loading Share"
 msgid "Error Loading Share Network"
 msgstr "Error Loading Share Network"
 
+msgid "Error Loading Share Server"
+msgstr "Error Loading Share Server"
+
 msgid "Error Loading Share Snapshot"
 msgstr "Error Loading Share Snapshot"
 
@@ -2251,6 +2263,9 @@ msgstr "Failed to Load Security Services"
 msgid "Failed to Load Share Networks"
 msgstr "Failed to Load Share Networks"
 
+msgid "Failed to Load Share Servers"
+msgstr "Failed to Load Share Servers"
+
 msgid "Failed to Load Shared File System"
 msgstr "Failed to Load Shared File System"
 
@@ -2589,6 +2604,9 @@ msgstr "General Share Data"
 
 msgid "General Share Network Data"
 msgstr "General Share Network Data"
+
+msgid "General Share Server Data"
+msgstr "General Share Server Data"
 
 msgid "General Snapshot Data"
 msgstr "General Snapshot Data"
@@ -3066,6 +3084,12 @@ msgstr "Loading Share Network Details…"
 
 msgid "Loading Share Networks…"
 msgstr "Loading Share Networks…"
+
+msgid "Loading Share Server Details…"
+msgstr "Loading Share Server Details…"
+
+msgid "Loading Share Servers…"
+msgstr "Loading Share Servers…"
 
 msgid "Loading Share Snapshot Details…"
 msgstr "Loading Share Snapshot Details…"
@@ -3576,6 +3600,9 @@ msgstr "No share networks in this project"
 
 msgid "No share networks match your search"
 msgstr "No share networks match your search"
+
+msgid "No Share Servers"
+msgstr "No Share Servers"
 
 msgid "No Shares Found"
 msgstr "No Shares Found"
@@ -4402,6 +4429,9 @@ msgstr "Security Service"
 msgid "Security Service Not Found"
 msgstr "Security Service Not Found"
 
+msgid "Security Service Update Support"
+msgstr "Security Service Update Support"
+
 msgid "Security Services"
 msgstr "Security Services"
 
@@ -4590,6 +4620,15 @@ msgstr "Share Object URL"
 
 msgid "Share Security Group"
 msgstr "Share Security Group"
+
+msgid "Share Server"
+msgstr "Share Server"
+
+msgid "Share Server Not Found"
+msgstr "Share Server Not Found"
+
+msgid "Share Servers"
+msgstr "Share Servers"
 
 msgid "Share Snapshot"
 msgstr "Share Snapshot"
@@ -4791,6 +4830,9 @@ msgstr "Source"
 
 msgid "Source Share"
 msgstr "Source Share"
+
+msgid "Source Share Server ID"
+msgstr "Source Share Server ID"
 
 msgid "Source snapshot"
 msgstr "Source snapshot"
@@ -5149,6 +5191,12 @@ msgstr "The share network could not be loaded. Try again."
 msgid "The share networks could not be loaded."
 msgstr "The share networks could not be loaded."
 
+msgid "The share server could not be loaded. Try again."
+msgstr "The share server could not be loaded. Try again."
+
+msgid "The share servers could not be loaded."
+msgstr "The share servers could not be loaded."
+
 msgid "The share snapshot could not be loaded. Try again."
 msgstr "The share snapshot could not be loaded. Try again."
 
@@ -5455,8 +5503,14 @@ msgstr "This share network does not exist or is not accessible in this project."
 msgid "This share network has no security services."
 msgstr "This share network has no security services."
 
+msgid "This share network has no share servers."
+msgstr "This share network has no share servers."
+
 msgid "This share network has no subnets."
 msgstr "This share network has no subnets."
+
+msgid "This share server does not exist or is not accessible in this project."
+msgstr "This share server does not exist or is not accessible in this project."
 
 msgid "This share snapshot does not exist or is not accessible in this project."
 msgstr "This share snapshot does not exist or is not accessible in this project."
@@ -5899,6 +5953,9 @@ msgstr "You do not have the required permissions to view the replicas of this sh
 msgid "You do not have the required permissions to view the security services of this share network."
 msgstr "You do not have the required permissions to view the security services of this share network."
 
+msgid "You do not have the required permissions to view the share servers of this share network."
+msgstr "You do not have the required permissions to view the share servers of this share network."
+
 msgid "You do not have the required permissions to view the snapshots of this share."
 msgstr "You do not have the required permissions to view the snapshots of this share."
 
@@ -5907,6 +5964,9 @@ msgstr "You do not have the required permissions to view this security service."
 
 msgid "You do not have the required permissions to view this share network."
 msgstr "You do not have the required permissions to view this share network."
+
+msgid "You do not have the required permissions to view this share server."
+msgstr "You do not have the required permissions to view this share server."
 
 msgid "You do not have the required permissions to view this share snapshot."
 msgstr "You do not have the required permissions to view this share snapshot."

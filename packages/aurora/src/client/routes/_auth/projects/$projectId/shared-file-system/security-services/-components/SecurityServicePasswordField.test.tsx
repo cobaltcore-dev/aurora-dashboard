@@ -111,11 +111,12 @@ describe("SecurityServicePasswordField", () => {
     expect(mockMutate).toHaveBeenCalledTimes(1)
   })
 
-  it.each([null, ""])("shows - - with a Hide button for the password %j", (password) => {
+  it.each([null, ""])("shows an empty input with a Hide button for the password %j", (password) => {
     setState({ ...idle, isSuccess: true, data: { password } })
     render(ui())
-    expect(screen.getByText("- -")).toBeInTheDocument()
-    expect(screen.queryByTestId("security-service-password")).not.toBeInTheDocument()
+    const input = screen.getByTestId("security-service-password")
+    expect(input).toHaveAttribute("type", "text")
+    expect(input).toHaveValue("")
     fireEvent.click(screen.getByRole("button", { name: "Hide" }))
     expect(mockReset).toHaveBeenCalledTimes(1)
   })

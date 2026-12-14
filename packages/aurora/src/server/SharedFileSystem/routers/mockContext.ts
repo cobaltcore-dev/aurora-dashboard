@@ -7,15 +7,18 @@ import { buildShareSnapshotResourceRouter } from "./snapshotRouter"
 import { buildShareReplicaResourceRouter } from "./replicaRouter"
 import { buildShareNetworkResourceRouter } from "./shareNetworkRouter"
 import { buildSecurityServiceResourceRouter } from "./securityServiceRouter"
+import { buildShareServerResourceRouter } from "./shareServerRouter"
 
 export const SHARE_ID = "123e4567-e89b-12d3-a456-426614174000"
 export const SNAPSHOT_ID = "123e4567-e89b-12d3-a456-426614174001"
 export const SHARE_NETWORK_ID = "123e4567-e89b-12d3-a456-426614174002"
 export const SECURITY_SERVICE_ID = "123e4567-e89b-12d3-a456-426614174003"
+export const SHARE_SERVER_ID = "123e4567-e89b-12d3-a456-426614174004"
 export const OTHER_PROJECT = "project-2"
 
 export function setupManila({
   allowed = true,
+  detailsAllowed = false,
   catalog = [{ type: "sharev2", name: "manilav2" }],
   endpoint = "https://share-3.region-one.example.com/v2",
   projectId = "project-1",
@@ -43,7 +46,10 @@ export function setupManila({
     openstack: session,
     signal: controller.signal,
   } as unknown as AuroraPortalContext
-  const check = vi.fn<SharedFileSystemPermissionCheck>().mockReturnValue(allowed)
+  const check = vi.fn<SharedFileSystemPermissionCheck>().mockImplementation((_ctx, permission) => {
+    if (permission === "shared-file-system:share_servers:details") return detailsAllowed
+    return allowed
+  })
   const router = auroraRouter({
     sharedFileSystem: auroraRouter({
       ...buildShareResourceRouter(check),
@@ -51,6 +57,7 @@ export function setupManila({
       ...buildShareReplicaResourceRouter(check),
       ...buildShareNetworkResourceRouter(check),
       ...buildSecurityServiceResourceRouter(check),
+      ...buildShareServerResourceRouter(check),
     }),
   })
   const caller = createCallerFactory(router)(ctx)

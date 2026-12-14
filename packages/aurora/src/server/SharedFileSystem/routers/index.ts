@@ -6,6 +6,7 @@ import { buildShareSnapshotResourceRouter } from "./snapshotRouter"
 import { buildShareReplicaResourceRouter } from "./replicaRouter"
 import { buildShareNetworkResourceRouter } from "./shareNetworkRouter"
 import { buildSecurityServiceResourceRouter } from "./securityServiceRouter"
+import { buildShareServerResourceRouter } from "./shareServerRouter"
 
 export const buildSharedFileSystemRouters = (policyDir: string) => {
   const check = createSharedFileSystemPermissionCheck(policyDir)
@@ -17,6 +18,7 @@ export const buildSharedFileSystemRouters = (policyDir: string) => {
       ...buildShareReplicaResourceRouter(check),
       ...buildShareNetworkResourceRouter(check),
       ...buildSecurityServiceResourceRouter(check),
+      ...buildShareServerResourceRouter(check),
     }),
   }
 }

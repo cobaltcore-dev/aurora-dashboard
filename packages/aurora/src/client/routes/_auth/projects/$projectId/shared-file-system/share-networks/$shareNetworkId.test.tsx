@@ -22,7 +22,7 @@ vi.mock("./$shareNetworkId/-components/ShareNetworkLayout", () => ({
 const Layout = (Route as unknown as { options: { component: ComponentType } }).options.component
 
 describe("share network opened from the Share Networks list (share-networks/$shareNetworkId)", () => {
-  it("renders the share network layout with its own route, security service route and tab path", () => {
+  it("renders the share network layout with its own route, security service and share server routes and tab paths", () => {
     render(<Layout />)
     expect(h.layoutProps).toHaveBeenCalledWith({
       projectId: "proj-1",
@@ -32,6 +32,9 @@ describe("share network opened from the Share Networks list (share-networks/$sha
         "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId",
       securityServicesTabPath:
         "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services",
+      shareServerRouteId:
+        "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/share-servers/$shareServerId",
+      shareServersTabPath: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/share-servers",
     })
   })
 })

@@ -11,9 +11,11 @@ import { trpcReact } from "@/client/trpcClient"
 import { ShareNetworkDetailsView } from "./ShareNetworkDetailsView"
 
 // Mocks
+const perms = vi.hoisted(() => ({ canListShareServers: true }))
 vi.mock("@/client/hooks/useSharedFileSystemPermissions", () => ({
   useSharedFileSystemPermissions: () => ({
     canListSecurityServices: true,
+    canListShareServers: perms.canListShareServers,
   }),
 }))
 
@@ -29,6 +31,16 @@ vi.mock("./ShareNetworkSecurityServicesTable", () => ({
   ShareNetworkSecurityServicesTable: vi.fn(({ securityServices, isLoading, error, canListSecurityServices }) => (
     <div data-testid="security-services-table-mock">
       {canListSecurityServices ? `Security Services: ${securityServices.length}` : "No permission"}
+      {isLoading && " (loading)"}
+      {error && " (error)"}
+    </div>
+  )),
+}))
+
+vi.mock("./ShareNetworkShareServersTable", () => ({
+  ShareNetworkShareServersTable: vi.fn(({ shareServers, isLoading, error, canListShareServers }) => (
+    <div data-testid="share-servers-table-mock">
+      {canListShareServers ? `Share Servers: ${shareServers.length}` : "No permission"}
       {isLoading && " (loading)"}
       {error && " (error)"}
     </div>
@@ -69,6 +81,9 @@ vi.mock("@/client/trpcClient", () => ({
       listSecurityServices: {
         useQuery: vi.fn(),
       },
+      listShareServers: {
+        useQuery: vi.fn(),
+      },
     },
   },
 }))
@@ -77,6 +92,12 @@ describe("ShareNetworkDetailsView", () => {
   let queryClient: QueryClient
 
   beforeEach(() => {
+    perms.canListShareServers = true
+    vi.mocked(trpcReact.sharedFileSystem.listShareServers.useQuery).mockReturnValue({
+      data: [{ id: "srv-1" }],
+      isLoading: false,
+      error: null,
+    } as never)
     i18n.activate("en")
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -88,7 +109,7 @@ describe("ShareNetworkDetailsView", () => {
     vi.clearAllMocks()
   })
 
-  const renderComponent = (activeTab: "subnets" | "security-services" = "subnets") => {
+  const renderComponent = (activeTab: "subnets" | "security-services" | "share-servers" = "subnets") => {
     const onTabChange = vi.fn()
     return {
       ...render(
@@ -201,6 +222,65 @@ describe("ShareNetworkDetailsView", () => {
     expect(onTabChange).toHaveBeenCalledWith("security-services")
   })
 
+  it("renders the Share Servers tab and calls onTabChange when it is clicked", async () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+
+    const { onTabChange } = renderComponent("subnets")
+    const user = userEvent.setup()
+
+    await user.click(screen.getByText("Share Servers"))
+
+    expect(onTabChange).toHaveBeenCalledWith("share-servers")
+  })
+
+  it("renders the share servers table when the Share Servers tab is active", () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+
+    renderComponent("share-servers")
+
+    expect(screen.getByTestId("share-servers-table-mock")).toHaveTextContent("Share Servers: 1")
+  })
+
+  it("calls listShareServers.useQuery with project_id and shareNetworkId, enabled by the permission", () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+
+    renderComponent("subnets")
+
+    expect(trpcReact.sharedFileSystem.listShareServers.useQuery).toHaveBeenCalledWith(
+      { project_id: "proj-1", shareNetworkId: "net-123" },
+      { enabled: true, retry: false }
+    )
+  })
+
+  it("disables the listShareServers query when canListShareServers is false", () => {
+    perms.canListShareServers = false
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+
+    renderComponent("share-servers")
+
+    expect(trpcReact.sharedFileSystem.listShareServers.useQuery).toHaveBeenCalledWith(
+      { project_id: "proj-1", shareNetworkId: "net-123" },
+      { enabled: false, retry: false }
+    )
+    expect(screen.getByTestId("share-servers-table-mock")).toHaveTextContent("No permission")
+  })
+
   it("still renders description list when security-services query fails", () => {
     vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
       data: undefined,
@@ -228,7 +308,7 @@ describe("ShareNetworkDetailsView", () => {
     expect(screen.getByTestId("subnets-table-mock")).not.toHaveAttribute("data-via-share-id")
   })
 
-  it("renders no extra tRPC query", () => {
+  it("renders no extra tRPC query beyond security services and share servers", () => {
     vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
       data: mockSecurityServices,
       isLoading: false,
@@ -242,5 +322,6 @@ describe("ShareNetworkDetailsView", () => {
       { enabled: true, retry: false }
     )
     expect(trpcReact.sharedFileSystem.listSecurityServices.useQuery).toHaveBeenCalledTimes(1)
+    expect(trpcReact.sharedFileSystem.listShareServers.useQuery).toHaveBeenCalledTimes(1)
   })
 })

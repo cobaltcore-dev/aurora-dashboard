@@ -96,4 +96,46 @@ describe("sharedFileSystem permission router", () => {
 
     expect(result).toEqual([true])
   })
+
+  it("returns [true, true, false] from real policy dir for the share server permissions with member role (details requires admin)", async () => {
+    const { ctx } = setup()
+    const router = auroraRouter(buildSharedFileSystemRouters(policyDir))
+    const caller = createCallerFactory(router)(ctx)
+
+    const result = await caller.sharedFileSystem.canUser({
+      project_id: "project-1",
+      permission: [
+        "shared-file-system:share_servers:list",
+        "shared-file-system:share_servers:read",
+        "shared-file-system:share_servers:details",
+      ],
+    })
+
+    expect(result).toEqual([true, true, false])
+  })
+
+  it("returns [true] from real policy dir for share_servers:details with admin role", async () => {
+    const session = {
+      getToken: () => ({
+        tokenData: {
+          project: { id: "project-1", name: "Project", domain: { id: "domain-1", name: "Default" } },
+          roles: [{ id: "role-1", name: "admin" }],
+        },
+      }),
+    }
+    const ctx = {
+      validateSession: () => true,
+      rescopeSession: vi.fn(async () => session),
+      openstack: session,
+    } as unknown as AuroraPortalContext
+    const router = auroraRouter(buildSharedFileSystemRouters(policyDir))
+    const caller = createCallerFactory(router)(ctx)
+
+    const result = await caller.sharedFileSystem.canUser({
+      project_id: "project-1",
+      permission: "shared-file-system:share_servers:details",
+    })
+
+    expect(result).toEqual([true])
+  })
 })

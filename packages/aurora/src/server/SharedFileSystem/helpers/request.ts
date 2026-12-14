@@ -6,6 +6,8 @@ import type { SharedFileSystemPermissionCheck } from "./permissions"
 import { MANILA_API_VERSION, MANILA_SERVICE_TYPE, hasManilaService } from "@/types/sharedFileSystem"
 import { shareSchema } from "../types/share"
 import type { Share } from "../types/share"
+import { shareNetworkSchema } from "../types/shareNetwork"
+import type { ShareNetwork } from "../types/shareNetwork"
 
 export function getManilaService(ctx: AuroraPortalContext) {
   const token = ctx.openstack?.getToken()
@@ -112,4 +114,24 @@ export async function readOwnedShare(
       (await listManila(ctx, "shares", "shares", shareSchema)).some((item) => item.id === share.id)
   )
   return share
+}
+
+export async function readOwnedShareNetwork(
+  ctx: AuroraPortalContext,
+  check: SharedFileSystemPermissionCheck,
+  shareNetworkId: string
+): Promise<ShareNetwork> {
+  if (!check(ctx, "shared-file-system:share_networks:read")) throw new TRPCError({ code: "FORBIDDEN" })
+  const { share_network } = await readManila(
+    ctx,
+    getManilaService(ctx),
+    `share-networks/${shareNetworkId}`,
+    z.object({ share_network: shareNetworkSchema })
+  )
+  await assertProjectOwnership(ctx, share_network.project_id, async () => {
+    if (!check(ctx, "shared-file-system:share_networks:list")) return false
+    const networks = await listManila(ctx, "share-networks", "share_networks", shareNetworkSchema)
+    return networks.some((item) => item.id === share_network.id)
+  })
+  return share_network
 }
