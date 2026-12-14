@@ -131,7 +131,7 @@ function RouteComponent() {
     error,
   } = trpcReact.compute.getImageById.useQuery({ project_id: projectId, imageId: imageId })
 
-  useSetBreadcrumb(Route.id, image?.name as string | undefined)
+  useSetBreadcrumb(Route.id, image ? String(image.name ?? image.id) : undefined)
 
   const { data: permissionsData } = trpcReact.compute.canUser.useQuery({
     project_id: projectId,

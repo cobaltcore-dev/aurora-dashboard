@@ -1,11 +1,23 @@
-import type { ReactNode } from "react"
+import { useContext, type ReactNode } from "react"
 import { Divider, ContentHeading } from "@cloudoperators/juno-ui-components"
-import { Trans } from "@lingui/react/macro"
-import { useRouteContext, useMatches, useParams } from "@tanstack/react-router"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { Link, useRouteContext, useMatches, useParams } from "@tanstack/react-router"
 import ClipboardText from "../ClipboardText"
 import { Slot } from "../Slot"
 import { isRouteInfo } from "@/client/routes/routeInfo"
 import { STORAGE_PROVIDER } from "@/client/utils/storageProviders"
+import { DynamicBreadcrumbContext } from "@/client/context/DynamicBreadcrumbContext"
+import { resolveCrumbs, type ResolvedCrumb } from "@/client/hooks/useBreadcrumbs"
+
+// Crumbs of the project page and above are level zero: their pages have no parent page.
+const PROJECT_CHILD_ROUTE_PREFIX = "/_auth/projects/$projectId/"
+
+/** The immediate parent page of the page titled `title`, or undefined for top-level pages. */
+function findParentCrumb(crumbs: ResolvedCrumb[], title: string): ResolvedCrumb | undefined {
+  const currentIndex = crumbs.findLastIndex((crumb) => crumb.label === title)
+  const parent = currentIndex > 0 ? crumbs[currentIndex - 1] : undefined
+  return parent?.label && parent.routeId.startsWith(PROJECT_CHILD_ROUTE_PREFIX) ? parent : undefined
+}
 
 interface ContentHeaderProps {
   title: string
@@ -19,6 +31,9 @@ export function ContentHeader({ title, projectId, description, actions, badges }
   const { slots } = useRouteContext({ strict: false })
   const matches = useMatches()
   const { provider } = useParams({ strict: false }) as { provider?: string }
+  const { i18n } = useLingui()
+  const { crumbs: dynamicCrumbs } = useContext(DynamicBreadcrumbContext)
+  const parent = findParentCrumb(resolveCrumbs(matches, dynamicCrumbs, i18n), title)
 
   const activeMatch = [...matches].reverse().find((m) => isRouteInfo(m.staticData))
   const routeService = activeMatch && isRouteInfo(activeMatch.staticData) ? activeMatch.staticData.service : undefined
@@ -43,7 +58,17 @@ export function ContentHeader({ title, projectId, description, actions, badges }
     <header className="mb-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <ContentHeading>{title}</ContentHeading>
+          <ContentHeading>
+            {parent && (
+              <>
+                <Link to={parent.to as never} params={parent.params as never} className="text-inherit hover:underline">
+                  {parent.label}
+                </Link>
+                {" / "}
+              </>
+            )}
+            {title}
+          </ContentHeading>
           {slotActions}
         </div>
         <div className="text-theme-light flex shrink-0 items-center gap-1 text-sm">

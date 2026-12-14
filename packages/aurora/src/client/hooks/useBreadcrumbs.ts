@@ -3,7 +3,7 @@ import { useMemo, useContext } from "react"
 import { useLingui } from "@lingui/react/macro"
 import type { I18n } from "@lingui/core"
 import type { MessageDescriptor } from "@lingui/core"
-import { isRouteInfo, type RouteInfo } from "@/client/routes/routeInfo"
+import { isRouteInfo, type Crumb, type RouteInfo } from "@/client/routes/routeInfo"
 import { DynamicBreadcrumbContext } from "@/client/context/DynamicBreadcrumbContext"
 
 /**
@@ -22,6 +22,34 @@ export type BreadcrumbItem = {
   active?: boolean
 }
 
+/** A crumb resolved from a route match, with the target to navigate to. */
+export type ResolvedCrumb = {
+  routeId: string
+  label?: string
+  icon?: string
+  to: string
+  params: Record<string, string>
+}
+
+type CrumbMatch = { routeId: string; pathname: string; params: unknown; staticData?: unknown }
+
+export function resolveCrumbs(matches: CrumbMatch[], dynamicCrumbs: Map<string, Crumb>, i18n: I18n): ResolvedCrumb[] {
+  return matches
+    .filter((m) => (isRouteInfo(m.staticData) && (m.staticData as RouteInfo).crumb) || dynamicCrumbs.has(m.routeId))
+    .map((match) => {
+      const dynamic = dynamicCrumbs.get(match.routeId)
+      const staticCrumb = isRouteInfo(match.staticData) ? (match.staticData as RouteInfo).crumb : undefined
+      const crumbText = dynamic?.text || staticCrumb?.text
+      return {
+        routeId: match.routeId,
+        label: crumbText ? resolveCrumbText(crumbText, i18n) : undefined,
+        icon: dynamic?.icon ?? staticCrumb?.icon,
+        to: dynamic?.to ?? staticCrumb?.to ?? match.pathname,
+        params: match.params as Record<string, string>,
+      }
+    })
+}
+
 export function useBreadcrumbs(): BreadcrumbItem[] {
   const { i18n } = useLingui()
   const navigate = useNavigate()
@@ -29,27 +57,14 @@ export function useBreadcrumbs(): BreadcrumbItem[] {
   const { crumbs: dynamicCrumbs } = useContext(DynamicBreadcrumbContext)
 
   return useMemo(() => {
-    const crumbMatches = matches.filter(
-      (m) => (isRouteInfo(m.staticData) && (m.staticData as RouteInfo).crumb) || dynamicCrumbs.has(m.routeId)
-    )
+    const crumbs = resolveCrumbs(matches, dynamicCrumbs, i18n)
 
-    return crumbMatches.map((match, i) => {
-      const dynamic = dynamicCrumbs.get(match.routeId)
-      const staticCrumb = isRouteInfo(match.staticData) ? (match.staticData as RouteInfo).crumb : undefined
-      const crumbText = dynamic?.text
-        ? resolveCrumbText(dynamic.text, i18n)
-        : staticCrumb?.text
-          ? resolveCrumbText(staticCrumb.text, i18n)
-          : undefined
-      const crumbTo = dynamic?.to ?? staticCrumb?.to
-      const crumbIcon = dynamic?.icon ?? staticCrumb?.icon
-      const isLast = i === crumbMatches.length - 1
+    return crumbs.map((crumb, i) => {
+      const isLast = i === crumbs.length - 1
       return {
-        label: crumbText,
-        icon: crumbIcon,
-        onClick: isLast
-          ? undefined
-          : () => navigate({ to: (crumbTo ?? match.pathname) as never, params: match.params as never }),
+        label: crumb.label,
+        icon: crumb.icon,
+        onClick: isLast ? undefined : () => navigate({ to: crumb.to as never, params: crumb.params as never }),
         active: isLast,
       }
     })

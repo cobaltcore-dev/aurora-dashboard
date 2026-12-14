@@ -179,7 +179,7 @@ describe("volume scope routing", () => {
       </I18nProvider>
     )
     expect(screen.getByText(snapshots ? "Loading Snapshots..." : "Loading Volumes...")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Volumes" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: snapshots ? "Snapshots" : "Volumes" })).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
   })
   it("reuses the shared route error without exposing raw failures", () => {
