@@ -41,6 +41,7 @@ import { Route as AuthProjectsProjectIdSharedFileSystemShareNetworksRouteImport 
 import { Route as AuthProjectsProjectIdSharedFileSystemSharesRouteImport } from "./routes/_auth/projects/$projectId/shared-file-system/shares"
 import { Route as AuthProjectsProjectIdStorageIndexRouteImport } from "./routes/_auth/projects/$projectId/storage/index"
 import { Route as AuthProjectsProjectIdVolumesIndexRouteImport } from "./routes/_auth/projects/$projectId/volumes/index"
+import { Route as AuthProjectsProjectIdVolumesSnapshotsRouteImport } from "./routes/_auth/projects/$projectId/volumes/snapshots"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerIndexRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/index"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerContainersRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/containers"
 import { Route as AuthProjectsProjectIdAuthorizationKeyManagerOrdersRouteImport } from "./routes/_auth/projects/$projectId/authorization/key-manager/orders"
@@ -285,6 +286,12 @@ const AuthProjectsProjectIdVolumesIndexRoute =
     path: "/",
     getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
   } as any)
+const AuthProjectsProjectIdVolumesSnapshotsRoute =
+  AuthProjectsProjectIdVolumesSnapshotsRouteImport.update({
+    id: "/snapshots",
+    path: "/snapshots",
+    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
+  } as any)
 const AuthProjectsProjectIdAuthorizationKeyManagerIndexRoute =
   AuthProjectsProjectIdAuthorizationKeyManagerIndexRouteImport.update({
     id: "/",
@@ -469,15 +476,15 @@ const AuthProjectsProjectIdVolumesVolumeIdIndexRoute =
   } as any)
 const AuthProjectsProjectIdVolumesSnapshotsIndexRoute =
   AuthProjectsProjectIdVolumesSnapshotsIndexRouteImport.update({
-    id: "/snapshots/",
-    path: "/snapshots/",
-    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
+    id: "/",
+    path: "/",
+    getParentRoute: () => AuthProjectsProjectIdVolumesSnapshotsRoute,
   } as any)
 const AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute =
   AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRouteImport.update({
-    id: "/snapshots/$snapshotId",
-    path: "/snapshots/$snapshotId",
-    getParentRoute: () => AuthProjectsProjectIdVolumesRoute,
+    id: "/$snapshotId",
+    path: "/$snapshotId",
+    getParentRoute: () => AuthProjectsProjectIdVolumesSnapshotsRoute,
   } as any)
 const AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRoute =
   AuthProjectsProjectIdAuthorizationKeyManagerContainersIndexRouteImport.update(
@@ -740,6 +747,7 @@ export interface FileRoutesByFullPath {
   "/projects/$projectId/shared-file-system/security-services": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren
   "/projects/$projectId/shared-file-system/share-networks": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren
   "/projects/$projectId/shared-file-system/shares": typeof AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren
+  "/projects/$projectId/volumes/snapshots": typeof AuthProjectsProjectIdVolumesSnapshotsRouteWithChildren
   "/projects/$projectId/compute/": typeof AuthProjectsProjectIdComputeIndexRoute
   "/projects/$projectId/network/": typeof AuthProjectsProjectIdNetworkIndexRoute
   "/projects/$projectId/services/": typeof AuthProjectsProjectIdServicesIndexRoute
@@ -898,6 +906,7 @@ export interface FileRoutesById {
   "/_auth/projects/$projectId/shared-file-system/security-services": typeof AuthProjectsProjectIdSharedFileSystemSecurityServicesRouteWithChildren
   "/_auth/projects/$projectId/shared-file-system/share-networks": typeof AuthProjectsProjectIdSharedFileSystemShareNetworksRouteWithChildren
   "/_auth/projects/$projectId/shared-file-system/shares": typeof AuthProjectsProjectIdSharedFileSystemSharesRouteWithChildren
+  "/_auth/projects/$projectId/volumes/snapshots": typeof AuthProjectsProjectIdVolumesSnapshotsRouteWithChildren
   "/_auth/projects/$projectId/compute/": typeof AuthProjectsProjectIdComputeIndexRoute
   "/_auth/projects/$projectId/network/": typeof AuthProjectsProjectIdNetworkIndexRoute
   "/_auth/projects/$projectId/services/": typeof AuthProjectsProjectIdServicesIndexRoute
@@ -992,6 +1001,7 @@ export interface FileRouteTypes {
     | "/projects/$projectId/shared-file-system/security-services"
     | "/projects/$projectId/shared-file-system/share-networks"
     | "/projects/$projectId/shared-file-system/shares"
+    | "/projects/$projectId/volumes/snapshots"
     | "/projects/$projectId/compute/"
     | "/projects/$projectId/network/"
     | "/projects/$projectId/services/"
@@ -1149,6 +1159,7 @@ export interface FileRouteTypes {
     | "/_auth/projects/$projectId/shared-file-system/security-services"
     | "/_auth/projects/$projectId/shared-file-system/share-networks"
     | "/_auth/projects/$projectId/shared-file-system/shares"
+    | "/_auth/projects/$projectId/volumes/snapshots"
     | "/_auth/projects/$projectId/compute/"
     | "/_auth/projects/$projectId/network/"
     | "/_auth/projects/$projectId/services/"
@@ -1448,6 +1459,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthProjectsProjectIdVolumesIndexRouteImport
       parentRoute: typeof AuthProjectsProjectIdVolumesRoute
     }
+    "/_auth/projects/$projectId/volumes/snapshots": {
+      id: "/_auth/projects/$projectId/volumes/snapshots"
+      path: "/snapshots"
+      fullPath: "/projects/$projectId/volumes/snapshots"
+      preLoaderRoute: typeof AuthProjectsProjectIdVolumesSnapshotsRouteImport
+      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
+    }
     "/_auth/projects/$projectId/authorization/key-manager/": {
       id: "/_auth/projects/$projectId/authorization/key-manager/"
       path: "/"
@@ -1653,17 +1671,17 @@ declare module "@tanstack/react-router" {
     }
     "/_auth/projects/$projectId/volumes/snapshots/": {
       id: "/_auth/projects/$projectId/volumes/snapshots/"
-      path: "/snapshots"
+      path: "/"
       fullPath: "/projects/$projectId/volumes/snapshots/"
       preLoaderRoute: typeof AuthProjectsProjectIdVolumesSnapshotsIndexRouteImport
-      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
+      parentRoute: typeof AuthProjectsProjectIdVolumesSnapshotsRoute
     }
     "/_auth/projects/$projectId/volumes/snapshots/$snapshotId": {
       id: "/_auth/projects/$projectId/volumes/snapshots/$snapshotId"
-      path: "/snapshots/$snapshotId"
+      path: "/$snapshotId"
       fullPath: "/projects/$projectId/volumes/snapshots/$snapshotId"
       preLoaderRoute: typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRouteImport
-      parentRoute: typeof AuthProjectsProjectIdVolumesRoute
+      parentRoute: typeof AuthProjectsProjectIdVolumesSnapshotsRoute
     }
     "/_auth/projects/$projectId/authorization/key-manager/containers/": {
       id: "/_auth/projects/$projectId/authorization/key-manager/containers/"
@@ -2209,23 +2227,38 @@ const AuthProjectsProjectIdSharedFileSystemRouteWithChildren =
     AuthProjectsProjectIdSharedFileSystemRouteChildren,
   )
 
-interface AuthProjectsProjectIdVolumesRouteChildren {
-  AuthProjectsProjectIdVolumesIndexRoute: typeof AuthProjectsProjectIdVolumesIndexRoute
+interface AuthProjectsProjectIdVolumesSnapshotsRouteChildren {
   AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute: typeof AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute
-  AuthProjectsProjectIdVolumesVolumeIdIndexRoute: typeof AuthProjectsProjectIdVolumesVolumeIdIndexRoute
   AuthProjectsProjectIdVolumesSnapshotsIndexRoute: typeof AuthProjectsProjectIdVolumesSnapshotsIndexRoute
+}
+
+const AuthProjectsProjectIdVolumesSnapshotsRouteChildren: AuthProjectsProjectIdVolumesSnapshotsRouteChildren =
+  {
+    AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute:
+      AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute,
+    AuthProjectsProjectIdVolumesSnapshotsIndexRoute:
+      AuthProjectsProjectIdVolumesSnapshotsIndexRoute,
+  }
+
+const AuthProjectsProjectIdVolumesSnapshotsRouteWithChildren =
+  AuthProjectsProjectIdVolumesSnapshotsRoute._addFileChildren(
+    AuthProjectsProjectIdVolumesSnapshotsRouteChildren,
+  )
+
+interface AuthProjectsProjectIdVolumesRouteChildren {
+  AuthProjectsProjectIdVolumesSnapshotsRoute: typeof AuthProjectsProjectIdVolumesSnapshotsRouteWithChildren
+  AuthProjectsProjectIdVolumesIndexRoute: typeof AuthProjectsProjectIdVolumesIndexRoute
+  AuthProjectsProjectIdVolumesVolumeIdIndexRoute: typeof AuthProjectsProjectIdVolumesVolumeIdIndexRoute
 }
 
 const AuthProjectsProjectIdVolumesRouteChildren: AuthProjectsProjectIdVolumesRouteChildren =
   {
+    AuthProjectsProjectIdVolumesSnapshotsRoute:
+      AuthProjectsProjectIdVolumesSnapshotsRouteWithChildren,
     AuthProjectsProjectIdVolumesIndexRoute:
       AuthProjectsProjectIdVolumesIndexRoute,
-    AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute:
-      AuthProjectsProjectIdVolumesSnapshotsSnapshotIdRoute,
     AuthProjectsProjectIdVolumesVolumeIdIndexRoute:
       AuthProjectsProjectIdVolumesVolumeIdIndexRoute,
-    AuthProjectsProjectIdVolumesSnapshotsIndexRoute:
-      AuthProjectsProjectIdVolumesSnapshotsIndexRoute,
   }
 
 const AuthProjectsProjectIdVolumesRouteWithChildren =
