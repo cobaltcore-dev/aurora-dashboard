@@ -5,7 +5,6 @@ import { useLingui } from "@lingui/react/macro"
 import { useVolumePermissions } from "@/client/hooks/useVolumePermissions"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { RouteError } from "@/client/components/Errors/RouteError"
-import { ResourceTabs } from "./volumes/-components/ResourceTabs"
 import type { RouteInfo } from "@/client/routes/routeInfo"
 
 export const Route = createFileRoute("/_auth/projects/$projectId/volumes")({
@@ -106,12 +105,7 @@ function VolumeLayout() {
   }
   return (
     <div>
-      {!detail && (
-        <>
-          <ContentHeader title={t`Volumes`} projectId={projectId} />
-          <ResourceTabs projectId={projectId} snapshots={snapshots} />
-        </>
-      )}
+      {!detail && <ContentHeader title={t`Volumes`} projectId={projectId} />}
       <div className="mt-4">{renderContent()}</div>
     </div>
   )

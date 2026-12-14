@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet, redirect, useMatches, useNavigate, useRouter } from "@tanstack/react-router"
-import { Button, Stack, Status, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
+import { createFileRoute, Outlet, redirect, useMatches, useRouter } from "@tanstack/react-router"
+import { Button, Stack, Status } from "@cloudoperators/juno-ui-components"
 import { msg } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"
 import { hasManilaService } from "@/types/sharedFileSystem"
@@ -101,21 +101,12 @@ function resolveSharedFileSystemAccess(
   }
 }
 
-const TAB_PATHS = {
-  shares: "/projects/$projectId/shared-file-system/shares",
-  "share-networks": "/projects/$projectId/shared-file-system/share-networks",
-  "security-services": "/projects/$projectId/shared-file-system/security-services",
-} as const
-
 function SharedFileSystemLayout() {
   const { projectId } = Route.useParams()
   const { t } = useLingui()
-  const navigate = useNavigate()
   const matches = useMatches()
   const page = resolveSharedFileSystemPage(matches)
   const isDetail = DETAIL_PAGES.has(page)
-  const tab =
-    page === "share-networks" ? "share-networks" : page === "security-services" ? "security-services" : "shares"
   const permissions = useSharedFileSystemPermissions(projectId)
   const canAccess = resolveSharedFileSystemAccess(page, permissions)
 
@@ -160,26 +151,7 @@ function SharedFileSystemLayout() {
 
   return (
     <Stack direction="vertical" gap="4">
-      {!isDetail && (
-        <Stack direction="vertical">
-          <ContentHeader title={t`Shared File System`} projectId={projectId} />
-          <TabBar
-            appearance="tabs"
-            ariaLabel={t`Shared file system resources`}
-            activeItem={tab}
-            onActiveItemChange={(value) => {
-              void navigate({
-                to: TAB_PATHS[String(value) as keyof typeof TAB_PATHS],
-                params: { projectId },
-              })
-            }}
-          >
-            <TabBarItem label={t`Shares`} value="shares" />
-            <TabBarItem label={t`Share Networks`} value="share-networks" />
-            <TabBarItem label={t`Security Services`} value="security-services" />
-          </TabBar>
-        </Stack>
-      )}
+      {!isDetail && <ContentHeader title={t`Shared File System`} projectId={projectId} />}
       {canAccess ? <Outlet /> : <SharedFileSystemForbiddenMessage withHeader={isDetail} body={accessDeniedBody} />}
     </Stack>
   )

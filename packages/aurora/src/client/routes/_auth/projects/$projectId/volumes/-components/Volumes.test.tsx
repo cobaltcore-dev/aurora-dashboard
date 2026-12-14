@@ -5,7 +5,6 @@ import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { ReactNode } from "react"
 import { ResourceList } from "./ResourceList"
-import { ResourceTabs } from "./ResourceTabs"
 import { ResourceTable } from "./ResourceTable"
 import { ResourceLink } from "./ResourceLink"
 import { SourceVolumeLink } from "./SourceVolumeLink"
@@ -397,31 +396,10 @@ describe("block storage lists", () => {
     expect(screen.queryByRole("link", { name: "Ubuntu" })).not.toBeInTheDocument()
   })
 
-  it("leaves the resource tabs to the page layout instead of placing them beside sorting", () => {
+  it("renders no resource tabs beside sorting", () => {
     render(<ResourceList projectId="project-1" />, { wrapper })
     expect(screen.queryByRole("navigation", { name: "Block storage resources" })).not.toBeInTheDocument()
     expect(screen.getByText("Reverse sort")).toBeInTheDocument()
-  })
-
-  it("navigates to snapshots through the page-level resource tabs", () => {
-    render(<ResourceTabs projectId="project-1" />, { wrapper })
-    const tabs = screen.getByRole("navigation", { name: "Block storage resources" })
-    expect(within(tabs).getByText("Volumes")).toHaveAttribute("aria-current", "true")
-    fireEvent.click(within(tabs).getByText("Snapshots"))
-    expect(h.navigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/volumes/snapshots",
-      params: { projectId: "project-1" },
-    })
-  })
-
-  it("keeps the active resource tab in sync with the route", () => {
-    const view = render(<ResourceTabs projectId="project-1" />, { wrapper })
-    const tabs = screen.getByRole("navigation", { name: "Block storage resources" })
-    expect(within(tabs).getByText("Volumes")).toHaveAttribute("aria-current", "true")
-    view.rerender(<ResourceTabs projectId="project-1" snapshots />)
-    expect(within(tabs).getByText("Snapshots")).toHaveAttribute("aria-current", "true")
-    view.rerender(<ResourceTabs projectId="project-1" />)
-    expect(within(tabs).getByText("Volumes")).toHaveAttribute("aria-current", "true")
   })
 
   it("renders the specified volume columns, real boolean values, and server copy affordances", () => {
