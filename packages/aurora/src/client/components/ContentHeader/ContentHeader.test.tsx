@@ -225,5 +225,47 @@ describe("ContentHeader", () => {
 
       expect(screen.queryByRole("link")).not.toBeInTheDocument()
     })
+
+    it("shows no parent when the title equals an ancestor crumb but not the current page", () => {
+      setMatches([
+        ...baseMatches,
+        match("/_auth/projects/$projectId/shared-file-system", "/projects/proj-123/shared-file-system", {
+          text: "Shared File System",
+        }),
+        match("/_auth/projects/$projectId/shared-file-system/shares", "/projects/proj-123/shared-file-system/shares", {
+          text: "Shares",
+        }),
+        match(
+          "/_auth/projects/$projectId/shared-file-system/shares/$shareId",
+          "/projects/proj-123/shared-file-system/shares/s-1"
+        ),
+      ])
+
+      // Detail crumb not registered yet, and the share is named like its list
+      render(<ContentHeader title="Shares" projectId="proj-123" />, { wrapper: Wrapper })
+
+      expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    })
+
+    it("shows the correct parent when the current page is named like an ancestor", () => {
+      setMatches([
+        ...baseMatches,
+        match("/_auth/projects/$projectId/shared-file-system", "/projects/proj-123/shared-file-system", {
+          text: "Shared File System",
+        }),
+        match("/_auth/projects/$projectId/shared-file-system/shares", "/projects/proj-123/shared-file-system/shares", {
+          text: "Shares",
+        }),
+        match(
+          "/_auth/projects/$projectId/shared-file-system/shares/$shareId",
+          "/projects/proj-123/shared-file-system/shares/s-1"
+        ),
+      ])
+      dynamicCrumbs.set("/_auth/projects/$projectId/shared-file-system/shares/$shareId", { text: "Shared File System" })
+
+      render(<ContentHeader title="Shared File System" projectId="proj-123" />, { wrapper: Wrapper })
+
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Shares \/ Shared File System$/)
+    })
   })
 })
