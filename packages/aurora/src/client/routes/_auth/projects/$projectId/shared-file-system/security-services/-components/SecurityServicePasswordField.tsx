@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useLingui } from "@lingui/react/macro"
-import { Button, InputGroup, TextInput } from "@cloudoperators/juno-ui-components"
+import { Button, InputGroup, Message, Stack, TextInput } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 
 const PASSWORD_PLACEHOLDER = "•".repeat(16)
@@ -45,24 +45,30 @@ export function SecurityServicePasswordField({
   const password = reveal.data?.password ?? ""
 
   return (
-    <InputGroup className="-my-1 !grid !grid-cols-[1fr_auto]">
-      <TextInput
-        readOnly
-        type={revealed ? "text" : "password"}
-        value={revealed ? password : PASSWORD_PLACEHOLDER}
-        aria-label={t`Password`}
-        errortext={failed ? t`The password could not be loaded. Try again.` : undefined}
-        className="font-mono text-sm"
-        data-testid="security-service-password"
-      />
-      <Button
-        size="small"
-        label={revealed ? t`Hide` : t`Reveal`}
-        progress={loading}
-        disabled={loading}
-        onClick={revealed ? handleHide : handleReveal}
-        data-testid="toggle-security-service-password"
-      />
-    </InputGroup>
+    <Stack direction="vertical" gap="2">
+      <InputGroup className="-my-1 !grid !grid-cols-[1fr_auto]">
+        <TextInput
+          readOnly
+          type={revealed ? "text" : "password"}
+          value={revealed ? password : PASSWORD_PLACEHOLDER}
+          aria-label={t`Password`}
+          className="font-mono text-sm"
+          data-testid="security-service-password"
+        />
+        <Button
+          size="small"
+          label={revealed ? t`Hide` : t`Reveal`}
+          progress={loading}
+          disabled={loading}
+          onClick={revealed ? handleHide : handleReveal}
+          data-testid="toggle-security-service-password"
+        />
+      </InputGroup>
+      {failed && (
+        <Message variant="error" title={t`Failed to load password`}>
+          {t`The password could not be loaded. Try again.`}
+        </Message>
+      )}
+    </Stack>
   )
 }

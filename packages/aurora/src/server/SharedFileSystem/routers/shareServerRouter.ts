@@ -23,7 +23,8 @@ export const buildShareServerResourceRouter = (check: SharedFileSystemPermission
       z.object({ share_servers: z.array(shareServerSchema) }),
       { share_network_id: input.shareNetworkId }
     )
-    // Upstream index does not project-filter and a deployment may ignore the filter, so the BFF filters itself.
+    // Defensive double-filter: upstream index does not project-filter, and a deployment may ignore
+    // the share_network_id query param, so the BFF filters by both project and share network itself.
     return keepProjectItems(ctx, share_servers).filter((server) => server.share_network_id === input.shareNetworkId)
   }),
   /**

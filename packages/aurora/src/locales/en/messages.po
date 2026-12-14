@@ -2224,6 +2224,9 @@ msgstr "Failed to Load Order"
 msgid "Failed to Load Orders"
 msgstr "Failed to Load Orders"
 
+msgid "Failed to load password"
+msgstr "Failed to load password"
+
 msgid "Failed to load payload."
 msgstr "Failed to load payload."
 
