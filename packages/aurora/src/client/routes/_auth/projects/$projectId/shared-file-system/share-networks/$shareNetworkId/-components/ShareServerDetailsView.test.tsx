@@ -126,4 +126,32 @@ describe("ShareServerDetailsView", () => {
     expect(screen.getByText("count")).toBeInTheDocument()
     expect(screen.getByText("42")).toBeInTheDocument()
   })
+
+  it("filters out null and undefined values from Backend Details", () => {
+    const withBackendDetails: ShareServerWithDetails = {
+      ...fullServer,
+      backend_details: { server_ip: "10.0.0.5", null_field: null, empty_field: undefined, valid: "yes" },
+    }
+    renderView(withBackendDetails)
+
+    expect(screen.getByText("Backend Details")).toBeInTheDocument()
+    expect(screen.getByText("server_ip")).toBeInTheDocument()
+    expect(screen.getByText("10.0.0.5")).toBeInTheDocument()
+    expect(screen.getByText("valid")).toBeInTheDocument()
+    expect(screen.getByText("yes")).toBeInTheDocument()
+    // null and undefined values should be filtered out
+    expect(screen.queryByText("null_field")).not.toBeInTheDocument()
+    expect(screen.queryByText("empty_field")).not.toBeInTheDocument()
+    expect(screen.queryByText("null")).not.toBeInTheDocument()
+  })
+
+  it("does not render Backend Details section when all values are null", () => {
+    const withBackendDetails: ShareServerWithDetails = {
+      ...fullServer,
+      backend_details: { null_field: null, another_null: null },
+    }
+    renderView(withBackendDetails)
+
+    expect(screen.queryByText("Backend Details")).not.toBeInTheDocument()
+  })
 })

@@ -262,7 +262,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Backed by `GET /share-servers/{id}` (`share_server:show`). Shows every field Manila returns at 2.65: ID, Status, Host, Share Network (name with the ID beneath), Share Network Subnet ID, Backend Identifier, Task State, Source Share Server ID, Auto-Deletable, Security Service Update Support, Created and Updated; a missing value renders `- -`
-- [ ] **`backend_details` is never shown and never leaves the BFF** (`share_server:details` is out of scope)
+- [ ] **`backend_details` is shown only when the caller has `share_server:details` permission** (admin-only by default). The BFF checks the permission and uses either `shareServerWithDetailsSchema` (which keeps `backend_details`) or `shareServerSchema` (which strips it). The UI shows a "Backend Details" section only when the field is present in the response; null values within the map are filtered out
 - [ ] Manila's `show` has no project check, so the BFF returns "not found" unless the server's `project_id` equals the token's project; a server opened under a share network it does not belong to also shows "Share Server Not Found"
 - [ ] The page is reachable under both share-network trees (directly, and via a share); its crumb is the server ID, and the share-network crumb returns to the Share Servers tab
 

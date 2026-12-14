@@ -62,10 +62,12 @@ export function ShareServerDetailsView({ shareServer }: ShareServerDetailsViewPr
   // Backend Details — only shown when user has share_server:details permission and data exists
   const backendDetails = shareServer.backend_details
   const backendItems: DetailListItem[] = backendDetails
-    ? Object.entries(backendDetails).map(([key, value]) => ({
-        label: key,
-        value: typeof value === "string" ? value : JSON.stringify(value),
-      }))
+    ? Object.entries(backendDetails)
+        .filter(([, value]) => value != null)
+        .map(([key, value]) => ({
+          label: key,
+          value: typeof value === "string" ? value : JSON.stringify(value),
+        }))
     : []
 
   return (
