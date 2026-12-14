@@ -312,6 +312,52 @@ describe("Ports", () => {
       // lexically: ::m < ::z → port-b first
       expect(renderedPortIds()).toEqual(["port-port-b", "port-port-a"])
     })
+
+    it("sorts by first IPv4 fixed IP address", async () => {
+      const ports = [
+        {
+          ...makePort("port-a"),
+          fixed_ips: [{ subnet_id: "sub-1", ip_address: "192.168.0.3", ip_version: 4 as const }],
+        },
+        {
+          ...makePort("port-b"),
+          fixed_ips: [{ subnet_id: "sub-2", ip_address: "10.0.0.1", ip_version: 4 as const }],
+        },
+        { ...makePort("port-c"), fixed_ips: [] },
+      ]
+      renderList({ data: ports })
+
+      await act(async () => {
+        setUrlSearch({ sortBy: "fixed_ip_v4", sortDirection: "asc" })
+      })
+
+      // Empty comes first (no IPv4), then ascending address order (numeric: 10 < 192)
+      expect(renderedPortIds()).toEqual(["port-port-c", "port-port-b", "port-port-a"])
+    })
+
+    it("uses only the first IPv4 address when a port has multiple fixed IPs", async () => {
+      const ports = [
+        {
+          ...makePort("port-a"),
+          fixed_ips: [
+            { subnet_id: "sub-1", ip_address: "10.0.0.9", ip_version: 4 as const },
+            { subnet_id: "sub-2", ip_address: "10.0.0.1", ip_version: 4 as const },
+          ],
+        },
+        {
+          ...makePort("port-b"),
+          fixed_ips: [{ subnet_id: "sub-3", ip_address: "10.0.0.5", ip_version: 4 as const }],
+        },
+      ]
+      renderList({ data: ports })
+
+      await act(async () => {
+        setUrlSearch({ sortBy: "fixed_ip_v4", sortDirection: "asc" })
+      })
+
+      // port-a's first IPv4 is 10.0.0.9, port-b has 10.0.0.5; numerically 10.0.0.5 < 10.0.0.9 → port-b first
+      expect(renderedPortIds()).toEqual(["port-port-b", "port-port-a"])
+    })
   })
 
   describe("Errors", () => {

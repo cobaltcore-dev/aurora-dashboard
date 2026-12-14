@@ -514,9 +514,6 @@ msgstr ""
 msgid "Algorithm"
 msgstr ""
 
-msgid "Algorithm is required."
-msgstr ""
-
 msgid "Algorithm must be at most 255 characters"
 msgstr ""
 
@@ -746,9 +743,6 @@ msgid "Bit Length"
 msgstr ""
 
 msgid "Bit length must be a positive integer"
-msgstr ""
-
-msgid "Block storage resources"
 msgstr ""
 
 msgid "Boot RAM"
@@ -2833,6 +2827,9 @@ msgstr "IP-Version"
 msgid "IPs"
 msgstr ""
 
+msgid "IPv4 Address"
+msgstr ""
+
 msgid "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 msgstr ""
 
@@ -4654,9 +4651,6 @@ msgstr "Vom Projekt geteilt"
 msgid "Shared File System"
 msgstr ""
 
-msgid "Shared file system resources"
-msgstr ""
-
 msgid "Shared:"
 msgstr "Geteilt:"
 
@@ -5828,9 +5822,6 @@ msgid "Volume type"
 msgstr ""
 
 msgid "Volumes"
-msgstr ""
-
-msgid "Volumes & Snapshots"
 msgstr ""
 
 msgid "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."

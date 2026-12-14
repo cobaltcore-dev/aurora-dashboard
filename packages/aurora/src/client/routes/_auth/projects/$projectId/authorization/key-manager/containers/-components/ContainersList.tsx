@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react"
-import { Button, DataGridToolbar, Pagination, SearchInput, Stack, Status } from "@cloudoperators/juno-ui-components"
-import { trpcReact } from "@/client/trpcClient"
 import { useLingui } from "@lingui/react/macro"
+import { trpcReact } from "@/client/trpcClient"
+import { Button, DataGridToolbar, Pagination, SearchInput, Stack, Status } from "@cloudoperators/juno-ui-components"
+import type { Container } from "@/server/KeyManager/types/keyManager"
 import { useKeyManagerPermissions } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useKeyManagerPermissions"
 import { useAllKeyManagerPages } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/useAllKeyManagerPages"
 import { uuidFromRef } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/keyManagerUtils"
 import { ContainerListContainer } from "./ContainerListContainer"
 import { CreateContainerModal } from "./CreateContainerModal"
 import { DeleteContainerModal } from "./DeleteContainerModal"
-import type { Container } from "@/server/KeyManager/types/keyManager"
 
-const PAGE_SIZE = 50
+const PAGE_SIZE = 30
 
 interface ContainersListProps {
   projectId: string
@@ -78,13 +78,13 @@ export function ContainersList({
   const totalCount = filtered.length
   const containers = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const lastUpdated = allQuery.dataUpdatedAt ? new Date(allQuery.dataUpdatedAt).toLocaleTimeString() : null
+  const totalPages = totalCount ? Math.ceil(totalCount / PAGE_SIZE) : 1
 
-  // After deleting the last item on a page, step back so the user never lands on an empty page.
+  // When the data shrinks past the current page (a delete or a refetch returning fewer items),
+  // clamp to the last page so the user never lands on an out-of-range empty page.
   useEffect(() => {
-    if (!isLoading && !isError && page > 1 && containers.length === 0) {
-      onPageChange(page - 1)
-    }
-  }, [isLoading, isError, page, containers.length, onPageChange])
+    if (!isLoading && !isError && allQuery.data && page > totalPages) onPageChange(totalPages)
+  }, [isLoading, isError, allQuery.data, page, totalPages, onPageChange])
 
   if (permissionsLoading) return null
   if (!canList) {
@@ -96,8 +96,6 @@ export function ContainersList({
       />
     )
   }
-
-  const totalPages = totalCount ? Math.ceil(totalCount / PAGE_SIZE) : 1
 
   return (
     <>
@@ -158,7 +156,7 @@ export function ContainersList({
       </Stack>
 
       {totalPages > 1 && (
-        <div className="flex justify-center py-4">
+        <Stack distribution="center" className="py-4">
           <Pagination
             variant="input"
             currentPage={page}
@@ -174,7 +172,7 @@ export function ContainersList({
               }
             }}
           />
-        </div>
+        </Stack>
       )}
 
       {showCreate && (
@@ -185,7 +183,16 @@ export function ContainersList({
         />
       )}
       {deleteTarget && (
-        <DeleteContainerModal projectId={projectId} container={deleteTarget} onClose={() => setDeleteTarget(null)} />
+        <DeleteContainerModal
+          projectId={projectId}
+          container={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={() => {
+            // Deleting the only row on a page past the first would strand the user on an empty page.
+            if (containers.length === 1 && page > 1) onPageChange(page - 1)
+            setDeleteTarget(null)
+          }}
+        />
       )}
     </>
   )

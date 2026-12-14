@@ -20,7 +20,7 @@ const PAGE_SIZE = 50
 const PORT_STATUS_VALUES = ["ACTIVE", "DOWN", "BUILD", "ERROR"]
 
 /** The sort keys the list offers. */
-type PortSortKey = "name" | "status" | "device_owner" | "network" | "fixed_ip_v6"
+type PortSortKey = "name" | "status" | "device_owner" | "network" | "fixed_ip_v4" | "fixed_ip_v6"
 
 interface PortsProps {
   project: string
@@ -75,6 +75,8 @@ const sortValue = (port: PortListItem, key: PortSortKey): string => {
       return port.name
     case "network":
       return port.network_name ?? port.network_id ?? ""
+    case "fixed_ip_v4":
+      return port.fixed_ips.find((ip) => ip.ip_version === 4)?.ip_address ?? ""
     case "fixed_ip_v6":
       return port.fixed_ips.find((ip) => ip.ip_version === 6)?.ip_address ?? ""
   }
@@ -327,6 +329,7 @@ export const Ports = ({ project, networkId }: PortsProps) => {
       { label: t`Status`, value: "status" },
       { label: t`Device Owner`, value: "device_owner" },
       { label: t`Network`, value: "network" },
+      { label: t`IPv4 Address`, value: "fixed_ip_v4" },
       { label: t`IPv6 Address`, value: "fixed_ip_v6" },
     ],
     sortBy,

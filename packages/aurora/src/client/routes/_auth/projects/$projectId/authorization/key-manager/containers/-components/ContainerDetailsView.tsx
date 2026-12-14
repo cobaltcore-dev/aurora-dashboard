@@ -1,4 +1,7 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
+import { useNavigate } from "@tanstack/react-router"
+import { useLingui } from "@lingui/react/macro"
+import { trpcReact } from "@/client/trpcClient"
 import {
   Status,
   Stack,
@@ -6,17 +9,17 @@ import {
   DataGridRow,
   DataGridHeadCell,
   DataGridCell,
+  DescriptionList,
+  DescriptionTerm,
+  DescriptionDefinition,
   Button,
   PopupMenu,
   PopupMenuToggle,
   PopupMenuItem,
   PopupMenuOptions,
 } from "@cloudoperators/juno-ui-components"
-import { useNavigate } from "@tanstack/react-router"
-import { useLingui } from "@lingui/react/macro"
-import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
-import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
+import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import ClipboardText from "@/client/components/ClipboardText"
 import { uuidFromRef } from "@/client/routes/_auth/projects/$projectId/authorization/key-manager/-components/keyManagerUtils"
 import { StatusLabel } from "@/client/components/StatusLabel"
@@ -106,7 +109,14 @@ export function ContainerDetailsView({ projectId, containerId }: ContainerDetail
       <Stack direction="vertical" gap="6" className="mt-6">
         <Stack direction="vertical" gap="2">
           <h2>{t`General Container Data`}</h2>
-          <TwoColumnDescriptionList items={detailItems} />
+          <DescriptionList>
+            {detailItems.map((item, i) => (
+              <Fragment key={item.id ?? i}>
+                <DescriptionTerm>{item.label}</DescriptionTerm>
+                <DescriptionDefinition>{item.value ?? "- -"}</DescriptionDefinition>
+              </Fragment>
+            ))}
+          </DescriptionList>
         </Stack>
 
         <Stack direction="vertical" gap="2">

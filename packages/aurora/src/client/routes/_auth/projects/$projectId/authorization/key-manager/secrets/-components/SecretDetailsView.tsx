@@ -1,5 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
+import { useLingui } from "@lingui/react/macro"
+import { trpcReact } from "@/client/trpcClient"
 import {
   Button,
   Status,
@@ -11,8 +13,6 @@ import {
   PopupMenuItem,
   PopupMenuOptions,
 } from "@cloudoperators/juno-ui-components"
-import { useLingui } from "@lingui/react/macro"
-import { trpcReact } from "@/client/trpcClient"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import ClipboardText from "@/client/components/ClipboardText"

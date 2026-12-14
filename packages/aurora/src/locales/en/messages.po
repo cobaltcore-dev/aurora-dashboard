@@ -514,9 +514,6 @@ msgstr "After restoring, this version's content will become the new latest versi
 msgid "Algorithm"
 msgstr "Algorithm"
 
-msgid "Algorithm is required."
-msgstr "Algorithm is required."
-
 msgid "Algorithm must be at most 255 characters"
 msgstr "Algorithm must be at most 255 characters"
 
@@ -747,9 +744,6 @@ msgstr "Bit Length"
 
 msgid "Bit length must be a positive integer"
 msgstr "Bit length must be a positive integer"
-
-msgid "Block storage resources"
-msgstr "Block storage resources"
 
 msgid "Boot RAM"
 msgstr "Boot RAM"
@@ -2833,6 +2827,9 @@ msgstr "IP Version"
 msgid "IPs"
 msgstr "IPs"
 
+msgid "IPv4 Address"
+msgstr "IPv4 Address"
+
 msgid "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 msgstr "IPv4 or IPv6 CIDR, e.g. 10.0.0.0/24 or ::/0. Leave empty to allow any IPv4 address."
 
@@ -4654,9 +4651,6 @@ msgstr "Shared by Project"
 msgid "Shared File System"
 msgstr "Shared File System"
 
-msgid "Shared file system resources"
-msgstr "Shared file system resources"
-
 msgid "Shared:"
 msgstr "Shared:"
 
@@ -5829,9 +5823,6 @@ msgstr "Volume type"
 
 msgid "Volumes"
 msgstr "Volumes"
-
-msgid "Volumes & Snapshots"
-msgstr "Volumes & Snapshots"
 
 msgid "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."
 msgstr "We are building Aurora Dashboard to serve you better. Your feedback is invaluable in shaping a tool that meets the unique needs of businesses like yours. Stay connected and join us as we redefine cloud management."

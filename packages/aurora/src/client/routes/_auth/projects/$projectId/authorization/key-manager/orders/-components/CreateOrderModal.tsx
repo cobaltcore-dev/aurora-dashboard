@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
+import { useForm, useStore } from "@tanstack/react-form"
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import {
@@ -66,13 +67,6 @@ const defaultBitLengthFor = (algorithm: string): string => {
   return presets && presets.length > 0 ? String(presets[0]) : ""
 }
 
-interface OrderValidation {
-  name?: string
-  algorithm?: string
-  bit_length?: string
-  expiration?: string
-}
-
 export function CreateOrderModal({
   projectId,
   onClose,
@@ -86,17 +80,13 @@ export function CreateOrderModal({
   const queryClient = useQueryClient()
   const utils = trpcReact.useUtils()
   const [orderType, setOrderType] = useState<OrderType>("key")
-  const [name, setName] = useState("")
-  const [algorithm, setAlgorithm] = useState("aes")
-  const [bitLength, setBitLength] = useState("256")
   const [mode, setMode] = useState("cbc")
   const [payloadContentType, setPayloadContentType] = useState("application/octet-stream")
-  const [expiration, setExpiration] = useState("")
-  const [validation, setValidation] = useState<OrderValidation>({})
 
   const createMutation = trpcReact.keyManager.createOrder.useMutation({
-    onSuccess: () => {
-      const { message, ...options } = getOrderCreatedToast(name.trim())
+    onSuccess: (_data, variables) => {
+      const submittedName = typeof variables.meta?.name === "string" ? variables.meta.name : undefined
+      const { message, ...options } = getOrderCreatedToast(submittedName)
       toast.success(message, options)
       void utils.keyManager.listOrders.invalidate()
       void queryClient.invalidateQueries({ queryKey: ["km-all-orders", projectId] })
@@ -105,58 +95,36 @@ export function CreateOrderModal({
     },
   })
 
+  const form = useForm({
+    defaultValues: {
+      name: "",
+      algorithm: "aes",
+      bitLength: "256",
+      expiration: "",
+    },
+    onSubmit: async ({ value }) => {
+      const trimmedName = value.name.trim()
+      const trimmedContentType = payloadContentType.trim()
+      createMutation.mutate({
+        project_id: projectId,
+        type: orderType,
+        // Barbican uses meta.name to name the secret this order generates; omit it when blank.
+        meta: {
+          ...(trimmedName ? { name: trimmedName } : {}),
+          algorithm: value.algorithm,
+          bit_length: parseInt(value.bitLength, 10),
+          ...(value.algorithm === "aes" ? { mode } : {}),
+          ...(orderType !== "asymmetric" && trimmedContentType ? { payload_content_type: trimmedContentType } : {}),
+          ...(value.expiration ? { expiration: value.expiration } : {}),
+        },
+      })
+    },
+  })
+
+  const canSubmit = useStore(form.store, (state) => state.canSubmit)
+  const algorithm = useStore(form.store, (state) => state.values.algorithm)
+
   const bitLengthPresets = BIT_LENGTHS_BY_ALGORITHM[algorithm]
-  const nameLength = name.length
-
-  const handleAlgorithmChange = (value: string) => {
-    setAlgorithm(value)
-    // Bit-length options depend on the algorithm — reset to that algorithm's default.
-    setBitLength(defaultBitLengthFor(value))
-    setValidation((prev) => ({ ...prev, algorithm: undefined, bit_length: undefined }))
-  }
-
-  const validate = (): OrderValidation => {
-    const errors: OrderValidation = {}
-    if (name.length > 255) {
-      errors.name = t`Name must be at most 255 characters`
-    }
-    if (!algorithm) {
-      errors.algorithm = t`Algorithm is required.`
-    }
-    const parsed = parseInt(bitLength, 10)
-    if (!bitLength || !Number.isInteger(parsed) || parsed < 1) {
-      errors.bit_length = t`Valid bit length is required.`
-    } else if (algorithm === "aes" && ![128, 192, 256].includes(parsed)) {
-      errors.bit_length = t`AES supports 128, 192, or 256 bits.`
-    } else if (algorithm === "rsa" && parsed < 1024) {
-      errors.bit_length = t`RSA requires at least 1024 bits.`
-    }
-    if (expiration && new Date(expiration) <= new Date()) {
-      errors.expiration = t`Expiration date must be in the future.`
-    }
-    return errors
-  }
-
-  const handleConfirm = () => {
-    const errors = validate()
-    setValidation(errors)
-    if (Object.keys(errors).length > 0) return
-    const trimmedName = name.trim()
-    const trimmedContentType = payloadContentType.trim()
-    createMutation.mutate({
-      project_id: projectId,
-      type: orderType,
-      // Barbican uses meta.name to name the secret this order generates; omit it when blank.
-      meta: {
-        ...(trimmedName ? { name: trimmedName } : {}),
-        algorithm,
-        bit_length: parseInt(bitLength, 10),
-        ...(algorithm === "aes" ? { mode } : {}),
-        ...(orderType !== "asymmetric" && trimmedContentType ? { payload_content_type: trimmedContentType } : {}),
-        ...(expiration ? { expiration } : {}),
-      },
-    })
-  }
 
   return (
     <Modal
@@ -164,16 +132,17 @@ export function CreateOrderModal({
       size="large"
       title={t`Create Order`}
       onCancel={onClose}
-      onConfirm={handleConfirm}
+      onConfirm={form.handleSubmit}
       confirmButtonLabel={t`Create`}
       cancelButtonLabel={t`Cancel`}
-      disableConfirmButton={createMutation.isPending || Object.values(validation).some(Boolean)}
+      disableConfirmButton={createMutation.isPending || !canSubmit}
       disableCancelButton={createMutation.isPending}
       disableCloseButton={createMutation.isPending}
     >
       <Form
         onSubmit={(e) => {
           e.preventDefault()
+          void form.handleSubmit()
         }}
       >
         {createMutation.error && (
@@ -183,51 +152,55 @@ export function CreateOrderModal({
         )}
         <FormSection>
           <FormRow>
-            <TextInput
-              id="name"
-              label={t`Name`}
-              value={name}
-              onChange={(e) => {
-                const val = e.target.value
-                setName(val)
-                if (val.length > 255)
-                  setValidation((prev) => ({ ...prev, name: t`Name must be at most 255 characters` }))
-                else setValidation((prev) => ({ ...prev, name: undefined }))
+            <form.Field
+              name="name"
+              validators={{
+                onChange: ({ value }) => (value.length > 255 ? t`Name must be at most 255 characters` : undefined),
               }}
-              onBlur={() => {
-                if (name.length > 255)
-                  setValidation((prev) => ({ ...prev, name: t`Name must be at most 255 characters` }))
-                else setValidation((prev) => ({ ...prev, name: undefined }))
+              children={(field) => {
+                const nameLength = field.state.value.length
+                return (
+                  <TextInput
+                    id="name"
+                    label={t`Name`}
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    invalid={field.state.meta.errors.length > 0}
+                    errortext={field.state.meta.errors.filter(Boolean).join(", ")}
+                    helptext={t`${nameLength}/255 characters. Names the secret this order generates.`}
+                    disabled={createMutation.isPending}
+                    autoFocus
+                  />
+                )
               }}
-              invalid={Boolean(validation.name)}
-              errortext={validation.name}
-              helptext={t`${nameLength}/255 characters. Names the secret this order generates.`}
             />
           </FormRow>
           <FormRow>
-            <DateTimePicker
-              id="expiration"
-              label={t`Expiration`}
-              enableTime
-              minDate="today"
-              value={expiration || undefined}
-              onChange={(dates) => {
-                const picked = dates?.[0]
-                setExpiration(picked ? picked.toISOString() : "")
-                setValidation((prev) => ({ ...prev, expiration: undefined }))
+            <form.Field
+              name="expiration"
+              validators={{
+                onChange: ({ value }) =>
+                  value && new Date(value) <= new Date() ? t`Expiration date must be in the future.` : undefined,
               }}
-              onBlur={() =>
-                setValidation((prev) => ({
-                  ...prev,
-                  expiration:
-                    expiration && new Date(expiration) <= new Date()
-                      ? t`Expiration date must be in the future.`
-                      : undefined,
-                }))
-              }
-              invalid={Boolean(validation.expiration)}
-              errortext={validation.expiration}
-              helptext={t`Optional. If set, the generated secret will not be available after this UTC timestamp.`}
+              children={(field) => (
+                <DateTimePicker
+                  id="expiration"
+                  label={t`Expiration`}
+                  enableTime
+                  minDate="today"
+                  value={field.state.value || undefined}
+                  onChange={(dates) => {
+                    const picked = dates?.[0]
+                    field.handleChange(picked ? picked.toISOString() : "")
+                  }}
+                  onBlur={field.handleBlur}
+                  invalid={field.state.meta.errors.length > 0}
+                  errortext={field.state.meta.errors.filter(Boolean).join(", ")}
+                  helptext={t`Optional. If set, the generated secret will not be available after this UTC timestamp.`}
+                  disabled={createMutation.isPending}
+                />
+              )}
             />
           </FormRow>
           <FormRow>
@@ -237,64 +210,94 @@ export function CreateOrderModal({
               required
               value={orderType}
               onChange={(v) => setOrderType((typeof v === "string" ? v : "key") as OrderType)}
+              disabled={createMutation.isPending}
             >
-              {ORDER_TYPES.map((type) => (
-                <SelectOption key={type.value} value={type.value} label={type.label} />
+              {ORDER_TYPES.map((orderTypeOption) => (
+                <SelectOption key={orderTypeOption.value} value={orderTypeOption.value} label={orderTypeOption.label} />
               ))}
             </Select>
           </FormRow>
           <FormRow>
-            <Select
-              id="algorithm"
-              label={t`Algorithm`}
-              required
-              value={algorithm}
-              onChange={(v) => handleAlgorithmChange(typeof v === "string" ? v : "")}
-              invalid={Boolean(validation.algorithm)}
-              errortext={validation.algorithm}
-            >
-              {ALGORITHMS.map((a) => (
-                <SelectOption key={a.value} value={a.value} label={a.label} />
-              ))}
-            </Select>
+            <form.Field
+              name="algorithm"
+              children={(field) => (
+                <Select
+                  id="algorithm"
+                  label={t`Algorithm`}
+                  required
+                  value={field.state.value}
+                  onChange={(v) => {
+                    const val = typeof v === "string" ? v : ""
+                    field.handleChange(val)
+                    // Bit-length options depend on the algorithm — reset to that algorithm's
+                    // default so it re-validates against the newly selected algorithm.
+                    form.setFieldValue("bitLength", defaultBitLengthFor(val))
+                  }}
+                  disabled={createMutation.isPending}
+                >
+                  {ALGORITHMS.map((a) => (
+                    <SelectOption key={a.value} value={a.value} label={a.label} />
+                  ))}
+                </Select>
+              )}
+            />
           </FormRow>
           <FormRow>
-            {bitLengthPresets ? (
-              <Select
-                id="bit-length"
-                label={t`Bit Length`}
-                required
-                value={bitLength}
-                onChange={(v) => {
-                  setBitLength(typeof v === "string" ? v : "")
-                  setValidation((prev) => ({ ...prev, bit_length: undefined }))
-                }}
-                invalid={Boolean(validation.bit_length)}
-                errortext={validation.bit_length}
-              >
-                {bitLengthPresets.map((b) => (
-                  <SelectOption key={b} value={String(b)} label={t`${b} bits`} />
-                ))}
-              </Select>
-            ) : (
-              <TextInput
-                id="bit-length"
-                type="number"
-                label={t`Bit Length`}
-                required
-                value={bitLength}
-                onChange={(e) => {
-                  setBitLength(e.target.value)
-                  setValidation((prev) => ({ ...prev, bit_length: undefined }))
-                }}
-                invalid={Boolean(validation.bit_length)}
-                errortext={validation.bit_length}
-              />
-            )}
+            <form.Field
+              name="bitLength"
+              validators={{
+                onChangeListenTo: ["algorithm"],
+                onChange: ({ value, fieldApi }) => {
+                  const algo = fieldApi.form.getFieldValue("algorithm")
+                  const parsed = parseInt(value, 10)
+                  if (!value || !Number.isInteger(parsed) || parsed < 1) return t`Valid bit length is required.`
+                  if (algo === "aes" && ![128, 192, 256].includes(parsed)) return t`AES supports 128, 192, or 256 bits.`
+                  if (algo === "rsa" && parsed < 1024) return t`RSA requires at least 1024 bits.`
+                  return undefined
+                },
+              }}
+              children={(field) =>
+                bitLengthPresets ? (
+                  <Select
+                    id="bit-length"
+                    label={t`Bit Length`}
+                    required
+                    value={field.state.value}
+                    onChange={(v) => field.handleChange(typeof v === "string" ? v : "")}
+                    invalid={field.state.meta.errors.length > 0}
+                    errortext={field.state.meta.errors.filter(Boolean).join(", ")}
+                    disabled={createMutation.isPending}
+                  >
+                    {bitLengthPresets.map((b) => (
+                      <SelectOption key={b} value={String(b)} label={t`${b} bits`} />
+                    ))}
+                  </Select>
+                ) : (
+                  <TextInput
+                    id="bit-length"
+                    type="number"
+                    label={t`Bit Length`}
+                    required
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    invalid={field.state.meta.errors.length > 0}
+                    errortext={field.state.meta.errors.filter(Boolean).join(", ")}
+                    disabled={createMutation.isPending}
+                  />
+                )
+              }
+            />
           </FormRow>
           {algorithm === "aes" && orderType !== "asymmetric" && (
             <FormRow>
-              <Select id="mode" label={t`Mode`} value={mode} onChange={(v) => setMode(typeof v === "string" ? v : "")}>
+              <Select
+                id="mode"
+                label={t`Mode`}
+                value={mode}
+                onChange={(v) => setMode(typeof v === "string" ? v : "")}
+                disabled={createMutation.isPending}
+              >
                 {AES_MODES.map((m) => (
                   <SelectOption key={m.value} value={m.value} label={m.label} />
                 ))}
@@ -308,6 +311,7 @@ export function CreateOrderModal({
                 label={t`Payload Content Type`}
                 value={payloadContentType}
                 onChange={(v) => setPayloadContentType(typeof v === "string" ? v : "application/octet-stream")}
+                disabled={createMutation.isPending}
               >
                 {ORDER_PAYLOAD_CONTENT_TYPES.map((ct) => (
                   <SelectOption key={ct.value} value={ct.value} label={ct.label} />

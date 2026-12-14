@@ -20,7 +20,7 @@ Status: implemented
 These must be used **verbatim** by implementers. The reference list views are the existing network `routers` and `floatingips` resources, which compose Juno primitives rather than the monolithic `ListToolbar` wrapper:
 
 1. **List toolbar — composed 3-zone DataGrid header** built from `DataGridToolbar` + `SearchInput` (`@cloudoperators/juno-ui-components`) plus the shared `ListToolbar/{SortInput,FiltersInput,SelectedFilters}` sub-components (`client/components/ListToolbar/`), exactly as `network/routers/-components/RoutersList.tsx` does:
-   - **Zone 1:** a sort `Select` (Name / Status / Device Owner / Network / IPv6 Address) + a sort-direction toggle.
+   - **Zone 1:** a sort `Select` (Name / Status / Device Owner / Network / IPv4 Address / IPv6 Address) + a sort-direction toggle.
    - **Zone 2:** a `SearchInput` (placeholder makes clear it matches **Name, ID, MAC address and Fixed IP**) + filter `Select`s for **Status**, **Device type** (the human-friendly label categories), and **Network** (derived from the distinct `network_name` values present in the response, falling back to `network_id`) + active-filter pills with a "clear all" (`SelectedFilters`). _Baseline: `PortsList.tsx` already searches name, ID, description, network ID/name, MAC address, device ID/owner, and each fixed IP's address/subnet ID/subnet name, and already has a **Status** filter. The delta is the Device type and Network filters (see E6, I4)._
    - **Zone 3:** item count ("N ports"; matching/total when filtered) + last-updated timestamp. **No refresh button** (see E1).
 2. **Row navigation — clickable row + scaffolded overflow menu.** The whole row is clickable to open the detail route (`datagrid.md`: a row that navigates to a detail view should be fully clickable; nested interactive elements must call `event.stopPropagation()`). The last column **also** keeps an overflow menu (`⋮`) holding a single **"Show Details"** item in phase 1 (title case, first item — per guardrails rule `MENU-3`), retained deliberately as the extension point for future mutation actions and to reserve the column `min-width` now. **Already implemented** in `PortTableRow.tsx` (uses `t\`Show Details\``). (Conscious divergence from `popup-and-overflow-menus.md`, same decision as the sibling network scopes.)
@@ -135,7 +135,7 @@ Give Aurora project members a project-wide read-only view of all their Neutron p
   - [x] ✅ a **row overflow menu** (last column) with a single **"Show Details"** item (phase-1 extension point) — present in `PortTableRow.tsx`
 - [x] ✅ The whole row is clickable and navigates to the port detail route; nested interactive elements call `event.stopPropagation()`
 - [x] ✅ **Searchable** by name, ID, MAC address and Fixed IP (and subnet / device fields) — implemented in `PortsList.tsx`
-- [x] ✅ **Sortable** by name, status (attention-first: `ERROR` → `BUILD` → `DOWN` → `ACTIVE`), device owner, network name, and IPv6 address, flipped by the direction toggle (E7)
+- [x] ✅ **Sortable** by name, status (attention-first: `ERROR` → `BUILD` → `DOWN` → `ACTIVE`), device owner, network name, IPv4 address, and IPv6 address, flipped by the direction toggle (E7)
 - [x] ✅ **Filterable** by status, **Device type**, and **Network** (E6), with active-filter pills + "clear all"
 - [x] ✅ MAC address, Security Group IDs, and binding details are **not** shown in the list — they live in the detail view
 - [x] ✅ **Client-side pagination** at 50 rows/page (E5) over the single `network.ports.list` response; search/sort/filter are client-side
