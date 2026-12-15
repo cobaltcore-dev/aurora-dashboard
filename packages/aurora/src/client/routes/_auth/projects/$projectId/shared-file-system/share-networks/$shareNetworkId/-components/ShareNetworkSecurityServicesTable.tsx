@@ -99,7 +99,7 @@ const SecurityServiceRow = ({ shareNetworkId, viaShareId, securityService }: Sec
       <DataGridCell>{createdLabel}</DataGridCell>
 
       {/* Actions */}
-      <DataGridCell onClick={(e) => e.stopPropagation()}>
+      <DataGridCell onClick={(e) => e.stopPropagation()} className="items-end pr-0">
         <PopupMenu>
           <PopupMenuOptions>
             <PopupMenuItem
@@ -132,7 +132,7 @@ export const ShareNetworkSecurityServicesTable = ({
       <DataGrid
         columns={COLUMN_COUNT}
         minContentColumns={[6]}
-        cellVerticalAlignment="top"
+
         data-testid="share-network-security-services-table"
       >
         <DataGridRow>

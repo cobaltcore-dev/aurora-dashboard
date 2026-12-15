@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { shareSchema, exportLocationSchema } from "./share"
 import { shareNetworkSchema } from "./shareNetwork"
 import { securityServiceSchema } from "./securityService"
+import { shareServerSchema } from "./shareServer"
 import { shareIdInputSchema } from "./share"
 import { listShareSnapshotsInputSchema } from "./snapshot"
 
@@ -114,6 +115,32 @@ describe("Manila Zod types", () => {
       })
       expect("password" in result).toBe(false)
       expect(JSON.stringify(result)).not.toContain("s3cret")
+    })
+  })
+
+  describe("shareServerSchema", () => {
+    it("strips backend_details", () => {
+      const result = shareServerSchema.parse({ id: "srv-1", backend_details: { secret: "x" } })
+      expect(result).not.toHaveProperty("backend_details")
+    })
+
+    it("accepts true/false strings for the booleans", () => {
+      const result = shareServerSchema.parse({
+        id: "srv-1",
+        is_auto_deletable: "true",
+        security_service_update_support: "false",
+      })
+      expect(result.is_auto_deletable).toBe(true)
+      expect(result.security_service_update_support).toBe(false)
+    })
+
+    it("tolerates a missing host", () => {
+      const result = shareServerSchema.parse({ id: "srv-1" })
+      expect(result.host).toBeUndefined()
+    })
+
+    it("rejects an item without id", () => {
+      expect(() => shareServerSchema.parse({ host: "h" })).toThrow()
     })
   })
 

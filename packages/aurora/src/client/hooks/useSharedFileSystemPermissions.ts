@@ -30,6 +30,9 @@ export function useSharedFileSystemPermissions(projectId: string, enabled = true
     canReadShareNetworks: has("shared-file-system:share_networks:read"),
     canListSecurityServices: has("shared-file-system:security_services:list"),
     canReadSecurityServices: has("shared-file-system:security_services:read"),
+    canListShareServers: has("shared-file-system:share_servers:list"),
+    canReadShareServers: has("shared-file-system:share_servers:read"),
+    canReadShareServerDetails: has("shared-file-system:share_servers:details"),
     canListAny:
       has("shared-file-system:shares:list") ||
       has("shared-file-system:share_networks:list") ||

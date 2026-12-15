@@ -1,10 +1,27 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { render, screen, cleanup, within } from "@testing-library/react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import { SecurityServiceDetailsView } from "./SecurityServiceDetailsView"
+
+vi.mock("@/client/trpcClient", () => ({
+  trpcReact: {
+    sharedFileSystem: {
+      revealSecurityServicePassword: {
+        useMutation: () => ({
+          mutate: vi.fn(),
+          reset: vi.fn(),
+          isPending: false,
+          isSuccess: false,
+          isError: false,
+          data: undefined,
+        }),
+      },
+    },
+  },
+}))
 
 describe("SecurityServiceDetailsView", () => {
   beforeEach(() => {
@@ -19,12 +36,12 @@ describe("SecurityServiceDetailsView", () => {
     render(
       <I18nProvider i18n={i18n}>
         <PortalProvider>
-          <SecurityServiceDetailsView securityService={securityService} />
+          <SecurityServiceDetailsView securityService={securityService} projectId="proj-1" />
         </PortalProvider>
       </I18nProvider>
     )
 
-  it("renders all 12 labels in the correct order", () => {
+  it("renders all 13 labels in the correct order", () => {
     const service: SecurityService = {
       id: "sec-123",
       type: null,
@@ -43,7 +60,7 @@ describe("SecurityServiceDetailsView", () => {
     renderComponent(service)
 
     const labels = screen.getAllByRole("term")
-    expect(labels).toHaveLength(12)
+    expect(labels).toHaveLength(13)
     expect(labels[0]).toHaveTextContent("ID")
     expect(labels[1]).toHaveTextContent("Name")
     expect(labels[2]).toHaveTextContent("Type")
@@ -52,10 +69,11 @@ describe("SecurityServiceDetailsView", () => {
     expect(labels[5]).toHaveTextContent("Server")
     expect(labels[6]).toHaveTextContent("Domain")
     expect(labels[7]).toHaveTextContent("User")
-    expect(labels[8]).toHaveTextContent("Organizational Unit")
-    expect(labels[9]).toHaveTextContent("Description")
-    expect(labels[10]).toHaveTextContent("Created")
-    expect(labels[11]).toHaveTextContent("Updated")
+    expect(labels[8]).toHaveTextContent("Password")
+    expect(labels[9]).toHaveTextContent("Organizational Unit")
+    expect(labels[10]).toHaveTextContent("Description")
+    expect(labels[11]).toHaveTextContent("Created")
+    expect(labels[12]).toHaveTextContent("Updated")
   })
 
   it("renders a fully populated security service", () => {
@@ -120,7 +138,7 @@ describe("SecurityServiceDetailsView", () => {
     expect(screen.getByText("sec-123")).toBeInTheDocument()
   })
 
-  it("does not render password label or value even when cast to include it", () => {
+  it("renders a concealed Password row and never the password before Reveal, even when cast to include it", () => {
     const service = {
       id: "sec-123",
       name: "Service",
@@ -140,7 +158,10 @@ describe("SecurityServiceDetailsView", () => {
 
     renderComponent(service)
 
+    expect(screen.getByText("Password")).toBeInTheDocument()
+    expect(screen.getByTestId("security-service-password")).toHaveAttribute("type", "password")
+    expect(screen.getByRole("button", { name: "Reveal" })).toBeInTheDocument()
     expect(screen.queryByText("s3cret-value")).not.toBeInTheDocument()
-    expect(screen.queryByText(/password/i)).not.toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain("s3cret-value")
   })
 })

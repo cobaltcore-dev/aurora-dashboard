@@ -1,7 +1,31 @@
-export const SHARE_NETWORK_DETAILS_TABS = ["subnets", "security-services"] as const
+import type { ShareServer } from "@/server/SharedFileSystem/types/shareServer"
+
+export const SHARE_NETWORK_DETAILS_TABS = ["subnets", "security-services", "share-servers"] as const
 export type ShareNetworkDetailsTab = (typeof SHARE_NETWORK_DETAILS_TABS)[number]
 export const DEFAULT_SHARE_NETWORK_DETAILS_TAB: ShareNetworkDetailsTab = "subnets"
 
 export function isShareNetworkDetailsTab(value: unknown): value is ShareNetworkDetailsTab {
   return typeof value === "string" && SHARE_NETWORK_DETAILS_TABS.includes(value as ShareNetworkDetailsTab)
+}
+
+/** 0 = error, 1 = transitional or unknown, 2 = active, 3 = missing. */
+function getShareServerStatusRank(status: string | null | undefined): number {
+  const normalized = status?.toLowerCase().trim()
+  if (!normalized) return 3
+  if (normalized === "error" || normalized === "error_deleting" || normalized.endsWith("_error")) return 0
+  if (normalized === "active") return 2
+  return 1
+}
+
+/**
+ * Sorts share servers attention-first: error states, then transitional ones, then active, then missing; ties by id.
+ * Returns a new array; does not mutate input.
+ */
+export function sortShareServers(servers: ShareServer[]): ShareServer[] {
+  return [...servers].sort((a, b) => {
+    const rankA = getShareServerStatusRank(a.status)
+    const rankB = getShareServerStatusRank(b.status)
+    if (rankA !== rankB) return rankA - rankB
+    return a.id.localeCompare(b.id)
+  })
 }

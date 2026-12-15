@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { ContentHeading, Stack, TabBar, TabBarItem } from "@cloudoperators/juno-ui-components"
-import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
+import type { ShareNetworkDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
@@ -10,12 +10,13 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { ShareNetworkSubnetsTable } from "./ShareNetworkSubnetsTable"
 import { ShareNetworkSecurityServicesTable } from "./ShareNetworkSecurityServicesTable"
+import { ShareNetworkShareServersTable } from "./ShareNetworkShareServersTable"
 import { isShareNetworkDetailsTab, type ShareNetworkDetailsTab } from "./shareNetworkDetailUtils"
 
 interface ShareNetworkDetailsViewProps {
-  shareNetwork: ShareNetwork
+  shareNetwork: ShareNetworkDetails
   projectId: string
-  /** The share this share network was opened from: subnets and security services then open under it, so the breadcrumb leads back through that share */
+  /** The share this share network was opened from: subnets, security services and share servers then open under it, so the breadcrumb leads back through that share */
   viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
@@ -42,6 +43,17 @@ export function ShareNetworkDetailsView({
     { enabled: permissions.canListSecurityServices, retry: false }
   )
 
+  // Eager share-servers query, same as above
+  const {
+    data: shareServers = [],
+    isLoading: isLoadingShareServers,
+    error: shareServersError,
+    refetch: refetchShareServers,
+  } = trpcReact.sharedFileSystem.listShareServers.useQuery(
+    { project_id: projectId, shareNetworkId: shareNetwork.id },
+    { enabled: permissions.canListShareServers, retry: false }
+  )
+
   // Dates
   const createdDate = parseManilaTimestamp(shareNetwork.created_at)
   const updatedDate = parseManilaTimestamp(shareNetwork.updated_at)
@@ -58,6 +70,7 @@ export function ShareNetworkDetailsView({
   const tabLabels: Record<ShareNetworkDetailsTab, string> = {
     subnets: t`Subnets`,
     "security-services": t`Security Services`,
+    "share-servers": t`Share Servers`,
   }
 
   return (
@@ -82,6 +95,7 @@ export function ShareNetworkDetailsView({
             value="security-services"
             active={activeTab === "security-services"}
           />
+          <TabBarItem label={tabLabels["share-servers"]} value="share-servers" active={activeTab === "share-servers"} />
         </TabBar>
 
         {activeTab === "subnets" && (
@@ -101,6 +115,18 @@ export function ShareNetworkDetailsView({
             error={securityServicesError}
             canListSecurityServices={permissions.canListSecurityServices}
             onRetry={() => void refetchSecurityServices()}
+          />
+        )}
+
+        {activeTab === "share-servers" && (
+          <ShareNetworkShareServersTable
+            shareNetworkId={shareNetwork.id}
+            viaShareId={viaShareId}
+            shareServers={shareServers}
+            isLoading={isLoadingShareServers}
+            error={shareServersError}
+            canListShareServers={permissions.canListShareServers}
+            onRetry={() => void refetchShareServers()}
           />
         )}
       </Stack>

@@ -24,7 +24,7 @@ vi.mock("@/client/trpcClient", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
-  h.data = [true, true, true, true, true, true, true, true, true, true]
+  h.data = Array(13).fill(true)
   h.pending = false
   h.error = null
 })
@@ -38,7 +38,7 @@ describe("useSharedFileSystemPermissions", () => {
     )
   })
 
-  it("returns all flags true when data is [true × 10]", () => {
+  it("returns all flags true when data is [true × 13]", () => {
     const { result } = renderHook(() => useSharedFileSystemPermissions("project-1"))
     expect(result.current.canListShares).toBe(true)
     expect(result.current.canReadShares).toBe(true)
@@ -50,11 +50,23 @@ describe("useSharedFileSystemPermissions", () => {
     expect(result.current.canReadShareNetworks).toBe(true)
     expect(result.current.canListSecurityServices).toBe(true)
     expect(result.current.canReadSecurityServices).toBe(true)
+    expect(result.current.canListShareServers).toBe(true)
+    expect(result.current.canReadShareServers).toBe(true)
+    expect(result.current.canReadShareServerDetails).toBe(true)
     expect(result.current.canListAny).toBe(true)
   })
 
+  it("maps indexes 10, 11 and 12 to the share server flags and leaves canListAny alone", () => {
+    h.data = [false, false, false, false, false, false, false, false, false, false, true, false, true]
+    const { result } = renderHook(() => useSharedFileSystemPermissions("project-1"))
+    expect(result.current.canListShareServers).toBe(true)
+    expect(result.current.canReadShareServers).toBe(false)
+    expect(result.current.canReadShareServerDetails).toBe(true)
+    expect(result.current.canListAny).toBe(false)
+  })
+
   it("returns canListShareNetworks and canListAny true when only index 6 is true", () => {
-    h.data = [false, false, false, false, false, false, true, false, false, false]
+    h.data = [false, false, false, false, false, false, true, false, false, false, false, false, false]
     const { result } = renderHook(() => useSharedFileSystemPermissions("project-1"))
     expect(result.current.canListShareNetworks).toBe(true)
     expect(result.current.canListAny).toBe(true)
@@ -71,7 +83,7 @@ describe("useSharedFileSystemPermissions", () => {
     expect(result.current.canListAny).toBe(false)
   })
 
-  it("passes project_id and all 10 permission keys to the query", () => {
+  it("passes project_id and all 13 permission keys to the query", () => {
     renderHook(() => useSharedFileSystemPermissions("project-2"))
     expect(h.check).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -87,6 +99,9 @@ describe("useSharedFileSystemPermissions", () => {
           "shared-file-system:share_networks:read",
           "shared-file-system:security_services:list",
           "shared-file-system:security_services:read",
+          "shared-file-system:share_servers:list",
+          "shared-file-system:share_servers:read",
+          "shared-file-system:share_servers:details",
         ],
       }),
       expect.anything()

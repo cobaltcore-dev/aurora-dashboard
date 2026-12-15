@@ -28,7 +28,8 @@ const QUERY_OPTIONS = { staleTime: 60_000, retry: false, refetchOnReconnect: fal
  * The name is resolved with the resource's own detail query (cached, shared with its detail page).
  * While it loads, when it fails, without read permission or when linkable=false, only the copyable
  * ID is shown, without a link.
- * The Neutron network (other service) is linked by its ID, in the same style, without a lookup.
+ * The Neutron network (other service) shows its name when the caller passes one (resolved by the BFF),
+ * and its ID otherwise, linked in the same style, without a lookup here.
  * Callers render "- -" themselves when the ID is missing.
  */
 export function SharedFileSystemIdLink(props: {
@@ -48,11 +49,36 @@ export function SharedFileSystemIdLink(props: {
    * Ignored for other targets.
    */
   viaSnapshot?: SnapshotPagePath
+  /** Neutron network only: the name resolved by the BFF. Other targets ignore it. */
+  name?: string | null
 }) {
-  const { target, id, projectId, linkable = true } = props
+  const { target, id, projectId, linkable = true, name } = props
   if (target !== "network") return <ResolvedSharedFileSystemLink {...props} target={target} />
+  // stopPropagation: the link can sit inside a clickable DataGrid row
+  if (name?.trim()) {
+    return (
+      <NameIdCell
+        name={name}
+        id={id}
+        renderLink={
+          linkable
+            ? (text) => (
+                <Link
+                  to="/projects/$projectId/network/networks/$networkId"
+                  params={{ projectId, networkId: id }}
+                  className={NAME_ID_LINK_CLASS}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {text}
+                </Link>
+              )
+            : undefined
+        }
+      />
+    )
+  }
   if (!linkable) return <ClipboardText text={id} className="wrap-anywhere" />
-  // A Neutron network (other service): linked by its ID, no lookup. The copy affordance sits beside
+  // A Neutron network without a resolved name: linked by its ID. The copy affordance sits beside
   // the link, not inside the anchor (I12), revealed on hover over the whole line (#1527, #1534).
   return (
     <Stack direction="horizontal" gap="0.5" className="group min-w-0 items-center">
@@ -60,6 +86,7 @@ export function SharedFileSystemIdLink(props: {
         to="/projects/$projectId/network/networks/$networkId"
         params={{ projectId, networkId: id }}
         className={NAME_ID_LINK_CLASS}
+        onClick={(e) => e.stopPropagation()}
       >
         {id}
       </Link>

@@ -56,7 +56,7 @@ export function SecurityServiceDetail({ projectId, securityServiceId, routeId }:
   return (
     <>
       <ContentHeader title={getSharedFileSystemDisplayName(data)} projectId={projectId} />
-      <SecurityServiceDetailsView securityService={data} />
+      <SecurityServiceDetailsView securityService={data} projectId={projectId} />
     </>
   )
 }

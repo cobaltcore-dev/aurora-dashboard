@@ -24,5 +24,8 @@ export const SHARED_FILE_SYSTEM_PERMISSIONS = [
   "shared-file-system:share_networks:read",
   "shared-file-system:security_services:list",
   "shared-file-system:security_services:read",
+  "shared-file-system:share_servers:list",
+  "shared-file-system:share_servers:read",
+  "shared-file-system:share_servers:details",
 ] as const
 export type SharedFileSystemPermission = (typeof SHARED_FILE_SYSTEM_PERMISSIONS)[number]
