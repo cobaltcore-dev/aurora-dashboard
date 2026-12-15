@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { msg, t } from "@lingui/core/macro"
+import { t } from "@lingui/core/macro"
 import { ResourceList } from "../-components/ResourceList"
 import { volumeSearchSchema } from "../-utils/list"
 import type { RouteInfo } from "@/client/routes/routeInfo"
@@ -8,7 +8,6 @@ export const Route = createFileRoute("/_auth/projects/$projectId/volumes/snapsho
   staticData: {
     section: "storage",
     service: "volumes",
-    crumb: { text: msg`Snapshots` },
     analytics: { name: "volume.snapshots.list" },
   } satisfies RouteInfo,
   validateSearch: (search) =>

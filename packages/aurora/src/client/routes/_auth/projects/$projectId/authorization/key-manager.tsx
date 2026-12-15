@@ -80,13 +80,22 @@ function KeyManagerLayout() {
     shouldThrow: false,
   })
 
-  // A detail page identifies itself through the breadcrumb (Key Manager › Secrets › name), so the
-  // plugin title is suppressed there — it belongs to the list pages only.
+  const containersMatch = useMatch({
+    from: "/_auth/projects/$projectId/authorization/key-manager/containers",
+    shouldThrow: false,
+  })
+  const ordersMatch = useMatch({
+    from: "/_auth/projects/$projectId/authorization/key-manager/orders",
+    shouldThrow: false,
+  })
+  const title = containersMatch ? t`Containers` : ordersMatch ? t`Orders` : t`Secrets`
+
+  // A detail page has its own title, so the list title is suppressed there.
   const isDetailRoute = Boolean(secretsDetailMatch ?? containersDetailMatch ?? ordersDetailMatch)
 
   return (
     <div>
-      {!isDetailRoute && <ContentHeader title={t`Key Manager`} projectId={projectId} />}
+      {!isDetailRoute && <ContentHeader title={title} projectId={projectId} />}
       <div className="mt-4">
         <Outlet />
       </div>

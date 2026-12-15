@@ -139,9 +139,12 @@ function SharedFileSystemLayout() {
     }
   })()
 
+  const listTitle =
+    page === "share-networks" ? t`Share Networks` : page === "security-services" ? t`Security Services` : t`Shares`
+
   return (
     <Stack direction="vertical" gap="4">
-      {!isDetail && <ContentHeader title={t`Shared File System`} projectId={projectId} />}
+      {!isDetail && <ContentHeader title={listTitle} projectId={projectId} />}
       {canAccess ? <Outlet /> : <SharedFileSystemForbiddenMessage withHeader={isDetail} body={accessDeniedBody} />}
     </Stack>
   )

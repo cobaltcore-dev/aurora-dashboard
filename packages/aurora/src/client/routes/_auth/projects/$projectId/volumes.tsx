@@ -105,7 +105,7 @@ function VolumeLayout() {
   }
   return (
     <div>
-      {!detail && <ContentHeader title={t`Volumes`} projectId={projectId} />}
+      {!detail && <ContentHeader title={snapshots ? t`Snapshots` : t`Volumes`} projectId={projectId} />}
       <div className="mt-4">{renderContent()}</div>
     </div>
   )
