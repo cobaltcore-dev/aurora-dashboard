@@ -169,7 +169,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Shares" })).toBeInTheDocument()
     expect(screen.queryByRole("navigation", { name: "Shared file system resources" })).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
@@ -180,7 +180,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByRole("heading", { name: "Shared File System" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("hides header on share detail route", () => {
@@ -190,7 +190,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("hides header on a source snapshot detail route", () => {
@@ -202,7 +202,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("hides header on share network detail route", () => {
@@ -212,7 +212,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("hides header on security service detail route", () => {
@@ -222,7 +222,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
   it("denies the Shares outlet when user lacks list permission while keeping the page title", () => {
@@ -232,7 +232,7 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Shares" })).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
   })

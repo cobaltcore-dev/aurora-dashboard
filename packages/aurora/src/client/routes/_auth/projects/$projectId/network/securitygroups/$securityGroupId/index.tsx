@@ -181,7 +181,7 @@ function RouteComponent() {
     securityGroups: availableSecurityGroups,
   })
 
-  useSetBreadcrumb(Route.id, securityGroup?.name ?? undefined)
+  useSetBreadcrumb(Route.id, securityGroup ? securityGroup.name || securityGroup.id : undefined)
 
   const handleBack = () => {
     navigate({
