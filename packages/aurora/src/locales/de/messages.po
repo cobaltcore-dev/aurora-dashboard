@@ -685,6 +685,9 @@ msgstr "Verfügbar"
 msgid "Back"
 msgstr "Zurück"
 
+msgid "Back to {source}"
+msgstr ""
+
 msgid "Back to Bucket Root"
 msgstr ""
 
@@ -1584,6 +1587,9 @@ msgstr "Festplattenformat"
 
 msgid "Disk format is required"
 msgstr "Festplattenformat ist erforderlich"
+
+msgid "Dismiss back shortcut"
+msgstr ""
 
 msgid "DNS"
 msgstr "DNS"

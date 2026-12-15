@@ -25,6 +25,7 @@ export function FlavorLink({ instance, projectId }: FlavorLinkProps) {
 
   return (
     <Link
+      state={{ crosslink: true }}
       to="/projects/$projectId/compute/flavors/$flavorId"
       params={{ projectId, flavorId }}
       className="text-inherit hover:underline"

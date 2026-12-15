@@ -83,6 +83,7 @@ export function SharedFileSystemIdLink(props: {
   return (
     <Stack direction="horizontal" gap="0.5" className="group min-w-0 items-center">
       <Link
+        state={{ crosslink: true }}
         to="/projects/$projectId/network/networks/$networkId"
         params={{ projectId, networkId: id }}
         className={NAME_ID_LINK_CLASS}
@@ -173,6 +174,7 @@ function ResolvedSharedFileSystemLink({
         return (
           <Link
             to="/projects/$projectId/shared-file-system/shares/$shareId"
+            state={{ crosslink: true }}
             params={{ projectId, shareId: id }}
             className={NAME_ID_LINK_CLASS}
           >
@@ -191,6 +193,7 @@ function ResolvedSharedFileSystemLink({
         ) : (
           <Link
             to="/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
+            state={{ crosslink: true }}
             params={{ projectId, shareNetworkId: id }}
             className={NAME_ID_LINK_CLASS}
           >

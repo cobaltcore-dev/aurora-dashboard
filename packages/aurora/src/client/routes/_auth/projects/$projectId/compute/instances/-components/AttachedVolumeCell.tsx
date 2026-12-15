@@ -30,6 +30,7 @@ export function AttachedVolumeCell({ volumeId, projectId }: AttachedVolumeCellPr
       id={volumeId}
       renderLink={(text) => (
         <Link
+          state={{ crosslink: true }}
           to="/projects/$projectId/volumes/$volumeId"
           params={{ projectId, volumeId }}
           className={NAME_ID_LINK_CLASS}
