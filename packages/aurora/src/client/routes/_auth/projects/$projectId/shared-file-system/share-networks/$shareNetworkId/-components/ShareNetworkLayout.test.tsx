@@ -20,8 +20,6 @@ vi.mock("@/client/trpcClient", () => ({
 
 const LAYOUT_ROUTE = "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId"
 const SS_ROUTE = `${LAYOUT_ROUTE}/security-services/$securityServiceId` as const
-const SERVER_ROUTE = `${LAYOUT_ROUTE}/share-servers/$shareServerId` as const
-const SERVERS_TAB_PATH = "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/share-servers" as const
 const TAB_PATH = "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services" as const
 
 const renderLayout = () =>
@@ -32,8 +30,6 @@ const renderLayout = () =>
       routeId={LAYOUT_ROUTE}
       securityServiceRouteId={SS_ROUTE}
       securityServicesTabPath={TAB_PATH}
-      shareServerRouteId={SERVER_ROUTE}
-      shareServersTabPath={SERVERS_TAB_PATH}
     />
   )
 
@@ -61,11 +57,5 @@ describe("ShareNetworkLayout", () => {
     h.matches = [{ routeId: LAYOUT_ROUTE }, { routeId: SS_ROUTE }]
     renderLayout()
     expect(h.setBreadcrumb).toHaveBeenCalledWith(LAYOUT_ROUTE, "net-1", { to: TAB_PATH })
-  })
-
-  it("points the crumb at the Share Servers tab when a share server is open below", () => {
-    h.matches = [{ routeId: LAYOUT_ROUTE }, { routeId: SERVER_ROUTE }]
-    renderLayout()
-    expect(h.setBreadcrumb).toHaveBeenCalledWith(LAYOUT_ROUTE, "net-1", { to: SERVERS_TAB_PATH })
   })
 })

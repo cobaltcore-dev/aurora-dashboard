@@ -59,7 +59,14 @@ describe("ShareNetworkDetail", () => {
       <QueryClientProvider client={queryClient}>
         <I18nProvider i18n={i18n}>
           <PortalProvider>
-            <ShareNetworkDetail projectId="proj-1" shareNetworkId="net-123" activeTab="subnets" onTabChange={vi.fn()} />
+            <ShareNetworkDetail
+              projectId="proj-1"
+              shareNetworkId="net-123"
+              activeTab="subnets"
+              onTabChange={vi.fn()}
+              onOpenPanel={vi.fn()}
+              onClosePanel={vi.fn()}
+            />
           </PortalProvider>
         </I18nProvider>
       </QueryClientProvider>

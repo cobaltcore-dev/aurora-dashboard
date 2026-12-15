@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   DataGrid,
@@ -22,45 +21,27 @@ import { useNetworksAvailable } from "./useNetworksAvailable"
 const COLUMN_COUNT = 9
 
 interface ShareNetworkSubnetsTableProps {
-  /** The share network whose tab this is: subnets open under it, so the breadcrumb leads back */
-  shareNetworkId: string
-  /** The share this share network was opened from: subnets then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
+  /** Opens the subnet's detail Panel on the share network page (row click and "Show Details") */
+  onOpenSubnet: (subnetId: string) => void
   subnets: ShareNetworkSubnetDetails[]
 }
 
 interface SubnetRowProps {
-  shareNetworkId: string
-  viaShareId?: string
+  onOpenSubnet: (subnetId: string) => void
   subnet: ShareNetworkSubnetDetails
   networksAvailable: boolean
 }
 
-const SubnetRow = ({ shareNetworkId, viaShareId, subnet, networksAvailable }: SubnetRowProps) => {
+const SubnetRow = ({ onOpenSubnet, subnet, networksAvailable }: SubnetRowProps) => {
   const { t } = useLingui()
-  const navigate = useNavigate()
   const projectId = useProjectId()
   const subnetId = subnet.id
 
   // The legacy (≤ 2.50) shape carries no subnet ID: such a row has nothing to open
-  const navigateToDetailsPage = subnetId
-    ? () => {
-        if (viaShareId) {
-          navigate({
-            to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId",
-            params: { projectId, shareId: viaShareId, shareNetworkId, subnetId },
-          })
-        } else {
-          navigate({
-            to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId",
-            params: { projectId, shareNetworkId, subnetId },
-          })
-        }
-      }
-    : undefined
+  const openDetails = subnetId ? () => onOpenSubnet(subnetId) : undefined
 
   return (
-    <DataGridRow data-testid={`share-network-subnet-row-${subnetId ?? "no-id"}`} onClick={navigateToDetailsPage}>
+    <DataGridRow data-testid={`share-network-subnet-row-${subnetId ?? "no-id"}`} onClick={openDetails}>
       {/* Share Network Subnet ID */}
       <DataGridCell>
         {subnetId ? <ClipboardText text={subnetId} className="wrap-anywhere" /> : EMPTY_VALUE}
@@ -107,14 +88,14 @@ const SubnetRow = ({ shareNetworkId, viaShareId, subnet, networksAvailable }: Su
 
       {/* Actions */}
       <DataGridCell onClick={(e) => e.stopPropagation()} className="items-end pr-0">
-        {navigateToDetailsPage && (
+        {openDetails && (
           <PopupMenu>
             <PopupMenuOptions>
               <PopupMenuItem
                 label={t`Show Details`}
                 onClick={(e) => {
                   e.stopPropagation()
-                  navigateToDetailsPage()
+                  openDetails()
                 }}
               />
             </PopupMenuOptions>
@@ -125,7 +106,7 @@ const SubnetRow = ({ shareNetworkId, viaShareId, subnet, networksAvailable }: Su
   )
 }
 
-export const ShareNetworkSubnetsTable = ({ shareNetworkId, viaShareId, subnets }: ShareNetworkSubnetsTableProps) => {
+export const ShareNetworkSubnetsTable = ({ onOpenSubnet, subnets }: ShareNetworkSubnetsTableProps) => {
   const { t } = useLingui()
   const networksAvailable = useNetworksAvailable()
 
@@ -175,8 +156,7 @@ export const ShareNetworkSubnetsTable = ({ shareNetworkId, viaShareId, subnets }
           subnets.map((subnet, index) => (
             <SubnetRow
               key={subnet.id ?? `subnet-${index}`}
-              shareNetworkId={shareNetworkId}
-              viaShareId={viaShareId}
+              onOpenSubnet={onOpenSubnet}
               subnet={subnet}
               networksAvailable={networksAvailable}
             />

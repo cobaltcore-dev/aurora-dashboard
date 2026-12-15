@@ -16,6 +16,11 @@ export type ShareDetailsTab = (typeof SHARE_DETAILS_TABS)[number]
 
 export const DEFAULT_SHARE_DETAILS_TAB: ShareDetailsTab = "export-locations"
 
+/** Panels the share detail page opens over itself: a snapshot of the share, or the share's source snapshot */
+export const SHARE_PANEL_KINDS = ["snapshot", "source-snapshot"] as const
+
+export type SharePanelKind = (typeof SHARE_PANEL_KINDS)[number]
+
 /**
  * Type guard for ShareDetailsTab
  */

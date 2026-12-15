@@ -1,11 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, cleanup } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { trpcReact } from "@/client/trpcClient"
-import { ShareServerDetail } from "./ShareServerDetail"
-
-const mockSetBreadcrumb = vi.fn()
+import { ShareServerPanelContent } from "./ShareServerPanelContent"
 
 vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
@@ -15,44 +14,18 @@ vi.mock("@/client/trpcClient", () => ({
   },
 }))
 
-vi.mock("@/client/hooks/useSetBreadcrumb", () => ({
-  useSetBreadcrumb: (...args: unknown[]) => mockSetBreadcrumb(...args),
-}))
+vi.mock("@/client/hooks/useProjectId", () => ({ useProjectId: () => "proj-1" }))
 
-vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({
-  ContentHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
-}))
+vi.mock(
+  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect",
+  () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
+)
 
 vi.mock("./ShareServerDetailsView", () => ({
   ShareServerDetailsView: ({ shareServer }: { shareServer: { host?: string } }) => (
     <div data-testid="share-server-details-view">{shareServer.host}</div>
   ),
 }))
-
-vi.mock(
-  "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError",
-  () => ({
-    SharedFileSystemDetailLoadError: ({
-      error,
-      notFoundTitle,
-      forbiddenDescription,
-      errorTitle,
-    }: {
-      error: { data?: { code?: string } }
-      notFoundTitle: string
-      forbiddenDescription: string
-      errorTitle: string
-    }) => (
-      <div>
-        {error?.data?.code === "NOT_FOUND"
-          ? notFoundTitle
-          : error?.data?.code === "FORBIDDEN"
-            ? forbiddenDescription
-            : errorTitle}
-      </div>
-    ),
-  })
-)
 
 const mockQuery = (value: object) =>
   vi.mocked(trpcReact.sharedFileSystem.getShareServerById.useQuery).mockReturnValue({
@@ -63,11 +36,11 @@ const mockQuery = (value: object) =>
 const renderComponent = () =>
   render(
     <I18nProvider i18n={i18n}>
-      <ShareServerDetail projectId="proj-1" shareNetworkId="net-1" shareServerId="srv-1" routeId="route-id" />
+      <ShareServerPanelContent projectId="proj-1" shareNetworkId="net-1" shareServerId="srv-1" />
     </I18nProvider>
   )
 
-describe("ShareServerDetail", () => {
+describe("ShareServerPanelContent", () => {
   beforeEach(() => {
     i18n.activate("en")
   })
@@ -77,7 +50,7 @@ describe("ShareServerDetail", () => {
     vi.clearAllMocks()
   })
 
-  it("queries the share server by ID and sets the crumb to it", () => {
+  it("queries the share server by ID", () => {
     mockQuery({ status: "success", data: { id: "srv-1", share_network_id: "net-1", host: "h1" } })
     renderComponent()
 
@@ -85,23 +58,20 @@ describe("ShareServerDetail", () => {
       { project_id: "proj-1", shareServerId: "srv-1" },
       { retry: false }
     )
-    expect(mockSetBreadcrumb).toHaveBeenCalledWith("route-id", "srv-1")
   })
 
-  it("renders the header and the details on success", () => {
+  it("renders the details on success", () => {
     mockQuery({ status: "success", data: { id: "srv-1", share_network_id: "net-1", host: "h1" } })
     renderComponent()
 
-    expect(screen.getByRole("heading", { name: "srv-1" })).toBeInTheDocument()
     expect(screen.getByTestId("share-server-details-view")).toHaveTextContent("h1")
   })
 
-  it("shows a loading state while loading, and still sets the crumb", () => {
+  it("shows a loading state while loading", () => {
     mockQuery({ status: "pending" })
     renderComponent()
 
     expect(screen.getByText("Loading Share Server Details…")).toBeInTheDocument()
-    expect(mockSetBreadcrumb).toHaveBeenCalledWith("route-id", "srv-1")
   })
 
   it("shows Share Server Not Found on a NOT_FOUND error", () => {
@@ -111,18 +81,22 @@ describe("ShareServerDetail", () => {
     expect(screen.getByText("Share Server Not Found")).toBeInTheDocument()
   })
 
-  it("shows the permission text on a FORBIDDEN error", () => {
+  it("shows the Insufficient Permissions message on a FORBIDDEN error", () => {
     mockQuery({ status: "error", error: { data: { code: "FORBIDDEN" } } })
     renderComponent()
 
+    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
     expect(screen.getByText("You do not have the required permissions to view this share server.")).toBeInTheDocument()
   })
 
-  it("shows the generic error on any other error", () => {
-    mockQuery({ status: "error", error: { data: { code: "INTERNAL_SERVER_ERROR" } } })
+  it("shows the generic error with Try Again on any other error", async () => {
+    const refetch = vi.fn()
+    mockQuery({ status: "error", error: { data: { code: "INTERNAL_SERVER_ERROR" } }, refetch })
     renderComponent()
 
     expect(screen.getByText("Error Loading Share Server")).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole("button", { name: "Try Again" }))
+    expect(refetch).toHaveBeenCalledOnce()
   })
 
   it("shows Share Server Not Found when the server belongs to another share network", () => {

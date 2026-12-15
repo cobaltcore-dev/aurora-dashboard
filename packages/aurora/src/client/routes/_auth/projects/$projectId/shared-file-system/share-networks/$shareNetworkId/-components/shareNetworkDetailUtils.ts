@@ -4,6 +4,10 @@ export const SHARE_NETWORK_DETAILS_TABS = ["subnets", "security-services", "shar
 export type ShareNetworkDetailsTab = (typeof SHARE_NETWORK_DETAILS_TABS)[number]
 export const DEFAULT_SHARE_NETWORK_DETAILS_TAB: ShareNetworkDetailsTab = "subnets"
 
+/** Panels the share network detail page opens over itself: a subnet or a share server */
+export const SHARE_NETWORK_PANEL_KINDS = ["subnet", "share-server"] as const
+export type ShareNetworkPanelKind = (typeof SHARE_NETWORK_PANEL_KINDS)[number]
+
 export function isShareNetworkDetailsTab(value: unknown): value is ShareNetworkDetailsTab {
   return typeof value === "string" && SHARE_NETWORK_DETAILS_TABS.includes(value as ShareNetworkDetailsTab)
 }

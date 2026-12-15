@@ -58,26 +58,20 @@ type MatchRouteId = { routeId: string }
 
 /** What the current page shows, decided by the deepest matched route (nested SFS routes, #routing). */
 type SharedFileSystemPage =
-  "shares" | "share-networks" | "security-services" | "share" | "snapshot" | "share-network" | "security-service"
+  "shares" | "share-networks" | "security-services" | "share" | "share-network" | "security-service"
 
 function resolveSharedFileSystemPage(matches: MatchRouteId[]): SharedFileSystemPage {
   const leaf = matches[matches.length - 1]?.routeId ?? ""
   // Most specific first: a security service under a share network under a share includes every parent's ID
   if (leaf.includes("$securityServiceId")) return "security-service"
   if (leaf.includes("$shareNetworkId")) return "share-network"
-  if (leaf.includes("$snapshotId")) return "snapshot"
   if (leaf.includes("$shareId")) return "share"
   if (leaf.includes("/shared-file-system/share-networks")) return "share-networks"
   if (leaf.includes("/shared-file-system/security-services")) return "security-services"
   return "shares"
 }
 
-const DETAIL_PAGES: ReadonlySet<SharedFileSystemPage> = new Set([
-  "share",
-  "snapshot",
-  "share-network",
-  "security-service",
-])
+const DETAIL_PAGES: ReadonlySet<SharedFileSystemPage> = new Set(["share", "share-network", "security-service"])
 
 function resolveSharedFileSystemAccess(
   page: SharedFileSystemPage,
@@ -88,8 +82,6 @@ function resolveSharedFileSystemAccess(
       return permissions.canReadSecurityServices
     case "share-network":
       return permissions.canReadShareNetworks
-    case "snapshot":
-      return permissions.canReadSnapshots
     case "share":
       return permissions.canReadShares
     case "share-networks":
@@ -142,8 +134,6 @@ function SharedFileSystemLayout() {
       case "security-services":
       case "security-service":
         return t`You don't have permission to view security services in this project.`
-      case "snapshot":
-        return t`You don't have permission to view snapshots in this project.`
       default:
         return t`You don't have permission to view shares in this project.`
     }

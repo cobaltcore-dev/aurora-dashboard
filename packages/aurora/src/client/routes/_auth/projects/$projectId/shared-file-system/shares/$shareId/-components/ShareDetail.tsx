@@ -5,7 +5,8 @@ import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
 import { ShareDetailsView } from "./ShareDetailsView"
-import type { ShareDetailsTab } from "./shareDetailUtils"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
+import type { ShareDetailsTab, SharePanelKind } from "./shareDetailUtils"
 
 interface ShareLoadErrorProps {
   error: unknown
@@ -35,9 +36,20 @@ interface ShareDetailProps {
   shareId: string
   activeTab: ShareDetailsTab
   onTabChange: (tab: ShareDetailsTab) => void
+  openedPanel?: OpenedPanel<SharePanelKind>
+  onOpenPanel: (kind: SharePanelKind, id: string) => void
+  onClosePanel: () => void
 }
 
-export function ShareDetail({ projectId, shareId, activeTab, onTabChange }: ShareDetailProps) {
+export function ShareDetail({
+  projectId,
+  shareId,
+  activeTab,
+  onTabChange,
+  openedPanel,
+  onOpenPanel,
+  onClosePanel,
+}: ShareDetailProps) {
   const { t } = useLingui()
 
   const {
@@ -58,7 +70,15 @@ export function ShareDetail({ projectId, shareId, activeTab, onTabChange }: Shar
   return (
     <>
       <ContentHeader title={getSharedFileSystemDisplayName(share)} projectId={projectId} />
-      <ShareDetailsView share={share} projectId={projectId} activeTab={activeTab} onTabChange={onTabChange} />
+      <ShareDetailsView
+        share={share}
+        projectId={projectId}
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+        openedPanel={openedPanel}
+        onOpenPanel={onOpenPanel}
+        onClosePanel={onClosePanel}
+      />
     </>
   )
 }

@@ -185,6 +185,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -206,6 +208,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -230,6 +234,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -256,6 +262,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -279,6 +287,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -300,6 +310,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )

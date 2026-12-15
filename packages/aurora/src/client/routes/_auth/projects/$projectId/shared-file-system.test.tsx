@@ -193,18 +193,6 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header on a source snapshot detail route", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
-    ]
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
-    expect(screen.getByTestId("scope-content")).toBeInTheDocument()
-  })
   it("hides header on share network detail route", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/" }]
     render(
@@ -268,35 +256,6 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
     expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-  })
-  it("checks snapshot read permission on the source snapshot of a share", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
-    ]
-    h.canReadSnapshots = false
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-  })
-  it("checks the deepest resource on a nested route: a snapshot under its share", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId" },
-    ]
-    h.canReadSnapshots = false
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view snapshots in this project.")).toBeInTheDocument()
-    expect(screen.queryByRole("tab")).not.toBeInTheDocument()
   })
   it("checks the deepest resource on a nested route: a security service under a share's share network", () => {
     h.matches = [

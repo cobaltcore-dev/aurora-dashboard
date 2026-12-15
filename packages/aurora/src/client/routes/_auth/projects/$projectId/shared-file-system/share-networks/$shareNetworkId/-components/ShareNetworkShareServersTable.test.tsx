@@ -12,15 +12,7 @@ vi.mock(
   () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
-const mockNavigate = vi.fn()
-
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => mockNavigate,
-}))
-
-vi.mock("@/client/hooks", () => ({
-  useProjectId: () => "proj-1",
-}))
+const mockOpenShareServer = vi.fn()
 
 const mockShareServer: ShareServer = {
   id: "srv-123",
@@ -31,7 +23,6 @@ const mockShareServer: ShareServer = {
 }
 
 const renderComponent = (props: {
-  viaShareId?: string
   shareServers?: ShareServer[]
   isLoading?: boolean
   error?: { message?: string; data?: { code?: string } | null } | null
@@ -42,8 +33,7 @@ const renderComponent = (props: {
     <I18nProvider i18n={i18n}>
       <PortalProvider>
         <ShareNetworkShareServersTable
-          shareNetworkId="net-1"
-          viaShareId={props.viaShareId}
+          onOpenShareServer={mockOpenShareServer}
           shareServers={props.shareServers ?? []}
           isLoading={props.isLoading ?? false}
           error={props.error ?? null}
@@ -169,16 +159,6 @@ describe("ShareNetworkShareServersTable", () => {
     expect(rows[1]).toHaveAttribute("data-testid", "share-network-share-server-row-srv-active")
   })
 
-  const canonicalNavigation = {
-    to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/share-servers/$shareServerId",
-    params: { projectId: "proj-1", shareNetworkId: "net-1", shareServerId: "srv-123" },
-  }
-
-  const viaShareNavigation = {
-    to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/share-servers/$shareServerId",
-    params: { projectId: "proj-1", shareId: "share-1", shareNetworkId: "net-1", shareServerId: "srv-123" },
-  }
-
   it("has no links in the row", () => {
     renderComponent({ shareServers: [mockShareServer] })
 
@@ -186,49 +166,29 @@ describe("ShareNetworkShareServersTable", () => {
     expect(within(row).queryByRole("link")).not.toBeInTheDocument()
   })
 
-  it("navigates to the share server detail under this share network when the row is clicked", async () => {
+  it("opens the share server detail Panel when the row is clicked", async () => {
     const user = userEvent.setup()
     renderComponent({ shareServers: [mockShareServer] })
 
     await user.click(screen.getByTestId("share-network-share-server-row-srv-123"))
 
-    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
+    expect(mockOpenShareServer).toHaveBeenCalledWith("srv-123")
   })
 
-  it("keeps the share in the path when the share network was opened from a share", async () => {
-    const user = userEvent.setup()
-    renderComponent({ viaShareId: "share-1", shareServers: [mockShareServer] })
-
-    await user.click(screen.getByTestId("share-network-share-server-row-srv-123"))
-
-    expect(mockNavigate).toHaveBeenCalledWith(viaShareNavigation)
-  })
-
-  it("has a row menu with exactly one item, Show Details, that opens the share server detail", async () => {
+  it("has a row menu with exactly one item, Show Details, that opens the share server detail Panel", async () => {
     const user = userEvent.setup()
     renderComponent({ shareServers: [mockShareServer] })
 
     const buttons = screen.getByTestId("share-network-share-server-row-srv-123").querySelectorAll("button")
     await user.click(buttons[buttons.length - 1])
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockOpenShareServer).not.toHaveBeenCalled()
 
     const menuItems = await screen.findAllByRole("menuitem")
     expect(menuItems).toHaveLength(1)
     expect(menuItems[0]).toHaveTextContent("Show Details")
 
     await user.click(menuItems[0])
-    expect(mockNavigate).toHaveBeenCalledTimes(1)
-    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
-  })
-
-  it("Show Details keeps the share in the path when opened from a share", async () => {
-    const user = userEvent.setup()
-    renderComponent({ viaShareId: "share-1", shareServers: [mockShareServer] })
-
-    const buttons = screen.getByTestId("share-network-share-server-row-srv-123").querySelectorAll("button")
-    await user.click(buttons[buttons.length - 1])
-    await user.click((await screen.findAllByRole("menuitem"))[0])
-
-    expect(mockNavigate).toHaveBeenCalledWith(viaShareNavigation)
+    expect(mockOpenShareServer).toHaveBeenCalledTimes(1)
+    expect(mockOpenShareServer).toHaveBeenCalledWith("srv-123")
   })
 })

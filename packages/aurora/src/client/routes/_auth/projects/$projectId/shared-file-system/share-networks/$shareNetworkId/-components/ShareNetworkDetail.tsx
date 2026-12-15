@@ -5,7 +5,8 @@ import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
 import { ShareNetworkDetailsView } from "./ShareNetworkDetailsView"
-import type { ShareNetworkDetailsTab } from "./shareNetworkDetailUtils"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
+import type { ShareNetworkDetailsTab, ShareNetworkPanelKind } from "./shareNetworkDetailUtils"
 
 interface ShareNetworkLoadErrorProps {
   error: unknown
@@ -38,6 +39,9 @@ interface ShareNetworkDetailProps {
   viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
+  openedPanel?: OpenedPanel<ShareNetworkPanelKind>
+  onOpenPanel: (kind: ShareNetworkPanelKind, id: string) => void
+  onClosePanel: () => void
 }
 
 export function ShareNetworkDetail({
@@ -46,6 +50,9 @@ export function ShareNetworkDetail({
   viaShareId,
   activeTab,
   onTabChange,
+  openedPanel,
+  onOpenPanel,
+  onClosePanel,
 }: ShareNetworkDetailProps) {
   const { t } = useLingui()
 
@@ -76,6 +83,9 @@ export function ShareNetworkDetail({
         viaShareId={viaShareId}
         activeTab={activeTab}
         onTabChange={onTabChange}
+        openedPanel={openedPanel}
+        onOpenPanel={onOpenPanel}
+        onClosePanel={onClosePanel}
       />
     </>
   )

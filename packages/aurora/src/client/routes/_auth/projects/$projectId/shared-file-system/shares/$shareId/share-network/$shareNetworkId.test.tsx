@@ -5,8 +5,6 @@ import { Route } from "./$shareNetworkId"
 
 const SS_ROUTE =
   "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId"
-const SERVER_ROUTE =
-  "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/share-servers/$shareServerId"
 
 const h = vi.hoisted(() => ({
   matches: [] as { routeId: string; params?: Record<string, string> }[],
@@ -55,9 +53,6 @@ describe("share network under a share ($shareId/share-network/$shareNetworkId)",
         securityServiceRouteId: SS_ROUTE,
         securityServicesTabPath:
           "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services",
-        shareServerRouteId: SERVER_ROUTE,
-        shareServersTabPath:
-          "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/share-servers",
       })
     )
     expect(h.navigate).not.toHaveBeenCalled()
@@ -69,7 +64,7 @@ describe("share network under a share ($shareId/share-network/$shareNetworkId)",
     expect(h.navigate).not.toHaveBeenCalled()
   })
 
-  it("leaves for the canonical share network when the share uses another one", () => {
+  it("leaves for the canonical share network when the share uses another one, keeping the search (tab, panel, id)", () => {
     h.share = { id: "share-1", share_network_id: "net-2" }
     render(<Layout />)
     expect(h.navigate).toHaveBeenCalledWith({
@@ -87,17 +82,6 @@ describe("share network under a share ($shareId/share-network/$shareNetworkId)",
     expect(h.navigate).toHaveBeenCalledWith({
       to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId",
       params: { projectId: "proj-1", shareNetworkId: "net-1", securityServiceId: "sec-1" },
-      replace: true,
-    })
-  })
-
-  it("keeps an open share server when leaving for the canonical address", () => {
-    h.share = { id: "share-1", share_network_id: "net-2" }
-    h.matches = [{ routeId: SERVER_ROUTE, params: { shareServerId: "srv-1" } }]
-    render(<Layout />)
-    expect(h.navigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/share-servers/$shareServerId",
-      params: { projectId: "proj-1", shareNetworkId: "net-1", shareServerId: "srv-1" },
       replace: true,
     })
   })

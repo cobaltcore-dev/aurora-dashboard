@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -14,7 +13,6 @@ import {
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
-import { useProjectId } from "@/client/hooks"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { sortShareSnapshots } from "./shareDetailUtils"
@@ -25,8 +23,8 @@ import { NameIdCell } from "@/client/components/NameIdCell"
 const COLUMN_COUNT = 5
 
 interface ShareSnapshotsTableProps {
-  /** The share whose Snapshots tab this is: snapshots open under it, so the breadcrumb leads back */
-  shareId: string
+  /** Opens the snapshot's detail Panel on the share page (row click and "Show Details") */
+  onOpenSnapshot: (snapshotId: string) => void
   snapshots: ShareSnapshot[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
@@ -35,27 +33,20 @@ interface ShareSnapshotsTableProps {
 }
 
 interface ShareSnapshotRowProps {
-  shareId: string
+  onOpenSnapshot: (snapshotId: string) => void
   snapshot: ShareSnapshot
 }
 
-const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
+const ShareSnapshotRow = ({ onOpenSnapshot, snapshot }: ShareSnapshotRowProps) => {
   const { t } = useLingui()
-  const navigate = useNavigate()
-  const projectId = useProjectId()
 
-  const navigateToDetailsPage = () => {
-    navigate({
-      to: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId",
-      params: { projectId, shareId, snapshotId: snapshot.id },
-    })
-  }
+  const openDetails = () => onOpenSnapshot(snapshot.id)
 
   const createdDate = parseManilaTimestamp(snapshot.created_at)
   const createdLabel = createdDate?.toLocaleString() ?? EMPTY_VALUE
 
   return (
-    <DataGridRow data-testid={`share-snapshot-row-${snapshot.id}`} onClick={navigateToDetailsPage}>
+    <DataGridRow data-testid={`share-snapshot-row-${snapshot.id}`} onClick={openDetails}>
       {/* Status */}
       <DataGridCell>
         <StatusLabel value={snapshot.status} />
@@ -80,7 +71,7 @@ const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
               label={t`Show Details`}
               onClick={(e) => {
                 e.stopPropagation()
-                navigateToDetailsPage()
+                openDetails()
               }}
             />
           </PopupMenuOptions>
@@ -91,7 +82,7 @@ const ShareSnapshotRow = ({ shareId, snapshot }: ShareSnapshotRowProps) => {
 }
 
 export const ShareSnapshotsTable = ({
-  shareId,
+  onOpenSnapshot,
   snapshots,
   isLoading,
   error,
@@ -164,7 +155,7 @@ export const ShareSnapshotsTable = ({
           </DataGridRow>
         ) : (
           sortShareSnapshots(snapshots).map((snapshot) => (
-            <ShareSnapshotRow key={snapshot.id} shareId={shareId} snapshot={snapshot} />
+            <ShareSnapshotRow key={snapshot.id} onOpenSnapshot={onOpenSnapshot} snapshot={snapshot} />
           ))
         )}
       </DataGrid>

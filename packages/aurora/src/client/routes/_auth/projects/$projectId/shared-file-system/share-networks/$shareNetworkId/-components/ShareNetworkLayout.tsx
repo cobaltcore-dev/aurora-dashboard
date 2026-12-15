@@ -16,16 +16,12 @@ interface ShareNetworkLayoutProps {
   securityServiceRouteId: SharedFileSystemRouteId
   /** Redirect route back to this share network's Security Services tab */
   securityServicesTabPath: SharedFileSystemRoutePath
-  /** Route.id of the share server detail nested under this layout */
-  shareServerRouteId: SharedFileSystemRouteId
-  /** Redirect route back to this share network's Share Servers tab */
-  shareServersTabPath: SharedFileSystemRoutePath
 }
 
 /**
- * Layout of a share network and of the security services and share servers opened from it. Owns the share
- * network's crumb (its name, the ID while loading or on error); from a security service or a share server
- * the crumb returns to the matching tab.
+ * Layout of a share network and of the security services opened from it. Owns the share
+ * network's crumb (its name, the ID while loading or on error); from a security service the crumb returns
+ * to the Security Services tab.
  */
 export function ShareNetworkLayout({
   projectId,
@@ -33,8 +29,6 @@ export function ShareNetworkLayout({
   routeId,
   securityServiceRouteId,
   securityServicesTabPath,
-  shareServerRouteId,
-  shareServersTabPath,
 }: ShareNetworkLayoutProps) {
   const matches = useMatches()
   // Same query (and cache entry) as the share network detail page
@@ -44,13 +38,8 @@ export function ShareNetworkLayout({
   )
 
   const openedFromSecurityServicesTab = matches.some((m) => m.routeId === securityServiceRouteId)
-  const openedFromShareServersTab = matches.some((m) => m.routeId === shareServerRouteId)
   useSetBreadcrumb(routeId, shareNetwork ? getSharedFileSystemDisplayName(shareNetwork) : shareNetworkId, {
-    to: openedFromSecurityServicesTab
-      ? securityServicesTabPath
-      : openedFromShareServersTab
-        ? shareServersTabPath
-        : undefined,
+    to: openedFromSecurityServicesTab ? securityServicesTabPath : undefined,
   })
 
   return <Outlet />

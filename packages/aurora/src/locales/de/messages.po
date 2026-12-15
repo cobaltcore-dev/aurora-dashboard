@@ -3112,9 +3112,6 @@ msgstr ""
 msgid "Loading SSH Key Pairs..."
 msgstr ""
 
-msgid "Loading Subnet Details…"
-msgstr ""
-
 msgid "Loading Subnets..."
 msgstr ""
 
@@ -4603,9 +4600,6 @@ msgstr ""
 msgid "Share Network Not Found"
 msgstr ""
 
-msgid "Share Network Subnet"
-msgstr ""
-
 msgid "Share Network Subnet ID"
 msgstr ""
 
@@ -4621,16 +4615,10 @@ msgstr ""
 msgid "Share Security Group"
 msgstr "Sicherheitsgruppe teilen"
 
-msgid "Share Server"
-msgstr ""
-
 msgid "Share Server Not Found"
 msgstr ""
 
 msgid "Share Servers"
-msgstr ""
-
-msgid "Share Snapshot"
 msgstr ""
 
 msgid "Share Snapshot Not Found"

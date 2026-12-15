@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -14,7 +13,6 @@ import {
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { ShareServer } from "@/server/SharedFileSystem/types/shareServer"
-import { useProjectId } from "@/client/hooks"
 import ClipboardText from "@/client/components/ClipboardText"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
@@ -25,10 +23,8 @@ import { sortShareServers } from "./shareNetworkDetailUtils"
 const COLUMN_COUNT = 6
 
 interface ShareNetworkShareServersTableProps {
-  /** The share network whose tab this is: share servers open under it, so the breadcrumb leads back */
-  shareNetworkId: string
-  /** The share this share network was opened from: share servers then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
+  /** Opens the share server's detail Panel on the share network page (row click and "Show Details") */
+  onOpenShareServer: (shareServerId: string) => void
   shareServers: ShareServer[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
@@ -37,34 +33,19 @@ interface ShareNetworkShareServersTableProps {
 }
 
 interface ShareServerRowProps {
-  shareNetworkId: string
-  viaShareId?: string
+  onOpenShareServer: (shareServerId: string) => void
   shareServer: ShareServer
 }
 
-const ShareServerRow = ({ shareNetworkId, viaShareId, shareServer }: ShareServerRowProps) => {
+const ShareServerRow = ({ onOpenShareServer, shareServer }: ShareServerRowProps) => {
   const { t } = useLingui()
-  const navigate = useNavigate()
-  const projectId = useProjectId()
 
   const updatedLabel = parseManilaTimestamp(shareServer.updated_at)?.toLocaleString() ?? EMPTY_VALUE
 
-  const navigateToDetailsPage = () => {
-    if (viaShareId) {
-      navigate({
-        to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/share-servers/$shareServerId",
-        params: { projectId, shareId: viaShareId, shareNetworkId, shareServerId: shareServer.id },
-      })
-    } else {
-      navigate({
-        to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/share-servers/$shareServerId",
-        params: { projectId, shareNetworkId, shareServerId: shareServer.id },
-      })
-    }
-  }
+  const openDetails = () => onOpenShareServer(shareServer.id)
 
   return (
-    <DataGridRow data-testid={`share-network-share-server-row-${shareServer.id}`} onClick={navigateToDetailsPage}>
+    <DataGridRow data-testid={`share-network-share-server-row-${shareServer.id}`} onClick={openDetails}>
       {/* Status */}
       <DataGridCell>
         <StatusLabel value={shareServer.status} />
@@ -100,7 +81,7 @@ const ShareServerRow = ({ shareNetworkId, viaShareId, shareServer }: ShareServer
               label={t`Show Details`}
               onClick={(e) => {
                 e.stopPropagation()
-                navigateToDetailsPage()
+                openDetails()
               }}
             />
           </PopupMenuOptions>
@@ -111,8 +92,7 @@ const ShareServerRow = ({ shareNetworkId, viaShareId, shareServer }: ShareServer
 }
 
 export const ShareNetworkShareServersTable = ({
-  shareNetworkId,
-  viaShareId,
+  onOpenShareServer,
   shareServers,
   isLoading,
   error,
@@ -183,12 +163,7 @@ export const ShareNetworkShareServersTable = ({
           </DataGridRow>
         ) : (
           sortShareServers(shareServers).map((server) => (
-            <ShareServerRow
-              key={server.id}
-              shareNetworkId={shareNetworkId}
-              viaShareId={viaShareId}
-              shareServer={server}
-            />
+            <ShareServerRow key={server.id} onOpenShareServer={onOpenShareServer} shareServer={server} />
           ))
         )}
       </DataGrid>
