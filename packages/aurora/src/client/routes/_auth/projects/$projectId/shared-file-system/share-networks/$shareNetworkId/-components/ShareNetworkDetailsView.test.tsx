@@ -40,13 +40,16 @@ vi.mock("./ShareNetworkDetailPanel", () => ({
 }))
 
 vi.mock("./ShareNetworkSecurityServicesTable", () => ({
-  ShareNetworkSecurityServicesTable: vi.fn(({ securityServices, isLoading, error, canListSecurityServices }) => (
-    <div data-testid="security-services-table-mock">
-      {canListSecurityServices ? `Security Services: ${securityServices.length}` : "No permission"}
-      {isLoading && " (loading)"}
-      {error && " (error)"}
-    </div>
-  )),
+  ShareNetworkSecurityServicesTable: vi.fn(
+    ({ securityServices, isLoading, error, canListSecurityServices, onOpenSecurityService }) => (
+      <div data-testid="security-services-table-mock">
+        <button onClick={() => onOpenSecurityService("sec-1")}>Open security service</button>
+        {canListSecurityServices ? `Security Services: ${securityServices.length}` : "No permission"}
+        {isLoading && " (loading)"}
+        {error && " (error)"}
+      </div>
+    )
+  ),
 }))
 
 vi.mock("./ShareNetworkShareServersTable", () => ({
@@ -125,8 +128,8 @@ describe("ShareNetworkDetailsView", () => {
   const renderComponent = (
     activeTab: "subnets" | "security-services" | "share-servers" = "subnets",
     panel: {
-      openedPanel?: { kind: "subnet" | "share-server"; id: string }
-      onOpenPanel?: (kind: "subnet" | "share-server", id: string) => void
+      openedPanel?: { kind: "subnet" | "share-server" | "security-service"; id: string }
+      onOpenPanel?: (kind: "subnet" | "share-server" | "security-service", id: string) => void
       onClosePanel?: () => void
     } = {}
   ) => {
@@ -332,6 +335,20 @@ describe("ShareNetworkDetailsView", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Open subnet" }))
 
     expect(onOpenPanel).toHaveBeenCalledWith("subnet", "sub-1")
+  })
+
+  it("wires the security services table to open the security-service Panel", async () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+    const onOpenPanel = vi.fn()
+
+    renderComponent("security-services", { onOpenPanel })
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open security service" }))
+
+    expect(onOpenPanel).toHaveBeenCalledWith("security-service", "sec-1")
   })
 
   it("wires the share servers table to open the share-server Panel", async () => {

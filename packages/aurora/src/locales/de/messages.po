@@ -733,9 +733,6 @@ msgstr ""
 msgid "Back to SSH Key Pairs"
 msgstr ""
 
-msgid "Backend Details"
-msgstr ""
-
 msgid "Backend Identifier"
 msgstr ""
 
@@ -2602,13 +2599,7 @@ msgstr ""
 msgid "General Share Network Data"
 msgstr ""
 
-msgid "General Share Server Data"
-msgstr ""
-
 msgid "General Snapshot Data"
-msgstr ""
-
-msgid "General Subnet Data"
 msgstr ""
 
 msgid "General Volume Data"

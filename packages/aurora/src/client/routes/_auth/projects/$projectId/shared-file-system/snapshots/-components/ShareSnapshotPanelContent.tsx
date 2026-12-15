@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro"
 import { Status } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
-import { SharedFileSystemForbiddenMessage } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemForbiddenMessage"
+import { SharedFileSystemForbiddenStatus } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemForbiddenStatus"
 import { SharedFileSystemPanelLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemPanelLoadError"
 import { ShareSnapshotDetailsView } from "./ShareSnapshotDetailsView"
 
@@ -36,7 +36,7 @@ export function ShareSnapshotPanelContent({ projectId, snapshotId, currentShareI
   }
 
   if (!permissions.canReadSnapshots) {
-    return <SharedFileSystemForbiddenMessage body={t`You don't have permission to view snapshots in this project.`} />
+    return <SharedFileSystemForbiddenStatus body={t`You don't have permission to view snapshots in this project.`} />
   }
 
   if (status === "pending") {

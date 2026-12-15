@@ -5,7 +5,6 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
-  Message,
   PopupMenu,
   PopupMenuItem,
   PopupMenuOptions,
@@ -127,9 +126,11 @@ export const ShareNetworkShareServersTable = ({
         {!canListShareServers || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Message variant="info" title={t`Insufficient Permissions`}>
-                {t`You do not have the required permissions to view the share servers of this share network.`}
-              </Message>
+              <Status
+                status="error"
+                title={t`Insufficient Permissions`}
+                body={t`You do not have the required permissions to view the share servers of this share network.`}
+              />
             </DataGridCell>
           </DataGridRow>
         ) : isLoading ? (

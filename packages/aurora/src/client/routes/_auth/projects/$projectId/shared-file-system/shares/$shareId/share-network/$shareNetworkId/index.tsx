@@ -47,7 +47,7 @@ export const Route = createFileRoute(
 })
 
 function ShareNetworkDetailRoute() {
-  const { projectId, shareId, shareNetworkId } = Route.useParams()
+  const { projectId, shareNetworkId } = Route.useParams()
   const { tab = DEFAULT_SHARE_NETWORK_DETAILS_TAB, panel, id } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
 
@@ -79,7 +79,6 @@ function ShareNetworkDetailRoute() {
       key={shareNetworkId}
       projectId={projectId}
       shareNetworkId={shareNetworkId}
-      viaShareId={shareId}
       activeTab={tab}
       onTabChange={handleTabChange}
       openedPanel={openedPanel}

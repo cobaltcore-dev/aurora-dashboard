@@ -386,7 +386,11 @@ describe("SecurityServicesList", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
     expect(
       screen.getByText("You do not have the required permissions to view security services in this project.")
     ).toBeInTheDocument()

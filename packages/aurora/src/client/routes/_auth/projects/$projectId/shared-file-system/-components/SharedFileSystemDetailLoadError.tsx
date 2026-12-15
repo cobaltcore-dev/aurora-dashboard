@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro"
 import { Button, ButtonRow } from "@cloudoperators/juno-ui-components"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
 import { useProjectId } from "@/client/hooks/useProjectId"
-import { SharedFileSystemForbiddenMessage } from "./SharedFileSystemForbiddenMessage"
+import { SharedFileSystemForbiddenStatus } from "./SharedFileSystemForbiddenStatus"
 import { SharedFileSystemUnauthorizedRedirect } from "./SharedFileSystemUnauthorizedRedirect"
 
 type BackTarget = "shares" | "share-networks" | "security-services"
@@ -106,7 +106,7 @@ export function SharedFileSystemDetailLoadError({
   }
 
   if (errorCode === "FORBIDDEN") {
-    return <SharedFileSystemForbiddenMessage withHeader body={forbiddenDescription} />
+    return <SharedFileSystemForbiddenStatus withHeader body={forbiddenDescription} />
   }
 
   if (errorCode === "UNAUTHORIZED") {

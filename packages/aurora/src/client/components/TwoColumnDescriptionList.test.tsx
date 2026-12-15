@@ -31,6 +31,20 @@ describe("TwoColumnDescriptionList", () => {
     }
   })
 
+  it("renders a value without the truncating wrapper when the item sets truncate: false", () => {
+    const { container } = render(
+      <TwoColumnDescriptionList
+        items={[
+          { label: "Name", value: "my-float" },
+          { label: "Field", value: <input aria-label="field" />, truncate: false },
+        ]}
+      />
+    )
+    expect(screen.getByText("my-float")).toHaveClass("truncate")
+    expect(screen.getByLabelText("field").closest(".truncate")).toBeNull()
+    expect(container.querySelectorAll(".truncate")).toHaveLength(1)
+  })
+
   it("splits items evenly across two columns", () => {
     const { container } = render(<TwoColumnDescriptionList items={items} />)
     const lists = container.querySelectorAll("dl")

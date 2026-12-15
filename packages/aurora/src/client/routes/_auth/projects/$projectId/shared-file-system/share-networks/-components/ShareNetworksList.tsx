@@ -2,7 +2,7 @@ import { useMemo, useState, useRef, useEffect } from "react"
 import { useSearch, useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { i18n } from "@lingui/core"
-import { Message, Stack, DataGridToolbar, SearchInput } from "@cloudoperators/juno-ui-components"
+import { Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
@@ -123,12 +123,15 @@ export const ShareNetworksList = ({ projectId }: ShareNetworksListProps) => {
 
   const isFiltered = Boolean(searchTerm.trim()) || Boolean(filters.status)
 
-  // 403: show info message instead of the toolbar and grid
+  // 403: show an error Status instead of the toolbar and grid
   if (error?.data?.code === "FORBIDDEN") {
     return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view share networks in this project.</Trans>
-      </Message>
+      <Status
+        status="error"
+        code={403}
+        title={t`Insufficient Permissions`}
+        body={<Trans>You do not have the required permissions to view share networks in this project.</Trans>}
+      />
     )
   }
 

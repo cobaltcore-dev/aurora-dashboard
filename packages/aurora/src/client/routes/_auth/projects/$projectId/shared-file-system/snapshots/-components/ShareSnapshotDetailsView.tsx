@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro"
-import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
@@ -42,10 +41,5 @@ export function ShareSnapshotDetailsView({ snapshot, projectId, currentShareId }
     { label: t`Provider Location`, value: snapshot.provider_location },
   ]
 
-  return (
-    <Stack direction="vertical" gap="2" className="mt-6">
-      <ContentHeading>{t`General Snapshot Data`}</ContentHeading>
-      <SharedFileSystemDescriptionList items={items} />
-    </Stack>
-  )
+  return <SharedFileSystemDescriptionList items={items} singleColumn />
 }

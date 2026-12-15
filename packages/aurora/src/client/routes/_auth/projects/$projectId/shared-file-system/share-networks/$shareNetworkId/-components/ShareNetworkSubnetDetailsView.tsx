@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro"
-import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
@@ -49,10 +48,5 @@ export function ShareNetworkSubnetDetailsView({ subnet, projectId }: ShareNetwor
     { label: t`Updated`, value: parseManilaTimestamp(subnet.updated_at)?.toLocaleString() },
   ]
 
-  return (
-    <Stack direction="vertical" gap="2" className="mt-6">
-      <ContentHeading>{t`General Subnet Data`}</ContentHeading>
-      <SharedFileSystemDescriptionList items={items} />
-    </Stack>
-  )
+  return <SharedFileSystemDescriptionList items={items} singleColumn />
 }

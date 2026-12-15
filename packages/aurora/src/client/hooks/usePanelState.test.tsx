@@ -1,5 +1,7 @@
-import { describe, it, expect, vi } from "vitest"
-import { render, renderHook, screen } from "@testing-library/react"
+import { describe, it, expect, vi, afterEach } from "vitest"
+import { useState } from "react"
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react"
+import { Panel, PanelBody, PortalProvider } from "@cloudoperators/juno-ui-components"
 import { parsePanelSearch, usePanelState, usePanelFocus } from "./usePanelState"
 
 const KINDS = ["a", "b"] as const
@@ -113,5 +115,120 @@ describe("usePanelFocus", () => {
     rerender(<Harness open item="2" />)
     expect(other).toHaveFocus()
     other.remove()
+  })
+})
+
+describe("usePanelFocus with Juno Panel", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  let setOpenExternal: (open: boolean) => void = () => {}
+
+  function Host({ initialOpen = false }: { initialOpen?: boolean }) {
+    const [open, setOpen] = useState(initialOpen)
+    setOpenExternal = setOpen
+    const ref = usePanelFocus(open)
+    return (
+      <>
+        <button onClick={() => setOpen((o) => !o)}>trigger</button>
+        <Panel opened={open} heading="Panel">
+          <PanelBody>
+            {open && (
+              <div ref={ref} tabIndex={-1} data-testid="panel-focus">
+                content
+              </div>
+            )}
+          </PanelBody>
+        </Panel>
+      </>
+    )
+  }
+
+  const renderClosedPastFirstMount = () => {
+    vi.useFakeTimers()
+    const result = render(<Host />, { wrapper: PortalProvider })
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    vi.useRealTimers()
+    return result
+  }
+
+  const isPanelHidden = () => document.querySelector(".juno-panel")?.classList.contains("jn:invisible")
+
+  it("moves focus only after the Panel is visible on click-to-open", async () => {
+    renderClosedPastFirstMount()
+    expect(isPanelHidden()).toBe(true)
+
+    const hiddenAtFocus: (boolean | undefined)[] = []
+    const originalFocus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options) {
+      if (this.dataset.testid === "panel-focus") hiddenAtFocus.push(isPanelHidden())
+      originalFocus.call(this, options)
+    })
+
+    screen.getByText("trigger").focus()
+    fireEvent.click(screen.getByText("trigger"))
+
+    await waitFor(() => expect(screen.getByTestId("panel-focus")).toHaveFocus())
+    expect(hiddenAtFocus.length).toBeGreaterThan(0)
+    expect(hiddenAtFocus.every((hidden) => hidden === false)).toBe(true)
+  })
+
+  it("returns focus to the trigger on close", async () => {
+    renderClosedPastFirstMount()
+    screen.getByText("trigger").focus()
+    fireEvent.click(screen.getByText("trigger"))
+    await waitFor(() => expect(screen.getByTestId("panel-focus")).toHaveFocus())
+
+    fireEvent.click(screen.getByText("trigger"))
+    await waitFor(() => expect(screen.getByText("trigger")).toHaveFocus())
+  })
+
+  it("focuses at once when the Panel mounts open (direct link)", () => {
+    // Juno's usePortalRef is null on a Panel's first render, so the Panel is re-portalled (and its content
+    // remounted) right after mounting; assert the immediate focus() call, not the final focus owner.
+    const focusedWhileHidden: (boolean | undefined)[] = []
+    const originalFocus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options) {
+      if (this.dataset.testid === "panel-focus") focusedWhileHidden.push(isPanelHidden())
+      originalFocus.call(this, options)
+    })
+    render(<Host initialOpen />, { wrapper: PortalProvider })
+    expect(focusedWhileHidden).toEqual([false])
+  })
+
+  it("disconnects when closed before the Panel became visible", () => {
+    const observe = vi.fn()
+    const disconnect = vi.fn()
+    class FakeMutationObserver {
+      observe = observe
+      disconnect = disconnect
+      takeRecords = () => []
+    }
+    vi.stubGlobal("MutationObserver", FakeMutationObserver)
+
+    renderClosedPastFirstMount()
+    const trigger = screen.getByText("trigger")
+    trigger.focus()
+
+    const focusedWrapper: HTMLElement[] = []
+    const originalFocus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options) {
+      if (this.dataset.testid === "panel-focus") focusedWrapper.push(this)
+      originalFocus.call(this, options)
+    })
+
+    act(() => setOpenExternal(true))
+    expect(observe).toHaveBeenCalledWith(document.querySelector(".juno-panel"), expect.anything())
+    expect(focusedWrapper).toHaveLength(0)
+
+    act(() => setOpenExternal(false))
+    expect(disconnect).toHaveBeenCalled()
+    expect(focusedWrapper).toHaveLength(0)
+    expect(trigger).toHaveFocus()
   })
 })

@@ -9,6 +9,31 @@ import type { ShareNetworkDetails } from "@/server/SharedFileSystem/types/shareN
 import { ShareNetworkDetailPanel } from "./ShareNetworkDetailPanel"
 import type { ShareNetworkPanelKind } from "./shareNetworkDetailUtils"
 
+const { mockDetailQuery, mockListQuery, mockPermissions } = vi.hoisted(() => ({
+  mockDetailQuery: vi.fn(),
+  mockListQuery: vi.fn(),
+  mockPermissions: vi.fn(),
+}))
+
+vi.mock("@/client/trpcClient", () => ({
+  trpcReact: {
+    sharedFileSystem: {
+      getSecurityServiceById: { useQuery: mockDetailQuery },
+      listSecurityServices: { useQuery: mockListQuery },
+    },
+  },
+}))
+
+vi.mock("@/client/hooks/useSharedFileSystemPermissions", () => ({
+  useSharedFileSystemPermissions: () => mockPermissions(),
+}))
+
+vi.mock("./SecurityServicePanelContent", () => ({
+  SecurityServicePanelContent: ({ securityServiceId }: { securityServiceId: string }) => (
+    <div data-testid="security-service-content">security service {securityServiceId}</div>
+  ),
+}))
+
 vi.mock("./ShareNetworkSubnetPanelContent", () => ({
   ShareNetworkSubnetPanelContent: ({ subnetId }: { subnetId: string }) => (
     <div data-testid="subnet-content">subnet {subnetId}</div>
@@ -45,10 +70,14 @@ const renderPanel = (openedPanel?: { kind: ShareNetworkPanelKind; id: string }, 
 describe("ShareNetworkDetailPanel", () => {
   beforeEach(() => {
     i18n.activate("en")
+    mockPermissions.mockReturnValue({ isPending: false, canReadSecurityServices: true, canListSecurityServices: true })
+    mockDetailQuery.mockReturnValue({ data: undefined, status: "pending" })
+    mockListQuery.mockReturnValue({ data: undefined, status: "pending" })
   })
 
   afterEach(() => {
     cleanup()
+    vi.clearAllMocks()
   })
 
   it("renders no content while closed", () => {
@@ -63,10 +92,47 @@ describe("ShareNetworkDetailPanel", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("sub-1")
   })
 
+  it("is 50% of the screen wide", () => {
+    renderPanel({ kind: "subnet", id: "sub-1" })
+    expect(document.querySelector(".juno-panel")).toHaveClass("!w-1/2")
+  })
+
   it("renders the share server content for the share network", () => {
     renderPanel({ kind: "share-server", id: "srv-1" })
     expect(screen.getByTestId("share-server-content")).toHaveTextContent("server srv-1 of sn-1")
     expect(screen.getByRole("dialog")).toHaveTextContent("srv-1")
+  })
+
+  it("renders the security service content for the share network", () => {
+    renderPanel({ kind: "security-service", id: "sec-1" })
+    expect(screen.getByTestId("security-service-content")).toHaveTextContent("security service sec-1")
+  })
+
+  it("uses the security service name as heading when it belongs to the share network", () => {
+    mockDetailQuery.mockReturnValue({ data: { id: "sec-1", name: "corp-ldap" }, status: "success" })
+    mockListQuery.mockReturnValue({ data: [{ id: "sec-1" }], status: "success" })
+    renderPanel({ kind: "security-service", id: "sec-1" })
+    expect(screen.getByRole("dialog")).toHaveTextContent("corp-ldap")
+  })
+
+  it("uses the ID as heading when the security service is not on the share network", () => {
+    mockDetailQuery.mockReturnValue({ data: { id: "sec-1", name: "corp-ldap" }, status: "success" })
+    mockListQuery.mockReturnValue({ data: [{ id: "sec-2" }], status: "success" })
+    renderPanel({ kind: "security-service", id: "sec-1" })
+    expect(screen.getByRole("dialog")).toHaveTextContent("sec-1")
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("corp-ldap")
+  })
+
+  it("only queries the security service for the security-service kind", () => {
+    renderPanel({ kind: "subnet", id: "sub-1" })
+    expect(mockDetailQuery).toHaveBeenCalledWith(
+      { project_id: "proj-1", securityServiceId: "sub-1" },
+      { retry: false, enabled: false }
+    )
+    expect(mockListQuery).toHaveBeenCalledWith(
+      { project_id: "proj-1", shareNetworkId: "sn-1" },
+      { retry: false, enabled: false }
+    )
   })
 
   it("calls onClose from the close icon", async () => {

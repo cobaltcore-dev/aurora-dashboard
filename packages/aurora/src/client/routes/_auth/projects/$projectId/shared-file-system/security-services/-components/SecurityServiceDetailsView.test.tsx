@@ -32,11 +32,11 @@ describe("SecurityServiceDetailsView", () => {
     cleanup()
   })
 
-  const renderComponent = (securityService: SecurityService) =>
+  const renderComponent = (securityService: SecurityService, variant?: "page" | "panel") =>
     render(
       <I18nProvider i18n={i18n}>
         <PortalProvider>
-          <SecurityServiceDetailsView securityService={securityService} projectId="proj-1" />
+          <SecurityServiceDetailsView securityService={securityService} projectId="proj-1" variant={variant} />
         </PortalProvider>
       </I18nProvider>
     )
@@ -161,7 +161,41 @@ describe("SecurityServiceDetailsView", () => {
     expect(screen.getByText("Password")).toBeInTheDocument()
     expect(screen.getByTestId("security-service-password")).toHaveAttribute("type", "password")
     expect(screen.getByRole("button", { name: "Reveal" })).toBeInTheDocument()
+    // The input group is not clipped by the list's truncating wrapper
+    expect(screen.getByTestId("security-service-password").closest(".truncate")).toBeNull()
     expect(screen.queryByText("s3cret-value")).not.toBeInTheDocument()
     expect(document.body.innerHTML).not.toContain("s3cret-value")
+  })
+
+  describe("variants", () => {
+    const service: SecurityService = {
+      id: "sec-123",
+      name: "Service",
+      type: "ldap",
+      status: "active",
+      project_id: null,
+      user: null,
+      dns_ip: null,
+      ou: null,
+      domain: null,
+      server: null,
+      description: null,
+      created_at: null,
+      updated_at: null,
+    }
+
+    it("shows the heading and two columns by default", () => {
+      const { container } = renderComponent(service)
+      expect(screen.getByText("General Security Service Data")).toBeInTheDocument()
+      expect(container.querySelectorAll("dl")).toHaveLength(2)
+    })
+
+    it("shows all 13 fields in one column without the heading in the panel variant", () => {
+      const { container } = renderComponent(service, "panel")
+      expect(screen.queryByText("General Security Service Data")).not.toBeInTheDocument()
+      expect(container.querySelectorAll("dl")).toHaveLength(1)
+      expect(screen.getAllByRole("term")).toHaveLength(13)
+      expect(screen.getByTestId("toggle-security-service-password")).toBeInTheDocument()
+    })
   })
 })

@@ -35,8 +35,6 @@ export function ShareNetworkLoadError({ error, onRetry }: ShareNetworkLoadErrorP
 interface ShareNetworkDetailProps {
   projectId: string
   shareNetworkId: string
-  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
   openedPanel?: OpenedPanel<ShareNetworkPanelKind>
@@ -47,7 +45,6 @@ interface ShareNetworkDetailProps {
 export function ShareNetworkDetail({
   projectId,
   shareNetworkId,
-  viaShareId,
   activeTab,
   onTabChange,
   openedPanel,
@@ -80,7 +77,6 @@ export function ShareNetworkDetail({
       <ShareNetworkDetailsView
         shareNetwork={shareNetwork}
         projectId={projectId}
-        viaShareId={viaShareId}
         activeTab={activeTab}
         onTabChange={onTabChange}
         openedPanel={openedPanel}

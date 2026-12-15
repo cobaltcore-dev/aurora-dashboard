@@ -40,9 +40,16 @@ export function usePanelState<K extends string>({
   return { openedPanel, openPanel, closePanel }
 }
 
+// Juno `Panel` 9.12.0 copies its `opened` prop into internal state in its own effect, so on click-to-open it still
+// carries `jn:invisible` (visibility:hidden, focus() is ignored) in the commit where our effect runs. This is the
+// 9.12.0 source, not documented API; the usePanelFocus test with the real Panel pins it.
+const JUNO_PANEL_SELECTOR = ".juno-panel"
+const JUNO_PANEL_HIDDEN_CLASS = "jn:invisible"
+
 /**
- * Juno `Panel` manages no focus itself. Put the returned ref on a `tabIndex={-1}` wrapper inside the Panel body:
- * focus moves there when the Panel opens and returns to the previously focused element when it closes.
+ * Juno `Panel` manages no focus itself and becomes visible one render after `opened` turns true. Put the returned
+ * ref on a `tabIndex={-1}` wrapper inside the Panel body: focus moves there once the Panel has lost `jn:invisible`
+ * (at once when it is already visible, e.g. a direct link) and returns to the previously focused element on close.
  */
 export function usePanelFocus(isOpen: boolean): RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -52,9 +59,25 @@ export function usePanelFocus(isOpen: boolean): RefObject<HTMLDivElement | null>
     if (!isOpen) return
     const active = document.activeElement
     previousRef.current = active instanceof HTMLElement && active !== document.body ? active : null
-    ref.current?.focus({ preventScroll: true })
+
+    const target = ref.current
+    const panel = target?.closest(JUNO_PANEL_SELECTOR)
+    const focusTarget = () => target?.focus({ preventScroll: true })
+    let observer: MutationObserver | undefined
+
+    if (!panel || !panel.classList.contains(JUNO_PANEL_HIDDEN_CLASS)) {
+      focusTarget()
+    } else {
+      observer = new MutationObserver(() => {
+        if (panel.classList.contains(JUNO_PANEL_HIDDEN_CLASS)) return
+        observer?.disconnect()
+        focusTarget()
+      })
+      observer.observe(panel, { attributes: true, attributeFilter: ["class"] })
+    }
 
     return () => {
+      observer?.disconnect()
       const previous = previousRef.current
       previousRef.current = null
       if (previous?.isConnected) previous.focus()

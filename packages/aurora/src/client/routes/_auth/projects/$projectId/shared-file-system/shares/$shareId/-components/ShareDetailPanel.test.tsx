@@ -89,6 +89,11 @@ describe("ShareDetailPanel", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("my-snapshot")
   })
 
+  it("is 50% of the screen wide", () => {
+    renderPanel({ kind: "snapshot", id: "snap-1" })
+    expect(document.querySelector(".juno-panel")).toHaveClass("!w-1/2")
+  })
+
   it("uses the ID as heading while the snapshot loads", () => {
     mockGetSnapshotByIdQuery.mockReturnValue({ data: undefined })
     renderPanel({ kind: "snapshot", id: "snap-1" })

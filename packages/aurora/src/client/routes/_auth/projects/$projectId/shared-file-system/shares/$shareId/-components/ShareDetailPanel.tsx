@@ -7,6 +7,7 @@ import { usePanelFocus, type OpenedPanel } from "@/client/hooks/usePanelState"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { useRedirectWhenUnrelated } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/useRedirectWhenUnrelated"
 import { ShareSnapshotPanelContent } from "@/client/routes/_auth/projects/$projectId/shared-file-system/snapshots/-components/ShareSnapshotPanelContent"
+import { SHARED_FILE_SYSTEM_PANEL_CLASS_NAME } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/sharedFileSystemPanelUtils"
 import type { SharePanelKind } from "./shareDetailUtils"
 
 interface ShareDetailPanelProps {
@@ -54,6 +55,7 @@ export function ShareDetailPanel({ projectId, share, openedPanel, onClose }: Sha
   return (
     <Panel
       size="large"
+      className={SHARED_FILE_SYSTEM_PANEL_CLASS_NAME}
       opened={!!openedPanel}
       closeable
       onClose={onClose}

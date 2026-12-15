@@ -70,7 +70,9 @@ describe("ShareNetworkShareServersTable", () => {
   it("renders Insufficient Permissions when canListShareServers is false", () => {
     renderComponent({ canListShareServers: false })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
     expect(
       screen.getByText("You do not have the required permissions to view the share servers of this share network.")
     ).toBeInTheDocument()
@@ -79,7 +81,9 @@ describe("ShareNetworkShareServersTable", () => {
   it("renders Insufficient Permissions on FORBIDDEN error even with data", () => {
     renderComponent({ error: { data: { code: "FORBIDDEN" } }, shareServers: [mockShareServer] })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
     expect(screen.queryByText("srv-123")).not.toBeInTheDocument()
   })
 

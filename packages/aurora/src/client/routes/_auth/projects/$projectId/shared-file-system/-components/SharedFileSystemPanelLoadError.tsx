@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro"
 import { Button, Status } from "@cloudoperators/juno-ui-components"
-import { SharedFileSystemForbiddenMessage } from "./SharedFileSystemForbiddenMessage"
+import { SharedFileSystemForbiddenStatus } from "./SharedFileSystemForbiddenStatus"
 import { SharedFileSystemUnauthorizedRedirect } from "./SharedFileSystemUnauthorizedRedirect"
 
 interface SharedFileSystemPanelLoadErrorProps {
@@ -36,7 +36,7 @@ export function SharedFileSystemPanelLoadError({
   }
 
   if (errorCode === "FORBIDDEN") {
-    return <SharedFileSystemForbiddenMessage body={forbiddenDescription} />
+    return <SharedFileSystemForbiddenStatus body={forbiddenDescription} />
   }
 
   if (errorCode === "UNAUTHORIZED") {

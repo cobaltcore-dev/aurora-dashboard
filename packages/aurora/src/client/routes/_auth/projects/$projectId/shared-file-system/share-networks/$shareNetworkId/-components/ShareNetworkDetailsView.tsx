@@ -22,8 +22,6 @@ import {
 interface ShareNetworkDetailsViewProps {
   shareNetwork: ShareNetworkDetails
   projectId: string
-  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
   openedPanel?: OpenedPanel<ShareNetworkPanelKind>
@@ -34,7 +32,6 @@ interface ShareNetworkDetailsViewProps {
 export function ShareNetworkDetailsView({
   shareNetwork,
   projectId,
-  viaShareId,
   activeTab,
   onTabChange,
   openedPanel,
@@ -119,13 +116,12 @@ export function ShareNetworkDetailsView({
 
         {activeTab === "security-services" && (
           <ShareNetworkSecurityServicesTable
-            shareNetworkId={shareNetwork.id}
-            viaShareId={viaShareId}
             securityServices={securityServices}
             isLoading={isLoadingSecurityServices}
             error={securityServicesError}
             canListSecurityServices={permissions.canListSecurityServices}
             onRetry={() => void refetchSecurityServices()}
+            onOpenSecurityService={(securityServiceId) => onOpenPanel("security-service", securityServiceId)}
           />
         )}
 

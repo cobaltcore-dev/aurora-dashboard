@@ -1,8 +1,7 @@
 import { Fragment } from "react"
 import { DescriptionDefinition, DescriptionList, DescriptionTerm } from "@cloudoperators/juno-ui-components"
 import {
-  EMPTY_VALUE,
-  isEmptyValue,
+  DetailValue,
   TwoColumnDescriptionList,
   type DetailListItem,
 } from "@/client/components/TwoColumnDescriptionList"
@@ -12,18 +11,23 @@ const TWO_COLUMN_MIN_ROWS = 8
 
 interface SharedFileSystemDescriptionListProps {
   items: DetailListItem[]
+  /** Panels only: one column at any row count (user decision, departs from DETAIL-2) */
+  singleColumn?: boolean
 }
 
-export const SharedFileSystemDescriptionList = ({ items }: SharedFileSystemDescriptionListProps) => {
-  if (items.length >= TWO_COLUMN_MIN_ROWS) return <TwoColumnDescriptionList items={items} />
+export const SharedFileSystemDescriptionList = ({
+  items,
+  singleColumn = false,
+}: SharedFileSystemDescriptionListProps) => {
+  if (!singleColumn && items.length >= TWO_COLUMN_MIN_ROWS) return <TwoColumnDescriptionList items={items} />
 
   return (
     <DescriptionList alignTerms="right">
-      {items.map(({ id, label, value }, index) => (
+      {items.map(({ id, label, value, truncate }, index) => (
         <Fragment key={id ?? `item-${index}`}>
           <DescriptionTerm>{label}</DescriptionTerm>
           <DescriptionDefinition>
-            <div className="truncate">{isEmptyValue(value) ? EMPTY_VALUE : value}</div>
+            <DetailValue value={value} truncate={truncate} />
           </DescriptionDefinition>
         </Fragment>
       ))}

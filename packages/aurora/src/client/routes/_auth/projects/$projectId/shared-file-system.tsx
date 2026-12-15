@@ -7,7 +7,7 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { RouteError } from "@/client/components/Errors/RouteError"
 import type { RouteInfo } from "@/client/routes/routeInfo"
-import { SharedFileSystemForbiddenMessage } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemForbiddenMessage"
+import { SharedFileSystemForbiddenStatus } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemForbiddenStatus"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-system")({
@@ -41,7 +41,7 @@ function SharedFileSystemScopeError({ error }: { error: unknown }) {
   if (code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
   if (code === "FORBIDDEN")
     return (
-      <SharedFileSystemForbiddenMessage
+      <SharedFileSystemForbiddenStatus
         withHeader
         body={t`You don't have permission to view shared file systems in this project.`}
       />
@@ -62,7 +62,7 @@ type SharedFileSystemPage =
 
 function resolveSharedFileSystemPage(matches: MatchRouteId[]): SharedFileSystemPage {
   const leaf = matches[matches.length - 1]?.routeId ?? ""
-  // Most specific first: a security service under a share network under a share includes every parent's ID
+  // Most specific first: a share network under a share includes the share's ID
   if (leaf.includes("$securityServiceId")) return "security-service"
   if (leaf.includes("$shareNetworkId")) return "share-network"
   if (leaf.includes("$shareId")) return "share"
@@ -106,7 +106,7 @@ function SharedFileSystemLayout() {
   if (permissions.error?.data?.code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
   if (permissions.error?.data?.code === "FORBIDDEN")
     return (
-      <SharedFileSystemForbiddenMessage
+      <SharedFileSystemForbiddenStatus
         withHeader
         body={t`You don't have permission to view shared file systems in this project.`}
       />
@@ -120,7 +120,7 @@ function SharedFileSystemLayout() {
     )
   if (!isDetail && !permissions.canListAny)
     return (
-      <SharedFileSystemForbiddenMessage
+      <SharedFileSystemForbiddenStatus
         withHeader
         body={t`You don't have permission to view shared file systems in this project.`}
       />
@@ -145,7 +145,11 @@ function SharedFileSystemLayout() {
   return (
     <Stack direction="vertical" gap="4">
       {!isDetail && <ContentHeader title={listTitle} projectId={projectId} />}
-      {canAccess ? <Outlet /> : <SharedFileSystemForbiddenMessage withHeader={isDetail} body={accessDeniedBody} />}
+      {canAccess ? (
+        <Outlet />
+      ) : (
+        <SharedFileSystemForbiddenStatus withHeader={isDetail} pageLevel body={accessDeniedBody} />
+      )}
     </Stack>
   )
 }

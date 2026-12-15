@@ -68,8 +68,12 @@ describe("ShareSnapshotDetailsView", () => {
       provider_location: null,
     }
 
-    render(<ShareSnapshotDetailsView snapshot={snapshot} projectId="proj-1" />, { wrapper: TestWrapper })
+    const { container } = render(<ShareSnapshotDetailsView snapshot={snapshot} projectId="proj-1" />, {
+      wrapper: TestWrapper,
+    })
 
+    expect(screen.queryByText("General Snapshot Data")).not.toBeInTheDocument()
+    expect(container.querySelectorAll("dl")).toHaveLength(1)
     expect(screen.getByText("Name")).toBeInTheDocument()
     expect(screen.getByText("my-snapshot")).toBeInTheDocument()
     expect(screen.getByText("ID")).toBeInTheDocument()
