@@ -18,6 +18,9 @@ const rules: Record<SharedFileSystemPermission, string> = {
   "shared-file-system:share_networks:read": "share_network:show",
   "shared-file-system:security_services:list": "security_service:detail",
   "shared-file-system:security_services:read": "security_service:show",
+  "shared-file-system:share_servers:list": "share_server:index",
+  "shared-file-system:share_servers:read": "share_server:show",
+  "shared-file-system:share_servers:details": "share_server:details",
 }
 
 /** Load on demand: upgrading Aurora must not break consumers without Manila policy files. */

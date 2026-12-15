@@ -12,5 +12,8 @@
   "share_network:show": "rule:admin_or_owner",
   "security_service:index": "rule:admin_or_owner",
   "security_service:detail": "rule:admin_or_owner",
-  "security_service:show": "rule:admin_or_owner"
+  "security_service:show": "rule:admin_or_owner",
+  "share_server:index": "rule:admin_or_owner",
+  "share_server:show": "rule:admin_or_owner",
+  "share_server:details": "rule:context_is_admin"
 }

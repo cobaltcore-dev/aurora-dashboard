@@ -159,7 +159,12 @@ export const SecurityServicesList = ({ projectId }: SecurityServicesListProps) =
         <DataGridToolbar>
           <Stack direction="vertical" gap="2">
             <Stack distribution="between">
-              <FiltersInput filters={filterDefinitions} onChange={handleFilterSelect} />
+              <FiltersInput
+                filters={filterDefinitions}
+                onChange={handleFilterSelect}
+                selectClassName="sm:min-w-40"
+                comboboxClassName="sm:min-w-40"
+              />
               <SearchInput
                 placeholder={t`Search…`}
                 data-testid="searchbar"

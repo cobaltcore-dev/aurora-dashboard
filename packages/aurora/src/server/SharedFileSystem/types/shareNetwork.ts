@@ -65,3 +65,12 @@ export const shareNetworkIdInputSchema = projectScopedInputSchema.extend({
 
 export type ShareNetwork = z.infer<typeof shareNetworkSchema>
 export type ShareNetworkSubnet = z.infer<typeof shareNetworkSubnetSchema>
+
+// Names are filled best-effort by getShareNetworkById only; lists never carry them.
+export type ShareNetworkSubnetDetails = ShareNetworkSubnet & {
+  neutron_net_name?: string | null
+  neutron_subnet_name?: string | null
+}
+export type ShareNetworkDetails = Omit<ShareNetwork, "share_network_subnets"> & {
+  share_network_subnets?: ShareNetworkSubnetDetails[] | null
+}

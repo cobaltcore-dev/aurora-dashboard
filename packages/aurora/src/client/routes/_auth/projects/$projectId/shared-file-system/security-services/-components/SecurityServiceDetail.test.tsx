@@ -46,6 +46,9 @@ vi.mock("@/client/trpcClient", async (importOriginal) => {
         getSecurityServiceById: {
           useQuery: vi.fn(),
         },
+        revealSecurityServicePassword: {
+          useMutation: () => ({ mutate: vi.fn(), reset: vi.fn(), isPending: false, isSuccess: false, isError: false }),
+        },
       },
     },
   }

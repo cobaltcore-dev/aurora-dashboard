@@ -5,36 +5,8 @@
 
 export const SHARE_FILTER_OTHER = "other"
 
-// Documented Manila share statuses from API ref, alphabetical
-export const SHARE_STATUS_VALUES = [
-  "available",
-  "awaiting_transfer",
-  "backup_creating",
-  "backup_restoring",
-  "backup_restoring_error",
-  "creating",
-  "creating_from_snapshot",
-  "deleted",
-  "deleting",
-  "error",
-  "error_deleting",
-  "extending",
-  "extending_error",
-  "inactive",
-  "manage_error",
-  "manage_starting",
-  "migrating",
-  "migrating_to",
-  "replication_change",
-  "reverting",
-  "reverting_error",
-  "shrinking",
-  "shrinking_error",
-  "shrinking_possible_data_loss_error",
-  "unmanage_error",
-  "unmanage_starting",
-  "unmanaged",
-] as const
+// Common Manila share statuses shown in the filter dropdown. Rare/transient statuses are covered by "Other".
+export const SHARE_STATUS_VALUES = ["available", "creating", "deleting", "error"] as const
 
 export const SHARE_STATUS_FILTER_VALUES = [...SHARE_STATUS_VALUES, SHARE_FILTER_OTHER] as const
 

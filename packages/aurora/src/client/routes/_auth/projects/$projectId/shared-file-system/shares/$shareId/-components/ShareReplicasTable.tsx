@@ -38,7 +38,7 @@ export const ShareReplicasTable = ({
 
   return (
     <Stack direction="vertical" className="juno-pattern-datagrid-outer">
-      <DataGrid columns={COLUMN_COUNT} cellVerticalAlignment="top" data-testid="share-replicas-table">
+      <DataGrid columns={COLUMN_COUNT} data-testid="share-replicas-table">
         <DataGridRow>
           <DataGridHeadCell>
             <Trans>Status</Trans>
