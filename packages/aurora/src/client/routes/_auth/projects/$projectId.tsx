@@ -226,7 +226,7 @@ function RouteComponent() {
       <Container>
         <Stack direction="vertical" distribution="start" alignment="stretch" className="xl:flex-row" gap="6">
           {/* Main content area */}
-          <div className="min-w-0 flex-1">
+          <div className="app-project-content min-w-0 flex-1 pb-[10rem]">
             <BreadcrumbExtensionProvider>
               <Breadcrumbs />
               <Outlet />
