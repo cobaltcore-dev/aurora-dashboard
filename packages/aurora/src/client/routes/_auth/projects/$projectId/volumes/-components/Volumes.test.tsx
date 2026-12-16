@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
@@ -913,12 +913,43 @@ describe("block storage details and links", () => {
     expect(h.crumb).toHaveBeenCalledWith("/_auth/projects/$projectId/volumes/$volumeId/", "Ubuntu")
   })
 
+  it.each(
+    ["volume list", "snapshot list", "volume detail", "snapshot detail"].flatMap((view) =>
+      [false, true].map((permissionFailure) => ({ view, permissionFailure }))
+    )
+  )(
+    "places the retry inside Status for $view (permission error: $permissionFailure)",
+    async ({ view, permissionFailure }) => {
+      const error = { data: { code: "INTERNAL_SERVER_ERROR" } }
+      if (permissionFailure) h.permissionError = error
+      else {
+        h.error = error
+        h.snapshotError = error
+      }
+      render(
+        view === "volume list" ? (
+          <ResourceList projectId="project-1" />
+        ) : view === "snapshot list" ? (
+          <ResourceList projectId="project-1" snapshots />
+        ) : view === "volume detail" ? (
+          <VolumeDetails projectId="project-1" volumeId={volumeId} />
+        ) : (
+          <SnapshotDetails projectId="project-1" snapshotId={snapshotId} />
+        ),
+        { wrapper }
+      )
+      const retry = within(screen.getByRole("alert")).getByRole("button", { name: "Try Again" })
+      fireEvent.click(retry)
+      await waitFor(() => expect(h.refetch).toHaveBeenCalledOnce())
+    }
+  )
+
   it("isolates snapshot-section errors from volume metadata", () => {
     h.snapshotError = { data: { code: "INTERNAL_SERVER_ERROR" } }
     render(<VolumeDetails projectId="project-1" volumeId={volumeId} />, { wrapper })
     expect(screen.getByRole("heading", { name: "Ubuntu" })).toBeInTheDocument()
     expect(screen.getByText("Failed to Load Snapshots")).toBeInTheDocument()
-    fireEvent.click(screen.getByText("Try again"))
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Try Again" }))
     expect(h.refetch).toHaveBeenCalled()
   })
 

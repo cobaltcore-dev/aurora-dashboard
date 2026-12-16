@@ -60,26 +60,22 @@ export function VolumeDetails({ projectId, volumeId }: { projectId: string; volu
     )
   if (permissions.error)
     return (
-      <Stack direction="vertical">
-        <RouteError
-          error={permissions.error}
-          title={permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Permissions`}
-        />
-        <Button size="xs" label={t`Try again`} onClick={() => void permissions.refetch()} />
-      </Stack>
+      <RouteError
+        error={permissions.error}
+        title={permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Permissions`}
+        action={<Button size="xs" label={t`Try Again`} onClick={() => void permissions.refetch()} />}
+      />
     )
   if (volumeQuery.isPending) return <Status status="progress" title={t`Loading Volume Details...`} />
   if (volumeQuery.error?.data?.code === "NOT_FOUND")
     return <RouteIdLevelDefaultError errorTitle={t`Resource Not Accessible`} />
   if (volumeQuery.error || !volume)
     return (
-      <Stack direction="vertical">
-        <RouteError
-          error={volumeQuery.error}
-          title={volumeQuery.error?.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Volume`}
-        />
-        <Button size="xs" label={t`Try again`} onClick={() => void volumeQuery.refetch()} />
-      </Stack>
+      <RouteError
+        error={volumeQuery.error}
+        title={volumeQuery.error?.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Volume`}
+        action={<Button size="xs" label={t`Try Again`} onClick={() => void volumeQuery.refetch()} />}
+      />
     )
 
   // A pending collection is not yet known to be empty. Keep one loading state
@@ -193,15 +189,13 @@ export function VolumeDetails({ projectId, volumeId }: { projectId: string; volu
               body={t`You don't have permission to view snapshots in this project.`}
             />
           ) : snapshotsQuery.error ? (
-            <Stack direction="vertical">
-              <RouteError
-                error={snapshotsQuery.error}
-                title={
-                  snapshotsQuery.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Snapshots`
-                }
-              />
-              <Button size="xs" label={t`Try again`} onClick={() => void snapshotsQuery.refetch()} />
-            </Stack>
+            <RouteError
+              error={snapshotsQuery.error}
+              title={
+                snapshotsQuery.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Snapshots`
+              }
+              action={<Button size="xs" label={t`Try Again`} onClick={() => void snapshotsQuery.refetch()} />}
+            />
           ) : (
             <ResourceTable
               items={snapshotsQuery.data ?? []}

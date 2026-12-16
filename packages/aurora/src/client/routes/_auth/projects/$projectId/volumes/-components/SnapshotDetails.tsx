@@ -41,26 +41,22 @@ export function SnapshotDetails({ projectId, snapshotId }: { projectId: string; 
     )
   if (permissions.error)
     return (
-      <Stack direction="vertical">
-        <RouteError
-          error={permissions.error}
-          title={permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Permissions`}
-        />
-        <Button size="xs" label={t`Try again`} onClick={() => void permissions.refetch()} />
-      </Stack>
+      <RouteError
+        error={permissions.error}
+        title={permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Permissions`}
+        action={<Button size="xs" label={t`Try Again`} onClick={() => void permissions.refetch()} />}
+      />
     )
   if (query.isPending) return <Status status="progress" title={t`Loading Snapshot Details...`} />
   if (query.error?.data?.code === "NOT_FOUND")
     return <RouteIdLevelDefaultError errorTitle={t`Resource Not Accessible`} />
   if (query.error || !snapshot)
     return (
-      <Stack direction="vertical">
-        <RouteError
-          error={query.error}
-          title={query.error?.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Snapshot`}
-        />
-        <Button size="xs" label={t`Try again`} onClick={() => void query.refetch()} />
-      </Stack>
+      <RouteError
+        error={query.error}
+        title={query.error?.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Snapshot`}
+        action={<Button size="xs" label={t`Try Again`} onClick={() => void query.refetch()} />}
+      />
     )
   return (
     <Stack direction="vertical" gap="6" data-testid="snapshot-detail">
