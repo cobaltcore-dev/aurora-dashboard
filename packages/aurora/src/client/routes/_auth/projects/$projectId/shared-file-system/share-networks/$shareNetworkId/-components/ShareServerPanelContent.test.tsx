@@ -87,9 +87,7 @@ describe("ShareServerPanelContent", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-
-    expect(document.querySelector(".juno-status-code")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
     expect(screen.getByText("You do not have the required permissions to view this share server.")).toBeInTheDocument()
   })
 

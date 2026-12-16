@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro"
-import { Status } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
+import { Status } from "@cloudoperators/juno-ui-components"
 import { SharedFileSystemPanelLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemPanelLoadError"
 import { ShareServerDetailsView } from "./ShareServerDetailsView"
 

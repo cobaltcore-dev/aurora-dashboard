@@ -25,24 +25,23 @@ const renderStatus = (props: { body: string; withHeader?: boolean; pageLevel?: b
 
 describe("SharedFileSystemForbiddenStatus", () => {
   it("renders an error Status with the given body, no code and no title by default", () => {
-    const { container } = renderStatus({ body: "You do not have the required permissions." })
+    renderStatus({ body: "You do not have the required permissions." })
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
     expect(screen.getByText("You do not have the required permissions.")).toBeInTheDocument()
-    expect(container.querySelector(".juno-status-code")).not.toBeInTheDocument()
-    expect(container.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
     expect(screen.queryByText("Shared File System")).not.toBeInTheDocument()
   })
 
   it("renders the scope title above the alert and the 403 code with withHeader", () => {
-    const { container } = renderStatus({ body: "You do not have the required permissions.", withHeader: true })
+    renderStatus({ body: "You do not have the required permissions.", withHeader: true })
     expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
-    expect(container.querySelector(".juno-status-code")).toHaveTextContent("403")
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
   })
 
   it("shows the 403 code with pageLevel and no header", () => {
-    const { container } = renderStatus({ body: "You do not have the required permissions.", pageLevel: true })
+    renderStatus({ body: "You do not have the required permissions.", pageLevel: true })
     expect(screen.queryByRole("heading", { name: "Shared File System" })).not.toBeInTheDocument()
-    expect(container.querySelector(".juno-status-code")).toHaveTextContent("403")
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
   })
 })

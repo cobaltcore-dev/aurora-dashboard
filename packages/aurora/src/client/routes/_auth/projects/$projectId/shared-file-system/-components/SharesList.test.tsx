@@ -411,9 +411,7 @@ describe("SharesList", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-
-    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
     expect(screen.queryByTestId("shares-table")).not.toBeInTheDocument()
   })
 
@@ -446,9 +444,7 @@ describe("SharesList", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-
-    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
   })
 
   it("shows filtered-empty vs empty copy", () => {

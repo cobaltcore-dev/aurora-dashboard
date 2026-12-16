@@ -1,9 +1,9 @@
 import { useNavigate } from "@tanstack/react-router"
+import { trpcReact } from "@/client/trpcClient"
 import { Panel, PanelBody } from "@cloudoperators/juno-ui-components"
 import type { Share } from "@/server/SharedFileSystem/types/share"
-import { trpcReact } from "@/client/trpcClient"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
-import { usePanelFocus, type OpenedPanel } from "@/client/hooks/usePanelState"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { useRedirectWhenUnrelated } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/useRedirectWhenUnrelated"
 import { ShareSnapshotPanelContent } from "@/client/routes/_auth/projects/$projectId/shared-file-system/snapshots/-components/ShareSnapshotPanelContent"
@@ -24,7 +24,6 @@ interface ShareDetailPanelProps {
 export function ShareDetailPanel({ projectId, share, openedPanel, onClose }: ShareDetailPanelProps) {
   const navigate = useNavigate()
   const permissions = useSharedFileSystemPermissions(projectId)
-  const focusRef = usePanelFocus(!!openedPanel)
 
   // Same cache entry as the Panel content
   const { data: snapshot } = trpcReact.sharedFileSystem.getSnapshotById.useQuery(
@@ -63,14 +62,12 @@ export function ShareDetailPanel({ projectId, share, openedPanel, onClose }: Sha
     >
       <PanelBody>
         {openedPanel && (
-          <div ref={focusRef} tabIndex={-1}>
-            <ShareSnapshotPanelContent
-              key={openedPanel.id}
-              projectId={projectId}
-              snapshotId={openedPanel.id}
-              currentShareId={share.id}
-            />
-          </div>
+          <ShareSnapshotPanelContent
+            key={openedPanel.id}
+            projectId={projectId}
+            snapshotId={openedPanel.id}
+            currentShareId={share.id}
+          />
         )}
       </PanelBody>
     </Panel>

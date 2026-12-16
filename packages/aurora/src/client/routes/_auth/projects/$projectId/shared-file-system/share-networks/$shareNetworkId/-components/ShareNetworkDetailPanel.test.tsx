@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { type ReactNode, useState } from "react"
+import type { ReactNode } from "react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
@@ -94,7 +94,7 @@ describe("ShareNetworkDetailPanel", () => {
 
   it("is 50% of the screen wide", () => {
     renderPanel({ kind: "subnet", id: "sub-1" })
-    expect(document.querySelector(".juno-panel")).toHaveClass("!w-1/2")
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass("!w-1/2")
   })
 
   it("renders the share server content for the share network", () => {
@@ -140,32 +140,5 @@ describe("ShareNetworkDetailPanel", () => {
     renderPanel({ kind: "subnet", id: "sub-1" }, onClose)
     await userEvent.setup().click(screen.getByRole("button", { name: /close/i }))
     expect(onClose).toHaveBeenCalled()
-  })
-
-  it("moves focus into the Panel on open and returns it to the trigger on close", async () => {
-    const Host = () => {
-      const [opened, setOpened] = useState<{ kind: ShareNetworkPanelKind; id: string } | undefined>()
-      return (
-        <>
-          <button onClick={() => setOpened({ kind: "subnet", id: "sub-1" })}>Show Details</button>
-          <ShareNetworkDetailPanel
-            projectId="proj-1"
-            shareNetwork={shareNetwork}
-            openedPanel={opened}
-            onClose={() => setOpened(undefined)}
-          />
-        </>
-      )
-    }
-    const user = userEvent.setup()
-    render(<Host />, { wrapper: TestWrapper })
-
-    const trigger = screen.getByRole("button", { name: "Show Details" })
-    trigger.focus()
-    await user.keyboard("{Enter}")
-    expect(screen.getByTestId("subnet-content").parentElement).toHaveFocus()
-
-    await user.click(screen.getByRole("button", { name: /close/i }))
-    expect(trigger).toHaveFocus()
   })
 })

@@ -4,8 +4,8 @@ import { Status } from "@cloudoperators/juno-ui-components"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
-import { ShareDetailsView } from "./ShareDetailsView"
 import type { OpenedPanel } from "@/client/hooks/usePanelState"
+import { ShareDetailsView } from "./ShareDetailsView"
 import type { ShareDetailsTab, SharePanelKind } from "./shareDetailUtils"
 
 interface ShareLoadErrorProps {

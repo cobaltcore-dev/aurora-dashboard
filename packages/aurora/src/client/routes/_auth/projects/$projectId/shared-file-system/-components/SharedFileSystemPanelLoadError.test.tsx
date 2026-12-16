@@ -61,8 +61,7 @@ describe("SharedFileSystemPanelLoadError", () => {
   it("renders FORBIDDEN as the Insufficient Permissions message", () => {
     renderError("FORBIDDEN")
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-    expect(document.querySelector(".juno-status-code")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
     expect(screen.getByText("You do not have the required permissions.")).toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })

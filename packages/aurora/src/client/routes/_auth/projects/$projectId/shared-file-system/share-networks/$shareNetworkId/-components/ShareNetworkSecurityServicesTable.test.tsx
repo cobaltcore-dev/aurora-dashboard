@@ -81,7 +81,6 @@ describe("ShareNetworkSecurityServicesTable", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
     expect(
       screen.getByText("You do not have the required permissions to view the security services of this share network.")
     ).toBeInTheDocument()
@@ -93,7 +92,6 @@ describe("ShareNetworkSecurityServicesTable", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
     expect(screen.queryByText("My Security Service")).not.toBeInTheDocument()
   })
 

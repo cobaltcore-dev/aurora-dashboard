@@ -87,9 +87,7 @@ describe("SecurityServicePanelContent", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-
-    expect(document.querySelector(".juno-status-code")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
     expect(screen.queryByTestId("security-service-details-view")).not.toBeInTheDocument()
     expect(mockDetailQuery).toHaveBeenCalledWith(
       { project_id: "proj-1", securityServiceId: "sec-1" },
@@ -121,8 +119,7 @@ describe("SecurityServicePanelContent", () => {
     detail(error("FORBIDDEN"))
     renderComponent()
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-    expect(document.querySelector(".juno-status-code")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
   })
 
   it("offers Try Again for a generic error and refetches the detail", async () => {

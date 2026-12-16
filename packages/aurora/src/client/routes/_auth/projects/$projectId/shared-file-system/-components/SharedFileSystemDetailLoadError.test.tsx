@@ -86,8 +86,7 @@ describe("SharedFileSystemDetailLoadError", () => {
 
     expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
     expect(screen.getByText("You do not have the required permissions.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })

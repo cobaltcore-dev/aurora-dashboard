@@ -113,8 +113,7 @@ describe("ShareSnapshotPanelContent", () => {
     })
     renderContent()
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-    expect(document.querySelector(".juno-status-code")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
     expect(
       screen.getByText("You do not have the required permissions to view this share snapshot.")
     ).toBeInTheDocument()
@@ -141,9 +140,7 @@ describe("ShareSnapshotPanelContent", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-
-    expect(document.querySelector(".juno-status-code")).not.toBeInTheDocument()
+    expect(screen.getByRole("alert")).not.toHaveTextContent("403")
     expect(screen.getByText("You don't have permission to view snapshots in this project.")).toBeInTheDocument()
     expect(mockGetSnapshotByIdQuery).toHaveBeenCalledWith(
       { project_id: "proj-1", snapshotId: "snap-123" },

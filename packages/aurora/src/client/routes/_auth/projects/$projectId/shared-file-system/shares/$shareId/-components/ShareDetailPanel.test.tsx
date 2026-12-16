@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { type ReactNode, useState } from "react"
+import type { ReactNode } from "react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
@@ -91,7 +91,7 @@ describe("ShareDetailPanel", () => {
 
   it("is 50% of the screen wide", () => {
     renderPanel({ kind: "snapshot", id: "snap-1" })
-    expect(document.querySelector(".juno-panel")).toHaveClass("!w-1/2")
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass("!w-1/2")
   })
 
   it("uses the ID as heading while the snapshot loads", () => {
@@ -148,34 +148,5 @@ describe("ShareDetailPanel", () => {
       { project_id: "proj-1", snapshotId: "snap-1" },
       { retry: false, enabled: false }
     )
-  })
-
-  it("moves focus into the Panel on open and returns it to the trigger on close", async () => {
-    const Host = () => {
-      const [opened, setOpened] = useState<{ kind: "snapshot"; id: string } | undefined>()
-      return (
-        <>
-          <button onClick={() => setOpened({ kind: "snapshot", id: "snap-1" })}>Show Details</button>
-          <ShareDetailPanel
-            projectId="proj-1"
-            share={share}
-            openedPanel={opened}
-            onClose={() => setOpened(undefined)}
-          />
-        </>
-      )
-    }
-    const user = userEvent.setup()
-    render(<Host />, { wrapper: TestWrapper })
-
-    const trigger = screen.getByRole("button", { name: "Show Details" })
-    trigger.focus()
-    await user.keyboard("{Enter}")
-
-    const content = screen.getByTestId("snapshot-content")
-    expect(content.parentElement).toHaveFocus()
-
-    await user.click(screen.getByRole("button", { name: /close/i }))
-    expect(trigger).toHaveFocus()
   })
 })

@@ -8,10 +8,10 @@ import { type DetailListItem } from "@/client/components/TwoColumnDescriptionLis
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
 import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { ShareNetworkSubnetsTable } from "./ShareNetworkSubnetsTable"
 import { ShareNetworkSecurityServicesTable } from "./ShareNetworkSecurityServicesTable"
 import { ShareNetworkShareServersTable } from "./ShareNetworkShareServersTable"
-import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { ShareNetworkDetailPanel } from "./ShareNetworkDetailPanel"
 import {
   isShareNetworkDetailsTab,

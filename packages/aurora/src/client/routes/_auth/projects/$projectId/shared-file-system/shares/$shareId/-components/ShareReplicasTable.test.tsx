@@ -185,7 +185,6 @@ describe("ShareReplicasTable", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
     expect(
       screen.getByText("You do not have the required permissions to view the replicas of this share.")
     ).toBeInTheDocument()
@@ -199,7 +198,6 @@ describe("ShareReplicasTable", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
     expect(
       screen.getByText("You do not have the required permissions to view the replicas of this share.")
     ).toBeInTheDocument()

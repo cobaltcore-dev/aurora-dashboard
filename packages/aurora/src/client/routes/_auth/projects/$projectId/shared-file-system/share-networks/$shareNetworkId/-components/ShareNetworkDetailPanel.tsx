@@ -1,9 +1,9 @@
-import { Panel, PanelBody } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
+import { Panel, PanelBody } from "@cloudoperators/juno-ui-components"
+import type { ShareNetworkDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
 import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
-import type { ShareNetworkDetails } from "@/server/SharedFileSystem/types/shareNetwork"
-import { usePanelFocus, type OpenedPanel } from "@/client/hooks/usePanelState"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { SHARED_FILE_SYSTEM_PANEL_CLASS_NAME } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/sharedFileSystemPanelUtils"
 import { ShareNetworkSubnetPanelContent } from "./ShareNetworkSubnetPanelContent"
 import { SecurityServicePanelContent } from "./SecurityServicePanelContent"
@@ -29,7 +29,6 @@ export function ShareNetworkDetailPanel({
   openedPanel,
   onClose,
 }: ShareNetworkDetailPanelProps) {
-  const focusRef = usePanelFocus(!!openedPanel)
   const permissions = useSharedFileSystemPermissions(projectId)
   const isSecurityServicePanel = openedPanel?.kind === "security-service"
 
@@ -61,7 +60,7 @@ export function ShareNetworkDetailPanel({
     >
       <PanelBody>
         {openedPanel && (
-          <div ref={focusRef} tabIndex={-1}>
+          <>
             {openedPanel.kind === "subnet" && (
               <ShareNetworkSubnetPanelContent
                 key={openedPanel.id}
@@ -86,7 +85,7 @@ export function ShareNetworkDetailPanel({
                 securityServiceId={openedPanel.id}
               />
             )}
-          </div>
+          </>
         )}
       </PanelBody>
     </Panel>

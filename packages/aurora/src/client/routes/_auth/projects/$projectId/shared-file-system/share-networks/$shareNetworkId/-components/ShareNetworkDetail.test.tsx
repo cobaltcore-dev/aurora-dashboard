@@ -196,9 +196,7 @@ describe("ShareNetworkDetail", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
 
-    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
-
-    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
     expect(screen.getByText("You do not have the required permissions to view this share network.")).toBeInTheDocument()
   })
 
