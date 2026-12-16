@@ -69,6 +69,15 @@ beforeEach(() => {
 })
 
 describe("project layout: Shared File System nav wiring", () => {
+  it("adds bottom padding only to the content area beside the side navigation", () => {
+    renderLayout()
+
+    const content = screen.getByTestId("project-outlet").closest(".app-project-content")
+    expect(content).toHaveClass("pb-[10rem]")
+    expect(content).not.toContainElement(screen.getByTestId("side-nav"))
+    expect(screen.getByTestId("side-nav").closest(".pb-\\[10rem\\]")).toBeNull()
+  })
+
   it("passes the SFS list permission to buildNavSections when granted", () => {
     renderLayout()
 

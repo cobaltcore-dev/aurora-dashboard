@@ -122,13 +122,11 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
     )
   if (permissions.error)
     return (
-      <Stack direction="vertical">
-        <RouteError
-          error={permissions.error}
-          title={permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Permissions`}
-        />
-        <Button size="xs" label={t`Try again`} onClick={() => void permissions.refetch()} />
-      </Stack>
+      <RouteError
+        error={permissions.error}
+        title={permissions.error.data?.code === "UNAUTHORIZED" ? t`Session Expired` : t`Failed to Load Permissions`}
+        action={<Button size="xs" label={t`Try Again`} onClick={() => void permissions.refetch()} />}
+      />
     )
 
   if (query.isPending)
@@ -244,19 +242,17 @@ export function ResourceList({ projectId, snapshots = false }: { projectId: stri
           }
         />
       ) : query.error ? (
-        <Stack direction="vertical">
-          <RouteError
-            error={query.error}
-            title={
-              query.error.data?.code === "UNAUTHORIZED"
-                ? t`Session Expired`
-                : snapshots
-                  ? t`Failed to Load Snapshots`
-                  : t`Failed to Load Volumes`
-            }
-          />
-          <Button size="xs" label={t`Try again`} onClick={() => void query.refetch()} />
-        </Stack>
+        <RouteError
+          error={query.error}
+          title={
+            query.error.data?.code === "UNAUTHORIZED"
+              ? t`Session Expired`
+              : snapshots
+                ? t`Failed to Load Snapshots`
+                : t`Failed to Load Volumes`
+          }
+          action={<Button size="xs" label={t`Try Again`} onClick={() => void query.refetch()} />}
+        />
       ) : items.length === 0 ? (
         <Status
           status={hasActiveFilters && allItems.length > 0 ? "no-matches" : "empty"}
