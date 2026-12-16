@@ -73,12 +73,12 @@ export function ContentHeader({ title, projectId, description, actions, badges }
         <div className="flex items-center gap-3">
           <ContentHeading>
             {parent && (
-              <>
+              <span className="font-normal">
                 <Link to={parent.to as never} params={parent.params as never} className="text-inherit hover:underline">
                   {parent.label}
                 </Link>
                 {" / "}
-              </>
+              </span>
             )}
             {title}
           </ContentHeading>
