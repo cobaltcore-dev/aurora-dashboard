@@ -1,27 +1,44 @@
 import { Button, ButtonRow, Stack, Container, Status } from "@cloudoperators/juno-ui-components/index"
-import { createFileRoute, redirect, useNavigate, useParams } from "@tanstack/react-router"
+import { createFileRoute, redirect, useCanGoBack, useNavigate, useParams, useRouter } from "@tanstack/react-router"
 import type { RouteInfo } from "@/client/routes/routeInfo"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { getServiceIndex } from "@/server/Authentication/helpers"
 import { trpcReact } from "@/client/trpcClient"
 import { useSetBreadcrumb } from "@/client/hooks/useSetBreadcrumb"
-import { InstanceDetailsView } from "./-components/InstanceDetailsView"
+import {
+  InstanceDetailsView,
+  DEFAULT_INSTANCE_DETAILS_TAB,
+  isInstanceDetailsTab,
+  type InstanceDetailsTab,
+} from "./-components/InstanceDetailsView"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
 
-function InstanceErrorComponent() {
-  const { t } = useLingui()
+export interface InstanceDetailsSearchParams {
+  tab?: InstanceDetailsTab
+}
+
+function useInstanceBack() {
+  const router = useRouter()
+  const canGoBack = useCanGoBack()
   const navigate = useNavigate()
   const { projectId } = Route.useParams()
+
+  return () => {
+    if (canGoBack) router.history.back()
+    else void navigate({ to: "/projects/$projectId/compute/instances", params: { projectId } })
+  }
+}
+
+function InstanceErrorComponent() {
+  const { t } = useLingui()
+  const handleBack = useInstanceBack()
 
   return (
     <RouteIdLevelDefaultError
       action={
-        <Button
-          variant="primary"
-          onClick={() => navigate({ to: "/projects/$projectId/compute/instances", params: { projectId } })}
-        >
-          {t`Back to Instances`}
+        <Button variant="primary" onClick={handleBack}>
+          {t`Back`}
         </Button>
       }
     />
@@ -37,6 +54,9 @@ export const Route = createFileRoute("/_auth/projects/$projectId/compute/instanc
     },
   } satisfies RouteInfo,
   head: () => ({ meta: [{ title: "Instance Details" }] }),
+  validateSearch: (search: Record<string, unknown>): InstanceDetailsSearchParams => ({
+    tab: isInstanceDetailsTab(search.tab) ? search.tab : undefined,
+  }),
   component: RouteComponent,
   beforeLoad: async ({ context, params }) => {
     const { trpcClient } = context
@@ -61,6 +81,17 @@ function RouteComponent() {
   })
   const navigate = useNavigate()
   const { t } = useLingui()
+  const handleBack = useInstanceBack()
+  const { tab: activeTab = DEFAULT_INSTANCE_DETAILS_TAB } = Route.useSearch()
+  const navigateWithinRoute = useNavigate({ from: Route.fullPath })
+
+  // Replace instead of push: switching tabs shouldn't add history entries, so Back returns to the list
+  const handleTabChange = (tab: InstanceDetailsTab) => {
+    void navigateWithinRoute({
+      search: (prev) => ({ ...prev, tab: tab === DEFAULT_INSTANCE_DETAILS_TAB ? undefined : tab }),
+      replace: true,
+    })
+  }
 
   // Detail reuses the list payload (one call, no per-instance lookup).
   const {
@@ -78,7 +109,6 @@ function RouteComponent() {
 
   useSetBreadcrumb(Route.id, instanceTitle)
 
-  const handleBack = () => navigate({ to: "/projects/$projectId/compute/instances", params: { projectId } })
   const handleHome = () => navigate({ to: "/projects/$projectId", params: { projectId } })
 
   if (status === "pending") {
@@ -134,7 +164,12 @@ function RouteComponent() {
     <>
       <ContentHeader title={instanceTitle} projectId={projectId} />
       <Stack direction="vertical">
-        <InstanceDetailsView instance={instance} projectId={projectId} />
+        <InstanceDetailsView
+          instance={instance}
+          projectId={projectId}
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+        />
       </Stack>
     </>
   )

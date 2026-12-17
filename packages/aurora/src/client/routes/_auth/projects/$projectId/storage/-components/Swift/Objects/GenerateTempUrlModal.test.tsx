@@ -1,6 +1,6 @@
 import React from "react"
 import { describe, test, expect, vi, beforeEach } from "vitest"
-import { render, screen, waitFor, act } from "@testing-library/react"
+import { render, screen, waitFor, act, fireEvent } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import { i18n } from "@lingui/core"
@@ -60,6 +60,9 @@ vi.mock("@/client/trpcClient", () => ({
             isPending: trpcState.isPending,
             reset: trpcState.reset,
           }),
+        },
+        getObjectMetadata: {
+          useQuery: () => ({ data: undefined, isLoading: false, isError: false, error: null }),
         },
       },
     },
@@ -156,11 +159,10 @@ describe("GenerateTempUrlModal", () => {
       expect(screen.getByRole("dialog")).toBeInTheDocument()
     })
 
-    test("shows object displayName in modal title", () => {
+    test("shows object displayName in modal body", () => {
       renderModal()
-      expect(screen.getByTitle("report.pdf")).toBeInTheDocument()
-      // Title prefix is "Share URL:" per finding 1
-      expect(screen.getByText(/Share URL:/i)).toBeInTheDocument()
+      expect(screen.getByText("report.pdf")).toBeInTheDocument()
+      expect(screen.getByText(/Generate Temporary URL/i)).toBeInTheDocument()
     })
   })
 
@@ -184,7 +186,7 @@ describe("GenerateTempUrlModal", () => {
 
     test("does not show generated URL field before generation", () => {
       renderModal()
-      expect(screen.queryByLabelText(/Temporary URL/i)).not.toBeInTheDocument()
+      expect(screen.queryByLabelText("Temporary URL")).not.toBeInTheDocument()
     })
 
     test("shows info message about temporary URLs", () => {
@@ -365,6 +367,44 @@ describe("GenerateTempUrlModal", () => {
       expect(screen.getByText(/valid number of minutes/i)).toBeInTheDocument()
       expect(trpcState.mutate).not.toHaveBeenCalled()
     })
+
+    test("renders helptext explaining the expected format", async () => {
+      const user = userEvent.setup()
+      renderModal()
+      await selectPreset(user, "Custom")
+      expect(screen.getByText(/Positive whole number of minutes/i)).toBeInTheDocument()
+    })
+
+    test("shows error on blur when custom minutes is invalid", async () => {
+      const user = userEvent.setup()
+      renderModal()
+      await selectPreset(user, "Custom")
+      await user.type(screen.getByLabelText(/Custom duration/i), "1.5")
+      fireEvent.blur(screen.getByLabelText(/Custom duration/i))
+      await waitFor(() => {
+        expect(screen.getByText(/valid number of minutes/i)).toBeInTheDocument()
+      })
+    })
+
+    test("does not show error on blur when custom minutes is empty", async () => {
+      const user = userEvent.setup()
+      renderModal()
+      await selectPreset(user, "Custom")
+      fireEvent.blur(screen.getByLabelText(/Custom duration/i))
+      expect(screen.queryByText(/valid number of minutes/i)).not.toBeInTheDocument()
+    })
+
+    test("Generate URL button is disabled while a custom minutes error is active", async () => {
+      const user = userEvent.setup()
+      renderModal()
+      await selectPreset(user, "Custom")
+      await user.type(screen.getByLabelText(/Custom duration/i), "1.5")
+      fireEvent.blur(screen.getByLabelText(/Custom duration/i))
+      await waitFor(() => {
+        expect(screen.getByText(/valid number of minutes/i)).toBeInTheDocument()
+      })
+      expect(screen.getByRole("button", { name: /Generate URL/i })).toBeDisabled()
+    })
   })
 
   // ── Error states ────────────────────────────────────────────────────────────
@@ -467,12 +507,12 @@ describe("GenerateTempUrlModal", () => {
       const user = userEvent.setup()
       renderModal()
       await generateUrl(user)
-      expect(screen.getByTitle(/Copy URL/i)).toBeInTheDocument()
+      expect(screen.getByTestId("clipboard-copy-trigger")).toBeInTheDocument()
     })
 
     test("copy button is absent before URL is generated", () => {
       renderModal()
-      expect(screen.queryByTitle(/Copy URL/i)).not.toBeInTheDocument()
+      expect(screen.queryByTestId("clipboard-copy-trigger")).not.toBeInTheDocument()
     })
 
     test("clicking copy button writes the URL to clipboard", async () => {
@@ -484,7 +524,7 @@ describe("GenerateTempUrlModal", () => {
       })
       renderModal()
       await generateUrl(user)
-      await user.click(screen.getByTitle(/Copy URL/i))
+      await user.click(screen.getByTestId("clipboard-copy-trigger"))
       expect(writeText).toHaveBeenCalledWith(MOCK_URL)
     })
 
@@ -498,24 +538,9 @@ describe("GenerateTempUrlModal", () => {
       const onCopySuccess = vi.fn()
       renderModal({ onCopySuccess })
       await generateUrl(user)
-      await user.click(screen.getByTitle(/Copy URL/i))
+      await user.click(screen.getByTestId("clipboard-copy-trigger"))
       await waitFor(() => {
         expect(onCopySuccess).toHaveBeenCalledWith("report.pdf")
-      })
-    })
-
-    test("copy button title changes to Copied! after click", async () => {
-      const user = userEvent.setup()
-      const writeText = vi.fn().mockResolvedValue(undefined)
-      Object.defineProperty(navigator, "clipboard", {
-        value: { writeText },
-        configurable: true,
-      })
-      renderModal()
-      await generateUrl(user)
-      await user.click(screen.getByTitle(/Copy URL/i))
-      await waitFor(() => {
-        expect(screen.getByTitle(/Copied!/i)).toBeInTheDocument()
       })
     })
   })

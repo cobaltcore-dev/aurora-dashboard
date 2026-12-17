@@ -23,7 +23,7 @@ export function SecurityGroupBasicInfo({ securityGroup }: SecurityGroupBasicInfo
 
   return (
     <Stack direction="vertical" gap="2">
-      <h2>{t`General Information`}</h2>
+      <h2>{t`General Security Group Data`}</h2>
       <TwoColumnDescriptionList items={securityGroupItems} />
     </Stack>
   )

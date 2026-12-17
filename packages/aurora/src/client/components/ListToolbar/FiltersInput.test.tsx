@@ -122,6 +122,34 @@ describe("FiltersInput", () => {
     expect(mockOnChange).toHaveBeenCalledWith({ name: "status", value: "ACTIVE" })
   })
 
+  it("applies comboboxOptionClassName to non-status filter options", async () => {
+    const user = userEvent.setup({ delay: 0 })
+    setup({
+      filters: [{ displayName: "Network", filterName: "network", values: ["my-long-network-name"] }],
+      comboboxOptionClassName: "[&>span]:break-all",
+    })
+    await user.click(await screen.findByTestId("select-filterValue"))
+    await user.click(await screen.findByTestId("network"))
+    const comboBox = await screen.findByTestId("combobox-filterValue")
+    await user.click(comboBox.getElementsByClassName("juno-combobox-toggle")[0])
+    expect(await screen.findByTestId("my-long-network-name")).toHaveClass("[&>span]:break-all")
+  })
+
+  it("ignores comboboxOptionClassName for status filter options", async () => {
+    const user = userEvent.setup({ delay: 0 })
+    setup({
+      filters: [{ displayName: "Status", filterName: "status", values: ["ACTIVE"] }],
+      comboboxOptionClassName: "[&>span]:break-all",
+    })
+    await user.click(await screen.findByTestId("select-filterValue"))
+    await user.click(await screen.findByTestId("status"))
+    const comboBox = await screen.findByTestId("combobox-filterValue")
+    await user.click(comboBox.getElementsByClassName("juno-combobox-toggle")[0])
+    const option = await screen.findByTestId("ACTIVE")
+    expect(option).toHaveClass("[&>span]:lowercase", "[&>span]:first-letter:uppercase")
+    expect(option).not.toHaveClass("[&>span]:break-all")
+  })
+
   it("should enable combobox when a filter is selected", async () => {
     const user = userEvent.setup({ delay: 0 })
 

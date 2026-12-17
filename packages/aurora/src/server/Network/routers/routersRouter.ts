@@ -1,10 +1,11 @@
 import { TRPCError } from "@trpc/server"
+import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure, projectScopedInputSchema } from "@/server/trpc"
 import { withErrorHandling } from "@/server/helpers/errorHandling"
 import { filterBySearchParams } from "@/server/helpers/filterBySearchParams"
 import { appendQueryParamsFromObject } from "@/server/helpers/queryParams"
 import { omit } from "@/server/helpers/object"
-import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import {
   Router,
   RouterListItem,
@@ -40,7 +41,7 @@ import {
   isRouterInterfacePort,
   getRouterExtensionFlags,
 } from "../helpers/routerHelpers"
-import { getNetworkService, parseOrThrow } from "../helpers/index"
+import { getNetworkService } from "../helpers/index"
 import { chunk, pickDefined, requestOrThrow, withQuery, nextPageUrl } from "../helpers/requestHelpers"
 import { fetchNetworkSummaries, fetchSubnetSummaries } from "../helpers/lookupHelpers"
 

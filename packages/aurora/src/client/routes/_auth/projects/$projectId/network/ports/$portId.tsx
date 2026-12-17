@@ -85,7 +85,7 @@ function PortLoadError({ error, onRetry }: PortLoadErrorProps) {
     return null
   }
 
-  // 403: authenticated but not allowed. Explain it with a page-level info Message (B.6), not a red error.
+  // 403: authenticated but not allowed. Explain it with a page-level info Message, not a red error.
   if (errorCode === "FORBIDDEN") {
     return (
       <Stack direction="vertical" gap="4" className="mt-6">

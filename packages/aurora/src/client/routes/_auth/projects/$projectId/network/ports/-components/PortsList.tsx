@@ -1,10 +1,9 @@
-import { use, Suspense, useState, useRef, useEffect, useCallback, useMemo } from "react"
+import { useState, useRef, useEffect, useCallback, useMemo } from "react"
 import { useSearch, useNavigate } from "@tanstack/react-router"
-import { ErrorBoundary } from "react-error-boundary"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { TRPCClientError } from "@trpc/client"
-import { trpcClient, TrpcClient } from "@/client/trpcClient"
-import { Button, Stack, DataGridToolbar, SearchInput, Message, Status } from "@cloudoperators/juno-ui-components"
+import { trpcReact, trpcClient } from "@/client/trpcClient"
+import { Button, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
 import type { PortListItem } from "@/server/Network/types/port"
 import { SortInput } from "@/client/components/ListToolbar/SortInput"
 import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
@@ -12,17 +11,18 @@ import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters
 import { Filter, SortSettings } from "@/client/components/ListToolbar/types"
 import type { PortsSearchParams } from "@/client/routes/_auth/projects/$projectId/network/ports/index"
 import { PortListContainer } from "./PortListContainer"
+import { i18n } from "@lingui/core"
+import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
 
 const PAGE_SIZE = 50
 
 /** Neutron port statuses offered in the status filter. */
 const PORT_STATUS_VALUES = ["ACTIVE", "DOWN", "BUILD", "ERROR"]
 
-/** The sort keys the list offers; all map to string fields on PortListItem. */
-type PortSortKey = "name" | "status" | "device_owner"
+/** The sort keys the list offers. */
+type PortSortKey = "name" | "status" | "device_owner" | "network" | "fixed_ip_v4" | "fixed_ip_v6"
 
 interface PortsProps {
-  client: TrpcClient
   project: string
   /**
    * Scopes the list to the ports of one network (e.g. a "Ports" tab in the network details view).
@@ -35,34 +35,6 @@ type RequiredSortSettings = {
   options: SortSettings["options"]
   sortBy: PortSortKey
   sortDirection: "asc" | "desc"
-}
-
-type PortsResult = { ports: PortListItem[]; forbidden?: boolean; unauthorized?: boolean }
-
-/**
- * Fetches the full port list once per (project, network). Sorting, search and pagination are done
- * client-side over this list, so changing any of them never triggers another request.
- */
-const createPortsPromise = (
-  client: TrpcClient,
-  project: string,
-  networkId: string | undefined
-): Promise<PortsResult> => {
-  return client.network.ports.list
-    .query({ project_id: project, network_id: networkId })
-    .then((ports) => ({ ports, forbidden: false }))
-    .catch((err: unknown) => {
-      // 403 is an expected "no access" state, not a failure: render it as a page-level info message
-      // (B.6) rather than letting it reach the error boundary.
-      if (err instanceof TRPCClientError && err.data?.code === "FORBIDDEN") {
-        return { ports: [], forbidden: true }
-      }
-      // 401: session is gone. Signal unauthorized so the component can redirect to sign-in (B.6).
-      if (err instanceof TRPCClientError && err.data?.code === "UNAUTHORIZED") {
-        return { ports: [], unauthorized: true }
-      }
-      throw err
-    })
 }
 
 /** Fields the search matches, mirroring the BFF's `filterPortsBySearchTerm`. */
@@ -89,6 +61,10 @@ const filterPorts = (ports: PortListItem[], searchTerm: string): PortListItem[] 
 const filterByStatus = (ports: PortListItem[], status: string): PortListItem[] =>
   status ? ports.filter((port) => port.status === status) : ports
 
+/** Exact network-name match; no filter when network is empty. */
+const filterByNetwork = (ports: PortListItem[], network: string): PortListItem[] =>
+  network ? ports.filter((port) => port.network_name === network) : ports
+
 const sortValue = (port: PortListItem, key: PortSortKey): string => {
   switch (key) {
     case "status":
@@ -97,6 +73,12 @@ const sortValue = (port: PortListItem, key: PortSortKey): string => {
       return port.device_owner
     case "name":
       return port.name
+    case "network":
+      return port.network_name ?? port.network_id ?? ""
+    case "fixed_ip_v4":
+      return port.fixed_ips.find((ip) => ip.ip_version === 4)?.ip_address ?? ""
+    case "fixed_ip_v6":
+      return port.fixed_ips.find((ip) => ip.ip_version === 6)?.ip_address ?? ""
   }
 }
 
@@ -111,7 +93,7 @@ const sortPorts = (ports: PortListItem[], sortBy: PortSortKey, sortDirection: "a
 }
 
 /** Full-document redirect to sign-in (not a client navigate) so AuthProvider re-checks the session on
- *  reload; a client navigate keeps its stale cached user and bounces straight back to this list (B.6).
+ *  reload; a client navigate keeps its stale cached user and bounces straight back to this list.
  *  Terminates the server session first (matching AuthProvider's expiry handler) so the landing route
  *  does not immediately send the user back on a still-valid BFF token. */
 function UnauthorizedRedirect() {
@@ -129,22 +111,30 @@ function UnauthorizedRedirect() {
 }
 
 function PortsContent({
-  portsPromise,
+  ports,
+  dataUpdatedAt,
+  isFetching,
   searchTerm,
   onSearchChange,
   statusFilter,
   onStatusChange,
+  networkFilter,
+  onNetworkChange,
   sortSettings,
   onSortChange,
   currentPage,
   onPageChange,
   isNetworkScoped,
 }: {
-  portsPromise: Promise<PortsResult>
+  ports: PortListItem[]
+  dataUpdatedAt: number
+  isFetching: boolean
   searchTerm: string
   onSearchChange: (term: string) => void
   statusFilter: string
   onStatusChange: (status: string | undefined) => void
+  networkFilter: string
+  onNetworkChange: (network: string | undefined) => void
   sortSettings: RequiredSortSettings
   onSortChange: (settings: SortSettings) => void
   currentPage: number
@@ -152,7 +142,6 @@ function PortsContent({
   isNetworkScoped: boolean
 }) {
   const { t } = useLingui()
-  const { ports, forbidden, unauthorized } = use(portsPromise)
 
   // Local input value for instant typing. The URL (searchTerm) stays the source of truth and is updated
   // debounced for shareable links; filtering uses the local value so results update on every keystroke.
@@ -176,39 +165,58 @@ function PortsContent({
     onSearchChange(term)
   }
 
+  // Unique network names present in the loaded list, used to populate the network filter dropdown.
+  // Sorted alphabetically; ports without a network_name are excluded from the filter values.
+  const networkNames = useMemo(
+    () =>
+      [...new Set(ports.map((p) => p.network_name).filter((n): n is string => Boolean(n)))].sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" })
+      ),
+    [ports]
+  )
+
   const visiblePorts = useMemo(
     () =>
       sortPorts(
-        filterByStatus(filterPorts(ports, localSearchTerm), statusFilter),
+        filterByNetwork(filterByStatus(filterPorts(ports, localSearchTerm), statusFilter), networkFilter),
         sortSettings.sortBy,
         sortSettings.sortDirection
       ),
-    [ports, localSearchTerm, statusFilter, sortSettings.sortBy, sortSettings.sortDirection]
+    [ports, localSearchTerm, statusFilter, networkFilter, sortSettings.sortBy, sortSettings.sortDirection]
   )
 
   const totalPages = Math.max(1, Math.ceil(visiblePorts.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
   const paginatedPorts = visiblePorts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
+  const isFiltered = Boolean(localSearchTerm.trim()) || Boolean(statusFilter) || Boolean(networkFilter)
+  const matchingCount = visiblePorts.length
+  const totalCount = ports.length
+  const lastUpdatedText = dataUpdatedAt && !isFetching ? formatRelativeTime(dataUpdatedAt, i18n.locale) : null
+
   // Reset to page 1 when the URL's page is past the end of the current (filtered) result
   useEffect(() => {
     if (currentPage > totalPages) onPageChange(1)
   }, [currentPage, totalPages, onPageChange])
 
-  if (unauthorized) return <UnauthorizedRedirect />
+  const availableFilters: Filter[] = [
+    { displayName: t`Status`, filterName: "status", values: PORT_STATUS_VALUES, supportsMultiValue: false },
+    { displayName: t`Network`, filterName: "network", values: networkNames, supportsMultiValue: false },
+  ]
+  const selectedFilters = [
+    ...(statusFilter ? [{ name: "status", value: statusFilter }] : []),
+    ...(networkFilter ? [{ name: "network", value: networkFilter }] : []),
+  ]
 
-  if (forbidden) {
-    return (
-      <Message variant="info" title={t`Insufficient Permissions`}>
-        <Trans>You do not have the required permissions to view ports in this project.</Trans>
-      </Message>
-    )
+  const handleFilterChange = (selected: { name: string; value: string }) => {
+    if (selected.name === "status") onStatusChange(selected.value || undefined)
+    if (selected.name === "network") onNetworkChange(selected.value || undefined)
   }
 
-  const statusFilters: Filter[] = [
-    { displayName: t`Status`, filterName: "status", values: PORT_STATUS_VALUES, supportsMultiValue: false },
-  ]
-  const selectedFilters = statusFilter ? [{ name: "status", value: statusFilter }] : []
+  const handleFilterDelete = (filter: { name: string; value: string }) => {
+    if (filter.name === "status") onStatusChange(undefined)
+    if (filter.name === "network") onNetworkChange(undefined)
+  }
 
   return (
     <>
@@ -225,18 +233,19 @@ function PortsContent({
         />
       </Stack>
 
-      {/* Zone 2 — status filter + search + active filter pills */}
+      {/* Zone 2 — filter, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
             <FiltersInput
-              filters={statusFilters}
+              filters={availableFilters}
               selectClassName="sm:min-w-40"
-              comboboxClassName="sm:min-w-40"
-              onChange={(selected) => onStatusChange(selected.value || undefined)}
+              comboboxClassName="sm:min-w-60"
+              comboboxOptionClassName="[&>span]:break-all"
+              onChange={handleFilterChange}
             />
             <SearchInput
-              placeholder={t`Search ports...`}
+              placeholder={t`Search...`}
               data-testid="searchbar"
               value={localSearchTerm}
               onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -255,10 +264,33 @@ function PortsContent({
           {selectedFilters.length > 0 && (
             <SelectedFilters
               selectedFilters={selectedFilters}
-              filters={statusFilters}
-              onDelete={() => onStatusChange(undefined)}
-              onClear={() => onStatusChange(undefined)}
+              filters={availableFilters}
+              onDelete={handleFilterDelete}
+              onClear={() => {
+                onStatusChange(undefined)
+                onNetworkChange(undefined)
+              }}
             />
+          )}
+        </Stack>
+      </DataGridToolbar>
+
+      {/* Zone 3 — item count + last-updated */}
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+          <span>
+            {isFiltered ? (
+              <Trans>
+                Showing {matchingCount} of {totalCount} ports
+              </Trans>
+            ) : (
+              <Trans>Showing {matchingCount} ports</Trans>
+            )}
+          </span>
+          {lastUpdatedText && (
+            <span>
+              <Trans>Last updated: {lastUpdatedText}</Trans>
+            </span>
           )}
         </Stack>
       </DataGridToolbar>
@@ -267,6 +299,7 @@ function PortsContent({
         ports={paginatedPorts}
         hasSearch={Boolean(localSearchTerm.trim())}
         hasStatusFilter={Boolean(statusFilter)}
+        hasNetworkFilter={Boolean(networkFilter)}
         isNetworkScoped={isNetworkScoped}
         currentPage={safePage}
         totalPages={totalPages}
@@ -276,7 +309,7 @@ function PortsContent({
   )
 }
 
-export const Ports = ({ client, project, networkId }: PortsProps) => {
+export const Ports = ({ project, networkId }: PortsProps) => {
   const { t } = useLingui()
   const navigate = useNavigate()
   const searchParams = useSearch({ strict: false }) as PortsSearchParams
@@ -285,6 +318,7 @@ export const Ports = ({ client, project, networkId }: PortsProps) => {
   // of the already-fetched list, so back/forward navigation and shared links stay in sync without refetching.
   const searchTerm = searchParams.search ?? ""
   const statusFilter = searchParams.status ?? ""
+  const networkFilter = searchParams.network ?? ""
   const sortBy: PortSortKey = searchParams.sortBy || "name"
   const sortDirection = searchParams.sortDirection || "asc"
   const currentPage = searchParams.page ?? 1
@@ -294,18 +328,27 @@ export const Ports = ({ client, project, networkId }: PortsProps) => {
       { label: t`Name`, value: "name" },
       { label: t`Status`, value: "status" },
       { label: t`Device Owner`, value: "device_owner" },
+      { label: t`Network`, value: "network" },
+      { label: t`IPv4 Address`, value: "fixed_ip_v4" },
+      { label: t`IPv6 Address`, value: "fixed_ip_v6" },
     ],
     sortBy,
     sortDirection,
   }
 
-  // Bumped by "Try Again" to create a fresh promise (the only thing that re-fetches besides a scope change)
-  const [retryCount, setRetryCount] = useState(0)
-
-  const portsPromise = useMemo(
-    () => createPortsPromise(client, project, networkId),
-    // retryCount is not used in the factory, it only forces a new promise on "Try Again"
-    [client, project, networkId, retryCount]
+  // staleTime: data is considered fresh for 5 minutes; navigating away and back within that window
+  // shows the cached list instantly with no background refetch.
+  const {
+    data: ports = [],
+    isLoading,
+    isError,
+    error,
+    dataUpdatedAt,
+    isFetching,
+    refetch,
+  } = trpcReact.network.ports.list.useQuery(
+    { project_id: project, network_id: networkId },
+    { staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false, retry: false }
   )
 
   const handleSortChange = (newSortSettings: SortSettings) => {
@@ -342,6 +385,17 @@ export const Ports = ({ client, project, networkId }: PortsProps) => {
     })
   }
 
+  const handleNetworkChange = (network: string | undefined) => {
+    navigate({
+      search: ((prev: PortsSearchParams) => ({
+        ...prev,
+        network: network || undefined,
+        page: undefined,
+      })) as unknown as true,
+      replace: true,
+    })
+  }
+
   const handlePageChange = useCallback(
     (page: number) => {
       navigate({
@@ -354,39 +408,53 @@ export const Ports = ({ client, project, networkId }: PortsProps) => {
     [navigate]
   )
 
+  if (isLoading) return <Status status="progress" title={t`Loading Ports...`} />
+
+  if (isError && error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED") {
+    return <UnauthorizedRedirect />
+  }
+
+  if (isError && error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") {
+    return (
+      <Status
+        status="error"
+        title={t`Insufficient Permissions`}
+        body={t`You do not have the required permissions to view ports in this project.`}
+      />
+    )
+  }
+
+  if (isError) {
+    return (
+      <Status
+        status="error"
+        title={t`Failed to Load Ports`}
+        body={t`An unexpected error occurred. Try again.`}
+        action={
+          <Button onClick={() => refetch()}>
+            <Trans>Try Again</Trans>
+          </Button>
+        }
+      />
+    )
+  }
+
   return (
-    <div className="relative">
-      <ErrorBoundary
-        // Resets the boundary when the fetch changes: on "Try Again" and on a project/network change.
-        resetKeys={[portsPromise]}
-        fallbackRender={() => (
-          <Status
-            status="error"
-            title={t`Failed to Load Ports`}
-            body={t`An unexpected error occurred. Try again.`}
-            action={
-              <Button onClick={() => setRetryCount((count) => count + 1)}>
-                <Trans>Try Again</Trans>
-              </Button>
-            }
-          />
-        )}
-      >
-        <Suspense fallback={<Status status="progress" title={t`Loading Ports...`} />}>
-          <PortsContent
-            portsPromise={portsPromise}
-            searchTerm={searchTerm}
-            onSearchChange={handleSearchChange}
-            statusFilter={statusFilter}
-            onStatusChange={handleStatusChange}
-            sortSettings={sortSettings}
-            onSortChange={handleSortChange}
-            currentPage={currentPage}
-            onPageChange={handlePageChange}
-            isNetworkScoped={Boolean(networkId)}
-          />
-        </Suspense>
-      </ErrorBoundary>
-    </div>
+    <PortsContent
+      ports={ports}
+      dataUpdatedAt={dataUpdatedAt}
+      isFetching={isFetching}
+      searchTerm={searchTerm}
+      onSearchChange={handleSearchChange}
+      statusFilter={statusFilter}
+      onStatusChange={handleStatusChange}
+      networkFilter={networkFilter}
+      onNetworkChange={handleNetworkChange}
+      sortSettings={sortSettings}
+      onSortChange={handleSortChange}
+      currentPage={currentPage}
+      onPageChange={handlePageChange}
+      isNetworkScoped={Boolean(networkId)}
+    />
   )
 }

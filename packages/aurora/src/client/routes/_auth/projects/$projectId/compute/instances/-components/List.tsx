@@ -1,6 +1,7 @@
 import { use, Suspense, useState, useRef, startTransition, useEffect, useCallback } from "react"
 import { ErrorBoundary } from "react-error-boundary"
-import { useLingui } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { i18n } from "@lingui/core"
 import { useSearch, useNavigate } from "@tanstack/react-router"
 import { TrpcClient } from "@/client/trpcClient"
 import { Button, Stack, DataGridToolbar, SearchInput, Status } from "@cloudoperators/juno-ui-components"
@@ -9,7 +10,8 @@ import { FiltersInput } from "@/client/components/ListToolbar/FiltersInput"
 import { SelectedFilters } from "@/client/components/ListToolbar/SelectedFilters"
 import { SortSettings, SelectedFilter, Filter } from "@/client/components/ListToolbar/types"
 import { InstanceListView } from "./InstanceListView"
-import { availabilityZones, powerStateFacet } from "../-utils/instanceDisplay"
+import { formatRelativeTime } from "@/client/utils/formatRelativeTime"
+import { availabilityZones, flavorFacet, powerStateFacet } from "../-utils/instanceDisplay"
 import { createInstancesPromise, createPermissionsPromise, type InstancesResult } from "../apiHelpers"
 import { parseFiltersFromUrl, buildFilterParams, buildUrlFilterParams, applyFilterSelection } from "../urlHelpers"
 import type { InstancesSearchParams } from "@/client/routes/_auth/projects/$projectId/compute/instances"
@@ -28,12 +30,12 @@ type RequiredSortSettings = {
 }
 
 // Filter facet definitions. Labels and order match the table columns
-// (Power State, Availability Zone); Name/Flavor/Image are reached via free-text
+// (Power State, Flavor, Availability Zone); Name/Image are reached via free-text
 // search and IP/Created are not facetable. Facet values are derived from the data.
 // Multi-value facets encode as "in:a,b" in the URL and BFF query, mirroring Images.
 // `labels` are passed in already translated: the Lingui `t` macro only resolves
 // correctly against the `useLingui()` hook in component scope, not a forwarded t.
-type FilterLabels = { power_state: string; az: string }
+type FilterLabels = { power_state: string; flavor: string; az: string }
 
 const buildFilters = (servers: InstancesResult["servers"], labels: FilterLabels): Filter[] => [
   {
@@ -42,6 +44,7 @@ const buildFilters = (servers: InstancesResult["servers"], labels: FilterLabels)
     values: powerStateFacet(servers),
     supportsMultiValue: true,
   },
+  { displayName: labels.flavor, filterName: "flavor", values: flavorFacet(servers), supportsMultiValue: true },
   { displayName: labels.az, filterName: "az", values: availabilityZones(servers) },
 ]
 
@@ -75,7 +78,7 @@ function InstancesContent({
   onPageChange: (page: number) => void
 }) {
   const { t } = useLingui()
-  const { servers, listForbidden } = use(instancesPromise)
+  const { servers, listForbidden, resolvedAt } = use(instancesPromise)
   const { canList } = use(permissionsPromise)
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
   const debounceTimer = useRef<number | undefined>(undefined)
@@ -94,12 +97,19 @@ function InstancesContent({
 
   // Facet values are built from the broadest result we've seen so the dropdown
   // options don't collapse to only what the current filter already matches.
-  const filterLabels = { power_state: t`Power State`, az: t`Availability Zone` }
+  const filterLabels = { power_state: t`Power State`, flavor: t`Flavor`, az: t`Availability Zone` }
   const filters = buildFilters(allServers.length >= servers.length ? allServers : servers, filterLabels)
 
   const totalPages = Math.max(1, Math.ceil(servers.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
   const paginated = servers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  const isFiltered = Boolean(searchTerm.trim()) || selectedFilters.length > 0
+  const matchingCount = servers.length
+  // allServers holds the widest unfiltered result seen; until it is populated it may be
+  // empty or smaller than the current (filtered) result, so clamp to avoid "X of 0".
+  const totalCount = Math.max(allServers.length, matchingCount)
+  const lastUpdatedText = resolvedAt ? formatRelativeTime(resolvedAt, i18n.locale) : null
 
   return (
     <>
@@ -117,7 +127,7 @@ function InstancesContent({
         />
       </Stack>
 
-      {/* Zone 2 — filter + search + active filter pills */}
+      {/* Zone 2 — filter, search, active filter pills */}
       <DataGridToolbar>
         <Stack direction="vertical" gap="2">
           <Stack distribution="between" alignment="center">
@@ -128,7 +138,7 @@ function InstancesContent({
               onChange={(selected) => onApplyFilter(selected, filters)}
             />
             <SearchInput
-              placeholder={t`Search instances...`}
+              placeholder={t`Search…`}
               data-testid="searchbar"
               value={localSearchTerm}
               onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -155,6 +165,26 @@ function InstancesContent({
               onDelete={onRemoveFilter}
               onClear={onClearFilters}
             />
+          )}
+        </Stack>
+      </DataGridToolbar>
+
+      {/* Zone 3 — item count + last-updated */}
+      <DataGridToolbar>
+        <Stack distribution="between" alignment="center" className="text-theme-light text-sm">
+          <span>
+            {isFiltered ? (
+              <Trans>
+                Showing {matchingCount} of {totalCount} instances
+              </Trans>
+            ) : (
+              <Trans>Showing {matchingCount} instances</Trans>
+            )}
+          </span>
+          {lastUpdatedText && (
+            <span>
+              <Trans>Last updated: {lastUpdatedText}</Trans>
+            </span>
           )}
         </Stack>
       </DataGridToolbar>
@@ -196,6 +226,7 @@ export const Instances = ({ client, project }: InstancesProps) => {
   // but pass real labels for consistency.
   const filterDefs = buildFilters([], {
     power_state: t`Power State`,
+    flavor: t`Flavor`,
     az: t`Availability Zone`,
   })
   const selectedFilters = parseFiltersFromUrl(searchParams)

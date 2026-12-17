@@ -9,7 +9,8 @@ import { Routers } from "./-components/RoutersList"
 const routersSearchFields = {
   search: z.string().optional(),
   status: z.string().optional(),
-  sortBy: z.enum(["name", "status"]).optional(),
+  externalNetwork: z.string().optional(),
+  sortBy: z.enum(["name", "status", "external_network_name", "external_ip_v4", "external_ip_v6"]).optional(),
   sortDirection: z.enum(["asc", "desc"]).optional(),
   page: z.number().int().positive().optional(),
 }
@@ -33,6 +34,9 @@ export const Route = createFileRoute("/_auth/projects/$projectId/network/routers
       ...search,
       search: routersSearchFields.search.safeParse(search.search).success ? search.search : undefined,
       status: routersSearchFields.status.safeParse(search.status).success ? search.status : undefined,
+      externalNetwork: routersSearchFields.externalNetwork.safeParse(search.externalNetwork).success
+        ? search.externalNetwork
+        : undefined,
       sortBy: routersSearchFields.sortBy.safeParse(search.sortBy).success ? search.sortBy : undefined,
       sortDirection: routersSearchFields.sortDirection.safeParse(search.sortDirection).success
         ? search.sortDirection

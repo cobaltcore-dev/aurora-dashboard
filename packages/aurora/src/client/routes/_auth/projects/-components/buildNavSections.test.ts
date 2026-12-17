@@ -24,26 +24,72 @@ const CUSTOM_SERVICE: ServiceExtension = {
 }
 
 describe("buildNavSections", () => {
-  it("gates the separate block-storage scope by catalog, capability, and configuration", () => {
+  it("groups volumes under Storage and gates them by catalog, capability, and configuration", () => {
     const services = [...ALL_SERVICES, { type: "volumev3", name: "cinderv3" }]
-    expect(buildNavSections("proj-1", services).some((section) => section.section === "block-storage")).toBe(false)
+    const navServices = (sections: ReturnType<typeof buildNavSections>) =>
+      sections.flatMap((section) => section.services.map((service) => service.service))
+    expect(navServices(buildNavSections("proj-1", services))).not.toContain("volumes")
     const sections = buildNavSections("proj-1", services, undefined, undefined, undefined, true)
     expect(
-      sections.find((section) => section.section === "block-storage")?.services.map((service) => service.service)
-    ).toEqual(["volumes"])
+      sections.find((section) => section.section === "storage")?.services.map((service) => service.service)
+    ).toEqual(["containers", "ceph-containers", "volumes"])
+    expect(sections.some((section) => section.section === "block-storage")).toBe(false)
+    expect(navServices(buildNavSections("proj-1", services, undefined, undefined, ["volumes"], true))).not.toContain(
+      "volumes"
+    )
+    expect(navServices(buildNavSections("proj-1", services, ["containers"], undefined, undefined, true))).not.toContain(
+      "volumes"
+    )
+    expect(navServices(buildNavSections("proj-1", ALL_SERVICES, undefined, undefined, undefined, true))).not.toContain(
+      "volumes"
+    )
+  })
+
+  it("shows Storage when Cinder is the only available service", () => {
+    const sections = buildNavSections(
+      "proj-1",
+      [{ type: "volumev3", name: "cinderv3" }],
+      undefined,
+      undefined,
+      undefined,
+      true
+    )
+    expect(sections.map((section) => section.section)).toEqual(["storage"])
+    expect(sections[0].label).toBe("Storage")
+    expect(sections[0].services.map((service) => service.service)).toEqual(["volumes"])
+  })
+
+  it("adds shared file system to storage section by catalog, capability, and configuration", () => {
+    const services = [...ALL_SERVICES, { type: "sharev2", name: "manilav2" }]
+    expect(
+      buildNavSections("proj-1", services)
+        .find((section) => section.section === "storage")
+        ?.services.map((service) => service.service)
+    ).not.toContain("shared-file-system")
+    const sections = buildNavSections("proj-1", services, undefined, undefined, undefined, false, true)
     expect(
       sections.find((section) => section.section === "storage")?.services.map((service) => service.service)
-    ).not.toContain("volumes")
+    ).toContain("shared-file-system")
+    expect(sections.find((section) => section.section === "shared-file-system")).toBeUndefined()
     expect(
-      buildNavSections("proj-1", services, undefined, undefined, ["volumes"], true).some(
-        (section) => section.section === "block-storage"
-      )
-    ).toBe(false)
+      buildNavSections("proj-1", services, undefined, undefined, ["shared-file-system"], false, true)
+        .find((section) => section.section === "storage")
+        ?.services.map((service) => service.service)
+    ).not.toContain("shared-file-system")
     expect(
-      buildNavSections("proj-1", ALL_SERVICES, undefined, undefined, undefined, true).some(
-        (section) => section.section === "block-storage"
-      )
-    ).toBe(false)
+      buildNavSections("proj-1", ALL_SERVICES, undefined, undefined, undefined, false, true)
+        .find((section) => section.section === "storage")
+        ?.services.map((service) => service.service)
+    ).not.toContain("shared-file-system")
+    const onlyManila = [
+      { type: "identity", name: "keystone" },
+      { type: "sharev2", name: "manilav2" },
+    ]
+    expect(
+      buildNavSections("proj-1", onlyManila, undefined, undefined, undefined, false, true).find(
+        (section) => section.section === "storage"
+      )?.services
+    ).toEqual([expect.objectContaining({ service: "shared-file-system" })])
   })
 
   it("returns built-in sections when all services are available", () => {
@@ -56,15 +102,15 @@ describe("buildNavSections", () => {
     const sections = buildNavSections("proj-1", ALL_SERVICES)
 
     const compute = sections.find((s) => s.section === "compute")
-    expect(compute?.services.map((s) => s.service)).toEqual(["images", "flavors", "instances"])
+    expect(compute?.services.map((s) => s.service)).toEqual(["images", "flavors", "instances", "keypairs"])
 
     const network = sections.find((s) => s.section === "network")
     expect(network?.services.map((s) => s.service)).toEqual([
       "networks",
-      "securitygroups",
-      "floatingips",
       "routers",
       "ports",
+      "floatingips",
+      "securitygroups",
     ])
 
     const storage = sections.find((s) => s.section === "storage")
@@ -108,7 +154,7 @@ describe("buildNavSections", () => {
   it("respects enabledServices filter for routers", () => {
     const sections = buildNavSections("proj-1", ALL_SERVICES, ["securitygroups", "floatingips"])
     const network = sections.find((s) => s.section === "network")
-    expect(network?.services.map((s) => s.service)).toEqual(["securitygroups", "floatingips"])
+    expect(network?.services.map((s) => s.service)).toEqual(["floatingips", "securitygroups"])
   })
 
   it("shows only routers in the network section when it is the only enabled network service", () => {
@@ -134,7 +180,7 @@ describe("buildNavSections", () => {
   it("respects enabledServices filter for ports", () => {
     const sections = buildNavSections("proj-1", ALL_SERVICES, ["securitygroups", "floatingips", "routers"])
     const network = sections.find((s) => s.section === "network")
-    expect(network?.services.map((s) => s.service)).toEqual(["securitygroups", "floatingips", "routers"])
+    expect(network?.services.map((s) => s.service)).toEqual(["routers", "floatingips", "securitygroups"])
   })
 
   it("shows only ports in the network section when it is the only enabled network service", () => {
@@ -188,7 +234,7 @@ describe("buildNavSections", () => {
     it("hides a service via deniedServices alone, with no allow/enabled list (deny-only)", () => {
       const sections = buildNavSections("proj-1", ALL_SERVICES, undefined, undefined, ["floatingips"])
       const network = sections.find((s) => s.section === "network")
-      expect(network?.services.map((s) => s.service)).toEqual(["networks", "securitygroups", "routers", "ports"])
+      expect(network?.services.map((s) => s.service)).toEqual(["networks", "routers", "ports", "securitygroups"])
     })
 
     it("deny wins over an explicit enabledServices entry", () => {

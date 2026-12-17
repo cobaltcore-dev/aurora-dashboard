@@ -30,7 +30,7 @@ const completePort = {
   name: "reserved-ip",
   description: "Reserved for the DB VM",
   device_id: "server-1",
-  device_owner: "compute:qa-de-1b",
+  device_owner: "compute:region-one-b",
   fixed_ips: [
     { subnet_id: "subnet-v4", ip_address: "10.180.242.42" },
     { subnet_id: "subnet-v6", ip_address: "fd00:1234:feed:cafe::328" },
@@ -161,7 +161,7 @@ describe("Port input schemas", () => {
         project_id: TEST_PROJECT_ID,
         network_id: "net-1",
         status: "ACTIVE",
-        device_owner: "compute:qa-de-1b",
+        device_owner: "compute:region-one-b",
         sort_key: "name",
         sort_dir: "asc",
         tags_any: "prod",

@@ -16,6 +16,7 @@ import {
 } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { useProjectId } from "@/client/hooks/useProjectId"
+import { useSwiftPermissions } from "../hooks/useSwiftPermissions"
 import { RouteIdLevelDefaultError } from "@/client/components/Errors/RouteIdLevelDefaultError"
 import { ObjectSummary } from "@/server/Storage/types/swift"
 import { parseSwiftDate } from "@/client/utils/formatSwiftDate"
@@ -31,6 +32,7 @@ import { DeleteObjectsModal } from "./DeleteObjectsModal"
 import {
   getContainerAccessErrorToast,
   getFolderCreatedToast,
+  getFolderCreateErrorToast,
   getFolderDeletedToast,
   getFolderDeleteErrorToast,
   getObjectDownloadErrorToast,
@@ -48,6 +50,8 @@ import {
   getObjectUploadErrorToast,
   getObjectsBulkDeletedToast,
   getObjectsBulkDeleteErrorToast,
+  getObjectDeletionScheduledToast,
+  getObjectDeletionScheduleErrorToast,
 } from "./ObjectToastNotifications"
 import { encodePrefix, decodePrefix } from "../../utils/prefixEncoding"
 
@@ -139,14 +143,8 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
   const { storageType } = Route.useParams()
   const currentPrefix = decodePrefix(encodedPrefix)
 
-  // Whether the list exposes any bulk action — drives the selection column in
-  // ObjectsTableView and the Zone 4 bulk-action controls. Hardcoded to true for
-  // now; the only bulk action today is the destructive Delete.
-  //
-  // TODO(perms): wire this to the real Swift object permission source
-  // (e.g. a usePermissions hook or a tRPC permissions query) instead of
-  // hardcoding it.
-  const hasAnyBulkAction = true
+  const { permissions } = useSwiftPermissions(projectId)
+  const hasAnyBulkAction = permissions.canDeleteObject
 
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false)
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
@@ -233,12 +231,27 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
     const { message, ...options } = getTempUrlCopiedToast(objectName)
     toast.success(message, options)
   }
+  const handleCreateFolderError = (folderName: string, errorMessage: string) => {
+    const { message, ...options } = getFolderCreateErrorToast(folderName, errorMessage)
+    toast.error(message, options)
+  }
   const handleEditMetadataSuccess = (objectName: string) => {
     const { message, ...options } = getObjectMetadataUpdatedToast(objectName)
     toast.success(message, options)
   }
+
   const handleEditMetadataError = (objectName: string, errorMessage: string) => {
     const { message, ...options } = getObjectMetadataUpdateErrorToast(objectName, errorMessage)
+    toast.error(message, options)
+  }
+
+  const handleScheduleDeletionSuccess = (objectName: string) => {
+    const { message, ...options } = getObjectDeletionScheduledToast(objectName)
+    toast.success(message, options)
+  }
+
+  const handleScheduleDeletionError = (objectName: string, errorMessage: string) => {
+    const { message, ...options } = getObjectDeletionScheduleErrorToast(objectName, errorMessage)
     toast.error(message, options)
   }
 
@@ -437,21 +450,25 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
             />
           </Stack>
           <Stack gap="0.5" alignment="center">
-            <PopupMenu className="flex items-center">
-              <PopupMenuToggle as="div">
-                <Button icon="moreVert" title={t`More Actions`} />
-              </PopupMenuToggle>
-              <PopupMenuOptions>
-                <PopupMenuItem
-                  label={t`Create Folder`}
-                  onClick={() => setCreateFolderModalOpen(true)}
-                  data-testid="create-folder-action"
-                />
-              </PopupMenuOptions>
-            </PopupMenu>
-            <Button variant="primary" className="whitespace-nowrap" onClick={() => setUploadModalOpen(true)}>
-              <Trans>Upload Object</Trans>
-            </Button>
+            {permissions.canCreateFolder && (
+              <PopupMenu className="flex items-center">
+                <PopupMenuToggle as="div">
+                  <Button icon="moreVert" title={t`More Actions`} />
+                </PopupMenuToggle>
+                <PopupMenuOptions>
+                  <PopupMenuItem
+                    label={t`Create Folder`}
+                    onClick={() => setCreateFolderModalOpen(true)}
+                    data-testid="create-folder-action"
+                  />
+                </PopupMenuOptions>
+              </PopupMenu>
+            )}
+            {permissions.canCreateObject && (
+              <Button variant="primary" className="whitespace-nowrap" onClick={() => setUploadModalOpen(true)}>
+                <Trans>Upload Object</Trans>
+              </Button>
+            )}
           </Stack>
         </Stack>
 
@@ -460,7 +477,7 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
           <Stack direction="vertical" gap="2">
             <Stack distribution="end" alignment="center">
               <SearchInput
-                placeholder={t`Search objects...`}
+                placeholder={t`Search...`}
                 data-testid="searchbar"
                 value={localSearchTerm}
                 onInput={(e: React.FormEvent<HTMLInputElement>) => {
@@ -560,9 +577,12 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
         onTempUrlCopySuccess={handleTempUrlCopySuccess}
         onEditMetadataSuccess={handleEditMetadataSuccess}
         onEditMetadataError={handleEditMetadataError}
+        onScheduleDeletionSuccess={handleScheduleDeletionSuccess}
+        onScheduleDeletionError={handleScheduleDeletionError}
         selectedObjects={selectedObjects}
         setSelectedObjects={setSelectedObjects}
         hasAnyBulkAction={hasAnyBulkAction}
+        permissions={permissions}
       />
 
       <DeleteObjectsModal
@@ -580,6 +600,7 @@ export const SwiftObjects = ({ provider, containerName }: { provider: string; co
         currentPrefix={currentPrefix}
         onClose={() => setCreateFolderModalOpen(false)}
         onSuccess={handleCreateFolderSuccess}
+        onError={handleCreateFolderError}
         existingRows={allRows}
       />
 

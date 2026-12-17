@@ -36,8 +36,8 @@ const TEST_PROJECT_ID = "test-project-id"
 const TEST_USER_ID = "test-user-id"
 const TEST_ACCESS = "AKIAIOSFODNN7EXAMPLE"
 const TEST_SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-const TEST_CEPH_ENDPOINT = "https://rgw.st1.qa-de-1.cloud.sap/swift/v1/AUTH_project"
-const TEST_CEPH_ENDPOINT_NO_SWIFT = "https://rgw.st1.eu-de-2.cloud.sap"
+const TEST_CEPH_ENDPOINT = "https://rgw.st1.region-one.example.com/swift/v1/AUTH_project"
+const TEST_CEPH_ENDPOINT_NO_SWIFT = "https://rgw.st1.region-three.example.com"
 
 // ============================================================================
 // MOCK CONTEXT FACTORY
@@ -58,7 +58,7 @@ const createMockContext = (options: MockContextOptions = {}) => {
   const {
     shouldFailAuth = false,
     endpoint = TEST_CEPH_ENDPOINT,
-    region = "qa-de-1",
+    region = "region-one",
     hasToken = true,
     hasCatalog = true,
     hasCephService = true,
@@ -172,7 +172,7 @@ describe("cephProcedure", () => {
       beforeEach(() => {
         vi.clearAllMocks()
         // Set default CEPH_REGION for tests
-        process.env.CEPH_REGION = "ceph-objectstore-ec-st1-qa-de-1"
+        process.env.CEPH_REGION = "ceph-objectstore-ec-st1-region-one"
         mockResolveEC2Credential.mockResolvedValue({
           credentialId: "cred-id",
           access: TEST_ACCESS,
@@ -190,13 +190,13 @@ describe("cephProcedure", () => {
         expect(mockCreateS3Client).toHaveBeenCalledWith(
           TEST_ACCESS,
           TEST_SECRET,
-          "https://rgw.st1.qa-de-1.cloud.sap",
+          "https://rgw.st1.region-one.example.com",
           expect.any(String)
         )
       })
 
       it("handles endpoints without Swift suffix", async () => {
-        const ctx = createMockContext({ endpoint: TEST_CEPH_ENDPOINT_NO_SWIFT, region: "eu-de-2" })
+        const ctx = createMockContext({ endpoint: TEST_CEPH_ENDPOINT_NO_SWIFT, region: "region-three" })
         const caller = createCaller(ctx)
 
         await caller.test.getClient({ project_id: TEST_PROJECT_ID })
@@ -277,7 +277,7 @@ describe("cephProcedure", () => {
 
     it("adds cephRegion to context", async () => {
       mockResolveEC2Credential.mockResolvedValue({ credentialId: "cred-id", access: TEST_ACCESS, secret: TEST_SECRET })
-      const ctx = createMockContext({ region: "eu-de-2" })
+      const ctx = createMockContext({ region: "region-three" })
       const caller = createCaller(ctx)
 
       const result = await caller.test.checkStatus({ project_id: TEST_PROJECT_ID })
@@ -323,7 +323,7 @@ describe("cephProcedure", () => {
   describe("cephProtectedProcedure", () => {
     beforeEach(() => {
       vi.clearAllMocks()
-      process.env.CEPH_REGION = "ceph-objectstore-ec-st1-qa-de-1"
+      process.env.CEPH_REGION = "ceph-objectstore-ec-st1-region-one"
       mockCreateS3Client.mockReturnValue({ send: vi.fn() } as MockS3Client as S3Client)
     })
 
@@ -354,7 +354,7 @@ describe("cephProcedure", () => {
   describe("cephUploadProcedure", () => {
     beforeEach(() => {
       vi.clearAllMocks()
-      process.env.CEPH_REGION = "ceph-objectstore-ec-st1-qa-de-1"
+      process.env.CEPH_REGION = "ceph-objectstore-ec-st1-region-one"
       mockResolveEC2Credential.mockResolvedValue({ credentialId: "cred-id", access: TEST_ACCESS, secret: TEST_SECRET })
       mockCreateS3Client.mockReturnValue({ send: vi.fn() } as MockS3Client as S3Client)
     })

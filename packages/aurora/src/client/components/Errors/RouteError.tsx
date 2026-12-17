@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Status } from "@cloudoperators/juno-ui-components"
 import { useLingui } from "@lingui/react/macro"
 
@@ -7,6 +8,7 @@ interface RouteErrorProps {
   helpText?: string
   /** Explicitly pass a safe error message to display. Use this when you want to show specific error details. */
   safeErrorMessage?: string
+  action?: ReactNode
 }
 
 /**
@@ -14,7 +16,7 @@ interface RouteErrorProps {
  * cookie or token. In these cases, the normal page content is unavailable and
  * only the header may remain visible.
  */
-export function RouteError({ error, title, helpText, safeErrorMessage }: RouteErrorProps) {
+export function RouteError({ error, title, helpText, safeErrorMessage, action }: RouteErrorProps) {
   const { t } = useLingui()
 
   const defaultTitle = t`Unable to Load Content`
@@ -37,5 +39,7 @@ export function RouteError({ error, title, helpText, safeErrorMessage }: RouteEr
 
   const additionalInfo = helpText || defaultHelpText
 
-  return <Status status="error" title={title || defaultTitle} body={errorMessage + " " + additionalInfo} />
+  return (
+    <Status status="error" title={title || defaultTitle} body={errorMessage + " " + additionalInfo} action={action} />
+  )
 }

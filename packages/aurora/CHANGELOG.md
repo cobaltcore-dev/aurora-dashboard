@@ -1,5 +1,100 @@
 # @cobaltcore-dev/aurora
 
+## 2.6.0
+
+### Minor Changes
+
+- cb78157: Add SSH Key Pairs service under Compute: a list view with name, fingerprint and type columns, and a detail page showing all key metadata including the public key. Accessible at `/compute/ssh-key-pairs`, guarded by Nova availability, and permission-aware (shows an access-denied state when the user lacks `keypairs:list`).
+- 95ad1a5: Add the read-only Shared File System scope (Manila `sharev2`/`manilav2`) with Shares, Share Networks and Security Services tabs.
+
+  **BFF:**
+  - Add `sharedFileSystem` tRPC router with queries for shares, snapshots, replicas, share networks and security services
+  - Send `X-OpenStack-Manila-API-Version: 2.65` on every Manila call; parse responses tolerantly (pre-2.51 and post-2.51 share-network shapes)
+  - Check permissions server-side before every call, verify project ownership on detail reads, strip the security-service password
+
+  **Shares tab:**
+  - List with client-side search, attention-first status sort, filters (status, protocol, share type, availability zone, visibility), active-filter pills
+  - Share detail page with fields, capabilities, metadata, and Export Locations / Snapshots / Replicas sub-tabs
+
+  **Share Networks tab:**
+  - List with search and sort (name, subnet count, created)
+  - Detail page with Subnets and Security Services sub-tabs; subnet detail reads from parent (no extra request) and links to Neutron network
+
+  **Security Services tab:**
+  - List with search, sort and Type filter
+  - Detail page with all fields except password
+
+  **Navigation:**
+  - Scope root redirects to the first tab the user may list (Shares, Share Networks, Security Services), falling back to Shares; resources opened from a parent stay nested for breadcrumb continuity
+  - Cross-scope deep links (share → share network, snapshot → source share, subnet → Neutron network)
+  - Consistent Name/ID cells with copyable IDs, clickable rows and row menus in sub-tables
+
+- 0f2fc73: - Add read-only volume and snapshot lists with search, filtering, sorting, and resource detail views
+  - Show volume metadata, attachments, source relationships, and scoped snapshots with independent permission checks
+  - Link resolved source-volume names and attached instances, and keep IDs copyable in detail views only
+  - Return through browser history from instance error pages, with an Instances fallback for direct entry
+  - Use extra-small Clear all buttons beside active filter pills
+  - Group Volumes under Storage and omit fetch timestamps from volume and snapshot lists
+- b08f0b4: - Add the catalog- and permission-gated Volumes scope with a Volumes/Snapshots tab scaffold
+  - Add project-scoped Cinder volume and snapshot read queries, complete pagination, and scoped snapshot filtering
+  - Keep Cinder permissions independent and fail closed when block storage policy configuration is missing
+  - Verify detail ownership for all roles and gate each route on its own read capability
+  - Resolve usable project-scoped v3 endpoints before exposing the Volumes scope
+  - Use Aurora's shared route errors and inline loading and access-denied states
+  - Align Cinder read policy defaults with Queens and check the detailed-list policy for Instances
+
+### Patch Changes
+
+- 56482da: - Apply the "Name / ID" column pattern consistently across Compute (Images, Flavors, Instances), Network (Networks, Ports, Routers, Security Groups, Subnets) and their detail sub-tables: the name on top (or "- -" when empty) with the ID beneath as a subdued copy affordance, extracted into a shared `NameIdCell`.
+  - Cross-link the name (or the ID when the name is empty) to the related resource's detail page in network sub-tables; the ID copy icon reveals on hover over the whole line.
+  - Title-case the "Sort By" and "Filter By" toolbar labels; use "Search…" as the search placeholder in network list views.
+  - Instances: show the instance status in the list with the power state as a hover tooltip, and surface Nova's fault reason in an error tooltip (list) and an error message with expandable details (detail view).
+  - Images: move item count and last-updated info into the DataGrid header's state zone and render the member-status filters as button tabs.
+  - Reorder the Network side-navigation (Networks, Routers, Fixed IPs / Ports, Floating IPs, Security Groups) and default the Networks detail view to the Subnets tab.
+  - Volumes/Snapshots: link only the name (not the whole row) when it cross-links, keep the ID copyable, and show the source volume as a copyable, linked Name / ID.
+- f1e6c16: - Use "Show Details" consistently as the first row overflow-menu item across Compute (Instances) and Network (Networks) lists, matching the rest of the app.
+  - Fix section-heading colour in the Port and Router detail views in dark mode by using a raw `h2` (inheriting `text-theme-default`) instead of Juno `ContentHeading` (the lighter page-title colour), matching every other detail view.
+  - Standardise the main attribute block heading in detail views to "General &lt;Resource&gt; Data" (Flavors, Volumes, Snapshots, Networks, Ports, Routers, Floating IPs, Security Groups, Secrets, Containers, Orders), and add that heading where none existed (Volumes, Snapshots, Networks).
+  - Rename the Ports page to "Fixed IPs / Ports" consistently across the page header, browser tab, breadcrumb and project-overview card.
+  - Split the DataGrid header into separate Zone 2 and Zone 3 `DataGridToolbar`s on the Flavors, Instances, Networks, Ports, Routers, Floating IPs and Security Groups lists, so the divider line renders above the secondary (search/filter) row, matching the Key Manager / Images pattern.
+- 0062e40: - Use Search… in Flavors, Volumes, Snapshots, and Instances. Expand Flavors and Volumes search to resource fields without dedicated filters.
+  - Show - - for missing flavor values while preserving real zero and false values.
+  - Replace deprecated image list tab components without changing the existing tabs.
+  - Allow native text selection and copying for attachment IDs in volume details.
+- fba0a12: - Show snapshot types and add Type filtering across all Images tabs using image type and block device snapshot markers
+  - Load all shared-image pages before filtering Accepted and Suggested images
+  - Limit shared-image membership lookups to ten concurrent requests to reduce throttling
+  - Capitalize the Images and Snapshot type labels
+  - Allow both Type pills; no selection or both selections shows all types without an All pill
+- 7d92b2e: Update the minimum @fastify/static version to 10.1.12 and refresh dependencies to resolve security advisories.
+- 91e9671: Swift object storage — permission-gating for container and object actions:
+
+  - **Container actions**: Gate _Manage Access_, _Configure Versioning_, _Configure Static Website_, _Empty Container_, and _Delete Container_ menu items on the corresponding permissions; always render _Edit/Preview Metadata_ but show it as _Preview Metadata_ when the user lacks update permission.
+  - **Object actions**: Gate _Share URL_, _Edit/Preview Metadata_, _Copy_, _Move/Rename_, _Schedule Deletion_, and _Delete_ row menu items on the corresponding permissions; always render the metadata item, labelling it _Preview Metadata_ when update is unavailable; gate _Upload Object_, _Create Folder_, and bulk _Actions_ toolbar controls.
+  - **Metadata preview mode**: Opening a metadata modal without update permission shows a read-only view — title changes to _Preview … Metadata_, quota fields are replaced by a description list, all inputs are locked, _Add Property_ and per-row _Edit/Delete_ controls are hidden, and the footer shows a single _Close_ button.
+  - **Fail-closed**: All gated controls are hidden while permissions are loading or on error.
+
+- 07b3a0e: Swift object storage — second go-live gate UX fixes (input validation, modal polish, action menus):
+
+  - **Input validation**: Add `helptext` constraints, `onBlur` validation, and disabled confirm-button while errors are active to `CreateContainerModal`, `CreateFolderModal`, `EditContainerMetadataModal` (quota fields), `MoveRenameObjectModal`, and `GenerateTempUrlModal` (custom duration field).
+  - **Copy / Move modals**: Increase modal size, improve description and spacing, show files alongside folders in the destination browser, clarify folder browser label.
+  - **Container header**: Add _Configure Versioning_ and _Configure Static Website_ actions to the container header action menu, extracted into dedicated modals.
+  - **Container metadata modal**: Improve layout, add copy button for the public URL, replace inline error paragraphs with a `Status` progress indicator.
+  - **Object modals**: Add object summary description lists to `DeleteObjectModal`, `ScheduleObjectDeletionModal`, and `GenerateTempUrlModal`; move deletion scheduling to a dedicated modal; replace read-only `TextInput`s with `DescriptionList`.
+  - **Action menus**: Single divider before _Delete Object_ in the object row menu; divider before _Delete Container_ in container action menus.
+  - **Error routing**: Route submit errors from Swift modals to the toast system; keep load errors inline.
+  - **Spacing**: Consistent bottom spacing across all Swift modals.
+  - **Network status**: Render network and port status values via the shared `StatusLabel` component.
+
+- 617048d: - Show volume attachments and snapshots as sections instead of tabs, hiding empty metadata and relationships while retaining loading and error feedback
+  - Match volume and snapshot section spacing to flavor details without custom heading styles
+  - Wait for initial snapshot results before revealing volume details so empty sections do not briefly flash
+  - Omit copy controls for linked resources while keeping unlinked detail IDs copyable
+  - Remove the count bar from volume and snapshot lists
+- c0d4d4f: - Place Volumes and Snapshots tabs below the page title and keep them visible during loading.
+  - Show item counts and the last successful fetch time only after data loads, preserving the timestamp during background refreshes.
+  - Paginate volume and snapshot lists at 30 items per page, keeping filtering, sorting and total counts across the full collection.
+
 ## 2.5.0
 
 ### Minor Changes

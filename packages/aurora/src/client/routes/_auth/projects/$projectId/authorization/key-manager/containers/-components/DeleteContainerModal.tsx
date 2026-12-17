@@ -10,10 +10,13 @@ export function DeleteContainerModal({
   projectId,
   container,
   onClose,
+  onDeleted,
 }: {
   projectId: string
   container: Container
   onClose: () => void
+  // Called after a successful delete instead of onClose — e.g. the detail view navigates to the list.
+  onDeleted?: () => void
 }) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
@@ -26,7 +29,7 @@ export function DeleteContainerModal({
       toast.success(message, options)
       void utils.keyManager.listContainers.invalidate()
       void queryClient.invalidateQueries({ queryKey: ["km-all-containers", projectId] })
-      onClose()
+      ;(onDeleted ?? onClose)()
     },
   })
 

@@ -1,5 +1,13 @@
-import { describe, it, expect } from "vitest"
-import { keypairSchema, keypairResponseSchema, keypairsResponseSchema, createKeypairSchema } from "./keypair"
+import { describe, it, expect, expectTypeOf } from "vitest"
+import {
+  keypairSchema,
+  keypairResponseSchema,
+  keypairsResponseSchema,
+  createKeypairSchema,
+  getKeypairByNameInputSchema,
+  type KeypairType,
+  type Keypair,
+} from "./keypair"
 
 describe("OpenStack Keypair Schema Validation", () => {
   const minimalValidKeypair = {
@@ -55,7 +63,30 @@ describe("OpenStack Keypair Schema Validation", () => {
       const keypair = { ...minimalValidKeypair, type }
       const result = keypairSchema.safeParse(keypair)
       expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.data.type).toBe(type)
+      }
     }
+  })
+
+  it("should preserve unknown type values rather than dropping them", () => {
+    const result = keypairSchema.safeParse({ ...minimalValidKeypair, type: "ecdsa" })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.type).toBe("ecdsa")
+    }
+  })
+
+  it("KeypairType includes the two known literals as its static type", () => {
+    expectTypeOf<"ssh">().toMatchTypeOf<KeypairType>()
+    expectTypeOf<"x509">().toMatchTypeOf<KeypairType>()
+    expectTypeOf<string>().toMatchTypeOf<KeypairType>()
+  })
+
+  it("Keypair.type is typed as KeypairType | undefined, not plain string", () => {
+    expectTypeOf<Keypair["type"]>().toMatchTypeOf<KeypairType | undefined>()
+    expectTypeOf<"ssh">().toMatchTypeOf<Keypair["type"]>()
+    expectTypeOf<"x509">().toMatchTypeOf<Keypair["type"]>()
   })
 
   it("should validate null for optional fields", () => {
@@ -132,5 +163,30 @@ describe("OpenStack Keypair Schema Validation", () => {
     }
     const result = keypairSchema.safeParse(keypair)
     expect(result.success).toBe(true)
+  })
+})
+
+describe("getKeypairByNameInputSchema", () => {
+  it("should validate project_id with a keypair name", () => {
+    const result = getKeypairByNameInputSchema.safeParse({ project_id: "project-123", keypairName: "my-keypair" })
+    expect(result.success).toBe(true)
+  })
+
+  it("should reject an empty keypair name", () => {
+    const result = getKeypairByNameInputSchema.safeParse({ project_id: "project-123", keypairName: "" })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0].path).toContain("keypairName")
+    }
+  })
+
+  it("should reject a missing keypair name", () => {
+    const result = getKeypairByNameInputSchema.safeParse({ project_id: "project-123" })
+    expect(result.success).toBe(false)
+  })
+
+  it("should reject a missing project_id", () => {
+    const result = getKeypairByNameInputSchema.safeParse({ keypairName: "my-keypair" })
+    expect(result.success).toBe(false)
   })
 })

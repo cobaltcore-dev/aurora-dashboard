@@ -3,12 +3,13 @@ import type { InstancesSearchParams } from "@/client/routes/_auth/projects/$proj
 import type { ServerFilterParams } from "./apiHelpers"
 
 /** URL search param keys that back a filter facet (matches the table columns). */
-export const FILTER_KEYS = ["power_state", "az"] as const
+export const FILTER_KEYS = ["power_state", "flavor", "az"] as const
 type FilterKey = (typeof FILTER_KEYS)[number]
 
 /** Maps a URL/filter key to the BFF query-param name. */
 const API_PARAM_BY_KEY: Record<FilterKey, keyof ServerFilterParams> = {
   power_state: "power_state",
+  flavor: "flavor",
   az: "availability_zone",
 }
 

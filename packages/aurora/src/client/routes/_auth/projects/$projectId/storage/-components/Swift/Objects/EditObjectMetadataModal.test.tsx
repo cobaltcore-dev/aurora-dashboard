@@ -123,7 +123,7 @@ const makeObjectMetadata = (overrides: Partial<ObjectMetadata> = {}): ObjectMeta
 const getIconButton = (name: RegExp) =>
   screen.getAllByRole("button").find((btn) => name.test(btn.getAttribute("title") ?? ""))!
 
-const getModalUpdateButton = () => screen.getByRole("button", { name: /Update object/i })
+const getModalSaveButton = () => screen.getByRole("button", { name: /^Save$/i })
 
 const flushEffects = () => act(async () => {})
 
@@ -135,12 +135,14 @@ const renderModal = ({
   onClose = vi.fn(),
   onSuccess = vi.fn(),
   onError = vi.fn(),
+  readOnly = false,
 }: {
   isOpen?: boolean
   object?: ReturnType<typeof makeObjectRow> | null
   onClose?: () => void
   onSuccess?: (name: string) => void
   onError?: (name: string, error: string) => void
+  readOnly?: boolean
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -151,6 +153,7 @@ const renderModal = ({
           onClose={onClose}
           onSuccess={onSuccess}
           onError={onError}
+          readOnly={readOnly}
         />
       </PortalProvider>
     </I18nProvider>
@@ -176,17 +179,17 @@ describe("EditObjectMetadataModal", () => {
 
   test("renders nothing when closed or object is null", () => {
     renderModal({ isOpen: false })
-    expect(screen.queryByText(/Edit metadata:/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Edit\/Preview Object Metadata/i)).not.toBeInTheDocument()
 
     renderModal({ isOpen: true, object: null })
-    expect(screen.queryByText(/Edit metadata:/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Edit\/Preview Object Metadata/i)).not.toBeInTheDocument()
   })
 
   test("renders modal with object name when open", async () => {
     mockObjectMetadata = makeObjectMetadata()
     renderModal()
     await flushEffects()
-    expect(screen.getByText("Edit metadata:")).toBeInTheDocument()
+    expect(screen.getByText(/Edit\/Preview Object Metadata/i)).toBeInTheDocument()
     expect(screen.getByText("sample.txt")).toBeInTheDocument()
   })
 
@@ -213,10 +216,9 @@ describe("EditObjectMetadataModal", () => {
     renderModal()
     await flushEffects()
     await user.click(screen.getByRole("button", { name: /Add Property/i }))
-    await user.click(getIconButton(/^Save$/i))
-    await waitFor(() => {
-      expect(screen.getByText(/Key is required/i)).toBeInTheDocument()
-    })
+    // Save is disabled while key is empty — matches images modal pattern
+    const saveBtn = screen.getAllByRole("button").find((btn) => /^Save$/i.test(btn.getAttribute("title") ?? ""))!
+    expect(saveBtn).toBeDisabled()
   })
 
   test("validates metadata key contains only valid characters", async () => {
@@ -257,34 +259,6 @@ describe("EditObjectMetadataModal", () => {
     await waitFor(() => {
       expect(screen.getByText("my-key-1")).toBeInTheDocument()
     })
-  })
-
-  // ── Expires at validation ───────────────────────────────────────────────────
-
-  test("validates expires at timestamp format", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    mockObjectMetadata = makeObjectMetadata()
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    renderModal()
-    await flushEffects()
-    await user.type(screen.getByLabelText(/Expires at/i), "not-a-date")
-    act(() => vi.advanceTimersByTime(700))
-    await waitFor(() => {
-      expect(screen.getByText(/Expected format: YYYY-MM-DD HH:mm:ss/i)).toBeInTheDocument()
-    })
-    vi.useRealTimers()
-  }, 10000)
-
-  test("blocks submission when expires at format is invalid", async () => {
-    mockObjectMetadata = makeObjectMetadata()
-    const user = userEvent.setup()
-    renderModal()
-    await flushEffects()
-    const input = screen.getByLabelText(/Expires at/i)
-    await user.clear(input)
-    await user.type(input, "bad-format")
-    await user.click(getModalUpdateButton())
-    expect(mockMutate).not.toHaveBeenCalled()
   })
 
   // ── Metadata CRUD ───────────────────────────────────────────────────────────
@@ -356,7 +330,7 @@ describe("EditObjectMetadataModal", () => {
     await user.type(screen.getByPlaceholderText(/Property Key/i), "owner")
     await user.type(screen.getByPlaceholderText(/Value/i), "Alice")
     await user.click(getIconButton(/^Save$/i))
-    await user.click(getModalUpdateButton())
+    await user.click(getModalSaveButton())
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({
         project_id: mockProjectId,
@@ -367,18 +341,6 @@ describe("EditObjectMetadataModal", () => {
     )
   })
 
-  test("submits deleteAt when expires at is set", async () => {
-    mockObjectMetadata = makeObjectMetadata()
-    const user = userEvent.setup()
-    renderModal()
-    await flushEffects()
-    await user.type(screen.getByLabelText(/Expires at/i), "2026-05-16 18:14:57")
-    await user.click(getModalUpdateButton())
-    expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({ project_id: mockProjectId, deleteAt: expect.any(Number) })
-    )
-  })
-
   test("calls onSuccess and invalidates cache after successful mutation", async () => {
     const onSuccess = vi.fn()
     mockObjectMetadata = makeObjectMetadata({ customMetadata: { k: "v" } })
@@ -386,7 +348,7 @@ describe("EditObjectMetadataModal", () => {
     renderModal({ onSuccess })
     await flushEffects()
     await user.click(getIconButton(/^Delete$/i))
-    await user.click(getModalUpdateButton())
+    await user.click(getModalSaveButton())
     await waitFor(() => {
       expect(onSuccess).toHaveBeenCalledWith("sample.txt")
       expect(mockInvalidateObjectMetadata).toHaveBeenCalled()
@@ -394,20 +356,20 @@ describe("EditObjectMetadataModal", () => {
     })
   })
 
-  test("calls onError and shows error message on mutation failure", async () => {
+  test("reports mutation failure via onError and closes the modal", async () => {
     mutationError = "Forbidden"
-    const onError = vi.fn()
     mockObjectMetadata = makeObjectMetadata({ customMetadata: { k: "v" } })
+    const onError = vi.fn()
+    const onClose = vi.fn()
     const user = userEvent.setup()
-    renderModal({ onError })
+    renderModal({ onError, onClose })
     await flushEffects()
     await user.click(getIconButton(/^Delete$/i))
-    await user.click(getModalUpdateButton())
+    await user.click(getModalSaveButton())
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith("sample.txt", "Forbidden")
-      expect(screen.getByText(/Failed to update object/i)).toBeInTheDocument()
-      expect(screen.getByText(/Forbidden/)).toBeInTheDocument()
     })
+    expect(onClose).toHaveBeenCalled()
   })
 
   // ── Modal lifecycle ─────────────────────────────────────────────────────────
@@ -422,33 +384,60 @@ describe("EditObjectMetadataModal", () => {
     expect(onClose).toHaveBeenCalled()
   })
 
-  test("resets form state when modal is reopened", async () => {
-    mockObjectMetadata = makeObjectMetadata()
-    const { rerender } = render(
-      <I18nProvider i18n={i18n}>
-        <PortalProvider>
-          <EditObjectMetadataModal isOpen={true} object={makeObjectRow()} onClose={vi.fn()} />
-        </PortalProvider>
-      </I18nProvider>
-    )
-    const user = userEvent.setup()
-    await user.type(screen.getByLabelText(/Expires at/i), "2026-05-16 18:14:57")
-    rerender(
-      <I18nProvider i18n={i18n}>
-        <PortalProvider>
-          <EditObjectMetadataModal isOpen={false} object={makeObjectRow()} onClose={vi.fn()} />
-        </PortalProvider>
-      </I18nProvider>
-    )
-    rerender(
-      <I18nProvider i18n={i18n}>
-        <PortalProvider>
-          <EditObjectMetadataModal isOpen={true} object={makeObjectRow()} onClose={vi.fn()} />
-        </PortalProvider>
-      </I18nProvider>
-    )
-    await waitFor(() => {
-      expect(screen.getByLabelText(/Expires at/i)).toHaveValue("")
+  describe("Read-only / preview mode", () => {
+    test("shows 'Preview Object Metadata' as the title", async () => {
+      mockObjectMetadata = makeObjectMetadata()
+      renderModal({ readOnly: true })
+      await flushEffects()
+      expect(screen.getByText("Preview Object Metadata")).toBeInTheDocument()
+      expect(screen.queryByText("Edit/Preview Object Metadata")).not.toBeInTheDocument()
+    })
+
+    test("does not render the Save button", async () => {
+      mockObjectMetadata = makeObjectMetadata()
+      renderModal({ readOnly: true })
+      await flushEffects()
+      expect(screen.queryByRole("button", { name: /^Save$/i })).not.toBeInTheDocument()
+    })
+
+    test("does not render the Add Property button", async () => {
+      mockObjectMetadata = makeObjectMetadata()
+      renderModal({ readOnly: true })
+      await flushEffects()
+      expect(screen.queryByRole("button", { name: /Add Property/i })).not.toBeInTheDocument()
+    })
+
+    test("does not render Edit/Delete buttons for existing metadata rows", async () => {
+      mockObjectMetadata = makeObjectMetadata({ customMetadata: { author: "alice", env: "prod" } })
+      renderModal({ readOnly: true })
+      await flushEffects()
+      expect(screen.queryByTitle(/^Edit$/i)).not.toBeInTheDocument()
+      expect(screen.queryByTitle(/^Delete$/i)).not.toBeInTheDocument()
+    })
+
+    test("metadata key-value pairs are still visible in preview mode", async () => {
+      mockObjectMetadata = makeObjectMetadata({ customMetadata: { author: "alice", env: "prod" } })
+      renderModal({ readOnly: true })
+      await flushEffects()
+      expect(screen.getByText("author")).toBeInTheDocument()
+      expect(screen.getByText("alice")).toBeInTheDocument()
+      expect(screen.getByText("env")).toBeInTheDocument()
+      expect(screen.getByText("prod")).toBeInTheDocument()
+    })
+
+    test("closes modal via Close button in preview mode", async () => {
+      const onClose = vi.fn()
+      mockObjectMetadata = makeObjectMetadata()
+      const user = userEvent.setup()
+      renderModal({ readOnly: true, onClose })
+      await flushEffects()
+      const footerClose = screen
+        .getAllByRole("button", { name: /^Close$/i })
+        .find((btn) =>
+          Array.from(btn.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim() === "Close")
+        )!
+      await user.click(footerClose)
+      expect(onClose).toHaveBeenCalled()
     })
   })
 })

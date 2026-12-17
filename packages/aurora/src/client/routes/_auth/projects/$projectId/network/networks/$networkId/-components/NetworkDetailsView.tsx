@@ -6,6 +6,7 @@ import { getServiceIndex } from "@/server/Authentication/helpers"
 import type { Network } from "@/server/Network/types/network"
 import { useProjectId } from "@/client/hooks"
 import ClipboardText from "@/client/components/ClipboardText"
+import { StatusLabel } from "@/client/components/StatusLabel"
 import { TwoColumnDescriptionList, type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { NetworkSubnetsTable } from "./NetworkSubnetsTable"
 import { NetworkSegmentationTab } from "./NetworkSegmentationTab"
@@ -13,11 +14,11 @@ import { NetworkPortsTable } from "./NetworkPortsTable"
 import { NetworkRoutersTab } from "./NetworkRoutersTab"
 
 /** Tabs of the network details view, in display order. The first one is the default. */
-export const NETWORK_DETAILS_TABS = ["segmentation", "subnets", "ports", "routers"] as const
+export const NETWORK_DETAILS_TABS = ["subnets", "ports", "routers", "segmentation"] as const
 
 export type NetworkDetailsTab = (typeof NETWORK_DETAILS_TABS)[number]
 
-export const DEFAULT_NETWORK_DETAILS_TAB: NetworkDetailsTab = "segmentation"
+export const DEFAULT_NETWORK_DETAILS_TAB: NetworkDetailsTab = "subnets"
 
 export const isNetworkDetailsTab = (value: unknown): value is NetworkDetailsTab =>
   NETWORK_DETAILS_TABS.includes(value as NetworkDetailsTab)
@@ -59,6 +60,14 @@ export function NetworkDetailsView({ network, activeTab, onTabChange }: NetworkD
     refetch: refetchPorts,
   } = trpcReact.network.networks.listPorts.useQuery({ project_id: projectId, network_id: network.id })
 
+  // Resolve attached routers' details for the Routers tab. Only query when the Routers scope is
+  // available; the tab falls back to showing just the ID when a router can't be resolved.
+  const { data: routers = [] } = trpcReact.network.routers.list.useQuery(
+    { project_id: projectId },
+    { enabled: routersAvailable }
+  )
+  const routersById = new Map(routers.map((router) => [router.id, router]))
+
   const yesNo = (value?: boolean | null): string | undefined =>
     value === undefined || value === null ? undefined : value ? t`Yes` : t`No`
 
@@ -75,7 +84,7 @@ export function NetworkDetailsView({ network, activeTab, onTabChange }: NetworkD
   const basicInfoItems: DetailListItem[] = [
     { label: t`Name`, value: network.name },
     { label: t`ID`, value: <ClipboardText text={network.id} /> },
-    { label: t`Status`, value: network.status.charAt(0) + network.status.slice(1).toLowerCase() },
+    { label: t`Status`, value: <StatusLabel value={network.status} /> },
     { label: t`Admin State`, value: network.admin_state_up ? t`Up` : t`Down` },
     // E2: when shared, shows the owning project_id with copy affordance
     { label: t`Shared`, value: network.shared ? <ClipboardText text={network.project_id} /> : t`No` },
@@ -100,7 +109,10 @@ export function NetworkDetailsView({ network, activeTab, onTabChange }: NetworkD
 
   return (
     <Stack direction="vertical" gap="6" className="mt-6">
-      <TwoColumnDescriptionList items={basicInfoItems} />
+      <Stack direction="vertical" gap="2">
+        <h2>{t`General Network Data`}</h2>
+        <TwoColumnDescriptionList items={basicInfoItems} />
+      </Stack>
 
       <Stack direction="vertical" gap="4">
         {/* TabBar keeps its own active item once a tab is clicked, so activeItem keeps it in sync with
@@ -135,8 +147,6 @@ export function NetworkDetailsView({ network, activeTab, onTabChange }: NetworkD
             isError={isPortsError}
             error={portsError}
             onRetry={() => refetchPorts()}
-            projectId={projectId}
-            routersAvailable={routersAvailable}
           />
         )}
 
@@ -147,8 +157,8 @@ export function NetworkDetailsView({ network, activeTab, onTabChange }: NetworkD
             isError={isPortsError}
             error={portsError}
             onRetry={() => refetchPorts()}
-            projectId={projectId}
             routersAvailable={routersAvailable}
+            routersById={routersById}
           />
         )}
       </Stack>

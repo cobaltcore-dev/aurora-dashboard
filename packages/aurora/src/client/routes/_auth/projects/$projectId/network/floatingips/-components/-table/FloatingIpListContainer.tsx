@@ -17,7 +17,7 @@ export const FloatingIpListContainer = ({ floatingIps, isLoading, isError, error
     t`Status`,
     t`Floating IP Address`,
     t`Fixed IP Address`,
-    t`Subnet`,
+    t`Floating Network`,
     t`Description`,
     "", // empty column for item-actions with context menu containing "Show Details", "Edit Description", "Attach", "Detach" and "Release"
   ] as const

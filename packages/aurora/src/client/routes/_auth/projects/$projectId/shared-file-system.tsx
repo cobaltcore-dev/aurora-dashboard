@@ -1,0 +1,155 @@
+import { createFileRoute, Outlet, redirect, useMatches, useRouter } from "@tanstack/react-router"
+import { Button, Stack, Status } from "@cloudoperators/juno-ui-components"
+import { msg } from "@lingui/core/macro"
+import { useLingui } from "@lingui/react/macro"
+import { hasManilaService } from "@/types/sharedFileSystem"
+import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
+import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
+import { RouteError } from "@/client/components/Errors/RouteError"
+import type { RouteInfo } from "@/client/routes/routeInfo"
+import { SharedFileSystemForbiddenStatus } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemForbiddenStatus"
+import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
+
+export const Route = createFileRoute("/_auth/projects/$projectId/shared-file-system")({
+  staticData: {
+    section: "storage",
+    service: "shared-file-system",
+    crumb: { text: msg`Shared File System` },
+  } satisfies RouteInfo,
+  beforeLoad: async ({ context, params }) => {
+    const { trpcClient, enabledServices, deniedServices } = context
+    const { projectId } = params
+    const isEnabled =
+      (!enabledServices || enabledServices.includes("shared-file-system")) &&
+      !deniedServices?.includes("shared-file-system")
+    if (!isEnabled) {
+      throw redirect({ to: "/projects/$projectId", params: { projectId } })
+    }
+    const services = await trpcClient?.auth.getAvailableServices.query()
+    if (!hasManilaService(services ?? [])) {
+      throw redirect({ to: "/projects/$projectId", params: { projectId } })
+    }
+  },
+  component: SharedFileSystemLayout,
+  errorComponent: SharedFileSystemScopeError,
+})
+
+function SharedFileSystemScopeError({ error }: { error: unknown }) {
+  const router = useRouter()
+  const { t } = useLingui()
+  const code = (error as { data?: { code?: string } } | undefined)?.data?.code
+  if (code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
+  if (code === "FORBIDDEN")
+    return (
+      <SharedFileSystemForbiddenStatus
+        withHeader
+        body={t`You don't have permission to view shared file systems in this project.`}
+      />
+    )
+  return (
+    <Stack direction="vertical">
+      <RouteError error={error} title={t`Failed to Load Shared File System`} />
+      <Button size="xs" label={t`Try Again`} onClick={() => void router.invalidate()} />
+    </Stack>
+  )
+}
+
+type MatchRouteId = { routeId: string }
+
+/** What the current page shows, decided by the deepest matched route (nested SFS routes, #routing). */
+type SharedFileSystemPage =
+  "shares" | "share-networks" | "security-services" | "share" | "share-network" | "security-service"
+
+function resolveSharedFileSystemPage(matches: MatchRouteId[]): SharedFileSystemPage {
+  const leaf = matches[matches.length - 1]?.routeId ?? ""
+  // Most specific first: a share network under a share includes the share's ID
+  if (leaf.includes("$securityServiceId")) return "security-service"
+  if (leaf.includes("$shareNetworkId")) return "share-network"
+  if (leaf.includes("$shareId")) return "share"
+  if (leaf.includes("/shared-file-system/share-networks")) return "share-networks"
+  if (leaf.includes("/shared-file-system/security-services")) return "security-services"
+  return "shares"
+}
+
+const DETAIL_PAGES: ReadonlySet<SharedFileSystemPage> = new Set(["share", "share-network", "security-service"])
+
+function resolveSharedFileSystemAccess(
+  page: SharedFileSystemPage,
+  permissions: ReturnType<typeof useSharedFileSystemPermissions>
+): boolean {
+  switch (page) {
+    case "security-service":
+      return permissions.canReadSecurityServices
+    case "share-network":
+      return permissions.canReadShareNetworks
+    case "share":
+      return permissions.canReadShares
+    case "share-networks":
+      return permissions.canListShareNetworks
+    case "security-services":
+      return permissions.canListSecurityServices
+    case "shares":
+      return permissions.canListShares
+  }
+}
+
+function SharedFileSystemLayout() {
+  const { projectId } = Route.useParams()
+  const { t } = useLingui()
+  const matches = useMatches()
+  const page = resolveSharedFileSystemPage(matches)
+  const isDetail = DETAIL_PAGES.has(page)
+  const permissions = useSharedFileSystemPermissions(projectId)
+  const canAccess = resolveSharedFileSystemAccess(page, permissions)
+
+  if (permissions.isPending) return <Status status="progress" title={t`Loading Shared File System…`} />
+  if (permissions.error?.data?.code === "UNAUTHORIZED") return <SharedFileSystemUnauthorizedRedirect />
+  if (permissions.error?.data?.code === "FORBIDDEN")
+    return (
+      <SharedFileSystemForbiddenStatus
+        withHeader
+        body={t`You don't have permission to view shared file systems in this project.`}
+      />
+    )
+  if (permissions.error)
+    return (
+      <Stack direction="vertical">
+        <RouteError error={permissions.error} title={t`Failed to Load Shared File System`} />
+        <Button size="xs" label={t`Try Again`} onClick={() => void permissions.refetch()} />
+      </Stack>
+    )
+  if (!isDetail && !permissions.canListAny)
+    return (
+      <SharedFileSystemForbiddenStatus
+        withHeader
+        body={t`You don't have permission to view shared file systems in this project.`}
+      />
+    )
+
+  const accessDeniedBody = (() => {
+    switch (page) {
+      case "share-networks":
+      case "share-network":
+        return t`You don't have permission to view share networks in this project.`
+      case "security-services":
+      case "security-service":
+        return t`You don't have permission to view security services in this project.`
+      default:
+        return t`You don't have permission to view shares in this project.`
+    }
+  })()
+
+  const listTitle =
+    page === "share-networks" ? t`Share Networks` : page === "security-services" ? t`Security Services` : t`Shares`
+
+  return (
+    <Stack direction="vertical" gap="4">
+      {!isDetail && <ContentHeader title={listTitle} projectId={projectId} />}
+      {canAccess ? (
+        <Outlet />
+      ) : (
+        <SharedFileSystemForbiddenStatus withHeader={isDetail} pageLevel body={accessDeniedBody} />
+      )}
+    </Stack>
+  )
+}

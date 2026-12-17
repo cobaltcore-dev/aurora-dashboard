@@ -10,7 +10,7 @@ import { S3_CONNECTION_TIMEOUT_MS } from "../constants"
 const TEST_ACCESS = "AKIAIOSFODNN7EXAMPLE"
 const TEST_SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
 const TEST_ENDPOINT = "https://test-ceph.example.com"
-const TEST_REGION = "ceph-objectstore-st1-eu-de-2"
+const TEST_REGION = "ceph-objectstore-st1-region-three"
 
 // ============================================================================
 // TESTS

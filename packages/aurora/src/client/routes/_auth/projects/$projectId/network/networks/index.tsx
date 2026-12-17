@@ -13,7 +13,7 @@ import {
 
 const networksSearchFields = {
   search: z.string().optional(),
-  sortBy: z.enum(["name", "status", "subnet_count"]).optional(),
+  sortBy: z.enum(["name", "status", "subnet_count", "admin_state_up"]).optional(),
   sortDirection: z.enum(["asc", "desc"]).optional(),
   status: z.enum(NETWORK_STATUS_FILTER_VALUES).optional(),
   shared: z.enum(NETWORK_SHARED_FILTER_VALUES).optional(),

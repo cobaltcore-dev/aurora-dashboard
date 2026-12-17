@@ -4,7 +4,7 @@ import "@fastify/cookie"
 export interface SessionProps {
   cookieName?: string
   /**
-   * Explicit cookie domain for cross-subdomain sharing (e.g., ".qa-de-1.cloud.sap").
+   * Explicit cookie domain for cross-subdomain sharing (e.g., ".region-one.example.com").
    *
    * SECURITY WARNING: Setting a parent domain (e.g., ".example.com") shares bearer
    * session cookies across ALL sibling subdomains. Only enable when all subdomains

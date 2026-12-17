@@ -12,6 +12,8 @@ import {
   TextInput,
   Select,
   SelectOption,
+  ComboBox,
+  ComboBoxOption,
 } from "@cloudoperators/juno-ui-components"
 import { trpcReact } from "@/client/trpcClient"
 import { useProjectId } from "@/client/hooks"
@@ -28,8 +30,6 @@ const isValidIpAddress = (value: string) => ipv4Regex.test(value) || ipv6Regex.t
 
 // DNS Name is a single hostname label (no domain): letters, digits and hyphens, not first/last.
 const dnsNameLabelRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/
-// Value for the DNS Domain "None" option so the placeholder shows when nothing is selected; selecting it will reset the field to ""
-const DNS_DOMAIN_NONE_VALUE = "__none__"
 
 export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpModalProps) => {
   const { t } = useLingui()
@@ -178,11 +178,11 @@ export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpMod
             <form.Field
               name="floating_network_id"
               children={(field) => (
-                <Select
+                <ComboBox
                   id={field.name}
                   name={field.name}
                   value={field.state.value}
-                  onChange={(value) => field.handleChange(typeof value === "string" ? value : "")}
+                  onChange={(value) => field.handleChange(value ?? "")}
                   label={t`External Network`}
                   helptext={t`The ID of the network associated with the floating IP.`}
                   placeholder={t`Select an external network`}
@@ -191,9 +191,9 @@ export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpMod
                   loading={isExternalNetworksLoading}
                 >
                   {externalNetworks.map(({ id, name }) => (
-                    <SelectOption key={id} value={id} label={name ? `${name} (${id})` : id} />
+                    <ComboBoxOption key={id} value={id} label={name ? `${name} (${id})` : id} />
                   ))}
-                </Select>
+                </ComboBox>
               )}
             />
           </FormSection>
@@ -209,13 +209,11 @@ export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpMod
                     : undefined,
               }}
               children={(field) => (
-                <Select
+                <ComboBox
                   id={field.name}
                   name={field.name}
                   value={field.state.value}
-                  onChange={(value) =>
-                    field.handleChange(typeof value === "string" && value !== DNS_DOMAIN_NONE_VALUE ? value : "")
-                  }
+                  onChange={(value) => field.handleChange(value ?? "")}
                   label={t`DNS Domain`}
                   helptext={t`Select a DNS domain.`}
                   placeholder={t`Select a DNS domain`}
@@ -223,12 +221,10 @@ export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpMod
                   disabled={isPending || isDnsDomainsLoading}
                   loading={isDnsDomainsLoading}
                 >
-                  {/* Allows clearing the optional DNS Domain selection; resets the field to "". */}
-                  <SelectOption value={DNS_DOMAIN_NONE_VALUE} label={t`None`} />
                   {dnsDomains.map(({ id, name }) => (
-                    <SelectOption key={id} value={name} label={name} />
+                    <ComboBoxOption key={id} value={name} label={name} />
                   ))}
-                </Select>
+                </ComboBox>
               )}
             />
           </FormSection>
@@ -309,12 +305,12 @@ export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpMod
             <form.Field
               name="port_id"
               children={(field) => (
-                <Select
+                <ComboBox
                   id={field.name}
                   name={field.name}
                   value={field.state.value}
                   onChange={(value) => {
-                    const portId = typeof value === "string" ? value : ""
+                    const portId = value ?? ""
                     field.handleChange(portId)
                     const port = availablePorts.find((p) => p.id === portId)
                     const ips = port?.fixed_ips ?? []
@@ -327,13 +323,13 @@ export const AllocateFloatingIpModal = ({ open, onClose }: AllocateFloatingIpMod
                   loading={isPortsLoading}
                 >
                   {availablePorts.map((port) => (
-                    <SelectOption
+                    <ComboBoxOption
                       key={port.id}
                       value={port.id}
                       label={port.name ? `${port.name} (${port.id})` : port.id}
                     />
                   ))}
-                </Select>
+                </ComboBox>
               )}
             />
           </FormSection>

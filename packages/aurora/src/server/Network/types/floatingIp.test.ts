@@ -1030,7 +1030,7 @@ describe("OpenStack Floating IP Schema Validation", () => {
     it("should parse a reduced dns domain item", () => {
       const result = DnsDomainSchema.safeParse({
         id: "3cb0ef71-9c5b-4ca9-a777-0069f772e4c1",
-        name: "sama.c.qa-de-2.cloud.sap.",
+        name: "sama.c.region-two.example.com.",
       })
 
       expect(result.success).toBe(true)
@@ -1051,7 +1051,7 @@ describe("OpenStack Floating IP Schema Validation", () => {
         zones: [
           {
             id: "3cb0ef71-9c5b-4ca9-a777-0069f772e4c1",
-            name: "sama.c.qa-de-2.cloud.sap.",
+            name: "sama.c.region-two.example.com.",
           },
         ],
       })

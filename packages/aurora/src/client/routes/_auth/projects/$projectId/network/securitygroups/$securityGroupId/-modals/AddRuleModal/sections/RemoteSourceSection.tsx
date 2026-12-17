@@ -1,9 +1,11 @@
+import { useState, useCallback } from "react"
+import { useStore } from "@tanstack/react-form"
 import {
   FormRow,
   FormSection,
   TextInput,
-  Select,
-  SelectOption,
+  ComboBox,
+  ComboBoxOption,
   RadioGroup,
   Radio,
 } from "@cloudoperators/juno-ui-components"
@@ -23,6 +25,26 @@ export function RemoteSourceSection({ form, disabled = false, availableSecurityG
   const remoteCidrError = useRuleFieldError(form, "remoteCidr")
   const remoteSecurityGroupError = useRuleFieldError(form, "remoteSecurityGroupId")
 
+  // Track input text for security group ComboBox
+  const [sgInputValue, setSgInputValue] = useState("")
+
+  // Get label for currently selected security group — reactive subscription
+  const currentSecurityGroupId = useStore(form.store, (state) => state.values.remoteSecurityGroupId)
+  const selectedSg = availableSecurityGroups.find((sg) => sg.id === currentSecurityGroupId)
+
+  // Filter security groups based on input
+  const filteredSecurityGroups = sgInputValue.trim()
+    ? availableSecurityGroups.filter(
+        (sg) =>
+          (sg.name?.toLowerCase().includes(sgInputValue.toLowerCase()) ?? false) ||
+          sg.id.toLowerCase().includes(sgInputValue.toLowerCase())
+      )
+    : availableSecurityGroups
+
+  const handleSgInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSgInputValue(e.target.value)
+  }, [])
+
   return (
     // #1426: designers asked for Remote and its dependent fields to read as one titled section
     <FormSection title={t`Remote`}>
@@ -35,7 +57,9 @@ export function RemoteSourceSection({ form, disabled = false, availableSecurityG
               // The FormSection title "Remote" is the group's visible label
               aria-label={t`Remote type`}
               selected={remoteSourceTypeField.state.value}
-              onChange={(value) => remoteSourceTypeField.handleChange(String(value) as "cidr" | "security_group")}
+              onChange={(value: string) =>
+                remoteSourceTypeField.handleChange(String(value) as "cidr" | "security_group")
+              }
               disabled={disabled}
               helptext={t`The other end of the traffic: where it comes from (ingress) or where it goes to (egress). CIDR is recommended.`}
             >
@@ -60,7 +84,7 @@ export function RemoteSourceSection({ form, disabled = false, availableSecurityG
                     name="remoteCidr"
                     label={t`Remote IP Prefix`}
                     value={remoteCidrField.state.value}
-                    onChange={(e) => {
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                       remoteCidrField.handleChange(e.target.value)
                       hideRuleFieldError(form, "remoteCidr")
                     }}
@@ -82,24 +106,31 @@ export function RemoteSourceSection({ form, disabled = false, availableSecurityG
           remoteSourceTypeField.state.value === "security_group" ? (
             <>
               <form.Field name="remoteSecurityGroupId">
-                {(remoteSecurityGroupIdField) => (
+                {(field) => (
                   <FormRow>
-                    <Select
+                    <ComboBox
                       id="remoteSecurityGroupId"
                       label={t`Remote Security Group`}
-                      value={remoteSecurityGroupIdField.state.value}
-                      onChange={(value) => remoteSecurityGroupIdField.handleChange(String(value))}
-                      onBlur={remoteSecurityGroupIdField.handleBlur}
-                      placeholder={t`Select a security group...`}
+                      value={sgInputValue || undefined}
+                      valueLabel={!sgInputValue && selectedSg ? selectedSg.name || selectedSg.id : undefined}
+                      onChange={(value: string) => {
+                        field.handleChange(String(value))
+                        setSgInputValue("")
+                      }}
+                      onInputChange={handleSgInputChange}
+                      onBlur={field.handleBlur}
+                      placeholder={selectedSg ? selectedSg.name || selectedSg.id : t`Select a security group...`}
                       required
                       errortext={remoteSecurityGroupError}
                       helptext={t`Applies to traffic to or from any instance in the selected group.`}
                       disabled={disabled}
                     >
-                      {availableSecurityGroups.map((sg) => (
-                        <SelectOption key={sg.id} value={sg.id} label={sg.name || sg.id} />
+                      {filteredSecurityGroups.map((sg) => (
+                        <ComboBoxOption key={sg.id} value={sg.id} label={sg.name || sg.id}>
+                          {sg.name || sg.id}
+                        </ComboBoxOption>
                       ))}
-                    </Select>
+                    </ComboBox>
                   </FormRow>
                 )}
               </form.Field>

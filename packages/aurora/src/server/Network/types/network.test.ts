@@ -38,7 +38,7 @@ const completeNetwork = {
   vlan_transparent: null,
   l2_adjacency: true,
   availability_zone_hints: [],
-  availability_zones: ["qa-de-1a"],
+  availability_zones: ["region-one-a"],
   "provider:network_type": "vxlan",
   "provider:physical_network": null,
   "provider:segmentation_id": 1234,
@@ -157,7 +157,7 @@ describe("NetworkCreateRequestSchema", () => {
       mtu: 1500,
       shared: true,
       "router:external": false,
-      availability_zone_hints: ["qa-de-1a"],
+      availability_zone_hints: ["region-one-a"],
     })
 
     expect(result.success).toBe(true)

@@ -71,7 +71,7 @@ const {
     credentials: [] as Credential[],
     isLoadingCredentials: false,
     listError: null as { message: string } | null,
-    status: { hasCredentials: true, endpoint: "https://s3.example.com", region: "eu-de-1" } as
+    status: { hasCredentials: true, endpoint: "https://s3.example.com", region: "region-four" } as
       { hasCredentials: boolean; endpoint: string; region: string } | undefined,
     statusError: null as { message: string } | null,
     revealResult: null as CredentialWithSecret | null,
@@ -246,7 +246,7 @@ describe("ManageCredentialsModal", () => {
     ]
     mockState.isLoadingCredentials = false
     mockState.listError = null
-    mockState.status = { hasCredentials: true, endpoint: "https://s3.example.com", region: "eu-de-1" }
+    mockState.status = { hasCredentials: true, endpoint: "https://s3.example.com", region: "region-four" }
     mockState.statusError = null
     mockState.revealResult = {
       id: TEST_CREDENTIAL_ID,
@@ -1105,7 +1105,7 @@ describe("ManageCredentialsModal", () => {
       renderModal()
 
       expect(screen.getByText("https://s3.example.com")).toBeInTheDocument()
-      expect(screen.getByText("eu-de-1")).toBeInTheDocument()
+      expect(screen.getByText("region-four")).toBeInTheDocument()
     })
 
     test("shows an error status when status fails, but the key table still renders", () => {

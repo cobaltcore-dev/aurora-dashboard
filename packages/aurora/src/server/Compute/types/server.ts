@@ -33,6 +33,16 @@ export const serverSchema = z
 
     created: z.string().optional().nullable(),
     description: z.string().optional().nullable(),
+    // Nova returns a `fault` object for servers in the ERROR state, describing why.
+    fault: z
+      .object({
+        code: z.number().optional(),
+        created: z.string().optional(),
+        message: z.string().optional(),
+        details: z.string().optional(),
+      })
+      .optional()
+      .nullable(),
     flavor: z
       .object({
         disk: z.number().optional(),
@@ -78,6 +88,18 @@ export const serverSchema = z
     "OS-EXT-STS:power_state": z.number().optional(),
     "OS-EXT-STS:task_state": z.string().optional().nullable(),
     "OS-EXT-STS:vm_state": z.string().optional().nullable(),
+    // Nova returns only the id (and, from microversion 2.3, delete_on_termination) per attached volume.
+    "os-extended-volumes:volumes_attached": z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            delete_on_termination: z.boolean().optional(),
+          })
+          .catchall(z.unknown())
+      )
+      .optional()
+      .nullable(),
 
     // Fix 3: Accept non-hyphenated versions of these fields as well
     OS_EXT_SRV_ATTR_host: z.string().optional(),

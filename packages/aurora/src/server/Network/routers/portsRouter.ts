@@ -1,9 +1,10 @@
 import { TRPCError } from "@trpc/server"
+import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure } from "@/server/trpc"
 import { withErrorHandling } from "@/server/helpers/errorHandling"
 import { appendQueryParamsFromObject } from "@/server/helpers/queryParams"
 import { omit } from "@/server/helpers/object"
-import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import {
   Port,
   PortListItem,
@@ -23,7 +24,7 @@ import {
   applySecurityGroupNames,
   filterPortsBySearchTerm,
 } from "../helpers/portHelpers"
-import { getNetworkService, parseOrThrow } from "../helpers/index"
+import { getNetworkService } from "../helpers/index"
 import { requestOrThrow, withQuery, nextPageUrl } from "../helpers/requestHelpers"
 import { fetchNetworkSummaries, fetchSecurityGroupSummaries, fetchSubnetSummaries } from "../helpers/lookupHelpers"
 
@@ -62,6 +63,9 @@ export const portsRouter = {
 
         // project_id is forwarded as a filter, so admin roles also only see the current project's ports here
         const queryParams = appendQueryParamsFromObject(openstackFilters, { keyMap: LIST_PORTS_QUERY_KEY_MAP })
+        // Request up to 1000 ports per page; Neutron caps at its own pagination_max_limit if lower and
+        // returns a `next` link, so the pagination loop below handles both cases correctly.
+        queryParams.set("limit", "1000")
 
         // Neutron caps a list at `pagination_max_limit` and exposes the rest through the `next` link in
         // `ports_links`. Follow it so the BFF returns the complete list; otherwise the client-side search

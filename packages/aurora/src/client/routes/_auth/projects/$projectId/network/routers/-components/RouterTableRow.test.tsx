@@ -68,21 +68,24 @@ describe("RouterTableRow", () => {
       })
     })
 
-    it("renders the router name", async () => {
+    it("renders the router name with its ID beneath as a copy affordance", async () => {
       renderComponent()
 
       await waitFor(() => {
         expect(screen.getByText("edge-router")).toBeInTheDocument()
       })
-      expect(screen.queryByText("router-123")).not.toBeInTheDocument()
+      // ID is now shown beneath the name with a copy affordance
+      expect(screen.getByText("router-123")).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /copy router-123 to clipboard/i })).toBeInTheDocument()
     })
 
-    it("renders only the ID when the router has no name", async () => {
+    it("renders '- -' for the name and keeps the ID beneath when the router has no name", async () => {
       renderComponent({ ...mockRouter, name: "" })
 
       await waitFor(() => {
-        // ID appears once in col 1 as name fallback
-        expect(screen.getAllByText("router-123")).toHaveLength(1)
+        // Name line falls back to the placeholder; ID still shown beneath it
+        expect(screen.getByText("- -")).toBeInTheDocument()
+        expect(screen.getByText("router-123")).toBeInTheDocument()
       })
     })
 
@@ -229,11 +232,10 @@ describe("RouterTableRow", () => {
       const user = userEvent.setup()
       renderComponent()
 
-      const row = await screen.findByTestId("router-row-router-123")
-      const menuButton = row.querySelector("button")
+      const menuButton = await screen.findByRole("button", { name: /router actions/i })
       expect(menuButton).toBeInTheDocument()
 
-      await user.click(menuButton!)
+      await user.click(menuButton)
       await user.click(await screen.findByText("Show Details"))
 
       await waitFor(() => {
@@ -245,8 +247,8 @@ describe("RouterTableRow", () => {
       const user = userEvent.setup()
       renderComponent()
 
-      const row = await screen.findByTestId("router-row-router-123")
-      await user.click(row.querySelector("button")!)
+      const menuButton = await screen.findByRole("button", { name: /router actions/i })
+      await user.click(menuButton)
 
       expect(mockNavigate).not.toHaveBeenCalled()
     })
@@ -255,8 +257,8 @@ describe("RouterTableRow", () => {
       const user = userEvent.setup()
       renderComponent()
 
-      const row = await screen.findByTestId("router-row-router-123")
-      await user.click(row.querySelector("button")!)
+      const menuButton = await screen.findByRole("button", { name: /router actions/i })
+      await user.click(menuButton)
 
       expect(await screen.findByText("Show Details")).toBeInTheDocument()
       expect(screen.getAllByRole("menuitem")).toHaveLength(1)

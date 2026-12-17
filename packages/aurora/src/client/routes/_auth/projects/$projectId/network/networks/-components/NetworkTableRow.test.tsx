@@ -60,7 +60,7 @@ describe("NetworkTableRow", () => {
       renderComponent()
 
       expect(screen.getByText("private")).toBeInTheDocument()
-      // ID is shown as ClipboardText (truncated to 13 chars: "net-123" is 7 chars, no truncation)
+      // ID is shown in full (untruncated) as ClipboardText
       expect(screen.getByText("net-123")).toBeInTheDocument()
     })
 
@@ -71,11 +71,11 @@ describe("NetworkTableRow", () => {
       expect(screen.getByRole("button", { name: /copy net-123 to clipboard/i })).toBeInTheDocument()
     })
 
-    it("renders only the ID (with copy affordance) when the network has no name", () => {
+    it("renders '- -' for the name and keeps the ID beneath when the network has no name", () => {
       renderComponent({ ...mockNetwork, name: "" })
 
-      // ID appears once: as the primary ClipboardText (no secondary line)
-      expect(screen.getAllByText("net-123")).toHaveLength(1)
+      // Name line falls back to the placeholder; ID still shown with its copy affordance
+      expect(screen.getByText("- -")).toBeInTheDocument()
       expect(screen.getByRole("button", { name: /copy net-123 to clipboard/i })).toBeInTheDocument()
     })
 
@@ -83,7 +83,7 @@ describe("NetworkTableRow", () => {
       renderComponent()
 
       const [status, , adminState, subnets, , external] = cells()
-      expect(status).toHaveTextContent("Active")
+      expect(status).toHaveTextContent("ACTIVE")
       expect(adminState).toHaveTextContent("Up")
       expect(subnets).toHaveTextContent("2")
       expect(external).toHaveTextContent("No")
@@ -160,7 +160,7 @@ describe("NetworkTableRow", () => {
       // The overflow menu button is the last button in the row (ClipboardText buttons precede it)
       const buttons = screen.getByTestId("network-row-net-123").querySelectorAll("button")
       await user.click(buttons[buttons.length - 1])
-      await user.click(await screen.findByText("View Details"))
+      await user.click(await screen.findByText("Show Details"))
 
       expect(mockNavigate).toHaveBeenCalledWith(expectedNavigation)
     })

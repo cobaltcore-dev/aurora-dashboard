@@ -286,4 +286,49 @@ describe("createPermissionRouter", () => {
       consoleErrorSpy.mockRestore()
     })
   })
+
+  describe("policy default params", () => {
+    it("passes both project_id and user_id from the token as defaultParams", async () => {
+      const { loadPolicyEngine } = await import("./policyEngineLoader")
+      const policyFactory = vi.fn(() => ({ check: vi.fn(() => true) }))
+      vi.mocked(loadPolicyEngine).mockReturnValueOnce({
+        policy: policyFactory,
+      } as unknown as PolicyEngine)
+
+      const TEST_MAPPINGS = {
+        "keypairs:list": { engine: "test", rule: "os_compute_api:os-keypairs:index" },
+      } as const
+
+      const testRouter = createPermissionRouter({
+        policyDir: "/test/policies",
+        engines: { test: { fileName: "test.yaml" } },
+        mappings: TEST_MAPPINGS,
+      })
+
+      const tokenData = {
+        project: { id: "test-project-id", name: "Test Project", domain: { id: "default", name: "Default" } },
+        user: { id: "test-user-id", name: "test-user", domain: { id: "default", name: "Default" } },
+        roles: [],
+      }
+      const mockOpenstackSession = { getToken: vi.fn(() => ({ tokenData })) }
+      const mockContext = {
+        rescopeSession: vi.fn().mockResolvedValue(mockOpenstackSession),
+        validateSession: vi.fn().mockResolvedValue(true),
+        openstack: mockOpenstackSession,
+      } as unknown as AuroraPortalContext
+
+      const caller = createCallerFactory(router(testRouter))(mockContext)
+
+      await caller.canUser({ project_id: "test-project-id", permission: "keypairs:list" })
+
+      // Nova's os-keypairs rules are `rule:context_is_admin or user_id:%(user_id)s`, so the
+      // policy engine must receive user_id or every non-admin check evaluates false.
+      expect(policyFactory).toHaveBeenCalledWith(
+        tokenData,
+        expect.objectContaining({
+          defaultParams: { project_id: "test-project-id", user_id: "test-user-id" },
+        })
+      )
+    })
+  })
 })

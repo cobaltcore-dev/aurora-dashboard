@@ -1,11 +1,12 @@
 import { TRPCError } from "@trpc/server"
+import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
 import { projectScopedProcedure } from "@/server/trpc"
 import { withErrorHandling } from "@/server/helpers/errorHandling"
 import { filterBySearchParams } from "@/server/helpers/filterBySearchParams"
 import { appendQueryParamsFromObject } from "@/server/helpers/queryParams"
 import { omit } from "@/server/helpers/object"
 import { validateOpenstackService } from "@/server/helpers/validateOpenstackService"
-import { validateAndEncodeResourceId } from "@cobaltcore-dev/signal-openstack"
+import { parseOrThrow } from "@/server/helpers/parseOrThrow"
 import {
   FloatingIpQueryParametersSchema,
   FloatingIp,
@@ -24,7 +25,7 @@ import {
   AvailablePortsResponseSchema,
 } from "../types/floatingIp"
 import { FloatingIpErrorHandlers, rethrowFloatingIpCreateError } from "../helpers/floatingIpHelpers"
-import { getNetworkService, parseOrThrow } from "../helpers/index"
+import { getNetworkService } from "../helpers/index"
 
 const FLOATING_IPS_BASE_URL = "v2.0/floatingips"
 const NETWORK_BASE_URL = "v2.0/networks"

@@ -100,7 +100,7 @@ const createMockContext = (opts?: {
   const defaultDnsDomains: DnsDomain[] = [
     {
       id: "zone-1",
-      name: "sama.c.qa-de-2.cloud.sap.",
+      name: "sama.c.region-two.example.com.",
     },
   ]
 
@@ -590,7 +590,7 @@ describe("floatingIpRouter.listDnsDomains", () => {
     expect(Array.isArray(result)).toBe(true)
     expect(result).toHaveLength(1)
     expect(result[0].id).toBe("zone-1")
-    expect(result[0].name).toBe("sama.c.qa-de-2.cloud.sap.")
+    expect(result[0].name).toBe("sama.c.region-two.example.com.")
     expect(ctx.__dnsGetMock).toHaveBeenCalledWith("v2/zones")
   })
 

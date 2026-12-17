@@ -9,7 +9,8 @@ import { Ports } from "./-components/PortsList"
 const portsSearchFields = {
   search: z.string().optional(),
   status: z.string().optional(),
-  sortBy: z.enum(["name", "status", "device_owner"]).optional(),
+  network: z.string().optional(),
+  sortBy: z.enum(["name", "status", "device_owner", "network", "fixed_ip_v4", "fixed_ip_v6"]).optional(),
   sortDirection: z.enum(["asc", "desc"]).optional(),
   page: z.number().int().positive().optional(),
 }
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/_auth/projects/$projectId/network/ports/"
       ...search,
       search: portsSearchFields.search.safeParse(search.search).success ? search.search : undefined,
       status: portsSearchFields.status.safeParse(search.status).success ? search.status : undefined,
+      network: portsSearchFields.network.safeParse(search.network).success ? search.network : undefined,
       sortBy: portsSearchFields.sortBy.safeParse(search.sortBy).success ? search.sortBy : undefined,
       sortDirection: portsSearchFields.sortDirection.safeParse(search.sortDirection).success
         ? search.sortDirection
@@ -40,20 +42,19 @@ export const Route = createFileRoute("/_auth/projects/$projectId/network/ports/"
       page: portsSearchFields.page.safeParse(search.page).success ? (search.page as number) : undefined,
     }
   },
-  head: () => ({ meta: [{ title: t`Ports` }] }),
+  head: () => ({ meta: [{ title: t`Fixed IPs / Ports` }] }),
   component: RouteComponent,
 })
 
 function RouteComponent() {
   const { t } = useLingui()
   const { projectId } = Route.useParams()
-  const { trpcClient } = Route.useRouteContext()
 
   return (
     <>
-      <ContentHeader title={t`Ports`} projectId={projectId} />
+      <ContentHeader title={t`Fixed IPs / Ports`} projectId={projectId} />
       {/* Remount on project change, so the previous project's ports are not shown while the new list loads */}
-      <Ports key={projectId} project={projectId} client={trpcClient!} />
+      <Ports key={projectId} project={projectId} />
     </>
   )
 }

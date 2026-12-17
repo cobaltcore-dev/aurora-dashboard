@@ -39,8 +39,8 @@ describe("Keystone Policy Lexer", () => {
   // Quoted Values Tests
   describe("Quoted Values", () => {
     it("should parse single-quoted values", () => {
-      const result = tokenize("domain_id:'ccadmin'")
-      expect(result).toEqual([{ type: "expression", value: "domain_id:'ccadmin'" }])
+      const result = tokenize("domain_id:'admindomain'")
+      expect(result).toEqual([{ type: "expression", value: "domain_id:'admindomain'" }])
     })
 
     it("should parse double-quoted values", () => {
@@ -308,7 +308,7 @@ describe("Keystone Policy Lexer", () => {
   describe("Complex Real Examples", () => {
     it("should parse the provided example correctly", () => {
       const rule =
-        "rule:admin_required and (is_admin_project:True or domain_id:'ccadmin' or user_id:%(user_id)s) and not user_id:D064310"
+        "rule:admin_required and (is_admin_project:True or domain_id:'admindomain' or user_id:%(user_id)s) and not user_id:example-user-id"
       const result = tokenize(rule)
       expect(result).toEqual([
         { type: "expression", value: "rule:admin_required" },
@@ -316,13 +316,13 @@ describe("Keystone Policy Lexer", () => {
         { type: "operator", value: "(" },
         { type: "expression", value: "is_admin_project:True" },
         { type: "operator", value: "or" },
-        { type: "expression", value: "domain_id:'ccadmin'" },
+        { type: "expression", value: "domain_id:'admindomain'" },
         { type: "operator", value: "or" },
         { type: "expression", value: "user_id:%(user_id)s" },
         { type: "operator", value: ")" },
         { type: "operator", value: "and" },
         { type: "operator", value: "not" },
-        { type: "expression", value: "user_id:D064310" },
+        { type: "expression", value: "user_id:example-user-id" },
       ])
     })
 
