@@ -73,6 +73,7 @@ export const RouterInterfacesTable = ({
                 id={routerInterface.network_id}
                 renderLink={(text) => (
                   <Link
+                    state={{ crosslink: true }}
                     to="/projects/$projectId/network/networks/$networkId"
                     params={{ projectId, networkId: routerInterface.network_id }}
                     className={NAME_ID_LINK_CLASS}

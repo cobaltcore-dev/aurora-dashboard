@@ -85,6 +85,7 @@ export function NetworkPortsTable({ ports, isLoading, isError, error, onRetry }:
                 id={port.id}
                 renderLink={(text) => (
                   <Link
+                    state={{ crosslink: true }}
                     to="/projects/$projectId/network/ports/$portId"
                     params={{ projectId, portId: port.id }}
                     className={NAME_ID_LINK_CLASS}

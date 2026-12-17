@@ -91,6 +91,7 @@ export function NetworkRoutersTab({
                   routersAvailable
                     ? (text) => (
                         <Link
+                          state={{ crosslink: true }}
                           to="/projects/$projectId/network/routers/$routerId"
                           params={{ projectId, routerId: id }}
                           className={NAME_ID_LINK_CLASS}
