@@ -15,7 +15,7 @@ import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { sortShareSnapshots } from "./shareDetailUtils"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 import { NameIdCell } from "@/client/components/NameIdCell"
 

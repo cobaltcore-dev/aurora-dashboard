@@ -15,7 +15,7 @@ import type { ShareServer } from "@/server/SharedFileSystem/types/shareServer"
 import ClipboardText from "@/client/components/ClipboardText"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 import { sortShareServers } from "./shareNetworkDetailUtils"
 

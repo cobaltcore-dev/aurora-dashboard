@@ -11,9 +11,9 @@ import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import { useProjectId } from "@/client/hooks"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { NameIdCell } from "@/client/components/NameIdCell"
-import { getSubnetCount } from "./shareNetworkListUtils"
+import { getSubnetCount } from "./utils/shareNetworkListUtils"
 
 interface ShareNetworkTableRowProps {
   shareNetwork: ShareNetwork

@@ -10,7 +10,7 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 import {
   getShareProtocolLabel,
   parseManilaTimestamp,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { ShareExportLocationsTable } from "./ShareExportLocationsTable"

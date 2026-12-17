@@ -6,12 +6,10 @@ import {
   type DetailListItem,
 } from "@/client/components/TwoColumnDescriptionList"
 
-// Guardrails: from 8 rows upward the DescriptionList is laid out in two columns
 const TWO_COLUMN_MIN_ROWS = 8
 
 interface SharedFileSystemDescriptionListProps {
   items: DetailListItem[]
-  /** Panels only: one column at any row count (user decision, departs from DETAIL-2) */
   singleColumn?: boolean
 }
 

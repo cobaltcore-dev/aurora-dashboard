@@ -18,7 +18,7 @@ import {
   sortShareNetworks,
   type ShareNetworkSortKey,
   type ShareNetworkStatusFilter,
-} from "./shareNetworkListUtils"
+} from "./utils/shareNetworkListUtils"
 import { ShareNetworkListContainer } from "./ShareNetworkListContainer"
 
 interface ShareNetworksListProps {

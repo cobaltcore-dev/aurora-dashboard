@@ -13,7 +13,7 @@ import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { sortShareReplicas, getReplicaStateLabel } from "./shareDetailUtils"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 const COLUMN_COUNT = 5

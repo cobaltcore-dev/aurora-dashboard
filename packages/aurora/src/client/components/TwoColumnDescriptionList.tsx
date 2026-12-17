@@ -5,7 +5,6 @@ export type DetailListItem = {
   id?: string
   label: string | ReactNode
   value: string | number | ReactNode | undefined
-  /** false: render the value without the truncating wrapper (e.g. an input group, whose button and focus ring the clip would cut) */
   truncate?: boolean
 }
 

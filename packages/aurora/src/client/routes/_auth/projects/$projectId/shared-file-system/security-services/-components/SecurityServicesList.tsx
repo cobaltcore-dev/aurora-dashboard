@@ -18,7 +18,7 @@ import {
   sortSecurityServices,
   type SecurityServiceSortKey,
   type SecurityServiceTypeFilter,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/securityServiceUtils"
 import { SecurityServiceListContainer } from "./SecurityServiceListContainer"
 
 interface SecurityServicesListProps {

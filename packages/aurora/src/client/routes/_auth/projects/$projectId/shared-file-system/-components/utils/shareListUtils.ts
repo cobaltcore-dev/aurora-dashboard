@@ -8,7 +8,7 @@ import {
   type ShareProtocolFilter,
   type ShareVisibilityFilter,
   type ShareSortKey,
-} from "./shareListFilters"
+} from "../shareListFilters"
 
 // E3 transitional statuses (documented + backup_* pattern)
 const TRANSITIONAL_STATUSES = [

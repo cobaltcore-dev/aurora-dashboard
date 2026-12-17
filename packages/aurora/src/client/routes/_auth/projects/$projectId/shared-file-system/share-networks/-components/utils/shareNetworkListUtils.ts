@@ -2,7 +2,7 @@ import type { ShareNetwork } from "@/server/SharedFileSystem/types/shareNetwork"
 import {
   getSharedFileSystemDisplayName,
   parseManilaTimestamp,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 
 export const SHARE_NETWORK_SORT_KEYS = ["name", "subnet_count", "created_at"] as const
 export type ShareNetworkSortKey = (typeof SHARE_NETWORK_SORT_KEYS)[number]

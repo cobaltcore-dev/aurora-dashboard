@@ -22,7 +22,13 @@ import {
   type ShareVisibilityFilter,
   type ShareSortKey,
 } from "./shareListFilters"
-import { filterShares, sortShares, getDistinctValues, getShareTypeLabel, type ShareListFilters } from "./shareListUtils"
+import {
+  filterShares,
+  sortShares,
+  getDistinctValues,
+  getShareTypeLabel,
+  type ShareListFilters,
+} from "./utils/shareListUtils"
 import { ShareListContainer } from "./ShareListContainer"
 
 interface SharesListProps {

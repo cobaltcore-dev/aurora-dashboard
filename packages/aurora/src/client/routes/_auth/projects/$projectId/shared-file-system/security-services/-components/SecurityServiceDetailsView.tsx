@@ -5,8 +5,8 @@ import { StatusLabel } from "@/client/components/StatusLabel"
 import ClipboardText from "@/client/components/ClipboardText"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
-import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/securityServiceUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SecurityServicePasswordField } from "./SecurityServicePasswordField"
 
 interface SecurityServiceDetailsViewProps {

@@ -3,7 +3,7 @@ import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/
 import ClipboardText from "@/client/components/ClipboardText"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { NeutronSubnetValue } from "./NeutronSubnetValue"
 import { useNetworksAvailable } from "./useNetworksAvailable"

@@ -14,11 +14,11 @@ import {
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import {
   getSecurityServiceTypeLabel,
   sortSecurityServices,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/securityServiceUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 import { NameIdCell } from "@/client/components/NameIdCell"
 
