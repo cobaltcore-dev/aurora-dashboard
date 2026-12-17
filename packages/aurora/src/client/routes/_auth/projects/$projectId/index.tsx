@@ -12,6 +12,7 @@ import { STORAGE_PROVIDER, STORAGE_TYPE_BY_PROVIDER } from "@/client/utils/stora
 import { findCinderService } from "@/types/volume"
 import { hasManilaService } from "@/types/sharedFileSystem"
 import { useVolumePermissions } from "@/client/hooks/useVolumePermissions"
+import { hasAnyLandscapeService } from "@/types/kubernetes"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
 
 export const Route = createFileRoute("/_auth/projects/$projectId/")({
@@ -161,6 +162,9 @@ function RouteComponent() {
       to: `${base}/authorization/key-manager/secrets`,
       service: "key-manager",
     })
+
+  if (hasAnyLandscapeService(availableServices ?? []) && isEnabled("kubernetes"))
+    cards.push({ group: t`Containers`, label: t`Kubernetes`, to: `${base}/kubernetes`, service: "kubernetes" })
 
   for (const extension of serviceExtensions ?? []) {
     // if the extension's service is in the catalog and enabled, display a card for it
