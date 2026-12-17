@@ -85,12 +85,22 @@ vi.mock("./ShareExportLocationsTable", () => ({
   ),
 }))
 
+vi.mock("./ShareDetailPanel", () => ({
+  ShareDetailPanel: ({ openedPanel, onClose }: { openedPanel?: { kind: string; id: string }; onClose: () => void }) => (
+    <div data-testid="share-detail-panel" data-opened={openedPanel ? `${openedPanel.kind}:${openedPanel.id}` : ""}>
+      <button onClick={onClose}>Close panel</button>
+    </div>
+  ),
+}))
+
 vi.mock("./ShareSnapshotsTable", () => ({
   ShareSnapshotsTable: ({
     snapshots,
     isLoading,
     canListSnapshots,
+    onOpenSnapshot,
   }: {
+    onOpenSnapshot: (snapshotId: string) => void
     snapshots: unknown[]
     isLoading: boolean
     error: unknown
@@ -104,6 +114,7 @@ vi.mock("./ShareSnapshotsTable", () => ({
       data-count={snapshots.length}
     >
       <button onClick={() => {}}>Retry snapshots</button>
+      <button onClick={() => onOpenSnapshot("snap-1")}>Open snapshot</button>
     </div>
   ),
 }))
@@ -189,10 +200,28 @@ const mockShareMinimal: Share = {
   metadata: null,
 }
 
-const renderView = (share: Share = mockShareFull, activeTab = DEFAULT_SHARE_DETAILS_TAB, onTabChange = vi.fn()) =>
-  render(<ShareDetailsView share={share} projectId="proj-1" activeTab={activeTab} onTabChange={onTabChange} />, {
-    wrapper: TestWrapper,
-  })
+const renderView = (
+  share: Share = mockShareFull,
+  activeTab = DEFAULT_SHARE_DETAILS_TAB,
+  onTabChange = vi.fn(),
+  panel: {
+    openedPanel?: { kind: "snapshot" | "source-snapshot"; id: string }
+    onOpenPanel?: (kind: "snapshot" | "source-snapshot", id: string) => void
+    onClosePanel?: () => void
+  } = {}
+) =>
+  render(
+    <ShareDetailsView
+      share={share}
+      projectId="proj-1"
+      activeTab={activeTab}
+      onTabChange={onTabChange}
+      openedPanel={panel.openedPanel}
+      onOpenPanel={panel.onOpenPanel ?? vi.fn()}
+      onClosePanel={panel.onClosePanel ?? vi.fn()}
+    />,
+    { wrapper: TestWrapper }
+  )
 
 describe("ShareDetailsView", () => {
   beforeEach(() => {
@@ -530,6 +559,32 @@ describe("ShareDetailsView", () => {
       // Other tabs still exist
       expect(screen.getByRole("button", { name: "Snapshots" })).toBeInTheDocument()
       expect(screen.getByRole("button", { name: "Replicas" })).toBeInTheDocument()
+    })
+  })
+
+  describe("Panel", () => {
+    it("renders the Panel container closed without an opened panel", () => {
+      renderView(mockShareFull)
+      expect(screen.getByTestId("share-detail-panel")).toHaveAttribute("data-opened", "")
+    })
+
+    it("passes the opened panel to the Panel container", () => {
+      renderView(mockShareFull, "snapshots", vi.fn(), { openedPanel: { kind: "snapshot", id: "snap-1" } })
+      expect(screen.getByTestId("share-detail-panel")).toHaveAttribute("data-opened", "snapshot:snap-1")
+    })
+
+    it("wires the snapshots table to open the snapshot Panel", async () => {
+      const onOpenPanel = vi.fn()
+      renderView(mockShareFull, "snapshots", vi.fn(), { onOpenPanel })
+      await userEvent.setup().click(screen.getByRole("button", { name: "Open snapshot" }))
+      expect(onOpenPanel).toHaveBeenCalledWith("snapshot", "snap-1")
+    })
+
+    it("closes the Panel through onClosePanel", async () => {
+      const onClosePanel = vi.fn()
+      renderView(mockShareFull, "snapshots", vi.fn(), { onClosePanel })
+      await userEvent.setup().click(screen.getByRole("button", { name: "Close panel" }))
+      expect(onClosePanel).toHaveBeenCalledOnce()
     })
   })
 })

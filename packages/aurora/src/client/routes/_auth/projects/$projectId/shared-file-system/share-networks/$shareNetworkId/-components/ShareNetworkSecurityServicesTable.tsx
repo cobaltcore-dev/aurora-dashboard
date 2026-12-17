@@ -1,4 +1,3 @@
-import { useNavigate } from "@tanstack/react-router"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Button,
@@ -6,7 +5,6 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
-  Message,
   PopupMenu,
   PopupMenuItem,
   PopupMenuOptions,
@@ -14,64 +12,43 @@ import {
   Status,
 } from "@cloudoperators/juno-ui-components"
 import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
-import { useProjectId } from "@/client/hooks"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import {
   getSecurityServiceTypeLabel,
   sortSecurityServices,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/securityServiceUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 import { NameIdCell } from "@/client/components/NameIdCell"
 
 const COLUMN_COUNT = 7
 
 interface ShareNetworkSecurityServicesTableProps {
-  /** The share network whose tab this is: security services open under it, so the breadcrumb leads back */
-  shareNetworkId: string
-  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
   securityServices: SecurityService[]
   isLoading: boolean
   error: { message?: string; data?: { code?: string } | null } | null
   canListSecurityServices: boolean
   onRetry: () => void
+  /** Opens the security service in the share network's Panel */
+  onOpenSecurityService: (securityServiceId: string) => void
 }
 
 interface SecurityServiceRowProps {
-  shareNetworkId: string
-  viaShareId?: string
   securityService: SecurityService
+  onOpenSecurityService: (securityServiceId: string) => void
 }
 
-const SecurityServiceRow = ({ shareNetworkId, viaShareId, securityService }: SecurityServiceRowProps) => {
+const SecurityServiceRow = ({ securityService, onOpenSecurityService }: SecurityServiceRowProps) => {
   const { t } = useLingui()
-  const navigate = useNavigate()
-  const projectId = useProjectId()
 
   const typeLabel = getSecurityServiceTypeLabel(securityService.type) ?? EMPTY_VALUE
   const createdLabel = parseManilaTimestamp(securityService.created_at)?.toLocaleString() ?? EMPTY_VALUE
 
-  const navigateToDetailsPage = () => {
-    if (viaShareId) {
-      navigate({
-        to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId",
-        params: { projectId, shareId: viaShareId, shareNetworkId, securityServiceId: securityService.id },
-      })
-    } else {
-      navigate({
-        to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId",
-        params: { projectId, shareNetworkId, securityServiceId: securityService.id },
-      })
-    }
-  }
+  const openDetails = () => onOpenSecurityService(securityService.id)
 
   return (
-    <DataGridRow
-      data-testid={`share-network-security-service-row-${securityService.id}`}
-      onClick={navigateToDetailsPage}
-    >
+    <DataGridRow data-testid={`share-network-security-service-row-${securityService.id}`} onClick={openDetails}>
       {/* Status */}
       <DataGridCell>
         <StatusLabel value={securityService.status} />
@@ -106,7 +83,7 @@ const SecurityServiceRow = ({ shareNetworkId, viaShareId, securityService }: Sec
               label={t`Show Details`}
               onClick={(e) => {
                 e.stopPropagation()
-                navigateToDetailsPage()
+                openDetails()
               }}
             />
           </PopupMenuOptions>
@@ -117,13 +94,12 @@ const SecurityServiceRow = ({ shareNetworkId, viaShareId, securityService }: Sec
 }
 
 export const ShareNetworkSecurityServicesTable = ({
-  shareNetworkId,
-  viaShareId,
   securityServices,
   isLoading,
   error,
   canListSecurityServices,
   onRetry,
+  onOpenSecurityService,
 }: ShareNetworkSecurityServicesTableProps) => {
   const { t } = useLingui()
 
@@ -161,9 +137,11 @@ export const ShareNetworkSecurityServicesTable = ({
         {!canListSecurityServices || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Message variant="info" title={t`Insufficient Permissions`}>
-                {t`You do not have the required permissions to view the security services of this share network.`}
-              </Message>
+              <Status
+                status="error"
+                title={t`Insufficient Permissions`}
+                body={t`You do not have the required permissions to view the security services of this share network.`}
+              />
             </DataGridCell>
           </DataGridRow>
         ) : isLoading ? (
@@ -203,9 +181,8 @@ export const ShareNetworkSecurityServicesTable = ({
           sortSecurityServices(securityServices).map((service) => (
             <SecurityServiceRow
               key={service.id}
-              shareNetworkId={shareNetworkId}
-              viaShareId={viaShareId}
               securityService={service}
+              onOpenSecurityService={onOpenSecurityService}
             />
           ))
         )}

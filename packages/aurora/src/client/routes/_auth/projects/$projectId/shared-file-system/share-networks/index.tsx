@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { t } from "@lingui/core/macro"
 import type { RouteInfo } from "@/client/routes/routeInfo"
-import { SHARE_NETWORK_SORT_KEYS, SHARE_NETWORK_STATUS_FILTER_VALUES } from "./-components/shareNetworkListUtils"
+import { SHARE_NETWORK_SORT_KEYS, SHARE_NETWORK_STATUS_FILTER_VALUES } from "./-components/utils/shareNetworkListUtils"
 import { ShareNetworksList } from "./-components/ShareNetworksList"
 
 // URL search param validation with per-field fallback

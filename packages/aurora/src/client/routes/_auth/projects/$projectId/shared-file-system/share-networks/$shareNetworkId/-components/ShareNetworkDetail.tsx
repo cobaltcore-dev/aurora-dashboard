@@ -2,10 +2,11 @@ import { useLingui } from "@lingui/react/macro"
 import { trpcReact } from "@/client/trpcClient"
 import { Status } from "@cloudoperators/juno-ui-components"
 import { ContentHeader } from "@/client/components/ContentHeader/ContentHeader"
-import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { getSharedFileSystemDisplayName } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemDetailLoadError } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDetailLoadError"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { ShareNetworkDetailsView } from "./ShareNetworkDetailsView"
-import type { ShareNetworkDetailsTab } from "./shareNetworkDetailUtils"
+import type { ShareNetworkDetailsTab, ShareNetworkPanelKind } from "./shareNetworkDetailUtils"
 
 interface ShareNetworkLoadErrorProps {
   error: unknown
@@ -34,18 +35,21 @@ export function ShareNetworkLoadError({ error, onRetry }: ShareNetworkLoadErrorP
 interface ShareNetworkDetailProps {
   projectId: string
   shareNetworkId: string
-  /** The share this share network was opened from: security services then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
+  openedPanel?: OpenedPanel<ShareNetworkPanelKind>
+  onOpenPanel: (kind: ShareNetworkPanelKind, id: string) => void
+  onClosePanel: () => void
 }
 
 export function ShareNetworkDetail({
   projectId,
   shareNetworkId,
-  viaShareId,
   activeTab,
   onTabChange,
+  openedPanel,
+  onOpenPanel,
+  onClosePanel,
 }: ShareNetworkDetailProps) {
   const { t } = useLingui()
 
@@ -73,9 +77,11 @@ export function ShareNetworkDetail({
       <ShareNetworkDetailsView
         shareNetwork={shareNetwork}
         projectId={projectId}
-        viaShareId={viaShareId}
         activeTab={activeTab}
         onTabChange={onTabChange}
+        openedPanel={openedPanel}
+        onOpenPanel={onOpenPanel}
+        onClosePanel={onClosePanel}
       />
     </>
   )

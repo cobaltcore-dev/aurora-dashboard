@@ -59,7 +59,14 @@ describe("ShareNetworkDetail", () => {
       <QueryClientProvider client={queryClient}>
         <I18nProvider i18n={i18n}>
           <PortalProvider>
-            <ShareNetworkDetail projectId="proj-1" shareNetworkId="net-123" activeTab="subnets" onTabChange={vi.fn()} />
+            <ShareNetworkDetail
+              projectId="proj-1"
+              shareNetworkId="net-123"
+              activeTab="subnets"
+              onTabChange={vi.fn()}
+              onOpenPanel={vi.fn()}
+              onClosePanel={vi.fn()}
+            />
           </PortalProvider>
         </I18nProvider>
       </QueryClientProvider>
@@ -187,7 +194,9 @@ describe("ShareNetworkDetail", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
     expect(screen.getByText("You do not have the required permissions to view this share network.")).toBeInTheDocument()
   })
 

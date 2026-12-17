@@ -193,18 +193,6 @@ describe("shared file system scope routing", () => {
     expect(screen.queryByRole("heading")).not.toBeInTheDocument()
     expect(screen.getByTestId("scope-content")).toBeInTheDocument()
   })
-  it("hides header on a source snapshot detail route", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
-    ]
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    expect(screen.queryByRole("heading")).not.toBeInTheDocument()
-    expect(screen.getByTestId("scope-content")).toBeInTheDocument()
-  })
   it("hides header on share network detail route", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/" }]
     render(
@@ -234,7 +222,9 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.getByRole("heading", { name: "Shares" })).toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
   it("denies the Share Networks outlet when user lacks list permission", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/share-networks/" }]
@@ -245,7 +235,9 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
   it("denies the Security Services outlet when user lacks list permission", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/security-services/" }]
@@ -256,7 +248,9 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
   it("checks share detail read permission independently of list permission", () => {
     h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/" }]
@@ -267,46 +261,12 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
-  it("checks snapshot read permission on the source snapshot of a share", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId" },
-    ]
-    h.canReadSnapshots = false
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
-  })
-  it("checks the deepest resource on a nested route: a snapshot under its share", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId" },
-    ]
-    h.canReadSnapshots = false
-    render(
-      <I18nProvider i18n={i18n}>
-        <Layout />
-      </I18nProvider>
-    )
-    expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("You don't have permission to view snapshots in this project.")).toBeInTheDocument()
-    expect(screen.queryByRole("tab")).not.toBeInTheDocument()
-  })
-  it("checks the deepest resource on a nested route: a security service under a share's share network", () => {
-    h.matches = [
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId" },
-      { routeId: "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId" },
-      {
-        routeId:
-          "/_auth/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId",
-      },
-    ]
+  it("checks security service read permission on the security service detail route", () => {
+    h.matches = [{ routeId: "/_auth/projects/$projectId/shared-file-system/security-services/$securityServiceId" }]
     h.canReadSecurityServices = false
     render(
       <I18nProvider i18n={i18n}>
@@ -341,7 +301,9 @@ describe("shared file system scope routing", () => {
     )
     expect(screen.queryByRole("navigation", { name: "Shared file system resources" })).not.toBeInTheDocument()
     expect(screen.queryByTestId("scope-content")).not.toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
   it("shows loading state when pending", () => {
     h.pending = true
@@ -359,7 +321,9 @@ describe("shared file system scope routing", () => {
         <Layout />
       </I18nProvider>
     )
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
   it("redirects to Sign-in for an UNAUTHORIZED error, without retry", () => {
     h.error = { data: { code: "UNAUTHORIZED" } }
@@ -379,7 +343,9 @@ describe("shared file system scope routing", () => {
       </I18nProvider>
     )
     expect(screen.getByRole("heading", { name: "Shared File System" })).toBeInTheDocument()
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+    expect(document.querySelector(".juno-message")).not.toBeInTheDocument()
+    expect(document.querySelector(".juno-status-code")).toHaveTextContent("403")
   })
   it("redirects to Sign-in when the scope route errors with UNAUTHORIZED", () => {
     const ScopeError = Route.options.errorComponent as ComponentType<{ error: unknown }>

@@ -59,7 +59,7 @@ describe("ShareServerDetailsView", () => {
     ]) {
       expect(screen.getByText(label)).toBeInTheDocument()
     }
-    expect(screen.getByText("General Share Server Data")).toBeInTheDocument()
+    expect(screen.queryByText("General Share Server Data")).not.toBeInTheDocument()
     expect(screen.getByText("srv-123")).toBeInTheDocument()
     expect(screen.getByText("host@backend#pool")).toBeInTheDocument()
     expect(screen.getByText("subnet-9")).toBeInTheDocument()
@@ -93,48 +93,50 @@ describe("ShareServerDetailsView", () => {
     expect(screen.queryByText("No")).not.toBeInTheDocument()
   })
 
-  it("does not render Backend Details section when backend_details is absent", () => {
-    renderView(fullServer)
+  it("renders one list without backend rows when backend_details is absent", () => {
+    const { container } = renderView(fullServer)
 
+    expect(container.querySelectorAll("dl")).toHaveLength(1)
     expect(screen.queryByText("Backend Details")).not.toBeInTheDocument()
   })
 
-  it("renders Backend Details section when backend_details is present", () => {
+  it("appends backend details to the end of the same list, without a heading", () => {
     const withBackendDetails: ShareServerWithDetails = {
       ...fullServer,
       backend_details: { server_ip: "10.0.0.5", driver_version: "2.1.0" },
     }
-    renderView(withBackendDetails)
+    const { container } = renderView(withBackendDetails)
 
-    expect(screen.getByText("Backend Details")).toBeInTheDocument()
+    expect(container.querySelectorAll("dl")).toHaveLength(1)
+    expect(screen.queryByText("Backend Details")).not.toBeInTheDocument()
+    const terms = Array.from(container.querySelectorAll("dt"), (dt) => dt.textContent)
+    expect(terms.slice(-3)).toEqual(["Updated", "server_ip", "driver_version"])
     expect(screen.getByText("server_ip")).toBeInTheDocument()
     expect(screen.getByText("10.0.0.5")).toBeInTheDocument()
     expect(screen.getByText("driver_version")).toBeInTheDocument()
     expect(screen.getByText("2.1.0")).toBeInTheDocument()
   })
 
-  it("renders Backend Details with JSON-stringified values for non-string values", () => {
+  it("renders backend details with JSON-stringified values for non-string values", () => {
     const withBackendDetails: ShareServerWithDetails = {
       ...fullServer,
       backend_details: { config: { nested: true }, count: 42 },
     }
     renderView(withBackendDetails)
 
-    expect(screen.getByText("Backend Details")).toBeInTheDocument()
     expect(screen.getByText("config")).toBeInTheDocument()
     expect(screen.getByText('{"nested":true}')).toBeInTheDocument()
     expect(screen.getByText("count")).toBeInTheDocument()
     expect(screen.getByText("42")).toBeInTheDocument()
   })
 
-  it("filters out null and undefined values from Backend Details", () => {
+  it("filters out null and undefined values from backend details", () => {
     const withBackendDetails: ShareServerWithDetails = {
       ...fullServer,
       backend_details: { server_ip: "10.0.0.5", null_field: null, empty_field: undefined, valid: "yes" },
     }
     renderView(withBackendDetails)
 
-    expect(screen.getByText("Backend Details")).toBeInTheDocument()
     expect(screen.getByText("server_ip")).toBeInTheDocument()
     expect(screen.getByText("10.0.0.5")).toBeInTheDocument()
     expect(screen.getByText("valid")).toBeInTheDocument()
@@ -145,13 +147,15 @@ describe("ShareServerDetailsView", () => {
     expect(screen.queryByText("null")).not.toBeInTheDocument()
   })
 
-  it("does not render Backend Details section when all values are null", () => {
+  it("adds no backend rows when all values are null", () => {
     const withBackendDetails: ShareServerWithDetails = {
       ...fullServer,
       backend_details: { null_field: null, another_null: null },
     }
-    renderView(withBackendDetails)
+    const { container } = renderView(withBackendDetails)
 
-    expect(screen.queryByText("Backend Details")).not.toBeInTheDocument()
+    expect(container.querySelectorAll("dt")[container.querySelectorAll("dt").length - 1]).toHaveTextContent("Updated")
+    expect(screen.queryByText("null_field")).not.toBeInTheDocument()
+    expect(screen.queryByText("another_null")).not.toBeInTheDocument()
   })
 })

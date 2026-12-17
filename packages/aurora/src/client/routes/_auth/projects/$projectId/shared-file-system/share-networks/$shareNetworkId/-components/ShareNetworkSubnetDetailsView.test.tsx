@@ -59,11 +59,12 @@ describe("ShareNetworkSubnetDetailsView", () => {
     vi.clearAllMocks()
   })
 
-  it("shows the heading above the list", () => {
-    renderComponent()
+  it("shows one column without a general heading", () => {
+    const { container } = renderComponent()
 
-    const heading = screen.getByRole("heading", { name: "General Subnet Data" })
-    expect(heading.nextElementSibling?.querySelector("dl")).toHaveTextContent("sub-123")
+    expect(screen.queryByText("General Subnet Data")).not.toBeInTheDocument()
+    expect(container.querySelectorAll("dl")).toHaveLength(1)
+    expect(container.querySelector("dl")).toHaveTextContent("sub-123")
   })
 
   it("shows every subnet field", () => {

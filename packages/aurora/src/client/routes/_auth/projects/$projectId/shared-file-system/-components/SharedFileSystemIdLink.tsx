@@ -7,17 +7,6 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 
 export type SharedFileSystemLinkTarget = "share" | "shareNetwork" | "snapshot" | "network"
 
-/**
- * The snapshot page a Source Share link is shown on: under its share's Snapshots tab
- * (`shares/$shareId/snapshots/$snapshotId`) or as a share's source snapshot
- * (`shares/$shareId/source-snapshot/$snapshotId`).
- */
-export interface SnapshotPagePath {
-  from: "snapshots" | "source-snapshot"
-  shareId: string
-  snapshotId: string
-}
-
 const UUID_PATTERN = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 const QUERY_OPTIONS = { staleTime: 60_000, retry: false, refetchOnReconnect: false } as const
 
@@ -38,17 +27,17 @@ export function SharedFileSystemIdLink(props: {
   projectId: string
   linkable?: boolean
   /**
-   * The share the link is shown on. A share network or the source snapshot opens under it, so the
-   * breadcrumb leads back to that share (Shared File System › Shares › my-share › my-share-network).
-   * Without it, a snapshot opens under the share it belongs to. Ignored for other targets.
+   * The share the link is shown on. A share network opens under it, so the breadcrumb leads back to
+   * that share (Shared File System › Shares › my-share › my-share-network); the source snapshot opens
+   * as a Panel on it. Without it, a snapshot opens as a Panel on the share it belongs to. Ignored for
+   * other targets.
    */
   viaShareId?: string
   /**
-   * The snapshot page the Source Share link is shown on. The share opens under it, so the
-   * breadcrumb continues the trail (Shares › my-share › my-snapshot › its-source-share).
-   * Ignored for other targets.
+   * The resource is the page the link is shown on: its name and copyable ID, without a link.
+   * Ignored for the Neutron network.
    */
-  viaSnapshot?: SnapshotPagePath
+  isCurrentPage?: boolean
   /** Neutron network only: the name resolved by the BFF. Other targets ignore it. */
   name?: string | null
 }) {
@@ -64,6 +53,7 @@ export function SharedFileSystemIdLink(props: {
           linkable
             ? (text) => (
                 <Link
+                  state={{ crosslink: true }}
                   to="/projects/$projectId/network/networks/$networkId"
                   params={{ projectId, networkId: id }}
                   className={NAME_ID_LINK_CLASS}
@@ -102,7 +92,7 @@ function ResolvedSharedFileSystemLink({
   projectId,
   linkable = true,
   viaShareId,
-  viaSnapshot,
+  isCurrentPage = false,
 }: {
   target: Exclude<SharedFileSystemLinkTarget, "network">
   id: string
@@ -111,7 +101,7 @@ function ResolvedSharedFileSystemLink({
   /** See `SharedFileSystemIdLink` */
   viaShareId?: string
   /** See `SharedFileSystemIdLink` */
-  viaSnapshot?: SnapshotPagePath
+  isCurrentPage?: boolean
 }) {
   const permissions = useSharedFileSystemPermissions(projectId, linkable)
   const lookup = linkable && UUID_PATTERN.test(id)
@@ -139,38 +129,6 @@ function ResolvedSharedFileSystemLink({
   const renderLink = (text: string) => {
     switch (target) {
       case "share":
-        if (viaSnapshot?.from === "snapshots") {
-          return (
-            <Link
-              to="/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId/source-share/$sourceShareId"
-              params={{
-                projectId,
-                shareId: viaSnapshot.shareId,
-                snapshotId: viaSnapshot.snapshotId,
-                sourceShareId: id,
-              }}
-              className={NAME_ID_LINK_CLASS}
-            >
-              {text}
-            </Link>
-          )
-        }
-        if (viaSnapshot?.from === "source-snapshot") {
-          return (
-            <Link
-              to="/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId/source-share/$sourceShareId"
-              params={{
-                projectId,
-                shareId: viaSnapshot.shareId,
-                snapshotId: viaSnapshot.snapshotId,
-                sourceShareId: id,
-              }}
-              className={NAME_ID_LINK_CLASS}
-            >
-              {text}
-            </Link>
-          )
-        }
         return (
           <Link
             to="/projects/$projectId/shared-file-system/shares/$shareId"
@@ -201,20 +159,22 @@ function ResolvedSharedFileSystemLink({
           </Link>
         )
       case "snapshot":
-        // A snapshot has no address of its own: it opens as the source snapshot of the share it is
-        // shown on, or else under the share it belongs to
+        // A snapshot has no address of its own: it opens as a Panel on the share it is shown on
+        // (the source snapshot), or else on the share it belongs to
         return viaShareId ? (
           <Link
-            to="/projects/$projectId/shared-file-system/shares/$shareId/source-snapshot/$snapshotId"
-            params={{ projectId, shareId: viaShareId, snapshotId: id }}
+            to="/projects/$projectId/shared-file-system/shares/$shareId"
+            params={{ projectId, shareId: viaShareId }}
+            search={(prev) => ({ ...prev, panel: "source-snapshot", id })}
             className={NAME_ID_LINK_CLASS}
           >
             {text}
           </Link>
         ) : (
           <Link
-            to="/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId"
-            params={{ projectId, shareId: snapshotOwnerId as string, snapshotId: id }}
+            to="/projects/$projectId/shared-file-system/shares/$shareId"
+            params={{ projectId, shareId: snapshotOwnerId as string }}
+            search={{ tab: "snapshots", panel: "snapshot", id }}
             className={NAME_ID_LINK_CLASS}
           >
             {text}
@@ -227,5 +187,11 @@ function ResolvedSharedFileSystemLink({
   const snapshotOwnerId = target === "snapshot" ? snapshot.data?.share_id : undefined
   if (target === "snapshot" && !viaShareId && !snapshotOwnerId) return copyableId
 
-  return <NameIdCell name={name && name !== id ? name : undefined} id={id} renderLink={renderLink} />
+  return (
+    <NameIdCell
+      name={name && name !== id ? name : undefined}
+      id={id}
+      renderLink={isCurrentPage ? undefined : renderLink}
+    />
+  )
 }

@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { describe, test, expect, beforeEach, vi } from "vitest"
 import { RouteError } from "./RouteError"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
+import { Button } from "@cloudoperators/juno-ui-components"
 
 // Mock useNavigate
 vi.mock("@tanstack/react-router", () => ({
@@ -13,6 +14,21 @@ vi.mock("@tanstack/react-router", () => ({
 const TestWrapper = ({ children }: { children: React.ReactNode }) => <I18nProvider i18n={i18n}>{children}</I18nProvider>
 
 describe("RouteError", () => {
+  test("renders the optional retry action inside the error status without exposing raw errors", () => {
+    const retry = vi.fn()
+    render(
+      <RouteError
+        error={new Error("sensitive internal error")}
+        action={<Button size="xs" label="Try Again" onClick={retry} />}
+      />,
+      { wrapper: TestWrapper }
+    )
+    const button = within(screen.getByRole("alert")).getByRole("button", { name: "Try Again" })
+    fireEvent.click(button)
+    expect(retry).toHaveBeenCalledOnce()
+    expect(screen.queryByText("sensitive internal error")).not.toBeInTheDocument()
+  })
+
   beforeEach(() => {
     i18n.activate("en")
   })

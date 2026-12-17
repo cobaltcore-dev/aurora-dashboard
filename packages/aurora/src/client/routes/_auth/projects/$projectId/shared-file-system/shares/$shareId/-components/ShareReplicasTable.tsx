@@ -5,7 +5,6 @@ import {
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
-  Message,
   Stack,
   Status,
 } from "@cloudoperators/juno-ui-components"
@@ -14,7 +13,7 @@ import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { sortShareReplicas, getReplicaStateLabel } from "./shareDetailUtils"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemUnauthorizedRedirect } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemUnauthorizedRedirect"
 
 const COLUMN_COUNT = 5
@@ -61,9 +60,11 @@ export const ShareReplicasTable = ({
         {!canListReplicas || error?.data?.code === "FORBIDDEN" ? (
           <DataGridRow>
             <DataGridCell colSpan={COLUMN_COUNT}>
-              <Message variant="info" title={t`Insufficient Permissions`}>
-                {t`You do not have the required permissions to view the replicas of this share.`}
-              </Message>
+              <Status
+                status="error"
+                title={t`Insufficient Permissions`}
+                body={t`You do not have the required permissions to view the replicas of this share.`}
+              />
             </DataGridCell>
           </DataGridRow>
         ) : isLoading ? (

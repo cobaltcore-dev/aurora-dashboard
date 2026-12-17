@@ -183,7 +183,8 @@ describe("ShareReplicasTable", () => {
       error: { data: { code: "FORBIDDEN" } },
     })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
     expect(
       screen.getByText("You do not have the required permissions to view the replicas of this share.")
     ).toBeInTheDocument()
@@ -195,7 +196,8 @@ describe("ShareReplicasTable", () => {
       canListReplicas: false,
     })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
     expect(
       screen.getByText("You do not have the required permissions to view the replicas of this share.")
     ).toBeInTheDocument()

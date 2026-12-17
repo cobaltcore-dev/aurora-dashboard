@@ -736,9 +736,6 @@ msgstr ""
 msgid "Back to SSH Key Pairs"
 msgstr ""
 
-msgid "Backend Details"
-msgstr ""
-
 msgid "Backend Identifier"
 msgstr ""
 
@@ -2608,13 +2605,7 @@ msgstr ""
 msgid "General Share Network Data"
 msgstr ""
 
-msgid "General Share Server Data"
-msgstr ""
-
 msgid "General Snapshot Data"
-msgstr ""
-
-msgid "General Subnet Data"
 msgstr ""
 
 msgid "General Volume Data"
@@ -3116,9 +3107,6 @@ msgid "Loading Snapshots…"
 msgstr ""
 
 msgid "Loading SSH Key Pairs..."
-msgstr ""
-
-msgid "Loading Subnet Details…"
 msgstr ""
 
 msgid "Loading Subnets..."
@@ -4609,9 +4597,6 @@ msgstr ""
 msgid "Share Network Not Found"
 msgstr ""
 
-msgid "Share Network Subnet"
-msgstr ""
-
 msgid "Share Network Subnet ID"
 msgstr ""
 
@@ -4627,16 +4612,10 @@ msgstr ""
 msgid "Share Security Group"
 msgstr "Sicherheitsgruppe teilen"
 
-msgid "Share Server"
-msgstr ""
-
 msgid "Share Server Not Found"
 msgstr ""
 
 msgid "Share Servers"
-msgstr ""
-
-msgid "Share Snapshot"
 msgstr ""
 
 msgid "Share Snapshot Not Found"

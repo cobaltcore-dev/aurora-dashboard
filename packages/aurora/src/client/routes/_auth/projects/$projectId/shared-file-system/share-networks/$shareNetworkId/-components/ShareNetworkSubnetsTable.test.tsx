@@ -8,11 +8,10 @@ import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import { ShareNetworkSubnetsTable } from "./ShareNetworkSubnetsTable"
 
-const mockNavigate = vi.fn()
+const mockOpenSubnet = vi.fn()
 const mockNetworksAvailable = vi.fn<() => boolean>()
 
 vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => mockNavigate,
   Link: ({
     to,
     params,
@@ -65,16 +64,11 @@ const mockSubnetFull: ShareNetworkSubnetDetails = {
   updated_at: null,
 }
 
-const canonicalNavigation = {
-  to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/subnets/$subnetId",
-  params: { projectId: "proj-1", shareNetworkId: "sn-1", subnetId: "sub-123" },
-}
-
-const renderComponent = (subnets: ShareNetworkSubnetDetails[] = [mockSubnetFull], viaShareId?: string) =>
+const renderComponent = (subnets: ShareNetworkSubnetDetails[] = [mockSubnetFull]) =>
   render(
     <I18nProvider i18n={i18n}>
       <PortalProvider>
-        <ShareNetworkSubnetsTable shareNetworkId="sn-1" viaShareId={viaShareId} subnets={subnets} />
+        <ShareNetworkSubnetsTable onOpenSubnet={mockOpenSubnet} subnets={subnets} />
       </PortalProvider>
     </I18nProvider>
   )
@@ -106,7 +100,7 @@ describe("ShareNetworkSubnetsTable", () => {
     expect(headers[8]).toHaveTextContent("")
   })
 
-  it("shows the IDs, availability zone, CIDR, IP version, gateway and network type; the rest is on the detail page", () => {
+  it("shows the IDs, availability zone, CIDR, IP version, gateway and network type; the rest is in the detail Panel", () => {
     renderComponent()
 
     expect(screen.getByText("sub-123")).toBeInTheDocument()
@@ -149,13 +143,13 @@ describe("ShareNetworkSubnetsTable", () => {
     expect(screen.getByText("net-456")).toBeInTheDocument()
   })
 
-  it("does not navigate to the subnet when the Neutron network link is clicked", async () => {
+  it("does not open the subnet when the Neutron network link is clicked", async () => {
     const user = userEvent.setup()
     renderComponent([{ ...mockSubnetFull, neutron_net_name: "demo-private" }])
 
     await user.click(screen.getByRole("link", { name: "demo-private" }))
 
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockOpenSubnet).not.toHaveBeenCalled()
   })
 
   it("shows - - for missing Neutron IDs", () => {
@@ -182,42 +176,30 @@ describe("ShareNetworkSubnetsTable", () => {
     expect(screen.getByText("This share network has no subnets.")).toBeInTheDocument()
   })
 
-  it("navigates to the subnet detail under this share network when the row is clicked", async () => {
+  it("opens the subnet detail Panel when the row is clicked", async () => {
     const user = userEvent.setup()
     renderComponent()
 
     await user.click(screen.getByText("az1"))
 
-    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
+    expect(mockOpenSubnet).toHaveBeenCalledWith("sub-123")
   })
 
-  it("navigates under the share when the share network was opened from a share", async () => {
-    const user = userEvent.setup()
-    renderComponent([mockSubnetFull], "share-9")
-
-    await user.click(screen.getByText("az1"))
-
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/subnets/$subnetId",
-      params: { projectId: "proj-1", shareId: "share-9", shareNetworkId: "sn-1", subnetId: "sub-123" },
-    })
-  })
-
-  it("has a row menu with exactly one item, Show Details, that opens the subnet detail", async () => {
+  it("has a row menu with exactly one item, Show Details, that opens the subnet detail Panel", async () => {
     const user = userEvent.setup()
     renderComponent()
 
     const buttons = screen.getByTestId("share-network-subnet-row-sub-123").querySelectorAll("button")
     await user.click(buttons[buttons.length - 1])
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockOpenSubnet).not.toHaveBeenCalled()
 
     const menuItems = await screen.findAllByRole("menuitem")
     expect(menuItems).toHaveLength(1)
     expect(menuItems[0]).toHaveTextContent("Show Details")
 
     await user.click(menuItems[0])
-    expect(mockNavigate).toHaveBeenCalledTimes(1)
-    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
+    expect(mockOpenSubnet).toHaveBeenCalledTimes(1)
+    expect(mockOpenSubnet).toHaveBeenCalledWith("sub-123")
   })
 
   it("leaves a subnet without an ID (legacy shape) unclickable and without a menu", async () => {
@@ -228,6 +210,6 @@ describe("ShareNetworkSubnetsTable", () => {
     expect(within(row).queryByRole("button")).not.toBeInTheDocument()
 
     await user.click(screen.getByText("az2"))
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockOpenSubnet).not.toHaveBeenCalled()
   })
 })

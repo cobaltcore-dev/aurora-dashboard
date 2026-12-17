@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 import { t } from "@lingui/core/macro"
 import type { RouteInfo } from "@/client/routes/routeInfo"
-import { SECURITY_SERVICE_SORT_KEYS, SECURITY_SERVICE_TYPE_FILTER_VALUES } from "../-components/securityServiceUtils"
+import {
+  SECURITY_SERVICE_SORT_KEYS,
+  SECURITY_SERVICE_TYPE_FILTER_VALUES,
+} from "../-components/utils/securityServiceUtils"
 import { SecurityServicesList } from "./-components/SecurityServicesList"
 
 // URL search param validation with per-field fallback

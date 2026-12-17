@@ -10,21 +10,34 @@ import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSyst
 import {
   getShareProtocolLabel,
   parseManilaTimestamp,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { ShareExportLocationsTable } from "./ShareExportLocationsTable"
 import { ShareSnapshotsTable } from "./ShareSnapshotsTable"
 import { ShareReplicasTable } from "./ShareReplicasTable"
-import { SHARE_DETAILS_TABS, isShareDetailsTab, type ShareDetailsTab } from "./shareDetailUtils"
+import { ShareDetailPanel } from "./ShareDetailPanel"
+import { SHARE_DETAILS_TABS, isShareDetailsTab, type ShareDetailsTab, type SharePanelKind } from "./shareDetailUtils"
 
 interface ShareDetailsViewProps {
   share: Share
   projectId: string
   activeTab: ShareDetailsTab
   onTabChange: (tab: ShareDetailsTab) => void
+  openedPanel?: OpenedPanel<SharePanelKind>
+  onOpenPanel: (kind: SharePanelKind, id: string) => void
+  onClosePanel: () => void
 }
 
-export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: ShareDetailsViewProps) {
+export function ShareDetailsView({
+  share,
+  projectId,
+  activeTab,
+  onTabChange,
+  openedPanel,
+  onOpenPanel,
+  onClosePanel,
+}: ShareDetailsViewProps) {
   const { t } = useLingui()
   const permissions = useSharedFileSystemPermissions(projectId)
 
@@ -224,7 +237,7 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
 
         {effectiveTab === "snapshots" && (
           <ShareSnapshotsTable
-            shareId={share.id}
+            onOpenSnapshot={(snapshotId) => onOpenPanel("snapshot", snapshotId)}
             snapshots={snapshots}
             isLoading={isLoadingSnapshots}
             error={snapshotsError}
@@ -243,6 +256,8 @@ export function ShareDetailsView({ share, projectId, activeTab, onTabChange }: S
           />
         )}
       </Stack>
+
+      <ShareDetailPanel projectId={projectId} share={share} openedPanel={openedPanel} onClose={onClosePanel} />
     </Stack>
   )
 }

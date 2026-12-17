@@ -122,6 +122,11 @@ describe("ContentHeader", () => {
         "href",
         "/projects/proj-123/compute/instances"
       )
+      const parentContext = screen.getByRole("link", { name: "Instances" }).parentElement
+      expect(parentContext).toHaveClass("font-normal")
+      expect(parentContext).toHaveTextContent(/^Instances \/$/)
+      expect(parentContext).not.toHaveTextContent("my-server")
+      expect(screen.getByRole("heading", { level: 1 })).not.toHaveClass("font-normal")
     })
 
     it("shows the parent page before a child list page title", () => {
@@ -144,6 +149,10 @@ describe("ContentHeader", () => {
         "href",
         "/projects/proj-123/authorization/key-manager"
       )
+      const parentContext = screen.getByRole("link", { name: "Key Manager" }).parentElement
+      expect(parentContext).toHaveClass("font-normal")
+      expect(parentContext).toHaveTextContent(/^Key Manager \/$/)
+      expect(parentContext).not.toHaveTextContent("Secrets")
     })
 
     it("shows only the immediate parent of a nested detail page", () => {

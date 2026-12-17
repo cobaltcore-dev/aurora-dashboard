@@ -7,27 +7,36 @@ import { StatusLabel } from "@/client/components/StatusLabel"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
 import { useSharedFileSystemPermissions } from "@/client/hooks/useSharedFileSystemPermissions"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
+import type { OpenedPanel } from "@/client/hooks/usePanelState"
 import { ShareNetworkSubnetsTable } from "./ShareNetworkSubnetsTable"
 import { ShareNetworkSecurityServicesTable } from "./ShareNetworkSecurityServicesTable"
 import { ShareNetworkShareServersTable } from "./ShareNetworkShareServersTable"
-import { isShareNetworkDetailsTab, type ShareNetworkDetailsTab } from "./shareNetworkDetailUtils"
+import { ShareNetworkDetailPanel } from "./ShareNetworkDetailPanel"
+import {
+  isShareNetworkDetailsTab,
+  type ShareNetworkDetailsTab,
+  type ShareNetworkPanelKind,
+} from "./shareNetworkDetailUtils"
 
 interface ShareNetworkDetailsViewProps {
   shareNetwork: ShareNetworkDetails
   projectId: string
-  /** The share this share network was opened from: subnets, security services and share servers then open under it, so the breadcrumb leads back through that share */
-  viaShareId?: string
   activeTab: ShareNetworkDetailsTab
   onTabChange: (tab: ShareNetworkDetailsTab) => void
+  openedPanel?: OpenedPanel<ShareNetworkPanelKind>
+  onOpenPanel: (kind: ShareNetworkPanelKind, id: string) => void
+  onClosePanel: () => void
 }
 
 export function ShareNetworkDetailsView({
   shareNetwork,
   projectId,
-  viaShareId,
   activeTab,
   onTabChange,
+  openedPanel,
+  onOpenPanel,
+  onClosePanel,
 }: ShareNetworkDetailsViewProps) {
   const { t } = useLingui()
   const permissions = useSharedFileSystemPermissions(projectId)
@@ -100,28 +109,25 @@ export function ShareNetworkDetailsView({
 
         {activeTab === "subnets" && (
           <ShareNetworkSubnetsTable
-            shareNetworkId={shareNetwork.id}
-            viaShareId={viaShareId}
+            onOpenSubnet={(subnetId) => onOpenPanel("subnet", subnetId)}
             subnets={shareNetwork.share_network_subnets ?? []}
           />
         )}
 
         {activeTab === "security-services" && (
           <ShareNetworkSecurityServicesTable
-            shareNetworkId={shareNetwork.id}
-            viaShareId={viaShareId}
             securityServices={securityServices}
             isLoading={isLoadingSecurityServices}
             error={securityServicesError}
             canListSecurityServices={permissions.canListSecurityServices}
             onRetry={() => void refetchSecurityServices()}
+            onOpenSecurityService={(securityServiceId) => onOpenPanel("security-service", securityServiceId)}
           />
         )}
 
         {activeTab === "share-servers" && (
           <ShareNetworkShareServersTable
-            shareNetworkId={shareNetwork.id}
-            viaShareId={viaShareId}
+            onOpenShareServer={(shareServerId) => onOpenPanel("share-server", shareServerId)}
             shareServers={shareServers}
             isLoading={isLoadingShareServers}
             error={shareServersError}
@@ -130,6 +136,13 @@ export function ShareNetworkDetailsView({
           />
         )}
       </Stack>
+
+      <ShareNetworkDetailPanel
+        projectId={projectId}
+        shareNetwork={shareNetwork}
+        openedPanel={openedPanel}
+        onClose={onClosePanel}
+      />
     </Stack>
   )
 }

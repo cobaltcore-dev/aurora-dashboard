@@ -18,6 +18,12 @@ describe("SharedFileSystemDescriptionList", () => {
     expect(container.querySelectorAll("dl")).toHaveLength(2)
   })
 
+  it("renders one DescriptionList from 8 items when singleColumn", () => {
+    const { container } = render(<SharedFileSystemDescriptionList items={makeItems(9)} singleColumn />)
+    expect(container.querySelectorAll("dl")).toHaveLength(1)
+    expect(screen.getByText("Label 8")).toBeInTheDocument()
+  })
+
   it("shows the placeholder for empty values", () => {
     render(
       <SharedFileSystemDescriptionList

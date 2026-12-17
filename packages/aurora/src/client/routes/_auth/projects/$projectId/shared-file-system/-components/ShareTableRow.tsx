@@ -13,7 +13,7 @@ import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { NameIdCell } from "@/client/components/NameIdCell"
-import { getShareProtocolLabel, getShareTypeLabel, parseManilaTimestamp } from "./shareListUtils"
+import { getShareProtocolLabel, getShareTypeLabel, parseManilaTimestamp } from "./utils/shareListUtils"
 
 interface ShareTableRowProps {
   share: Share

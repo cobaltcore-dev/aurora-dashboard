@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { ShareServer } from "@/server/SharedFileSystem/types/shareServer"
-import { isShareNetworkDetailsTab, sortShareServers } from "./shareNetworkDetailUtils"
+import type { SecurityService } from "@/server/SharedFileSystem/types/securityService"
+import { isSecurityServiceInShareNetwork, isShareNetworkDetailsTab, sortShareServers } from "./shareNetworkDetailUtils"
 
 describe("isShareNetworkDetailsTab", () => {
   it.each(["subnets", "security-services", "share-servers"])("accepts %s", (tab) => {
@@ -44,5 +45,21 @@ describe("sortShareServers", () => {
     const input = [server("b", "active"), server("a", "active")]
     expect(sortShareServers(input).map((s) => s.id)).toEqual(["a", "b"])
     expect(input.map((s) => s.id)).toEqual(["b", "a"])
+  })
+})
+
+describe("isSecurityServiceInShareNetwork", () => {
+  const services = [{ id: "sec-1" }, { id: "sec-2" }] as SecurityService[]
+
+  it("is undefined while the list is unknown", () => {
+    expect(isSecurityServiceInShareNetwork(undefined, "sec-1")).toBeUndefined()
+  })
+
+  it("is true when the list contains the service", () => {
+    expect(isSecurityServiceInShareNetwork(services, "sec-2")).toBe(true)
+  })
+
+  it("is false when the list does not contain the service", () => {
+    expect(isSecurityServiceInShareNetwork(services, "sec-9")).toBe(false)
   })
 })
