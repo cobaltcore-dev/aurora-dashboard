@@ -12,15 +12,7 @@ vi.mock(
   () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
-const mockNavigate = vi.fn()
-
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => mockNavigate,
-}))
-
-vi.mock("@/client/hooks", () => ({
-  useProjectId: () => "proj-1",
-}))
+const mockOpenSecurityService = vi.fn()
 
 const mockSecurityService: SecurityService = {
   id: "sec-123",
@@ -39,7 +31,6 @@ const mockSecurityService: SecurityService = {
 }
 
 const renderComponent = (props: {
-  viaShareId?: string
   securityServices?: SecurityService[]
   isLoading?: boolean
   error?: { message?: string; data?: { code?: string } | null } | null
@@ -50,13 +41,12 @@ const renderComponent = (props: {
     <I18nProvider i18n={i18n}>
       <PortalProvider>
         <ShareNetworkSecurityServicesTable
-          shareNetworkId="net-1"
-          viaShareId={props.viaShareId}
           securityServices={props.securityServices ?? []}
           isLoading={props.isLoading ?? false}
           error={props.error ?? null}
           canListSecurityServices={props.canListSecurityServices ?? true}
           onRetry={props.onRetry ?? vi.fn()}
+          onOpenSecurityService={mockOpenSecurityService}
         />
       </PortalProvider>
     </I18nProvider>
@@ -89,7 +79,8 @@ describe("ShareNetworkSecurityServicesTable", () => {
   it("renders Insufficient Permissions when canListSecurityServices is false", () => {
     renderComponent({ canListSecurityServices: false })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
     expect(
       screen.getByText("You do not have the required permissions to view the security services of this share network.")
     ).toBeInTheDocument()
@@ -99,7 +90,8 @@ describe("ShareNetworkSecurityServicesTable", () => {
     const error = { data: { code: "FORBIDDEN" } }
     renderComponent({ error, securityServices: [mockSecurityService] })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
     expect(screen.queryByText("My Security Service")).not.toBeInTheDocument()
   })
 
@@ -189,11 +181,6 @@ describe("ShareNetworkSecurityServicesTable", () => {
     expect(screen.getByText("unknown_type")).toBeInTheDocument()
   })
 
-  const canonicalNavigation = {
-    to: "/projects/$projectId/shared-file-system/share-networks/$shareNetworkId/security-services/$securityServiceId",
-    params: { projectId: "proj-1", shareNetworkId: "net-1", securityServiceId: "sec-123" },
-  }
-
   it("has no links in the row; the name is plain text", () => {
     renderComponent({ securityServices: [mockSecurityService] })
 
@@ -201,25 +188,14 @@ describe("ShareNetworkSecurityServicesTable", () => {
     expect(within(row).queryByRole("link")).not.toBeInTheDocument()
   })
 
-  it("navigates to the security service detail under this share network when the row is clicked", async () => {
+  it("opens the security service when the row is clicked", async () => {
     const user = userEvent.setup()
     renderComponent({ securityServices: [mockSecurityService] })
 
     await user.click(screen.getByText("My Security Service"))
 
-    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
-  })
-
-  it("keeps the share in the path when the share network was opened from a share", async () => {
-    const user = userEvent.setup()
-    renderComponent({ viaShareId: "share-1", securityServices: [mockSecurityService] })
-
-    await user.click(screen.getByText("My Security Service"))
-
-    expect(mockNavigate).toHaveBeenCalledWith({
-      to: "/projects/$projectId/shared-file-system/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId",
-      params: { projectId: "proj-1", shareId: "share-1", shareNetworkId: "net-1", securityServiceId: "sec-123" },
-    })
+    expect(mockOpenSecurityService).toHaveBeenCalledTimes(1)
+    expect(mockOpenSecurityService).toHaveBeenCalledWith("sec-123")
   })
 
   it("shows - - for a missing name, with the ID beneath", () => {
@@ -236,14 +212,14 @@ describe("ShareNetworkSecurityServicesTable", () => {
 
     const buttons = screen.getByTestId("share-network-security-service-row-sec-123").querySelectorAll("button")
     await user.click(buttons[buttons.length - 1])
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockOpenSecurityService).not.toHaveBeenCalled()
 
     const menuItems = await screen.findAllByRole("menuitem")
     expect(menuItems).toHaveLength(1)
     expect(menuItems[0]).toHaveTextContent("Show Details")
 
     await user.click(menuItems[0])
-    expect(mockNavigate).toHaveBeenCalledTimes(1)
-    expect(mockNavigate).toHaveBeenCalledWith(canonicalNavigation)
+    expect(mockOpenSecurityService).toHaveBeenCalledTimes(1)
+    expect(mockOpenSecurityService).toHaveBeenCalledWith("sec-123")
   })
 })

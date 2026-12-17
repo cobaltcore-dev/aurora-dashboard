@@ -10,17 +10,21 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,
     params,
+    search,
     children,
     className,
     onClick,
   }: {
     to: string
     params: Record<string, string>
+    search?: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)
     children: ReactNode
     className?: string
     onClick?: (e: MouseEvent<HTMLAnchorElement>) => void
   }) => {
-    const href = Object.entries(params ?? {}).reduce((acc, [k, v]) => acc.replace(`$${k}`, v), to)
+    const path = Object.entries(params ?? {}).reduce((acc, [k, v]) => acc.replace(`$${k}`, v), to)
+    const resolved = typeof search === "function" ? search({ tab: "snapshots" }) : search
+    const href = resolved ? `${path}?${new URLSearchParams(resolved).toString()}` : path
     return (
       <a href={href} className={className} onClick={onClick}>
         {children}
@@ -101,25 +105,16 @@ describe("SharedFileSystemIdLink", () => {
     )
   })
 
-  it.each([
-    ["snapshots", "snapshots"],
-    ["source-snapshot", "source-snapshot"],
-  ] as const)("opens the source share under the %s page it is shown on", (from, segment) => {
+  it("shows the name and copyable ID without a link for the page it is shown on", () => {
     mockGetShare.mockReturnValue(named(SHARE_ID, "app-data-nfs"))
-    render(
-      <SharedFileSystemIdLink
-        target="share"
-        id={SHARE_ID}
-        projectId="proj-1"
-        viaSnapshot={{ from, shareId: "share-1", snapshotId: "snap-1" }}
-      />,
-      { wrapper: TestWrapper }
-    )
+    render(<SharedFileSystemIdLink target="share" id={SHARE_ID} projectId="proj-1" isCurrentPage />, {
+      wrapper: TestWrapper,
+    })
 
-    expect(screen.getByRole("link", { name: "app-data-nfs" })).toHaveAttribute(
-      "href",
-      `/projects/proj-1/shared-file-system/shares/share-1/${segment}/snap-1/source-share/${SHARE_ID}`
-    )
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(screen.getByText("app-data-nfs")).toBeInTheDocument()
+    expect(screen.getByText(SHARE_ID)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: new RegExp(`copy ${SHARE_ID}`, "i") })).toBeInTheDocument()
   })
 
   it("links the share network name to its detail", () => {
@@ -147,7 +142,7 @@ describe("SharedFileSystemIdLink", () => {
     )
   })
 
-  it("opens a snapshot as the source snapshot of the share it is shown on", () => {
+  it("opens a snapshot as the source-snapshot Panel on the share it is shown on, keeping the tab", () => {
     mockGetSnapshot.mockReturnValue({
       status: "success",
       data: { id: SNAPSHOT_ID, name: "daily-snapshot", share_id: "share-2" },
@@ -158,11 +153,11 @@ describe("SharedFileSystemIdLink", () => {
 
     expect(screen.getByRole("link", { name: "daily-snapshot" })).toHaveAttribute(
       "href",
-      `/projects/proj-1/shared-file-system/shares/share-1/source-snapshot/${SNAPSHOT_ID}`
+      `/projects/proj-1/shared-file-system/shares/share-1?tab=snapshots&panel=source-snapshot&id=${SNAPSHOT_ID}`
     )
   })
 
-  it("opens a snapshot under the share it belongs to without a share it is shown on", () => {
+  it("opens a snapshot as a Panel on the share it belongs to without a share it is shown on", () => {
     mockGetSnapshot.mockReturnValue({
       status: "success",
       data: { id: SNAPSHOT_ID, name: "daily-snapshot", share_id: "share-2" },
@@ -171,7 +166,7 @@ describe("SharedFileSystemIdLink", () => {
 
     expect(screen.getByRole("link", { name: "daily-snapshot" })).toHaveAttribute(
       "href",
-      `/projects/proj-1/shared-file-system/shares/share-2/snapshots/${SNAPSHOT_ID}`
+      `/projects/proj-1/shared-file-system/shares/share-2?tab=snapshots&panel=snapshot&id=${SNAPSHOT_ID}`
     )
   })
 

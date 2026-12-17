@@ -263,7 +263,9 @@ describe("ShareNetworksList", () => {
 
     renderComponent()
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
     expect(
       screen.getByText("You do not have the required permissions to view share networks in this project.")
     ).toBeInTheDocument()
@@ -280,7 +282,9 @@ describe("ShareNetworksList", () => {
 
     const { rerender } = renderComponent()
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
 
     // Rerender with success
     vi.mocked(trpcReact.sharedFileSystem.listShareNetworks.useQuery).mockReturnValue(

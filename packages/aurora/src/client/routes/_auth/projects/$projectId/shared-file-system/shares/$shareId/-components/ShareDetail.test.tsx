@@ -119,7 +119,9 @@ describe("ShareLoadError", () => {
 
     render(<ShareLoadError error={error} onRetry={onRetry} />, { wrapper: TestWrapper })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
+    expect(screen.getByRole("alert")).toHaveTextContent("403")
     expect(screen.getByText("You do not have the required permissions to view this share.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
   })
@@ -185,6 +187,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -206,6 +210,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -230,6 +236,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -256,6 +264,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -279,6 +289,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )
@@ -300,6 +312,8 @@ describe("ShareDetail", () => {
         shareId="share-123"
         activeTab={DEFAULT_SHARE_DETAILS_TAB}
         onTabChange={vi.fn()}
+        onOpenPanel={vi.fn()}
+        onClosePanel={vi.fn()}
       />,
       { wrapper: TestWrapper }
     )

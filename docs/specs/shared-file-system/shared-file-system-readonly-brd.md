@@ -96,7 +96,7 @@ Networks scope nests subnets/ports inside a network and how the Volumes scope sh
 - **No share groups.** Manila _share groups_ (`share_group_id`) are not surfaced as their own resource in phase 1; a share's `share_group_id` is shown only as a plain ID. (Deferred — see §6.)
 - **No share backups.** Manila _backups_ (`source_backup_id`, since v2.80) are out of scope in phase 1.
 - **Name resolution is scoped, not general.**
-  - **Neutron:** only the share-network detail (the Subnets sub-table and the subnet detail) resolves the Neutron network and subnet **names**. The BFF does it with one batched Neutron lookup per resource type for the distinct IDs (not one call per row). A failed or not-visible lookup falls back to the ID. See §5.1 Story 5.
+  - **Neutron:** only the share-network detail (the Subnets sub-table and the subnet detail Panel) resolves the Neutron network and subnet **names**. The BFF does it with one batched Neutron lookup per resource type for the distinct IDs (not one call per row). A failed or not-visible lookup falls back to the ID. See §5.1 Story 5.
   - **Manila:** intra-scope links on detail pages (share → share network, share ↔ snapshot) already show the target's name, taken client-side from that target's own cached detail query, with no BFF lookup (#1534).
   - **Lists:** list cells (e.g. the Shares list's Share network column) stay plain IDs, and no list procedure resolves names.
 - **No block-storage or object-storage content.** Cinder volumes and Swift/Ceph buckets are not surfaced here; they remain owned by their existing scopes.
@@ -165,9 +165,9 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 
 - [ ] Shows all list fields plus the fields the list omits: Name, ID, Status, Size (GiB), Protocol, Share type (name + UUID), Availability Zone, Visibility (`is_public`), Description, Metadata (key/value pairs), Created / Updated timestamps, and the capability flags (`snapshot_support`, `create_share_from_snapshot_support`, `revert_to_snapshot_support`, `mount_snapshot_support`, `replication_type`, `has_replicas`) when present
 - [ ] Shows the share's **export locations** as a read-only list: for each export location show the export `path` and the `preferred` flag; an empty set renders an explicit empty state ("No export locations"). In Manila ≥ v2.9 export locations are a sub-resource (`GET /shares/{id}/export_locations`; the `preferred` flag appears from v2.14), so this is one additional scoped call — see §7
-- [ ] Shows the share's **source** when present — created-from-snapshot `snapshot_id` as an ID-based deep-link to that snapshot's detail (a share-snapshot detail), and `share_group_id` as a plain ID; a `snapshot_id` that no longer resolves lands on the snapshot detail's not-found page
+- [ ] Shows the share's **source** when present — created-from-snapshot `snapshot_id` as a link that opens that snapshot's detail Panel on the share, and `share_group_id` as a plain ID; a `snapshot_id` that no longer resolves shows the Panel's not-found state
 - [ ] **Exception — share-network deep-link:** the share's `share_network_id` is rendered as a **deep-link to that share network's detail view** in the Share Networks tab, keyed on the ID already present in `share_network_id`. This requires only route construction (no extra API call). The link is always rendered; if the ID does not resolve to a visible share network, the user lands on the share-network detail's not-found page (detecting that up front would need an extra API call)
-- [ ] **Snapshots of this share** — the share detail shows a read-only list of the snapshots created from this share (Status, Name/ID, Size, Created; Status first, as in the Shares list — product decision), each row deep-linking to the share-snapshot detail. This section is backed by a scoped Manila call that filters snapshots to the share server-side: `GET /snapshots/detail?share_id=<this share id>`. An empty set renders an explicit empty state ("No snapshots for this share")
+- [ ] **Snapshots of this share** — the share detail shows a read-only list of the snapshots created from this share (Status, Name/ID, Size, Created; Status first, as in the Shares list — product decision), each row opens that snapshot's detail Panel on the share. This section is backed by a scoped Manila call that filters snapshots to the share server-side: `GET /snapshots/detail?share_id=<this share id>`. An empty set renders an explicit empty state ("No snapshots for this share")
 - [ ] **Replicas of this share** — the share detail always shows a read-only list of the share's replicas (Status, ID, Replica state, Availability Zone, Created; Status first, as in the Shares list — product decision), backed by `GET /share-replicas/detail?share_id=<this share id>`. The `replica_state` (`active` / `in_sync` / `out_of_sync` / `error`) is shown distinctly from the provisioning `status` (`available` / `creating` / `deleting` / `error` / `error_deleting`). When the share has no replicas it renders "No replicas for this share". The section is not gated on `has_replicas`: Manila reported `has_replicas: false` for a share whose only replica is the active primary in the region-one probe (#1484). _(Microversion handling — see engineering decision E8.)_
 - [ ] Description and metadata are shown when present; when absent, the field renders an explicit empty state (`- -`) rather than being omitted
 - [ ] Access rules, host admin fields of the share, block-storage and object-storage content are **not** shown on the share detail (the share network's own share servers are shown on the share-network detail, Story 5)
@@ -184,7 +184,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 - [ ] For each **snapshot**, show: Name, ID, Status (`available`, `creating`, `deleting`, `error`, `error_deleting`, `restoring`, `migrating`, `manage_starting`, `manage_error`, … — tolerate any string), Size (GiB), Created; each row deep-links to the share-snapshot detail
 - [ ] For each **replica**, show: ID, Replica state (`active` / `in_sync` / `out_of_sync` / `error`), Status (`available` / `creating` / `deleting` / `error` / `error_deleting`), Availability Zone, Created
 - [ ] An empty snapshot set shows an inline empty state ("No snapshots for this share"); an empty replica set (when the section is shown at all) shows "No replicas for this share"
-- [ ] There is a dedicated **share-snapshot detail route** reachable by clicking a snapshot row: it shows Name, ID, Status, Size (GiB), the source `share_id` (as an ID-based deep-link back to the share detail), Protocol, Description, Created. _(Replicas do **not** get their own detail route in phase 1 — they are shown only in the nested list.)_
+- [ ] There is a **share-snapshot detail Panel** on the share detail, with its own URL (search params), opened by clicking a snapshot row: it shows Name, ID, Status, Size (GiB), the source `share_id` (plain text when it is the share the Panel is on, otherwise an ID-based deep-link to that share's detail), Protocol, Description, Created. _(Replicas do **not** get their own detail view in phase 1 — they are shown only in the nested list.)_
 
 ### Story 4: List project share networks
 
@@ -214,12 +214,12 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 **Acceptance Criteria:**
 
 - [ ] Shows: Name, ID, Status, Description, Created / Updated timestamps
-- [ ] Shows the share network's **subnets** as a nested sub-table. For each subnet (from `share_network_subnets`, Manila ≥ v2.51; on older microversions the fields live directly on the share network — see E8/O6) the sub-table shows, in this order: Share Network Subnet ID · Neutron Network (name, with the ID beneath, linked to the Networks scope when available) · Neutron Subnet (name, with the ID beneath) · Availability Zone · CIDR · IP version (4/6) · Gateway · Network type. Each row opens the subnet detail page (read from the share network, no extra request), which shows all fields, including MTU, Segmentation ID, and the **Neutron network** and **Neutron subnet** as name + ID
-- [ ] **Exception — Neutron deep-link:** each subnet's Neutron network, shown in the sub-table and on the subnet detail page, is rendered as a **deep-link to that network's detail view** in the Networks scope, keyed on the ID already present in `neutron_net_id`. Building the link requires only route construction. If the Networks scope is unavailable in the catalog, the link **degrades gracefully to not linked**: the name and ID (or just the ID) are shown as text. (The Neutron subnet is shown as name + ID, not linked — the Networks scope nests subnets inside a network and has no standalone subnet route.)
+- [ ] Shows the share network's **subnets** as a nested sub-table. For each subnet (from `share_network_subnets`, Manila ≥ v2.51; on older microversions the fields live directly on the share network — see E8/O6) the sub-table shows, in this order: Share Network Subnet ID · Neutron Network (name, with the ID beneath, linked to the Networks scope when available) · Neutron Subnet (name, with the ID beneath) · Availability Zone · CIDR · IP version (4/6) · Gateway · Network type. Each row opens the subnet detail Panel (read from the share network, no extra request), which shows all fields, including MTU, Segmentation ID, and the **Neutron network** and **Neutron subnet** as name + ID
+- [ ] **Exception — Neutron deep-link:** each subnet's Neutron network, shown in the sub-table and in the subnet detail Panel, is rendered as a **deep-link to that network's detail view** in the Networks scope, keyed on the ID already present in `neutron_net_id`. Building the link requires only route construction. If the Networks scope is unavailable in the catalog, the link **degrades gracefully to not linked**: the name and ID (or just the ID) are shown as text. (The Neutron subnet is shown as name + ID, not linked — the Networks scope nests subnets inside a network and has no standalone subnet route.)
 - [ ] **Neutron names:** the names come from the BFF (`getShareNetworkById`), best effort, with one batched lookup per resource type. When a name can't be resolved (Neutron unreachable, 403, or a network the project can't see), the cell shows the ID only and the share-network detail still loads
-- [ ] Shows the share network's **associated security services** as a read-only list, derived from `GET /security-services/detail?share_network_id=<this share network id>` — for each, show Status, Name/ID, Type (`ldap` / `kerberos` / `active_directory`), DNS IP, Server and Created, with the same columns as the Security Services list (Status first, as in the Shares list — product decision), and a deep-link to its security-service detail (Story 7). An empty set renders an explicit empty state ("No security services")
+- [ ] Shows the share network's **associated security services** as a read-only list, derived from `GET /security-services/detail?share_network_id=<this share network id>` — for each, show Status, Name/ID, Type (`ldap` / `kerberos` / `active_directory`), DNS IP, Server and Created, with the same columns as the Security Services list (Status first, as in the Shares list — product decision), and each opens its security-service detail in a Panel on the share-network page (Story 7). An empty set renders an explicit empty state ("No security services")
 - [ ] An empty subnet set shows an inline empty state ("No subnets")
-- [ ] Shows the share network's **share servers** in a **Share Servers** tab (next to Subnets and Security Services) as a read-only list from `GET /share-servers?share_network_id=<this share network id>`, with columns Status · ID · Host · Share Network Subnet ID · Updated · ⋮. Rows and the "Show Details" overflow item open the share-server detail (Story 5a). An empty set renders "No Share Servers". The tab is always shown; when the permission check (`share_server:index`) fails, it shows the in-tab "Insufficient Permissions" message
+- [ ] Shows the share network's **share servers** in a **Share Servers** tab (next to Subnets and Security Services) as a read-only list from `GET /share-servers?share_network_id=<this share network id>`, with columns Status · ID · Host · Share Network Subnet ID · Updated · ⋮. Rows and the "Show Details" overflow item open the share-server detail Panel (Story 5a). An empty set renders "No Share Servers". The tab is always shown; when the permission check (`share_server:index`) fails, it shows the in-tab "Insufficient Permissions" error state
 
 ### Story 6: List project security services
 
@@ -252,19 +252,20 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 - [ ] Shows: Name, ID, Type, Status, DNS IP (`dns_ip`), Server (`server`), Domain (`domain`), User (`user`), Organizational unit (`ou`, always shown; `- -` when absent), Description, Created / Updated timestamps
 - [ ] The detail shows a concealed **Password** field with Reveal / Hide. The password is fetched only on Reveal, from a dedicated BFF procedure with the same checks as the detail (`security_service:show`). It isn't cached on the client and is discarded on Hide. The lists and the detail response never contain it
 - [ ] Description and other optional fields are shown when present; when absent, the field renders an explicit empty state (`- -`)
+- [ ] A security service opened from a share network shows the same details in a Panel on that page, whose URL can be shared; the password is discarded on Hide and when the Panel closes
 
-### Story 5a: View share server details
+### Story 5a: View share server details (in a Panel)
 
 **As a** Project Member (Viewer)
-**I want to** open a share server of my share network
+**I want to** open a share server of my share network in a detail Panel
 **So that** I can see its host, state and the subnet it is bound to
 
 **Acceptance Criteria:**
 
 - [ ] Backed by `GET /share-servers/{id}` (`share_server:show`). Shows every field Manila returns at 2.65: ID, Status, Host, Share Network (name with the ID beneath), Share Network Subnet ID, Backend Identifier, Task State, Source Share Server ID, Auto-Deletable, Security Service Update Support, Created and Updated; a missing value renders `- -`
-- [ ] **`backend_details` is shown only when the caller has `share_server:details` permission** (admin-only by default). The BFF checks the permission and uses either `shareServerWithDetailsSchema` (which keeps `backend_details`) or `shareServerSchema` (which strips it). The UI shows a "Backend Details" section only when the field is present in the response; null values within the map are filtered out
+- [ ] **`backend_details` is shown only when the caller has `share_server:details` permission** (admin-only by default). The BFF checks the permission and uses either `shareServerWithDetailsSchema` (which keeps `backend_details`) or `shareServerSchema` (which strips it). When the field is present in the response, its key/value pairs follow at the end of the same list, without a heading; null values within the map are filtered out
 - [ ] Manila's `show` has no project check, so the BFF returns "not found" unless the server's `project_id` equals the token's project; a server opened under a share network it does not belong to also shows "Share Server Not Found"
-- [ ] The page is reachable under both share-network trees (directly, and via a share); its crumb is the server ID, and the share-network crumb returns to the Share Servers tab
+- [ ] The Panel opens on both share-network pages (directly, and via a share) with its own URL (`?tab=share-servers&panel=share-server&id=<id>`); its heading is the server ID, closing it returns to the Share Servers tab, and its Share Network field is plain text
 
 ---
 
@@ -280,7 +281,7 @@ its own detail view, cross-linked by ID-based deep-links (share → share networ
 - [ ] View a share server's details (from the share network's Share Servers tab)
 - [ ] View the list of security services (search, sort, filter — see Story 6)
 - [ ] View a security service's details, and reveal / hide its password
-- [ ] Follow an ID-based deep-link: share → share network; share snapshot → source share; share network subnet → Neutron network detail (named); share network → security service detail
+- [ ] Follow an ID-based deep-link: share → share network; share snapshot → source share; share network subnet → Neutron network detail (named); share network → security service (Panel)
 
 > There are no Admin actions in phase 1 — the scope is entirely read-only.
 
@@ -292,7 +293,7 @@ Phase 1 is read-only; all mutation is deferred to a later phase.
 
 **Minimum shippable first release (MVP):** the **scope tab shell** (Shares · Share Networks ·
 Security Services) with the **Shares tab** (shares list) + the **share detail view (metadata +
-export locations + nested snapshots + nested replicas)** + the **share-snapshot detail view**.
+export locations + nested snapshots + nested replicas)** + the **share-snapshot detail Panel**.
 This alone delivers the core value — "see my shares, their state, how to mount them, and which
 snapshots/replicas they have" — and is independently releasable. The tab shell ships in the MVP
 so the Share Networks and Security Services tabs are drop-in fast-follows rather than a
@@ -311,8 +312,8 @@ within the same phase, not a lower-priority backlog item.
 
 **Sequencing dependencies:**
 
-- The share detail view must exist before the nested snapshots / replicas and the share-snapshot detail.
-- The share-snapshot detail route must exist before the snapshot deep-links resolve.
+- The share detail view must exist before the nested snapshots / replicas and the share-snapshot detail Panel.
+- The share-snapshot detail Panel must exist before the snapshot links resolve.
 - The share network detail must exist before its subnets / security-services sub-tables and the Neutron deep-link.
 - The security-service detail must exist before the share-network → security-service deep-link.
 - The share → share-network deep-link depends on the share-network detail route existing.
@@ -363,7 +364,7 @@ Networks / Volumes scopes) and the **Juno UX guidelines** for error / loading / 
 unauthorized states — no new patterns are invented:
 
 - **No shares / share networks / security services in project (authorized):** a friendly empty state ("No shares in this project", etc.), not an error.
-- **403 / not authorized:** the standard unauthorized state (ties to the `canI` check in §8).
+- **403 / not authorized:** the standard unauthorized state (an error `Status` "Insufficient Permissions"; ties to the `canI` check in §8).
 - **Backend / network error (5xx, timeout):** a generic error state with a retry affordance — never a blank page or stack trace.
 - **Empty nested sections:** inline empty states ("No export locations", "No snapshots for this share", "No subnets", "No security services").
 - **Partial failure:** if the share detail loads but a nested call fails (e.g. export locations returns 500 while the share loaded), the error is scoped to that section and the rest of the detail stays usable.

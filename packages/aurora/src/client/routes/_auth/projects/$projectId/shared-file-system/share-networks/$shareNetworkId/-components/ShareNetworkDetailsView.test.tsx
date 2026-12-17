@@ -20,26 +20,42 @@ vi.mock("@/client/hooks/useSharedFileSystemPermissions", () => ({
 }))
 
 vi.mock("./ShareNetworkSubnetsTable", () => ({
-  ShareNetworkSubnetsTable: vi.fn(({ subnets, shareNetworkId, viaShareId }) => (
-    <div data-testid="subnets-table-mock" data-share-network-id={shareNetworkId} data-via-share-id={viaShareId}>
+  ShareNetworkSubnetsTable: vi.fn(({ subnets, onOpenSubnet }) => (
+    <div data-testid="subnets-table-mock">
       Subnets: {subnets.length}
+      <button onClick={() => onOpenSubnet("sub-1")}>Open subnet</button>
+    </div>
+  )),
+}))
+
+vi.mock("./ShareNetworkDetailPanel", () => ({
+  ShareNetworkDetailPanel: vi.fn(({ openedPanel, onClose }) => (
+    <div
+      data-testid="share-network-detail-panel"
+      data-opened={openedPanel ? `${openedPanel.kind}:${openedPanel.id}` : ""}
+    >
+      <button onClick={onClose}>Close panel</button>
     </div>
   )),
 }))
 
 vi.mock("./ShareNetworkSecurityServicesTable", () => ({
-  ShareNetworkSecurityServicesTable: vi.fn(({ securityServices, isLoading, error, canListSecurityServices }) => (
-    <div data-testid="security-services-table-mock">
-      {canListSecurityServices ? `Security Services: ${securityServices.length}` : "No permission"}
-      {isLoading && " (loading)"}
-      {error && " (error)"}
-    </div>
-  )),
+  ShareNetworkSecurityServicesTable: vi.fn(
+    ({ securityServices, isLoading, error, canListSecurityServices, onOpenSecurityService }) => (
+      <div data-testid="security-services-table-mock">
+        <button onClick={() => onOpenSecurityService("sec-1")}>Open security service</button>
+        {canListSecurityServices ? `Security Services: ${securityServices.length}` : "No permission"}
+        {isLoading && " (loading)"}
+        {error && " (error)"}
+      </div>
+    )
+  ),
 }))
 
 vi.mock("./ShareNetworkShareServersTable", () => ({
-  ShareNetworkShareServersTable: vi.fn(({ shareServers, isLoading, error, canListShareServers }) => (
+  ShareNetworkShareServersTable: vi.fn(({ shareServers, isLoading, error, canListShareServers, onOpenShareServer }) => (
     <div data-testid="share-servers-table-mock">
+      <button onClick={() => onOpenShareServer("srv-1")}>Open share server</button>
       {canListShareServers ? `Share Servers: ${shareServers.length}` : "No permission"}
       {isLoading && " (loading)"}
       {error && " (error)"}
@@ -109,7 +125,14 @@ describe("ShareNetworkDetailsView", () => {
     vi.clearAllMocks()
   })
 
-  const renderComponent = (activeTab: "subnets" | "security-services" | "share-servers" = "subnets") => {
+  const renderComponent = (
+    activeTab: "subnets" | "security-services" | "share-servers" = "subnets",
+    panel: {
+      openedPanel?: { kind: "subnet" | "share-server" | "security-service"; id: string }
+      onOpenPanel?: (kind: "subnet" | "share-server" | "security-service", id: string) => void
+      onClosePanel?: () => void
+    } = {}
+  ) => {
     const onTabChange = vi.fn()
     return {
       ...render(
@@ -121,6 +144,9 @@ describe("ShareNetworkDetailsView", () => {
                 projectId="proj-1"
                 activeTab={activeTab}
                 onTabChange={onTabChange}
+                openedPanel={panel.openedPanel}
+                onOpenPanel={panel.onOpenPanel ?? vi.fn()}
+                onClosePanel={panel.onClosePanel ?? vi.fn()}
               />
             </PortalProvider>
           </I18nProvider>
@@ -182,6 +208,8 @@ describe("ShareNetworkDetailsView", () => {
               projectId="proj-1"
               activeTab="subnets"
               onTabChange={vi.fn()}
+              onOpenPanel={vi.fn()}
+              onClosePanel={vi.fn()}
             />
           </PortalProvider>
         </I18nProvider>
@@ -295,17 +323,61 @@ describe("ShareNetworkDetailsView", () => {
     expect(screen.getByTestId("security-services-table-mock")).toHaveTextContent("(error)")
   })
 
-  it("passes the share network to the subnets table, so its rows open under it", () => {
+  it("wires the subnets table to open the subnet Panel", async () => {
     vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
       data: mockSecurityServices,
       isLoading: false,
       error: null,
     } as never)
+    const onOpenPanel = vi.fn()
 
-    renderComponent("subnets")
+    renderComponent("subnets", { onOpenPanel })
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open subnet" }))
 
-    expect(screen.getByTestId("subnets-table-mock")).toHaveAttribute("data-share-network-id", "net-123")
-    expect(screen.getByTestId("subnets-table-mock")).not.toHaveAttribute("data-via-share-id")
+    expect(onOpenPanel).toHaveBeenCalledWith("subnet", "sub-1")
+  })
+
+  it("wires the security services table to open the security-service Panel", async () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+    const onOpenPanel = vi.fn()
+
+    renderComponent("security-services", { onOpenPanel })
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open security service" }))
+
+    expect(onOpenPanel).toHaveBeenCalledWith("security-service", "sec-1")
+  })
+
+  it("wires the share servers table to open the share-server Panel", async () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+    const onOpenPanel = vi.fn()
+
+    renderComponent("share-servers", { onOpenPanel })
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open share server" }))
+
+    expect(onOpenPanel).toHaveBeenCalledWith("share-server", "srv-1")
+  })
+
+  it("renders the Panel container with the opened panel and closes it through onClosePanel", async () => {
+    vi.mocked(trpcReact.sharedFileSystem.listSecurityServices.useQuery).mockReturnValue({
+      data: mockSecurityServices,
+      isLoading: false,
+      error: null,
+    } as never)
+    const onClosePanel = vi.fn()
+
+    renderComponent("subnets", { openedPanel: { kind: "subnet", id: "sub-1" }, onClosePanel })
+
+    expect(screen.getByTestId("share-network-detail-panel")).toHaveAttribute("data-opened", "subnet:sub-1")
+    await userEvent.setup().click(screen.getByRole("button", { name: "Close panel" }))
+    expect(onClosePanel).toHaveBeenCalledOnce()
   })
 
   it("renders no extra tRPC query beyond security services and share servers", () => {

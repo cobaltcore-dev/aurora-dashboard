@@ -12,15 +12,7 @@ vi.mock(
   () => ({ SharedFileSystemUnauthorizedRedirect: () => <div>Redirecting to Sign-in…</div> })
 )
 
-const mockNavigate = vi.fn()
-
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => mockNavigate,
-}))
-
-vi.mock("@/client/hooks", () => ({
-  useProjectId: () => "proj-1",
-}))
+const mockOpenSnapshot = vi.fn()
 
 const mockSnapshotFull: ShareSnapshot = {
   id: "snapshot-123",
@@ -61,7 +53,7 @@ const renderComponent = (props: {
     <I18nProvider i18n={i18n}>
       <PortalProvider>
         <ShareSnapshotsTable
-          shareId="share-1"
+          onOpenSnapshot={mockOpenSnapshot}
           snapshots={props.snapshots ?? []}
           isLoading={props.isLoading ?? false}
           error={props.error ?? null}
@@ -126,11 +118,6 @@ describe("ShareSnapshotsTable", () => {
     expect(cells[3]).toHaveTextContent("- -") // created
   })
 
-  const expectedNavigation = {
-    to: "/projects/$projectId/shared-file-system/shares/$shareId/snapshots/$snapshotId",
-    params: { projectId: "proj-1", shareId: "share-1", snapshotId: "snapshot-123" },
-  }
-
   it("has no links in the row; the name is plain text", () => {
     renderComponent({ snapshots: [mockSnapshotFull] })
 
@@ -138,30 +125,30 @@ describe("ShareSnapshotsTable", () => {
     expect(within(row).queryByRole("link")).not.toBeInTheDocument()
   })
 
-  it("navigates to the snapshot detail under this share when the row is clicked", async () => {
+  it("opens the snapshot detail Panel when the row is clicked", async () => {
     const user = userEvent.setup()
     renderComponent({ snapshots: [mockSnapshotFull] })
 
     await user.click(screen.getByText("my-snapshot"))
 
-    expect(mockNavigate).toHaveBeenCalledWith(expectedNavigation)
+    expect(mockOpenSnapshot).toHaveBeenCalledWith("snapshot-123")
   })
 
-  it("has a row menu with exactly one item, Show Details, that opens the snapshot detail", async () => {
+  it("has a row menu with exactly one item, Show Details, that opens the snapshot detail Panel", async () => {
     const user = userEvent.setup()
     renderComponent({ snapshots: [mockSnapshotFull] })
 
     const buttons = screen.getByTestId("share-snapshot-row-snapshot-123").querySelectorAll("button")
     await user.click(buttons[buttons.length - 1])
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(mockOpenSnapshot).not.toHaveBeenCalled()
 
     const menuItems = await screen.findAllByRole("menuitem")
     expect(menuItems).toHaveLength(1)
     expect(menuItems[0]).toHaveTextContent("Show Details")
 
     await user.click(menuItems[0])
-    expect(mockNavigate).toHaveBeenCalledTimes(1)
-    expect(mockNavigate).toHaveBeenCalledWith(expectedNavigation)
+    expect(mockOpenSnapshot).toHaveBeenCalledTimes(1)
+    expect(mockOpenSnapshot).toHaveBeenCalledWith("snapshot-123")
   })
 
   it("sorts snapshots with error status first", () => {
@@ -213,7 +200,8 @@ describe("ShareSnapshotsTable", () => {
       error: { data: { code: "FORBIDDEN" } },
     })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
     expect(
       screen.getByText("You do not have the required permissions to view the snapshots of this share.")
     ).toBeInTheDocument()
@@ -225,7 +213,8 @@ describe("ShareSnapshotsTable", () => {
       canListSnapshots: false,
     })
 
-    expect(screen.getByText("Insufficient Permissions")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Insufficient Permissions")
+
     expect(
       screen.getByText("You do not have the required permissions to view the snapshots of this share.")
     ).toBeInTheDocument()

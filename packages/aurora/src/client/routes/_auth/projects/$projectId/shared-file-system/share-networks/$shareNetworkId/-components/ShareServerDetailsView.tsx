@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro"
-import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
+import { Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareServerWithDetails } from "@/server/SharedFileSystem/types/shareServer"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 
 interface ShareServerDetailsViewProps {
   shareServer: ShareServerWithDetails
@@ -34,7 +34,7 @@ export function ShareServerDetailsView({ shareServer }: ShareServerDetailsViewPr
 
   const yesNo = (value: boolean | null | undefined) => (value == null ? undefined : value ? t`Yes` : t`No`)
 
-  const items: DetailListItem[] = [
+  const baseItems: DetailListItem[] = [
     { label: t`ID`, value: <ClipboardText text={shareServer.id} /> },
     { label: t`Status`, value: <StatusLabel value={shareServer.status} /> },
     { label: t`Host`, value: shareServer.host },
@@ -59,7 +59,7 @@ export function ShareServerDetailsView({ shareServer }: ShareServerDetailsViewPr
     { label: t`Updated`, value: parseManilaTimestamp(shareServer.updated_at)?.toLocaleString() },
   ]
 
-  // Backend Details — only shown when user has share_server:details permission and data exists
+  // Backend details — only present when the user has share_server:details permission; appended to the same list
   const backendDetails = shareServer.backend_details
   const backendItems: DetailListItem[] = backendDetails
     ? Object.entries(backendDetails)
@@ -70,18 +70,5 @@ export function ShareServerDetailsView({ shareServer }: ShareServerDetailsViewPr
         }))
     : []
 
-  return (
-    <Stack direction="vertical" gap="6" className="mt-6">
-      <Stack direction="vertical" gap="2">
-        <ContentHeading>{t`General Share Server Data`}</ContentHeading>
-        <SharedFileSystemDescriptionList items={items} />
-      </Stack>
-      {backendItems.length > 0 && (
-        <Stack direction="vertical" gap="2">
-          <ContentHeading>{t`Backend Details`}</ContentHeading>
-          <SharedFileSystemDescriptionList items={backendItems} />
-        </Stack>
-      )}
-    </Stack>
-  )
+  return <SharedFileSystemDescriptionList items={[...baseItems, ...backendItems]} singleColumn />
 }

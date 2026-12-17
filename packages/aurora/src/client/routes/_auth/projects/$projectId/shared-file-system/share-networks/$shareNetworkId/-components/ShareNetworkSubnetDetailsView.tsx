@@ -1,10 +1,9 @@
 import { useLingui } from "@lingui/react/macro"
-import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareNetworkSubnetDetails } from "@/server/SharedFileSystem/types/shareNetwork"
 import ClipboardText from "@/client/components/ClipboardText"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
 import { NeutronSubnetValue } from "./NeutronSubnetValue"
 import { useNetworksAvailable } from "./useNetworksAvailable"
@@ -49,10 +48,5 @@ export function ShareNetworkSubnetDetailsView({ subnet, projectId }: ShareNetwor
     { label: t`Updated`, value: parseManilaTimestamp(subnet.updated_at)?.toLocaleString() },
   ]
 
-  return (
-    <Stack direction="vertical" gap="2" className="mt-6">
-      <ContentHeading>{t`General Subnet Data`}</ContentHeading>
-      <SharedFileSystemDescriptionList items={items} />
-    </Stack>
-  )
+  return <SharedFileSystemDescriptionList items={items} singleColumn />
 }

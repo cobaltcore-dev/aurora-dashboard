@@ -1,25 +1,21 @@
 import { useLingui } from "@lingui/react/macro"
-import { ContentHeading, Stack } from "@cloudoperators/juno-ui-components"
 import type { ShareSnapshot } from "@/server/SharedFileSystem/types/snapshot"
 import ClipboardText from "@/client/components/ClipboardText"
 import { StatusLabel } from "@/client/components/StatusLabel"
 import { type DetailListItem } from "@/client/components/TwoColumnDescriptionList"
 import { SharedFileSystemDescriptionList } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemDescriptionList"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
-import {
-  SharedFileSystemIdLink,
-  type SnapshotPagePath,
-} from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
-import { getShareProtocolLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
+import { SharedFileSystemIdLink } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/SharedFileSystemIdLink"
+import { getShareProtocolLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 
 interface ShareSnapshotDetailsViewProps {
   snapshot: ShareSnapshot
   projectId: string
-  /** The page the snapshot is shown on: its Source Share opens under it, continuing the trail */
-  openedFrom?: Omit<SnapshotPagePath, "snapshotId">
+  /** The share whose page the snapshot is shown on: when it is the Source Share, that field is plain text, not a link */
+  currentShareId?: string
 }
 
-export function ShareSnapshotDetailsView({ snapshot, projectId, openedFrom }: ShareSnapshotDetailsViewProps) {
+export function ShareSnapshotDetailsView({ snapshot, projectId, currentShareId }: ShareSnapshotDetailsViewProps) {
   const { t } = useLingui()
 
   const items: DetailListItem[] = [
@@ -37,7 +33,7 @@ export function ShareSnapshotDetailsView({ snapshot, projectId, openedFrom }: Sh
           target="share"
           id={snapshot.share_id}
           projectId={projectId}
-          viaSnapshot={openedFrom && { ...openedFrom, snapshotId: snapshot.id }}
+          isCurrentPage={snapshot.share_id === currentShareId}
         />
       ) : undefined,
     },
@@ -45,10 +41,5 @@ export function ShareSnapshotDetailsView({ snapshot, projectId, openedFrom }: Sh
     { label: t`Provider Location`, value: snapshot.provider_location },
   ]
 
-  return (
-    <Stack direction="vertical" gap="2" className="mt-6">
-      <ContentHeading>{t`General Snapshot Data`}</ContentHeading>
-      <SharedFileSystemDescriptionList items={items} />
-    </Stack>
-  )
+  return <SharedFileSystemDescriptionList items={items} singleColumn />
 }

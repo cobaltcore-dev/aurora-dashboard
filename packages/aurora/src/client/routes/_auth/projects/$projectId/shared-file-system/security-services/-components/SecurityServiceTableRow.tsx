@@ -11,8 +11,8 @@ import type { SecurityService } from "@/server/SharedFileSystem/types/securitySe
 import { useProjectId } from "@/client/hooks"
 import { EMPTY_VALUE } from "@/client/components/TwoColumnDescriptionList"
 import { StatusLabel } from "@/client/components/StatusLabel"
-import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/securityServiceUtils"
-import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/shareListUtils"
+import { getSecurityServiceTypeLabel } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/securityServiceUtils"
+import { parseManilaTimestamp } from "@/client/routes/_auth/projects/$projectId/shared-file-system/-components/utils/shareListUtils"
 import { NameIdCell } from "@/client/components/NameIdCell"
 
 interface SecurityServiceTableRowProps {
