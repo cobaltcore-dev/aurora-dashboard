@@ -1,5 +1,62 @@
 # @cobaltcore-dev/aurora
 
+## 2.7.0
+
+### Minor Changes
+
+- 5018e54: Instances list: add a multi-value Flavor filter (`?flavor=`), placed between Power State and Availability Zone to match the table columns.
+
+  Instance details: show the instance's security groups and attached volumes, and organize addresses, security groups and attached volumes into tabs (`?tab=` search param). Addresses render one row per network, with floating IPs nested under their fixed IP. Security groups are resolved from the instance's Neutron ports and attached volume names via Cinder, through the new Compute-scope procedures `compute.getServerSecurityGroups` and `compute.getAttachedVolume` (scope-local lookups, so the Compute scope does not depend on the Network or Volume BFF); they link to the security group, port and volume details.
+
+- e2b0038: Enhancements to the Networks, Routers, and Ports list pages.
+
+  **Networks**: added predefined tab filters (All / External Networks / Internal Networks), a Zone 2 External filter that syncs with the tabs, and an Admin State sort key.
+
+  **Routers**: added an External Network filter, extended sort options (external network name, external IPv4, external IPv6), and extended search to include the external network name and gateway IP.
+
+  **Ports**: fixed slow back-navigation by caching the loaded list for five minutes (TanStack Query); added Network and IPv6 Address sort keys; added a Network filter combinable with the existing Status filter.
+
+- 75eb448: - Page headers on detail and child pages show the immediate parent page before the title, e.g. `Instances / my-server` or `Key Manager / Secrets`; clicking the parent navigates one level up
+  - Child list pages of Volumes, Key Manager and Shared File System are titled by their own name, e.g. `Snapshots`, `Secrets` or `Shares`
+  - Unnamed images and security groups show their ID in the breadcrumb
+- fab0588: **Ports**: added IPv4 Address sort key to the Ports list (sorts by the first IPv4 fixed IP, blank entries sort first).
+- 832a15f: Shared File System: share snapshots (including a share's source snapshot), share-network subnets, share servers and security services opened from a share network now open in a side Panel on their parent detail page instead of a page of their own. The state lives in the URL (`?panel=<kind>&id=<id>`, next to `tab`; a security service from a share network is `?tab=security-services&panel=security-service&id=<id>`), so an opened Panel can still be shared and reloaded, and Back closes it. Every Shared File System Panel is 50% of the screen width and shows its fields in one column without a "General … Data" heading (a product decision that departs from guardrails DETAIL-2; the top-level security-service page keeps its heading and two columns).
+
+  **Breaking:** the former leaf addresses are removed, without redirects: `…/shares/$shareId/snapshots/$snapshotId`, `…/shares/$shareId/source-snapshot/$snapshotId` (and their `/source-share/…` children), `…/subnets/$subnetId` and `…/share-servers/$shareServerId` (under both `share-networks/$shareNetworkId` and `shares/$shareId/share-network/$shareNetworkId`), and `…/share-networks/$shareNetworkId/security-services/$securityServiceId` and `…/shares/$shareId/share-network/$shareNetworkId/security-services/$securityServiceId` (with their `security-services/` index redirects). Old links now hit the router's not-found handling.
+
+  **Analytics:** the router actions `shared-file-system.snapshots.detail`, `shared-file-system.share_network_subnets.detail` and `shared-file-system.share_servers.detail` are no longer emitted. A Panel view reports as the parent's detail action (`shared-file-system.shares.detail` or `shared-file-system.share_networks.detail`) with `panel` and `id` in `search`. From a share network, `shared-file-system.security_services.detail` is now emitted only by the top-level security-service page; the security-service Panel reports as `shared-file-system.share_networks.detail`.
+
+  "Insufficient Permissions" in the Shared File System scope is now an error `Status` instead of an info `Message`.
+
+- e345336: Shared File System: the share-network detail now shows the Neutron network and subnet as name + ID in the Subnets sub-table and on the subnet detail page. The BFF `getShareNetworkById` resolves the names best effort with one batched Neutron lookup per resource type, and falls back to the ID when a lookup fails or the network is not visible. The first sub-table column is renamed from "Subnet ID" to "Share Network Subnet ID". A new `sharedFileSystem.revealSecurityServicePassword` mutation, with the same permission and ownership checks as `getSecurityServiceById`, backs a concealed Reveal / Hide Password field on the security-service detail; the password is fetched only on Reveal and is never part of the list or detail responses.
+
+  The share-network detail gets a Share Servers tab and a share-server detail page. The new BFF procedures `sharedFileSystem.listShareServers` and `sharedFileSystem.getShareServerById` check that the server belongs to the current project. There are new permissions `shared-file-system:share_servers:list`, `shared-file-system:share_servers:read` and `shared-file-system:share_servers:details` (policy keys `share_server:index`, `share_server:show` and `share_server:details`). The `backend_details` field is returned only when the caller has the `details` permission (admin-only by default); otherwise it is stripped. Consumers with their own `shared-file-system.json` must add the three keys, or the tab shows "Insufficient Permissions" / Backend Details section is hidden.
+
+- 1fbfc25: - Volumes, Key Manager and Shared File System list tabs moved into the side navigation as child pages
+  - Clicking a parent label in the side navigation opens its page and expands its children; the chevron only expands or collapses them
+  - Shared File System now always opens on Shares
+
+### Patch Changes
+
+- ca4d98b: Bump `@cloudoperators/juno-ui-components` from 9.7.2 to 9.12.0. The dependency is bundled into the published client build, but the range is purely additive (new opt-in props and a `TooltipTrigger` className fix) with no breaking changes, so Aurora's public API and rendering behavior are unchanged. This version also exports the `ux-docs` Intent skill, which Aurora developers can now consume for monorepo UX/UI guidance.
+- 681aaad: - Top-align instance address, security group and attached volume tables.
+  - Use normal-weight address content and neutral IP links with an underline on hover.
+  - Replace IP copy controls with links to floating IP or port details.
+  - Show plain IP text when a crosslink cannot be resolved, without warnings or retry controls.
+  - Preserve page scroll position when switching instance detail tabs.
+- 7ed8c13: Align the Key Manager UI with the Aurora guardrails: add a Delete action to the secret, container, and order detail views (permission-gated, returns to the list on success); drop the internal `jn:` utility-class prefix from list and create-modal components; use the shared `SortInput` for the secrets sort control; and remove the warning banner from the destructive Delete Order confirmation, folding its pending-order caution into the body text.
+- 13c712b: Apply the remaining Aurora guardrails fixes to the Key Manager plugin: reduce list page size to 30 with a single consistent pagination variant, use a Stack for the pagination wrapper, handle the empty-page step-back in the delete flow instead of an effect, render the container detail as a single-column description list, migrate the create secret/container/order modals to @tanstack/react-form with Zod validation and disabled inputs during submit, and replace the single-item overflow menu on the detail pages with a direct Delete button.
+- 6434993: - Add 10rem of bottom padding to project page content beside the side navigation.
+  - Render the parent page link and slash in page headings at normal weight, keeping the current page title bold.
+  - Keep volume and snapshot error retry buttons compact within the standard Status action area.
+  - Update transitive semver dependencies to patched versions to address a regular-expression denial-of-service vulnerability.
+- 62662f2: Remove internal hostnames, environment/region identifiers, domain names, and personnel identifiers from code comments, tests, and documentation, replacing them with neutral placeholders. No public API or runtime behavior change.
+- 4055ef6: Replace Select with ComboBox in AddRuleModal for Rule Type and Remote Security Group fields to enable search/filtering
+- dcf1b25: - Add All and Available presets to the volumes list.
+  - Adjust volume and snapshot filter widths, order filter fields by table columns with extra fields alphabetically last, and sort status options alphabetically.
+  - Resolve attached server names through a Volume-local Nova lookup in volume details with an ID fallback, and document its request cost and caching.
+  - Remove the unused Compute server-name lookup introduced for volume attachments.
+
 ## 2.6.0
 
 ### Minor Changes
