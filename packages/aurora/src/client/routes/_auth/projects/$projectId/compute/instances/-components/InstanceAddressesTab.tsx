@@ -56,8 +56,9 @@ function AddressLine({
   const typeLabels: Record<string, string> = { fixed: t`Fixed`, floating: t`Floating` }
   const typeLabel = address.type ? (typeLabels[address.type] ?? address.type) : undefined
   const macAddress = address.mac_addr
-  // The MAC separates identical private IPs on different networks.
-  const link = links.find((l) => l.address === address.addr && (!macAddress || l.macAddress === macAddress))
+  // The MAC separates identical private IPs on different networks; anything still ambiguous stays plain text.
+  const matches = links.filter((l) => l.address === address.addr && (!macAddress || l.macAddress === macAddress))
+  const link = matches.length === 1 ? matches[0] : undefined
 
   return (
     <Stack direction="horizontal" gap="2" alignment="center" wrap={true}>

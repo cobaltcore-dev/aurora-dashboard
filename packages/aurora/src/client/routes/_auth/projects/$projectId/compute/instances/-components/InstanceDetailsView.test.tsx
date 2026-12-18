@@ -326,6 +326,25 @@ describe("InstanceDetailsView", () => {
       expect(within(row).queryByRole("link")).not.toBeInTheDocument()
     })
 
+    it("shows an ambiguous IP as plain text", () => {
+      addressLinksResult.data = ["port-a", "port-b"].map((id) => ({
+        address: "10.0.0.5",
+        type: "fixed" as const,
+        id,
+        macAddress: "fa:16:3e:00:00:01",
+      }))
+      render(
+        <InstanceDetailsView
+          instance={makeServer({
+            addresses: { net: [{ addr: "10.0.0.5", type: "fixed", mac_addr: "fa:16:3e:00:00:01" }] },
+          })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      expect(within(screen.getByTestId("instance-addresses-net")).queryByRole("link")).not.toBeInTheDocument()
+    })
+
     it("uses the MAC address to distinguish overlapping private IPs", () => {
       addressLinksResult.data = [
         { address: "10.0.0.5", type: "fixed", id: "port-a", macAddress: "fa:16:3e:00:00:01" },
