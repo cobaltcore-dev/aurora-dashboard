@@ -2,12 +2,10 @@ import { useLingui } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import {
   Badge,
-  Button,
   DataGrid,
   DataGridCell,
   DataGridHeadCell,
   DataGridRow,
-  Message,
   Stack,
   Status,
 } from "@cloudoperators/juno-ui-components"
@@ -76,11 +74,7 @@ function AddressLine({
 export function InstanceAddressesTab({ instance, projectId }: { instance: Server; projectId: string }) {
   const { t } = useLingui()
   const networks = Object.entries(instance.addresses ?? {})
-  const {
-    data: links = [],
-    status,
-    refetch,
-  } = trpcReact.compute.getServerAddressLinks.useQuery(
+  const { data: links = [] } = trpcReact.compute.getServerAddressLinks.useQuery(
     { project_id: projectId, server_id: instance.id },
     {
       enabled: networks.some(([, addresses]) => addresses.some((address) => !!address.addr)),
@@ -90,52 +84,42 @@ export function InstanceAddressesTab({ instance, projectId }: { instance: Server
   )
 
   return (
-    <Stack direction="vertical" gap="4">
-      {status === "error" && (
-        <Message variant="warning">
-          <Stack gap="2" alignment="center" wrap>
-            <span>{t`Address links could not be loaded. IP addresses are still shown.`}</span>
-            <Button size="xs" onClick={() => refetch()}>{t`Try Again`}</Button>
-          </Stack>
-        </Message>
-      )}
-      <DataGrid columns={2} cellVerticalAlignment="top" data-testid="instance-addresses">
-        <DataGridRow>
-          <DataGridHeadCell>{t`Network`}</DataGridHeadCell>
-          <DataGridHeadCell>{t`Details`}</DataGridHeadCell>
-        </DataGridRow>
-        {networks.length > 0 ? (
-          networks.map(([network, addresses]) => (
-            <DataGridRow key={network} data-testid={`instance-addresses-${network}`}>
-              <DataGridCell textContain="break-all">{network}</DataGridCell>
-              <DataGridCell textContain="break-all">
-                <Stack direction="vertical" gap="2">
-                  {nestFloatingAddresses(addresses).map(({ address, floating }, index) => (
-                    <Stack key={`${address.addr ?? "addr"}-${index}`} direction="vertical" gap="2">
-                      <AddressLine address={address} links={links} projectId={projectId} />
-                      {floating.map((floatingAddress, floatingIndex) => (
-                        <AddressLine
-                          key={`${floatingAddress.addr ?? "floating"}-${floatingIndex}`}
-                          address={floatingAddress}
-                          links={links}
-                          projectId={projectId}
-                          nested
-                        />
-                      ))}
-                    </Stack>
-                  ))}
-                </Stack>
-              </DataGridCell>
-            </DataGridRow>
-          ))
-        ) : (
-          <DataGridRow>
-            <DataGridCell colSpan={2}>
-              <Status status="empty" title={t`No Addresses`} body={t`This instance has no network addresses.`} />
+    <DataGrid columns={2} cellVerticalAlignment="top" data-testid="instance-addresses">
+      <DataGridRow>
+        <DataGridHeadCell>{t`Network`}</DataGridHeadCell>
+        <DataGridHeadCell>{t`Details`}</DataGridHeadCell>
+      </DataGridRow>
+      {networks.length > 0 ? (
+        networks.map(([network, addresses]) => (
+          <DataGridRow key={network} data-testid={`instance-addresses-${network}`}>
+            <DataGridCell textContain="break-all">{network}</DataGridCell>
+            <DataGridCell textContain="break-all">
+              <Stack direction="vertical" gap="2">
+                {nestFloatingAddresses(addresses).map(({ address, floating }, index) => (
+                  <Stack key={`${address.addr ?? "addr"}-${index}`} direction="vertical" gap="2">
+                    <AddressLine address={address} links={links} projectId={projectId} />
+                    {floating.map((floatingAddress, floatingIndex) => (
+                      <AddressLine
+                        key={`${floatingAddress.addr ?? "floating"}-${floatingIndex}`}
+                        address={floatingAddress}
+                        links={links}
+                        projectId={projectId}
+                        nested
+                      />
+                    ))}
+                  </Stack>
+                ))}
+              </Stack>
             </DataGridCell>
           </DataGridRow>
-        )}
-      </DataGrid>
-    </Stack>
+        ))
+      ) : (
+        <DataGridRow>
+          <DataGridCell colSpan={2}>
+            <Status status="empty" title={t`No Addresses`} body={t`This instance has no network addresses.`} />
+          </DataGridCell>
+        </DataGridRow>
+      )}
+    </DataGrid>
   )
 }

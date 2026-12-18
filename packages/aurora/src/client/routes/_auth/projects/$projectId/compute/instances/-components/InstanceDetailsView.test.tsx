@@ -42,7 +42,7 @@ const defaultSecurityGroupsResult = {
 }
 let securityGroupsResult: Record<string, unknown> = defaultSecurityGroupsResult
 const securityGroupsQuery = vi.fn(() => securityGroupsResult)
-let addressLinksResult: { data?: ServerAddressLink[]; status: string; refetch?: () => void }
+let addressLinksResult: { data?: ServerAddressLink[]; status: string }
 const addressLinksQuery = vi.fn(() => addressLinksResult)
 
 // ImageNameLink resolves the image name lazily; FlavorLink resolves the flavor
@@ -367,7 +367,7 @@ describe("InstanceDetailsView", () => {
     it.each(["pending", "error", "success"])(
       "keeps unresolved addresses readable without copy controls (%s)",
       (status) => {
-        addressLinksResult = { status, refetch: vi.fn() }
+        addressLinksResult = { status }
         render(
           <InstanceDetailsView
             instance={makeServer({ addresses: { net: [{ addr: "10.0.0.5", type: "fixed" }] } })}
@@ -379,7 +379,8 @@ describe("InstanceDetailsView", () => {
         expect(row).toHaveTextContent("10.0.0.5")
         expect(within(row).queryByRole("link")).not.toBeInTheDocument()
         expect(within(row).queryByRole("button")).not.toBeInTheDocument()
-        if (status === "error") expect(screen.getByText(/Address links could not be loaded/)).toBeInTheDocument()
+        expect(screen.queryByText(/Address links could not be loaded/)).not.toBeInTheDocument()
+        expect(screen.queryByRole("button", { name: "Try Again" })).not.toBeInTheDocument()
       }
     )
 
@@ -413,21 +414,6 @@ describe("InstanceDetailsView", () => {
         "href",
         `/projects/${PROJECT_ID}/network/ports/port-b`
       )
-    })
-
-    it("retries a failed address-link lookup without hiding the addresses", async () => {
-      const refetch = vi.fn()
-      addressLinksResult = { status: "error", refetch }
-      render(
-        <InstanceDetailsView
-          instance={makeServer({ addresses: { net: [{ addr: "10.0.0.5", type: "fixed" }] } })}
-          projectId={PROJECT_ID}
-        />,
-        { wrapper: TestingProvider }
-      )
-      await userEvent.setup().click(screen.getByRole("button", { name: "Try Again" }))
-      expect(refetch).toHaveBeenCalledTimes(1)
-      expect(screen.getByTestId("instance-addresses-net")).toHaveTextContent("10.0.0.5")
     })
 
     it("shows the No Addresses empty state when there are none", () => {

@@ -496,9 +496,6 @@ msgstr "Sicherheitsgruppenregel hinzufügen"
 msgid "Address group: {id}"
 msgstr ""
 
-msgid "Address links could not be loaded. IP addresses are still shown."
-msgstr ""
-
 msgid "Addresses"
 msgstr ""
 
