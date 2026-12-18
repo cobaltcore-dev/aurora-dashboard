@@ -211,7 +211,7 @@ export function InstanceDetailsView({ instance, projectId, activeTab, onTabChang
         </TabBar>
 
         {/* Only the active tab mounts, so the Neutron and Cinder lookups run once their tab is opened */}
-        {activeTab === "addresses" && <InstanceAddressesTab instance={instance} />}
+        {activeTab === "addresses" && <InstanceAddressesTab instance={instance} projectId={projectId} />}
         {activeTab === "security-groups" && (
           <InstanceSecurityGroupsTab instanceId={instance.id} projectId={projectId} />
         )}

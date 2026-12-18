@@ -149,6 +149,64 @@ describe("compute.getServerSecurityGroups", () => {
   })
 })
 
+describe("compute.getServerAddressLinks", () => {
+  it("resolves fixed and floating IPs using the server's project-scoped ports", async () => {
+    const h = setup()
+    h.get.mockImplementation(async (path: string) =>
+      path.startsWith("v2.0/ports")
+        ? h.ok({ ports: [{ ...port("port-a", [], ["10.0.0.5", "fd00::5"]), mac_address: "fa:16:3e:00:00:01" }] })
+        : h.ok({
+            floatingips: [
+              { id: "fip-1", port_id: "port-a", floating_ip_address: "203.0.113.5" },
+              { id: "unrelated", port_id: "port-other", floating_ip_address: "203.0.113.6" },
+            ],
+          })
+    )
+    expect(await h.caller.compute.getServerAddressLinks({ project_id: PROJECT_ID, server_id: SERVER_ID })).toEqual([
+      { address: "10.0.0.5", type: "fixed", id: "port-a", macAddress: "fa:16:3e:00:00:01" },
+      { address: "fd00::5", type: "fixed", id: "port-a", macAddress: "fa:16:3e:00:00:01" },
+      { address: "203.0.113.5", type: "floating", id: "fip-1", macAddress: "fa:16:3e:00:00:01" },
+    ])
+    const [portsPath, floatingIpsPath] = h.requested()
+    const portsParams = new URLSearchParams(portsPath.split("?")[1])
+    expect(portsParams.get("project_id")).toBe(PROJECT_ID)
+    expect(portsParams.get("device_id")).toBe(SERVER_ID)
+    const floatingParams = new URLSearchParams(floatingIpsPath.split("?")[1])
+    expect(floatingParams.get("project_id")).toBe(PROJECT_ID)
+    expect(floatingParams.getAll("port_id")).toEqual(["port-a"])
+  })
+
+  it("does not request floating IPs when the server has no ports", async () => {
+    const h = setup()
+    h.get.mockResolvedValue(h.ok({ ports: [] }))
+    expect(await h.caller.compute.getServerAddressLinks({ project_id: PROJECT_ID, server_id: SERVER_ID })).toEqual([])
+    expect(h.get).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(["ports", "floatingips"])("rejects incomplete %s lookups", async (collection) => {
+    const h = setup()
+    h.get.mockImplementation(async (path: string) =>
+      path.startsWith("v2.0/ports")
+        ? h.ok({
+            ports: [port("port-a", [], ["10.0.0.5"])],
+            ports_links: collection === "ports" ? [{ rel: "next", href: "next" }] : [],
+          })
+        : h.ok({ floatingips: [], floatingips_links: [{ rel: "next", href: "next" }] })
+    )
+    await expect(
+      h.caller.compute.getServerAddressLinks({ project_id: PROJECT_ID, server_id: SERVER_ID })
+    ).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" })
+  })
+
+  it.each([403, 404])("preserves a Neutron %s refusal", async (status) => {
+    const h = setup()
+    h.get.mockRejectedValue(new SignalOpenstackApiError("backend detail", status))
+    await expect(
+      h.caller.compute.getServerAddressLinks({ project_id: PROJECT_ID, server_id: SERVER_ID })
+    ).rejects.toMatchObject({ code: status === 403 ? "FORBIDDEN" : "NOT_FOUND" })
+  })
+})
+
 describe("compute.getAttachedVolume", () => {
   it("reads the volume name from Cinder", async () => {
     const h = setup()

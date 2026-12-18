@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest"
 import { ComponentProps, ReactNode } from "react"
@@ -6,9 +6,21 @@ import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { Server } from "@/server/Compute/types/server"
+import type { ServerAddressLink } from "@/server/Compute/helpers/serverRelationHelpers"
 import { InstanceDetailsView as View } from "./InstanceDetailsView"
 
 type ViewProps = ComponentProps<typeof View>
+const gridRender = vi.fn()
+vi.mock("@cloudoperators/juno-ui-components", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@cloudoperators/juno-ui-components")>()
+  return {
+    ...original,
+    DataGrid: (props: ComponentProps<typeof original.DataGrid>) => {
+      gridRender(props)
+      return <original.DataGrid {...props} />
+    },
+  }
+})
 /** The route owns the tab; default to the Addresses tab with a no-op handler unless a test overrides it. */
 const InstanceDetailsView = (props: Omit<ViewProps, "activeTab" | "onTabChange"> & Partial<ViewProps>) => (
   <View activeTab="addresses" onTabChange={() => {}} {...props} />
@@ -30,6 +42,8 @@ const defaultSecurityGroupsResult = {
 }
 let securityGroupsResult: Record<string, unknown> = defaultSecurityGroupsResult
 const securityGroupsQuery = vi.fn(() => securityGroupsResult)
+let addressLinksResult: { data?: ServerAddressLink[]; status: string; refetch?: () => void }
+const addressLinksQuery = vi.fn(() => addressLinksResult)
 
 // ImageNameLink resolves the image name lazily; FlavorLink resolves the flavor
 // id from the project flavor list. Stub both queries + Link here.
@@ -37,6 +51,7 @@ vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
     // Only Compute BFF procedures: the instance details must not depend on the Network or Volume scope.
     compute: {
+      getServerAddressLinks: { useQuery: (...args: unknown[]) => addressLinksQuery(...(args as [])) },
       getImageById: { useQuery: () => ({ data: undefined, status: "pending", error: null }) },
       getFlavorsByProjectId: { useQuery: () => ({ data: { flavors: [] } }) },
       getServerSecurityGroups: { useQuery: (...args: unknown[]) => securityGroupsQuery(...(args as [])) },
@@ -53,7 +68,21 @@ vi.mock("@/client/trpcClient", () => ({
 }))
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({
+    children,
+    to,
+    params,
+    className,
+  }: {
+    children: ReactNode
+    to: string
+    params: Record<string, string>
+    className?: string
+  }) => (
+    <a href={to.replace(/\$(\w+)/g, (_, key: string) => params[key])} className={className}>
+      {children}
+    </a>
+  ),
 }))
 
 const PROJECT_ID = "test-project-id"
@@ -66,6 +95,9 @@ beforeAll(() => {
 beforeEach(() => {
   securityGroupsResult = defaultSecurityGroupsResult
   securityGroupsQuery.mockClear()
+  addressLinksResult = { data: [], status: "success" }
+  addressLinksQuery.mockClear()
+  gridRender.mockClear()
 })
 
 const TestingProvider = ({ children }: { children: ReactNode }) => (
@@ -88,6 +120,19 @@ const makeServer = (overrides: Partial<Server> = {}): Server =>
   }) as Server
 
 describe("InstanceDetailsView", () => {
+  it.each([
+    ["addresses", "instance-addresses"],
+    ["security-groups", "instance-security-groups"],
+    ["volumes", "instance-attached-volumes"],
+  ] as const)("top-aligns the %s DataGrid using its public prop", (activeTab, testId) => {
+    render(<InstanceDetailsView instance={makeServer()} projectId={PROJECT_ID} activeTab={activeTab} />, {
+      wrapper: TestingProvider,
+    })
+    expect(gridRender).toHaveBeenCalledWith(
+      expect.objectContaining({ "data-testid": testId, cellVerticalAlignment: "top" })
+    )
+  })
+
   it("renders the sections and key fields", () => {
     render(
       <TestingProvider>
@@ -271,6 +316,11 @@ describe("InstanceDetailsView", () => {
 
   describe("Addresses tab", () => {
     it("renders one row per network with type, IP and MAC, nesting floating IPs under their fixed IP", () => {
+      addressLinksResult.data = [
+        { address: "10.180.0.61", type: "fixed", id: "port-1", macAddress: "fa:16:3e:04:fd:6f" },
+        { address: "fd00::61", type: "fixed", id: "port-1", macAddress: "fa:16:3e:04:fd:6f" },
+        { address: "10.236.37.30", type: "floating", id: "fip-1", macAddress: "fa:16:3e:04:fd:6f" },
+      ]
       const server = makeServer({
         addresses: {
           "cc-demo_private": [
@@ -284,12 +334,100 @@ describe("InstanceDetailsView", () => {
 
       const row = screen.getByTestId("instance-addresses-cc-demo_private")
       expect(row).toHaveTextContent("cc-demo_private")
+      for (const text of ["cc-demo_private", "10.180.0.61", "10.236.37.30", "fd00::61"]) {
+        expect(screen.getByText(text)).not.toHaveClass("font-bold")
+      }
+      expect(screen.getByRole("link", { name: "10.236.37.30" })).toHaveClass(
+        "text-inherit",
+        "no-underline",
+        "hover:underline"
+      )
       // Floating IP is rendered directly after the IPv4 fixed IP it belongs to, before the IPv6 one.
       expect(row.textContent).toMatch(/10\.180\.0\.61.*10\.236\.37\.30.*fd00::61/)
       expect(screen.getAllByText("Fixed")).toHaveLength(2)
       expect(screen.getByText("Floating")).toBeInTheDocument()
       expect(screen.getAllByText("(MAC: fa:16:3e:04:fd:6f)")).toHaveLength(3)
-      expect(screen.getByRole("button", { name: /Copy 10\.236\.37\.30 to clipboard/i })).toBeInTheDocument()
+      expect(within(row).queryByRole("button")).not.toBeInTheDocument()
+      expect(screen.getByRole("link", { name: "10.236.37.30" })).toHaveAttribute(
+        "href",
+        `/projects/${PROJECT_ID}/network/floatingips/fip-1`
+      )
+      for (const ip of ["10.180.0.61", "fd00::61"]) {
+        expect(screen.getByRole("link", { name: ip })).toHaveAttribute(
+          "href",
+          `/projects/${PROJECT_ID}/network/ports/port-1`
+        )
+      }
+      expect(addressLinksQuery).toHaveBeenCalledWith(
+        { project_id: PROJECT_ID, server_id: server.id },
+        expect.objectContaining({ retry: false })
+      )
+    })
+
+    it.each(["pending", "error", "success"])(
+      "keeps unresolved addresses readable without copy controls (%s)",
+      (status) => {
+        addressLinksResult = { status, refetch: vi.fn() }
+        render(
+          <InstanceDetailsView
+            instance={makeServer({ addresses: { net: [{ addr: "10.0.0.5", type: "fixed" }] } })}
+            projectId={PROJECT_ID}
+          />,
+          { wrapper: TestingProvider }
+        )
+        const row = screen.getByTestId("instance-addresses-net")
+        expect(row).toHaveTextContent("10.0.0.5")
+        expect(within(row).queryByRole("link")).not.toBeInTheDocument()
+        expect(within(row).queryByRole("button")).not.toBeInTheDocument()
+        if (status === "error") expect(screen.getByText(/Address links could not be loaded/)).toBeInTheDocument()
+      }
+    )
+
+    it("does not link an ambiguous private IP to an arbitrary port", () => {
+      addressLinksResult.data = ["port-a", "port-b"].map((id) => ({ address: "10.0.0.5", type: "fixed", id }))
+      render(
+        <InstanceDetailsView
+          instance={makeServer({ addresses: { net: [{ addr: "10.0.0.5", type: "fixed" }] } })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      expect(within(screen.getByTestId("instance-addresses-net")).queryByRole("link")).not.toBeInTheDocument()
+    })
+
+    it("uses the MAC address to distinguish overlapping private IPs", () => {
+      addressLinksResult.data = [
+        { address: "10.0.0.5", type: "fixed", id: "port-a", macAddress: "fa:16:3e:00:00:01" },
+        { address: "10.0.0.5", type: "fixed", id: "port-b", macAddress: "fa:16:3e:00:00:02" },
+      ]
+      render(
+        <InstanceDetailsView
+          instance={makeServer({
+            addresses: { net: [{ addr: "10.0.0.5", type: "fixed", mac_addr: "FA:16:3E:00:00:02" }] },
+          })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      expect(screen.getByRole("link", { name: "10.0.0.5" })).toHaveAttribute(
+        "href",
+        `/projects/${PROJECT_ID}/network/ports/port-b`
+      )
+    })
+
+    it("retries a failed address-link lookup without hiding the addresses", async () => {
+      const refetch = vi.fn()
+      addressLinksResult = { status: "error", refetch }
+      render(
+        <InstanceDetailsView
+          instance={makeServer({ addresses: { net: [{ addr: "10.0.0.5", type: "fixed" }] } })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      await userEvent.setup().click(screen.getByRole("button", { name: "Try Again" }))
+      expect(refetch).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId("instance-addresses-net")).toHaveTextContent("10.0.0.5")
     })
 
     it("shows the No Addresses empty state when there are none", () => {
@@ -297,6 +435,7 @@ describe("InstanceDetailsView", () => {
         wrapper: TestingProvider,
       })
       expect(screen.getByText("No Addresses")).toBeInTheDocument()
+      expect(addressLinksQuery).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ enabled: false }))
     })
   })
 
@@ -360,6 +499,8 @@ describe("InstanceDetailsView", () => {
       })
       const grid = screen.getByTestId("instance-attached-volumes")
       expect(grid).toHaveTextContent("data-disk")
+      expect(screen.getByRole("link", { name: "data-disk" })).toHaveClass("text-inherit", "hover:underline")
+      expect(screen.getByRole("link", { name: "data-disk" })).not.toHaveClass("font-bold")
       expect(grid).toHaveTextContent("vol-resolved")
       // Unresolvable volume still shows its id.
       expect(grid).toHaveTextContent("vol-hidden")

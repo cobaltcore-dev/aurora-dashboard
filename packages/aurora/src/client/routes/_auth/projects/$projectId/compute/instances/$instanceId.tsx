@@ -90,6 +90,7 @@ function RouteComponent() {
     void navigateWithinRoute({
       search: (prev) => ({ ...prev, tab: tab === DEFAULT_INSTANCE_DETAILS_TAB ? undefined : tab }),
       replace: true,
+      resetScroll: false,
     })
   }
 
