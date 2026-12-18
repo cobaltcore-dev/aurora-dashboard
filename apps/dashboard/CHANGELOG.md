@@ -1,5 +1,26 @@
 # @cobaltcore-dev/dashboard
 
+## 1.2.22
+
+### Patch Changes
+
+- Updated dependencies [5018e54]
+- Updated dependencies [ca4d98b]
+- Updated dependencies [681aaad]
+- Updated dependencies [7ed8c13]
+- Updated dependencies [13c712b]
+- Updated dependencies [e2b0038]
+- Updated dependencies [6434993]
+- Updated dependencies [75eb448]
+- Updated dependencies [fab0588]
+- Updated dependencies [62662f2]
+- Updated dependencies [4055ef6]
+- Updated dependencies [832a15f]
+- Updated dependencies [e345336]
+- Updated dependencies [1fbfc25]
+- Updated dependencies [dcf1b25]
+  - @cobaltcore-dev/aurora@2.7.0
+
 ## 1.2.21
 
 ### Patch Changes
