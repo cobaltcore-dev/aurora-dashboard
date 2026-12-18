@@ -161,7 +161,6 @@ export async function readServerSecurityGroups(
   return [...groups.values()]
 }
 
-/* Address destinations are resolved from Neutron, not from Nova's address strings (which are not resource IDs). */
 export interface ServerAddressLink {
   address: string
   type: "fixed" | "floating"
@@ -169,13 +168,28 @@ export interface ServerAddressLink {
   macAddress?: string
 }
 
+const addressPortsSchema = z.object({
+  ports: z.array(
+    z.object({
+      id: z.string(),
+      mac_address: z.string().nullish(),
+      fixed_ips: z.array(z.object({ ip_address: z.string() })).nullish(),
+    })
+  ),
+})
+
+const floatingIpsSchema = z.object({
+  floatingips: z.array(z.object({ id: z.string(), port_id: z.string().nullish(), floating_ip_address: z.string() })),
+})
+
+/** Link targets for the server's IPs: fixed IPs open their port, floating IPs the floating IP. */
 export async function readServerAddressLinks(
   ctx: AuroraPortalContext,
   projectId: string,
   serverId: string
 ): Promise<ServerAddressLink[]> {
   const network = catalogService(ctx, ["network"], "network")
-  const { ports, ports_links } = await getJson(
+  const { ports } = await getJson(
     network,
     withQuery(PORTS_PATH, [
       ["project_id", projectId],
@@ -184,23 +198,12 @@ export async function readServerAddressLinks(
       ["fields", "fixed_ips"],
       ["fields", "mac_address"],
     ]),
-    z.object({
-      ports: z.array(
-        z.object({
-          id: z.string(),
-          mac_address: z.string().nullish(),
-          fixed_ips: z.array(z.object({ ip_address: z.string() })).nullish(),
-        })
-      ),
-      ports_links: z.array(z.object({ rel: z.string(), href: z.string() })).nullish(),
-    }),
-    "Could not read the server's address links."
+    addressPortsSchema,
+    "Could not read the server's ports."
   )
-  if (ports_links?.some((link) => link.rel === "next"))
-    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not read all of the server's ports." })
   if (ports.length === 0) return []
 
-  const { floatingips, floatingips_links } = await getJson(
+  const { floatingips } = await getJson(
     network,
     withQuery("v2.0/floatingips", [
       ["project_id", projectId],
@@ -209,36 +212,29 @@ export async function readServerAddressLinks(
       ["fields", "port_id"],
       ["fields", "floating_ip_address"],
     ]),
-    z.object({
-      floatingips: z.array(
-        z.object({ id: z.string(), port_id: z.string().nullish(), floating_ip_address: z.string() })
-      ),
-      floatingips_links: z.array(z.object({ rel: z.string(), href: z.string() })).nullish(),
-    }),
-    "Could not read the server's address links."
+    floatingIpsSchema,
+    "Could not read the server's floating IPs."
   )
-  if (floatingips_links?.some((link) => link.rel === "next"))
-    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not read all of the server's floating IPs." })
 
-  const links: ServerAddressLink[] = ports.flatMap((port) =>
-    (port.fixed_ips ?? []).map((ip) => ({
-      address: ip.ip_address,
-      type: "fixed" as const,
-      id: port.id,
-      macAddress: port.mac_address ?? undefined,
-    }))
-  )
-  for (const floatingIp of floatingips) {
-    const port = ports.find((port) => port.id === floatingIp.port_id)
-    if (port)
-      links.push({
-        address: floatingIp.floating_ip_address,
-        type: "floating",
-        id: floatingIp.id,
+  const macByPort = new Map(ports.map((port) => [port.id, port.mac_address ?? undefined]))
+  return [
+    ...ports.flatMap((port) =>
+      (port.fixed_ips ?? []).map((ip) => ({
+        address: ip.ip_address,
+        type: "fixed" as const,
+        id: port.id,
         macAddress: port.mac_address ?? undefined,
-      })
-  }
-  return links
+      }))
+    ),
+    ...floatingips
+      .filter((fip) => fip.port_id && macByPort.has(fip.port_id))
+      .map((fip) => ({
+        address: fip.floating_ip_address,
+        type: "floating" as const,
+        id: fip.id,
+        macAddress: macByPort.get(fip.port_id!),
+      })),
+  ]
 }
 
 /* ------------------------------------------------------------------------------------------------------------ */

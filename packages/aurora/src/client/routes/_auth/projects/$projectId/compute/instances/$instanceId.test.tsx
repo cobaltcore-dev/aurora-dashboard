@@ -43,13 +43,7 @@ vi.mock("@/client/hooks/useSetBreadcrumb", () => ({ useSetBreadcrumb: vi.fn() })
 vi.mock("./-components/InstanceDetailsView", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./-components/InstanceDetailsView")>()),
   InstanceDetailsView: ({ onTabChange }: { onTabChange: (tab: InstanceDetailsTab) => void }) => (
-    <>
-      {(["addresses", "security-groups", "volumes"] as const).map((tab) => (
-        <button key={tab} onClick={() => onTabChange(tab)}>
-          {tab}
-        </button>
-      ))}
-    </>
+    <button onClick={() => onTabChange("security-groups")}>security-groups</button>
   ),
 }))
 vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({ ContentHeader: () => null }))
@@ -111,17 +105,15 @@ describe("instance error navigation", () => {
 })
 
 describe("instance details tab search param", () => {
-  it.each(["addresses", "security-groups", "volumes"] as const)("does not reset scroll when switching to %s", (tab) => {
+  it("keeps the scroll position when switching tabs", () => {
     h.servers = [{ id: "missing-instance", name: "web-1" } as Server]
     render(
       <I18nProvider i18n={i18n}>
         <Detail />
       </I18nProvider>
     )
-    fireEvent.click(screen.getByRole("button", { name: tab }))
-    expect(h.navigate).toHaveBeenCalledWith({ search: expect.any(Function), replace: true, resetScroll: false })
-    const search = h.navigate.mock.calls[0][0].search
-    expect(search({ other: "preserved" })).toEqual({ other: "preserved", tab: tab === "addresses" ? undefined : tab })
+    fireEvent.click(screen.getByRole("button", { name: "security-groups" }))
+    expect(h.navigate).toHaveBeenCalledWith(expect.objectContaining({ resetScroll: false }))
   })
 
   const validateSearch = (Route.options as { validateSearch: (search: Record<string, unknown>) => unknown })

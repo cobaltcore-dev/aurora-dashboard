@@ -14,6 +14,33 @@ import { trpcReact } from "@/client/trpcClient"
 import type { ServerAddressLink } from "@/server/Compute/helpers/serverRelationHelpers"
 import { EMPTY_VALUE, nestFloatingAddresses } from "../-utils/instanceDisplay"
 
+const LINK_CLASS = "text-inherit no-underline hover:underline"
+
+function AddressValue({ address, link, projectId }: { address?: string; link?: ServerAddressLink; projectId: string }) {
+  if (!address) return <span>{EMPTY_VALUE}</span>
+  if (link?.type === "floating")
+    return (
+      <Link
+        to="/projects/$projectId/network/floatingips/$floatingIpId"
+        params={{ projectId, floatingIpId: link.id }}
+        className={LINK_CLASS}
+      >
+        {address}
+      </Link>
+    )
+  if (link)
+    return (
+      <Link
+        to="/projects/$projectId/network/ports/$portId"
+        params={{ projectId, portId: link.id }}
+        className={LINK_CLASS}
+      >
+        {address}
+      </Link>
+    )
+  return <span>{address}</span>
+}
+
 function AddressLine({
   address,
   links,
@@ -29,42 +56,14 @@ function AddressLine({
   const typeLabels: Record<string, string> = { fixed: t`Fixed`, floating: t`Floating` }
   const typeLabel = address.type ? (typeLabels[address.type] ?? address.type) : undefined
   const macAddress = address.mac_addr
-  const candidates = links.filter(
-    (link) =>
-      link.address === address.addr &&
-      link.type === address.type &&
-      (!macAddress || link.macAddress?.toLowerCase() === macAddress.toLowerCase())
-  )
-  // Overlapping private address ranges must not create a link to an arbitrary port.
-  const destination = candidates.length === 1 ? candidates[0] : undefined
+  // The MAC separates identical private IPs on different networks.
+  const link = links.find((l) => l.address === address.addr && (!macAddress || l.macAddress === macAddress))
 
   return (
     <Stack direction="horizontal" gap="2" alignment="center" wrap={true}>
       {nested && <span aria-hidden="true">↳</span>}
       {typeLabel && <Badge>{typeLabel}</Badge>}
-      {address.addr ? (
-        destination ? (
-          <Link
-            to={
-              destination.type === "floating"
-                ? "/projects/$projectId/network/floatingips/$floatingIpId"
-                : "/projects/$projectId/network/ports/$portId"
-            }
-            params={
-              destination.type === "floating"
-                ? { projectId, floatingIpId: destination.id }
-                : { projectId, portId: destination.id }
-            }
-            className="text-inherit no-underline hover:underline"
-          >
-            {address.addr}
-          </Link>
-        ) : (
-          <span>{address.addr}</span>
-        )
-      ) : (
-        <span>{EMPTY_VALUE}</span>
-      )}
+      <AddressValue address={address.addr ?? undefined} link={link} projectId={projectId} />
       {macAddress && <span>({t`MAC: ${macAddress}`})</span>}
     </Stack>
   )
@@ -76,11 +75,7 @@ export function InstanceAddressesTab({ instance, projectId }: { instance: Server
   const networks = Object.entries(instance.addresses ?? {})
   const { data: links = [] } = trpcReact.compute.getServerAddressLinks.useQuery(
     { project_id: projectId, server_id: instance.id },
-    {
-      enabled: networks.some(([, addresses]) => addresses.some((address) => !!address.addr)),
-      retry: false,
-      refetchOnReconnect: false,
-    }
+    { enabled: networks.length > 0, retry: false, refetchOnReconnect: false }
   )
 
   return (
