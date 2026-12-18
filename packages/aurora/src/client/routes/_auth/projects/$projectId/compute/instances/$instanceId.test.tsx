@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { I18nProvider } from "@lingui/react"
 import { i18n } from "@lingui/core"
 import type { ComponentType } from "react"
+import type { Server } from "@/server/Compute/types/server"
+import type { InstanceDetailsTab } from "./-components/InstanceDetailsView"
 import { Route } from "./$instanceId"
 
 const h = vi.hoisted(() => ({
@@ -12,6 +14,7 @@ const h = vi.hoisted(() => ({
   status: "success",
   error: null as Error | null,
   refetch: vi.fn(),
+  servers: [] as Server[],
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -31,7 +34,7 @@ vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
     compute: {
       getServersByProjectId: {
-        useQuery: () => ({ data: [], status: h.status, error: h.error, refetch: h.refetch }),
+        useQuery: () => ({ data: h.servers, status: h.status, error: h.error, refetch: h.refetch }),
       },
     },
   },
@@ -39,7 +42,9 @@ vi.mock("@/client/trpcClient", () => ({
 vi.mock("@/client/hooks/useSetBreadcrumb", () => ({ useSetBreadcrumb: vi.fn() }))
 vi.mock("./-components/InstanceDetailsView", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./-components/InstanceDetailsView")>()),
-  InstanceDetailsView: () => null,
+  InstanceDetailsView: ({ onTabChange }: { onTabChange: (tab: InstanceDetailsTab) => void }) => (
+    <button onClick={() => onTabChange("security-groups")}>security-groups</button>
+  ),
 }))
 vi.mock("@/client/components/ContentHeader/ContentHeader", () => ({ ContentHeader: () => null }))
 
@@ -55,6 +60,7 @@ beforeEach(() => {
   h.canGoBack = true
   h.status = "success"
   h.error = null
+  h.servers = []
 })
 
 describe("instance error navigation", () => {
@@ -99,6 +105,17 @@ describe("instance error navigation", () => {
 })
 
 describe("instance details tab search param", () => {
+  it("keeps the scroll position when switching tabs", () => {
+    h.servers = [{ id: "missing-instance", name: "web-1" } as Server]
+    render(
+      <I18nProvider i18n={i18n}>
+        <Detail />
+      </I18nProvider>
+    )
+    fireEvent.click(screen.getByRole("button", { name: "security-groups" }))
+    expect(h.navigate).toHaveBeenCalledWith(expect.objectContaining({ resetScroll: false }))
+  })
+
   const validateSearch = (Route.options as { validateSearch: (search: Record<string, unknown>) => unknown })
     .validateSearch
 

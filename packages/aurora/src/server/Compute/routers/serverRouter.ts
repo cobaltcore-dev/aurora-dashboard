@@ -7,6 +7,8 @@ import { filterServers, sortServers } from "../helpers/filterServers"
 import {
   readServerSecurityGroups,
   readAttachedVolume,
+  readServerAddressLinks,
+  type ServerAddressLink,
   type ServerSecurityGroup,
   type AttachedVolume,
 } from "../helpers/serverRelationHelpers"
@@ -60,6 +62,13 @@ export const serverRouter = {
     .input(projectScopedInputSchema.extend({ server_id: z.string().trim().min(1) }))
     .query(({ input, ctx }): Promise<ServerSecurityGroup[]> =>
       readServerSecurityGroups(ctx, input.project_id, input.server_id)
+    ),
+
+  /** IP crosslink destinations from the server's project-scoped Neutron ports and floating IPs. */
+  getServerAddressLinks: projectScopedProcedure
+    .input(projectScopedInputSchema.extend({ server_id: z.string().trim().min(1) }))
+    .query(({ input, ctx }): Promise<ServerAddressLink[]> =>
+      readServerAddressLinks(ctx, input.project_id, input.server_id)
     ),
 
   /** Name of a volume attached to a server (scope-local Cinder lookup, see serverRelationHelpers). */

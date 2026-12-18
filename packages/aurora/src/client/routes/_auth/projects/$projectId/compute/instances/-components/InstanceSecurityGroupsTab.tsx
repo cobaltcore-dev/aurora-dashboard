@@ -50,7 +50,7 @@ export function InstanceSecurityGroupsTab({ instanceId, projectId }: InstanceSec
   }
 
   return (
-    <DataGrid columns={2} data-testid="instance-security-groups">
+    <DataGrid columns={2} cellVerticalAlignment="top" data-testid="instance-security-groups">
       <DataGridRow>
         <DataGridHeadCell>{t`Name / ID`}</DataGridHeadCell>
         <DataGridHeadCell>{t`Ports (IP / ID)`}</DataGridHeadCell>

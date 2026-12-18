@@ -161,6 +161,82 @@ export async function readServerSecurityGroups(
   return [...groups.values()]
 }
 
+export interface ServerAddressLink {
+  address: string
+  type: "fixed" | "floating"
+  id: string
+  macAddress?: string
+}
+
+const addressPortsSchema = z.object({
+  ports: z.array(
+    z.object({
+      id: z.string(),
+      mac_address: z.string().nullish(),
+      fixed_ips: z.array(z.object({ ip_address: z.string() })).nullish(),
+    })
+  ),
+})
+
+const floatingIpsSchema = z.object({
+  floatingips: z.array(z.object({ id: z.string(), port_id: z.string().nullish(), floating_ip_address: z.string() })),
+})
+
+/** Link targets for the server's IPs: fixed IPs open their port, floating IPs the floating IP. */
+export async function readServerAddressLinks(
+  ctx: AuroraPortalContext,
+  projectId: string,
+  serverId: string
+): Promise<ServerAddressLink[]> {
+  const network = catalogService(ctx, ["network"], "network")
+  const { ports } = await getJson(
+    network,
+    withQuery(PORTS_PATH, [
+      ["project_id", projectId],
+      ["device_id", serverId],
+      ["fields", "id"],
+      ["fields", "fixed_ips"],
+      ["fields", "mac_address"],
+    ]),
+    addressPortsSchema,
+    "Could not read the server's ports."
+  )
+  if (ports.length === 0) return []
+
+  const { floatingips } = await getJson(
+    network,
+    withQuery("v2.0/floatingips", [
+      ["project_id", projectId],
+      ...ports.map((port): [string, string] => ["port_id", port.id]),
+      ["fields", "id"],
+      ["fields", "port_id"],
+      ["fields", "floating_ip_address"],
+    ]),
+    floatingIpsSchema,
+    "Could not read the server's floating IPs."
+  )
+
+  const macByPort = new Map(ports.map((port) => [port.id, port.mac_address ?? undefined]))
+  return [
+    ...ports.flatMap((port) =>
+      (port.fixed_ips ?? []).map((ip) => ({
+        address: ip.ip_address,
+        type: "fixed" as const,
+        id: port.id,
+        macAddress: port.mac_address ?? undefined,
+      }))
+    ),
+    ...floatingips
+      .filter((fip) => fip.port_id && macByPort.has(fip.port_id))
+      .map((fip) => ({
+        address: fip.floating_ip_address,
+        type: "floating" as const,
+        id: fip.id,
+        macAddress: macByPort.get(fip.port_id!),
+      })),
+  ]
+}
+
 /* ------------------------------------------------------------------------------------------------------------ */
 /*                                        Attached volumes (Cinder)                                               */
 /* ------------------------------------------------------------------------------------------------------------ */

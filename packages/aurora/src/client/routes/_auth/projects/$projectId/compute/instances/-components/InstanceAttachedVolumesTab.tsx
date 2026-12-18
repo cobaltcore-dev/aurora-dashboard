@@ -9,7 +9,7 @@ export function InstanceAttachedVolumesTab({ instance, projectId }: { instance: 
   const volumes = instance["os-extended-volumes:volumes_attached"] ?? []
 
   return (
-    <DataGrid columns={2} data-testid="instance-attached-volumes">
+    <DataGrid columns={2} cellVerticalAlignment="top" data-testid="instance-attached-volumes">
       <DataGridRow>
         <DataGridHeadCell>{t`Name / ID`}</DataGridHeadCell>
         <DataGridHeadCell>{t`Delete on Termination`}</DataGridHeadCell>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest"
 import { ComponentProps, ReactNode } from "react"
@@ -6,6 +6,7 @@ import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { PortalProvider } from "@cloudoperators/juno-ui-components"
 import type { Server } from "@/server/Compute/types/server"
+import type { ServerAddressLink } from "@/server/Compute/helpers/serverRelationHelpers"
 import { InstanceDetailsView as View } from "./InstanceDetailsView"
 
 type ViewProps = ComponentProps<typeof View>
@@ -30,6 +31,8 @@ const defaultSecurityGroupsResult = {
 }
 let securityGroupsResult: Record<string, unknown> = defaultSecurityGroupsResult
 const securityGroupsQuery = vi.fn(() => securityGroupsResult)
+let addressLinksResult: { data?: ServerAddressLink[] }
+const addressLinksQuery = vi.fn(() => addressLinksResult)
 
 // ImageNameLink resolves the image name lazily; FlavorLink resolves the flavor
 // id from the project flavor list. Stub both queries + Link here.
@@ -37,6 +40,7 @@ vi.mock("@/client/trpcClient", () => ({
   trpcReact: {
     // Only Compute BFF procedures: the instance details must not depend on the Network or Volume scope.
     compute: {
+      getServerAddressLinks: { useQuery: (...args: unknown[]) => addressLinksQuery(...(args as [])) },
       getImageById: { useQuery: () => ({ data: undefined, status: "pending", error: null }) },
       getFlavorsByProjectId: { useQuery: () => ({ data: { flavors: [] } }) },
       getServerSecurityGroups: { useQuery: (...args: unknown[]) => securityGroupsQuery(...(args as [])) },
@@ -53,7 +57,9 @@ vi.mock("@/client/trpcClient", () => ({
 }))
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({ children, to, params }: { children: ReactNode; to: string; params: Record<string, string> }) => (
+    <a href={to.replace(/\$(\w+)/g, (_, key: string) => params[key])}>{children}</a>
+  ),
 }))
 
 const PROJECT_ID = "test-project-id"
@@ -66,6 +72,8 @@ beforeAll(() => {
 beforeEach(() => {
   securityGroupsResult = defaultSecurityGroupsResult
   securityGroupsQuery.mockClear()
+  addressLinksResult = { data: [] }
+  addressLinksQuery.mockClear()
 })
 
 const TestingProvider = ({ children }: { children: ReactNode }) => (
@@ -271,6 +279,11 @@ describe("InstanceDetailsView", () => {
 
   describe("Addresses tab", () => {
     it("renders one row per network with type, IP and MAC, nesting floating IPs under their fixed IP", () => {
+      addressLinksResult.data = [
+        { address: "10.180.0.61", type: "fixed", id: "port-1", macAddress: "fa:16:3e:04:fd:6f" },
+        { address: "fd00::61", type: "fixed", id: "port-1", macAddress: "fa:16:3e:04:fd:6f" },
+        { address: "10.236.37.30", type: "floating", id: "fip-1", macAddress: "fa:16:3e:04:fd:6f" },
+      ]
       const server = makeServer({
         addresses: {
           "cc-demo_private": [
@@ -289,7 +302,67 @@ describe("InstanceDetailsView", () => {
       expect(screen.getAllByText("Fixed")).toHaveLength(2)
       expect(screen.getByText("Floating")).toBeInTheDocument()
       expect(screen.getAllByText("(MAC: fa:16:3e:04:fd:6f)")).toHaveLength(3)
-      expect(screen.getByRole("button", { name: /Copy 10\.236\.37\.30 to clipboard/i })).toBeInTheDocument()
+      expect(within(row).queryByRole("button")).not.toBeInTheDocument()
+      expect(screen.getByRole("link", { name: "10.236.37.30" })).toHaveAttribute(
+        "href",
+        `/projects/${PROJECT_ID}/network/floatingips/fip-1`
+      )
+      expect(screen.getByRole("link", { name: "fd00::61" })).toHaveAttribute(
+        "href",
+        `/projects/${PROJECT_ID}/network/ports/port-1`
+      )
+    })
+
+    it("shows an IP without a link target as plain text", () => {
+      render(
+        <InstanceDetailsView
+          instance={makeServer({ addresses: { net: [{ addr: "10.0.0.5", type: "fixed" }] } })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      const row = screen.getByTestId("instance-addresses-net")
+      expect(row).toHaveTextContent("10.0.0.5")
+      expect(within(row).queryByRole("link")).not.toBeInTheDocument()
+    })
+
+    it("shows an ambiguous IP as plain text", () => {
+      addressLinksResult.data = ["port-a", "port-b"].map((id) => ({
+        address: "10.0.0.5",
+        type: "fixed" as const,
+        id,
+        macAddress: "fa:16:3e:00:00:01",
+      }))
+      render(
+        <InstanceDetailsView
+          instance={makeServer({
+            addresses: { net: [{ addr: "10.0.0.5", type: "fixed", mac_addr: "fa:16:3e:00:00:01" }] },
+          })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      expect(within(screen.getByTestId("instance-addresses-net")).queryByRole("link")).not.toBeInTheDocument()
+    })
+
+    it("uses the MAC address to distinguish overlapping private IPs", () => {
+      addressLinksResult.data = [
+        { address: "10.0.0.5", type: "fixed", id: "port-a", macAddress: "fa:16:3e:00:00:01" },
+        { address: "10.0.0.5", type: "fixed", id: "port-b", macAddress: "fa:16:3e:00:00:02" },
+      ]
+      render(
+        <InstanceDetailsView
+          instance={makeServer({
+            addresses: { net: [{ addr: "10.0.0.5", type: "fixed", mac_addr: "fa:16:3e:00:00:02" }] },
+          })}
+          projectId={PROJECT_ID}
+        />,
+        { wrapper: TestingProvider }
+      )
+      expect(screen.getByRole("link", { name: "10.0.0.5" })).toHaveAttribute(
+        "href",
+        `/projects/${PROJECT_ID}/network/ports/port-b`
+      )
     })
 
     it("shows the No Addresses empty state when there are none", () => {
