@@ -10,6 +10,7 @@ export function ServerLink({ id, projectId }: { id: string; projectId: string })
 
   return (
     <Link
+      state={{ crosslink: true }}
       to="/projects/$projectId/compute/instances/$instanceId"
       params={{ projectId, instanceId: id }}
       className="block break-all whitespace-normal text-inherit no-underline hover:underline"

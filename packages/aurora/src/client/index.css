@@ -17,3 +17,10 @@ body {
   flex-grow: 1;
   /* This pushes the footer down */
 }
+
+/* Juno PageHeader is 3.25rem tall. Keep the shared notification stack one spacing
+   step below it, rather than covering the profile and theme controls. The direct
+   top rule also applies to Sonner's mobile layout without overriding its queue. */
+.juno-notification-manager[data-sonner-toaster][data-y-position="top"] {
+  top: calc(3.25rem + max(1rem, env(safe-area-inset-top)));
+}
