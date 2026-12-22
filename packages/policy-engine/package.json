@@ -18,7 +18,7 @@
     "jsdom": "30.0.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12",
-    "zod": "^4.6.6"
+    "zod": "^4.6.7"
   },
   "scripts": {
     "test": "vitest run",
