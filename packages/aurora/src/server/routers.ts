@@ -6,6 +6,7 @@ import { buildNetworkRouters } from "./Network/routers"
 import { appConfigRouters } from "./AppConfig/routers"
 import { buildKeyManagerRouters } from "./KeyManager/routers"
 import { buildVolumeRouters } from "./Volume/routers"
+import { kubernetesRouters } from "./Kubernetes/routers"
 import { buildSharedFileSystemRouters } from "./SharedFileSystem/routers"
 import { auroraRouter, mergeRouters } from "./trpc"
 import type { AnyRouter } from "@trpc/server"
@@ -20,6 +21,7 @@ const buildBaseRouter = (policyDir: string) =>
     auroraRouter(appConfigRouters),
     auroraRouter(buildKeyManagerRouters(policyDir)),
     auroraRouter(buildVolumeRouters(policyDir)),
+    auroraRouter(kubernetesRouters),
     auroraRouter(buildSharedFileSystemRouters(policyDir))
   )
 
