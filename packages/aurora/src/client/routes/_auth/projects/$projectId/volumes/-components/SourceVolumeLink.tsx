@@ -24,6 +24,7 @@ export function SourceVolumeLink({ id, copyable = false }: { id: string | null |
   return (
     <Stack direction="vertical" gap="0.5" className="min-w-0">
       <Link
+        state={{ crosslink: true }}
         to="/projects/$projectId/volumes/$volumeId"
         params={{ projectId, volumeId: volume.id }}
         className="break-all text-inherit hover:underline"

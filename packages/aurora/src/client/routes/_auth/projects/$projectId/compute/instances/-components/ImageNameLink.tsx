@@ -29,6 +29,7 @@ export function ImageNameLink({ imageId, projectId }: ImageNameLinkProps) {
 
   return (
     <Link
+      state={{ crosslink: true }}
       to="/projects/$projectId/compute/images/$imageId"
       params={{ projectId, imageId }}
       className="break-all text-inherit hover:underline"

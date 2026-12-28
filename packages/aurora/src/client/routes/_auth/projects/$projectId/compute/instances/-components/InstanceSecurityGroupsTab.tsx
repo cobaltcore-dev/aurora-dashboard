@@ -64,6 +64,7 @@ export function InstanceSecurityGroupsTab({ instanceId, projectId }: InstanceSec
                 id={securityGroup.id}
                 renderLink={(text) => (
                   <Link
+                    state={{ crosslink: true }}
                     to="/projects/$projectId/network/securitygroups/$securityGroupId"
                     params={{ projectId, securityGroupId: securityGroup.id }}
                     className={NAME_ID_LINK_CLASS}
@@ -82,6 +83,7 @@ export function InstanceSecurityGroupsTab({ instanceId, projectId }: InstanceSec
                     id={port.id}
                     renderLink={(text) => (
                       <Link
+                        state={{ crosslink: true }}
                         to="/projects/$projectId/network/ports/$portId"
                         params={{ projectId, portId: port.id }}
                         className={NAME_ID_LINK_CLASS}

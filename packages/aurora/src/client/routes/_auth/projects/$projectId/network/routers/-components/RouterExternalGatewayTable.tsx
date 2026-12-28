@@ -39,6 +39,7 @@ export const RouterExternalGatewayTable = ({ gateway }: RouterExternalGatewayTab
             id={gateway.network_id}
             renderLink={(text) => (
               <Link
+                state={{ crosslink: true }}
                 to="/projects/$projectId/network/networks/$networkId"
                 params={{ projectId, networkId: gateway.network_id }}
                 className={NAME_ID_LINK_CLASS}

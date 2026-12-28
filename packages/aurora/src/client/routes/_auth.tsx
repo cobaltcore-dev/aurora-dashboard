@@ -3,6 +3,7 @@ import { useAuth } from "../store/AuthProvider"
 import { DynamicBreadcrumbProvider } from "@/client/context/DynamicBreadcrumbContext"
 import type { RouteInfo } from "@/client/routes/routeInfo"
 import { msg } from "@lingui/core/macro"
+import { CrosslinkNavigation } from "@/client/components/CrosslinkNavigation/CrosslinkNavigation"
 
 export const Route = createFileRoute("/_auth")({
   staticData: {
@@ -26,6 +27,7 @@ function RouteComponent() {
 
   return (
     <DynamicBreadcrumbProvider>
+      <CrosslinkNavigation />
       <Outlet />
     </DynamicBreadcrumbProvider>
   )

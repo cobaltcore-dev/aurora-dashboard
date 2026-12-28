@@ -82,6 +82,7 @@ export function OrderDetailsView({ projectId, orderId }: OrderDetailsViewProps) 
       label: t`Secret`,
       value: generatedSecretId ? (
         <Link
+          state={{ crosslink: true }}
           to="/projects/$projectId/authorization/key-manager/secrets/$secretId"
           params={{ projectId, secretId: generatedSecretId }}
           className="text-theme-link hover:text-theme-default"

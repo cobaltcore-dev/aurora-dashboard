@@ -11,6 +11,7 @@ vi.mock("@tanstack/react-router", () => ({
     to,
     params,
     search,
+    state,
     children,
     className,
     onClick,
@@ -18,6 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
     to: string
     params: Record<string, string>
     search?: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)
+    state?: { crosslink?: boolean }
     children: ReactNode
     className?: string
     onClick?: (e: MouseEvent<HTMLAnchorElement>) => void
@@ -26,7 +28,7 @@ vi.mock("@tanstack/react-router", () => ({
     const resolved = typeof search === "function" ? search({ tab: "snapshots" }) : search
     const href = resolved ? `${path}?${new URLSearchParams(resolved).toString()}` : path
     return (
-      <a href={href} className={className} onClick={onClick}>
+      <a href={href} className={className} onClick={onClick} data-crosslink={state?.crosslink}>
         {children}
       </a>
     )
@@ -103,6 +105,14 @@ describe("SharedFileSystemIdLink", () => {
       { project_id: "proj-1", shareId: SHARE_ID },
       expect.objectContaining({ enabled: true, retry: false })
     )
+  })
+
+  it.each(["prod-network", undefined])("marks the Neutron network link as a crosslink with name %s", (name) => {
+    render(<SharedFileSystemIdLink target="network" id="network-1" name={name} projectId="proj-1" />, {
+      wrapper: TestWrapper,
+    })
+
+    expect(screen.getByRole("link", { name: name ?? "network-1" })).toHaveAttribute("data-crosslink", "true")
   })
 
   it("shows the name and copyable ID without a link for the page it is shown on", () => {

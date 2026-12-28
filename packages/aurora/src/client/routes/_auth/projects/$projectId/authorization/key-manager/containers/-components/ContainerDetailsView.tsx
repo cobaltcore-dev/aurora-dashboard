@@ -81,6 +81,7 @@ export function ContainerDetailsView({ projectId, containerId }: ContainerDetail
     void navigate({
       to: "/projects/$projectId/authorization/key-manager/secrets/$secretId",
       params: { projectId, secretId },
+      state: { crosslink: true },
     })
   }
 

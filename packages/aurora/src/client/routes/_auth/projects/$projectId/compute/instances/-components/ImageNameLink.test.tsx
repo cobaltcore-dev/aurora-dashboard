@@ -11,7 +11,11 @@ vi.mock("@/client/trpcClient", () => ({
 }))
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: ReactNode }) => <a data-testid="image-link">{children}</a>,
+  Link: ({ children, state }: { children: ReactNode; state?: { crosslink?: boolean } }) => (
+    <a data-testid="image-link" data-crosslink={state?.crosslink}>
+      {children}
+    </a>
+  ),
 }))
 
 const renderIt = () => render(<ImageNameLink imageId="img-123" projectId="p1" />)
@@ -21,6 +25,7 @@ describe("ImageNameLink", () => {
     queryResult = { data: { id: "img-123", name: "ubuntu-22.04" }, status: "success" }
     renderIt()
     expect(screen.getByTestId("image-link")).toHaveTextContent("ubuntu-22.04")
+    expect(screen.getByTestId("image-link")).toHaveAttribute("data-crosslink", "true")
   })
 
   // Loading and inaccessible (error) collapse to the same branch: no name, so "- -".

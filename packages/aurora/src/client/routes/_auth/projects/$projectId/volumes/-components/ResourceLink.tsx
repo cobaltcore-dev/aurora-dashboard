@@ -36,6 +36,7 @@ export function ResourceLink({
       <span className="break-all whitespace-normal">{id || "- -"}</span>
     )
   const props = {
+    state: { crosslink: true },
     className: `text-inherit no-underline break-all whitespace-normal ${className}`,
     onClick: (event: React.MouseEvent) => event.stopPropagation(),
   }

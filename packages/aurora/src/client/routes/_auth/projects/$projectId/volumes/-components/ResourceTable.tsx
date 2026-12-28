@@ -42,8 +42,17 @@ export function ResourceTable({
   const open = (id: string) => {
     if (!canRead) return
     if (snapshots)
-      void navigate({ to: "/projects/$projectId/volumes/snapshots/$snapshotId", params: { projectId, snapshotId: id } })
-    else void navigate({ to: "/projects/$projectId/volumes/$volumeId", params: { projectId, volumeId: id } })
+      void navigate({
+        to: "/projects/$projectId/volumes/snapshots/$snapshotId",
+        params: { projectId, snapshotId: id },
+        ...(nameLinkOnly ? { state: { crosslink: true } } : {}),
+      })
+    else
+      void navigate({
+        to: "/projects/$projectId/volumes/$volumeId",
+        params: { projectId, volumeId: id },
+        ...(nameLinkOnly ? { state: { crosslink: true } } : {}),
+      })
   }
   return (
     <DataGrid
@@ -97,6 +106,7 @@ export function ResourceTable({
               <Stack direction="vertical" gap="0.5" className="min-w-0">
                 {nameLinkOnly && canRead ? (
                   <Link
+                    state={{ crosslink: true }}
                     to={detailLink.to}
                     params={detailLink.params}
                     className="break-all text-inherit hover:underline"
